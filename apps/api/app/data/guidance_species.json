@@ -4222,9 +4222,9 @@
         "pacific",
         "alaska"
       ],
-      "temp_min": 38,
+      "temp_min": 36,
       "temp_max": 65,
-      "temp_ideal_low": 44,
+      "temp_ideal_low": 42,
       "temp_ideal_high": 58,
       "peak_months": [
         4,
@@ -10628,7 +10628,7 @@
       "targets": [
         "structure"
       ],
-      "access": "shore",
+      "access": "boat",
       "spawn": {
         "months": [
           6,

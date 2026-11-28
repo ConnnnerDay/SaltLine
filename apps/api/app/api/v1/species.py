@@ -58,8 +58,11 @@ class Spawn(BaseModel):
 
 
 class RegionSeason(BaseModel):
-    peak_months: list[int]
-    good_months: list[int]
+    peak_months: list[int] = []
+    good_months: list[int] = []
+    absent: bool = False
+    """True for a local fishing area the fish isn't found in, although its
+    broad region has it (snook in Jacksonville)."""
 
 
 class SpeciesSummary(BaseModel):
@@ -75,7 +78,8 @@ class SpeciesSummary(BaseModel):
     peak_months: list[int]
     good_months: list[int]
     season_by_region: dict[str, RegionSeason] = {}
-    """Peak/good months for regions where they differ from the above."""
+    """Peak/good months for regions, or local fishing areas
+    (`app/data/season_zones.json`), where they differ from the above."""
     targets: list[str] = []
     spawn: Spawn | None = None
 
@@ -178,6 +182,7 @@ async def _spot_for(
         return out
     every = build_fishing_guidance(
         region=location.conditions_region,
+        zone=location.season_zone,
         water_temp_f=float(water),
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(

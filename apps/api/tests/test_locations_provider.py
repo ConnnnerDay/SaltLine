@@ -48,6 +48,7 @@ def test_load_curated_locations_golden_montauk() -> None:
         nws_zone="ANZ350",
         temp_region="northeast",
         conditions_region="atlantic_north",
+        season_zone="southern_new_england",
         temp_offset=0,
         shore_facing_deg=160,
     )
@@ -68,6 +69,7 @@ def test_load_curated_locations_golden_wrightsville_beach() -> None:
         nws_zone="AMZ250",
         temp_region="nc_south",
         conditions_region="atlantic_mid",
+        season_zone="southern_nc",
         temp_offset=0,
         shore_facing_deg=115,
     )
@@ -249,6 +251,8 @@ def test_resolve_dynamic_location_nws_zone_not_inherited_when_too_far() -> None:
 
     assert resolved.nws_zone == ""
     assert anchor_miles > 500.0
+    # Too far for Southcentral's seasons: Alaska's broad ones apply.
+    assert resolved.season_zone == ""
 
 
 def test_resolve_dynamic_location_near_kodiak_is_an_alaska_point() -> None:
@@ -261,6 +265,7 @@ def test_resolve_dynamic_location_near_kodiak_is_an_alaska_point() -> None:
     assert resolved.conditions_region == "alaska"
     assert resolved.nws_zone.startswith("PKZ")
     assert resolved.timezone == "America/Anchorage"
+    assert resolved.season_zone == "southcentral_alaska"
 
 
 def test_dynamic_name_places_the_point_relative_to_the_nearest_spot() -> None:

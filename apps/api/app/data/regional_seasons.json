@@ -1,111 +1,279 @@
 {
-  "_comment": "Hand-maintained. The species catalogue has one set of peak/good months per fish, written for the Carolinas (or central California for Pacific fish), and serves every region. Where a fish's timing differs by region, the months here replace the catalogue's for that region only (app.domain.guidance.for_region). Broad patterns from the regions' main seasons, not day-precise; regions not listed keep the catalogue's months.",
+  "_comment": "Hand-maintained. The species catalogue has one set of peak/good months per fish, written for the Carolinas (or central California for Pacific fish), and serves every region. Where a fish's timing differs, the months here replace the catalogue's: keyed by a local fishing area (app/data/season_zones.json, a spot's season_zone) or by a broad conditions_region; the area wins, then the region (app.domain.guidance.for_region). An area entry of {\"absent\": true} means the fish isn't found there although its region has it; an area entry with months adds a fish its region's catalogue list lacks (striped bass in San Francisco Bay). Broad patterns from each area's main seasons, not day-precise.",
   "seasons": {
     "striped-bass": {
       "atlantic_north": {"peak": [5, 6, 10, 11], "good": [4, 7, 9, 12]},
-      "atlantic_mid": {"peak": [11, 12, 1, 2], "good": [3, 4, 5, 10]}
+      "atlantic_mid": {"peak": [11, 12, 1, 2], "good": [3, 4, 5, 10]},
+      "gulf_of_maine": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "new_jersey": {"peak": [4, 5, 11, 12], "good": [3, 6, 10]},
+      "delmarva": {"peak": [4, 11, 12], "good": [1, 3, 5, 10]},
+      "virginia_capes": {"peak": [11, 12], "good": [1, 10]},
+      "outer_banks": {"peak": [], "good": [1, 2, 12]},
+      "southern_nc": {"peak": [], "good": [1, 2, 3, 11, 12]},
+      "south_carolina": {"absent": true},
+      "bay_area": {"peak": [5, 6, 7, 8], "good": [4, 9, 10]}
     },
     "bluefish": {
       "atlantic_north": {"peak": [5, 6, 9, 10], "good": [7, 8, 11]},
-      "atlantic_south": {"peak": [11, 12, 1, 2, 3], "good": [4, 10]}
+      "atlantic_south": {"peak": [11, 12, 1, 2, 3], "good": [4, 10]},
+      "gulf_of_maine": {"peak": [8, 9], "good": [7]},
+      "new_jersey": {"peak": [5, 10, 11], "good": [4, 6, 7, 8, 9]},
+      "delmarva": {"peak": [5, 10, 11], "good": [4, 6, 9]},
+      "virginia_capes": {"peak": [5, 10, 11], "good": [4, 6, 9]},
+      "outer_banks": {"peak": [4, 5, 11, 12], "good": [3, 10]},
+      "southeast_florida": {"peak": [1, 2, 3], "good": [4, 12]},
+      "florida_keys": {"absent": true}
     },
     "flounder": {
-      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "gulf_of_maine": {"peak": [], "good": [7, 8]},
+      "new_jersey": {"peak": [6, 7, 8], "good": [5, 9]},
+      "delmarva": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "virginia_capes": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "space_treasure_coast": {"absent": true},
+      "southeast_florida": {"absent": true},
+      "florida_keys": {"absent": true}
     },
     "tautog": {
-      "atlantic_north": {"peak": [4, 5, 10, 11], "good": [6, 9, 12]}
+      "atlantic_north": {"peak": [4, 5, 10, 11], "good": [6, 9, 12]},
+      "gulf_of_maine": {"peak": [], "good": [6, 7, 8, 9]},
+      "new_jersey": {"peak": [4, 11, 12], "good": [5, 10]},
+      "delmarva": {"peak": [4, 11, 12], "good": [3, 5, 10]},
+      "virginia_capes": {"peak": [3, 11, 12], "good": [1, 2, 4]},
+      "outer_banks": {"peak": [], "good": [1, 2, 3, 4, 11, 12]},
+      "southern_nc": {"absent": true},
+      "south_carolina": {"absent": true}
     },
     "black-sea-bass": {
       "atlantic_north": {"peak": [6, 7, 8, 9, 10], "good": [5, 11]},
-      "atlantic_mid": {"peak": [5, 6, 10, 11], "good": [7, 8, 9, 12]}
+      "atlantic_mid": {"peak": [5, 6, 10, 11], "good": [7, 8, 9, 12]},
+      "gulf_of_maine": {"peak": [], "good": [7, 8, 9]},
+      "southern_nc": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 7, 8, 9, 12]},
+      "south_carolina": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 7, 8, 9, 12]},
+      "georgia_coast": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 7, 8, 9, 12]}
     },
     "weakfish-gray-trout": {
-      "atlantic_north": {"peak": [5, 6, 9, 10], "good": [7, 8]}
+      "atlantic_north": {"peak": [5, 6, 9, 10], "good": [7, 8]},
+      "gulf_of_maine": {"absent": true},
+      "new_jersey": {"peak": [5, 6], "good": [4, 7, 8, 9, 10]},
+      "delmarva": {"peak": [5, 6, 9, 10], "good": [7, 8]},
+      "southeast_florida": {"absent": true},
+      "florida_keys": {"absent": true}
     },
     "northern-kingfish": {
-      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "gulf_of_maine": {"absent": true},
+      "new_jersey": {"peak": [7, 8, 9], "good": [6, 10]},
+      "delmarva": {"peak": [7, 8, 9], "good": [5, 6, 10]},
+      "virginia_capes": {"peak": [6, 7, 8, 9], "good": [5, 10]}
     },
     "scup-porgy": {
       "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
-      "atlantic_mid": {"peak": [5, 6, 9, 10], "good": [7, 8, 11]}
+      "atlantic_mid": {"peak": [5, 6, 9, 10], "good": [7, 8, 11]},
+      "gulf_of_maine": {"absent": true},
+      "new_jersey": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "outer_banks": {"absent": true},
+      "southern_nc": {"absent": true},
+      "south_carolina": {"absent": true}
     },
     "atlantic-bonito": {
       "atlantic_north": {"peak": [7, 8, 9, 10], "good": [6, 11]},
-      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [3, 9, 12]}
+      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [3, 9, 12]},
+      "gulf_of_maine": {"peak": [], "good": [8, 9]},
+      "new_jersey": {"peak": [6, 9, 10], "good": [7, 8]}
     },
     "false-albacore": {
       "atlantic_north": {"peak": [8, 9, 10], "good": [11]},
       "atlantic_mid": {"peak": [10, 11], "good": [9, 12]},
       "atlantic_south": {"peak": [12, 1, 2, 3], "good": [4, 11]},
-      "gulf": {"peak": [11, 12, 1, 2, 3], "good": [4, 10]}
+      "gulf": {"peak": [11, 12, 1, 2, 3], "good": [4, 10]},
+      "gulf_of_maine": {"peak": [], "good": [8, 9]},
+      "new_jersey": {"peak": [9, 10], "good": [8, 11]}
     },
     "spiny-dogfish": {
-      "atlantic_north": {"peak": [4, 5, 10, 11], "good": [3, 6, 9, 12]}
+      "atlantic_north": {"peak": [4, 5, 10, 11], "good": [3, 6, 9, 12]},
+      "gulf_of_maine": {"peak": [6, 7, 8, 9], "good": [5, 10]}
     },
     "smooth-dogfish": {
-      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "gulf_of_maine": {"peak": [], "good": [7, 8]}
     },
     "american-shad": {
       "atlantic_north": {"peak": [5, 6], "good": [4]},
-      "atlantic_mid": {"peak": [3, 4], "good": [2, 5]}
+      "atlantic_mid": {"peak": [3, 4], "good": [2, 5]},
+      "gulf_of_maine": {"peak": [6], "good": [5, 7]}
     },
     "northern-puffer-blowfish": {
       "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
-      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [6, 9]}
+      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [6, 9]},
+      "gulf_of_maine": {"absent": true}
     },
     "sea-robin": {
       "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
-      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [6, 9]}
+      "atlantic_mid": {"peak": [4, 5, 10, 11], "good": [6, 9]},
+      "gulf_of_maine": {"peak": [], "good": [7, 8]}
     },
     "red-drum": {
       "atlantic_south": {"peak": [9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 8, 12]},
-      "gulf": {"peak": [9, 10, 11, 12], "good": [1, 2, 3, 4, 5, 6, 7, 8]}
+      "gulf": {"peak": [9, 10, 11, 12], "good": [1, 2, 3, 4, 5, 6, 7, 8]},
+      "delmarva": {"peak": [5, 9, 10], "good": [4, 6, 11]},
+      "virginia_capes": {"peak": [5, 10], "good": [4, 6, 9, 11]},
+      "outer_banks": {"peak": [4, 5, 10, 11], "good": [3, 6, 9, 12]},
+      "south_carolina": {"peak": [9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 8, 12]},
+      "georgia_coast": {"peak": [9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 8, 12]},
+      "southeast_florida": {"peak": [], "good": [9, 10, 11]},
+      "florida_keys": {"peak": [], "good": [1, 2, 3, 9, 10, 11, 12]},
+      "southwest_florida": {"peak": [8, 9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 12]},
+      "tampa_bay": {"peak": [8, 9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 12]},
+      "big_bend": {"peak": [9, 10, 11], "good": [3, 4, 5, 6, 7, 8, 12]},
+      "panhandle_alabama": {"peak": [9, 10, 11], "good": [3, 4, 5, 6, 7, 8, 12]}
     },
     "spanish-mackerel": {
       "atlantic_south": {"peak": [4, 5, 6, 9, 10], "good": [3, 7, 8, 11]},
-      "gulf": {"peak": [4, 5, 6, 9, 10], "good": [3, 7, 8, 11]}
+      "gulf": {"peak": [4, 5, 6, 9, 10], "good": [3, 7, 8, 11]},
+      "delmarva": {"peak": [8, 9], "good": [7]},
+      "virginia_capes": {"peak": [7, 8, 9], "good": [6]},
+      "outer_banks": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "south_carolina": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "northeast_florida": {"peak": [4, 5, 9, 10], "good": [6, 7, 8, 11]},
+      "space_treasure_coast": {"peak": [3, 4, 11, 12], "good": [1, 2, 5, 10]},
+      "southeast_florida": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "florida_keys": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "southwest_florida": {"peak": [3, 4, 10, 11], "good": [5, 6, 9]},
+      "tampa_bay": {"peak": [4, 5, 10, 11], "good": [3, 6, 9]},
+      "big_bend": {"peak": [5, 6, 9, 10], "good": [4, 7, 8]},
+      "panhandle_alabama": {"peak": [4, 5, 9, 10], "good": [6, 7, 8]},
+      "louisiana_mississippi": {"peak": [6, 7, 8], "good": [5, 9]},
+      "upper_texas": {"peak": [6, 7, 8, 9], "good": [5, 10]}
     },
     "king-mackerel": {
       "atlantic_mid": {"peak": [5, 6, 9, 10, 11], "good": [7, 8]},
       "atlantic_south": {"peak": [4, 5, 10, 11], "good": [3, 6, 7, 8, 9, 12]},
-      "gulf": {"peak": [4, 5, 6, 9, 10], "good": [7, 8, 11]}
+      "gulf": {"peak": [4, 5, 6, 9, 10], "good": [7, 8, 11]},
+      "delmarva": {"peak": [], "good": [8, 9]},
+      "virginia_capes": {"peak": [], "good": [8, 9]},
+      "outer_banks": {"peak": [6, 7, 9, 10], "good": [5, 8, 11]},
+      "south_carolina": {"peak": [5, 6, 9, 10], "good": [7, 8, 11]},
+      "northeast_florida": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "space_treasure_coast": {"peak": [5, 6, 10, 11], "good": [4, 7, 8, 9, 12]},
+      "southeast_florida": {"peak": [1, 2, 3, 11, 12], "good": [4, 10]},
+      "florida_keys": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "southwest_florida": {"peak": [3, 4, 11], "good": [5, 10, 12]},
+      "tampa_bay": {"peak": [4, 5, 10, 11], "good": [3, 9, 12]},
+      "big_bend": {"peak": [5, 6, 9, 10], "good": [4, 7, 8, 11]},
+      "panhandle_alabama": {"peak": [5, 6, 9, 10], "good": [7, 8]},
+      "upper_texas": {"peak": [6, 7, 8, 9], "good": [5, 10]}
     },
     "cobia": {
       "atlantic_south": {"peak": [2, 3, 4, 5], "good": [1, 6, 12]},
-      "gulf": {"peak": [3, 4, 5], "good": [6, 7, 8, 9]}
+      "gulf": {"peak": [3, 4, 5], "good": [6, 7, 8, 9]},
+      "delmarva": {"peak": [], "good": [7, 8]},
+      "virginia_capes": {"peak": [6, 7], "good": [8, 9]},
+      "outer_banks": {"peak": [5, 6], "good": [7]},
+      "south_carolina": {"peak": [5, 6], "good": [4, 7, 8]},
+      "georgia_coast": {"peak": [5], "good": [4, 6]},
+      "northeast_florida": {"peak": [3, 4, 5], "good": [6]},
+      "space_treasure_coast": {"peak": [2, 3], "good": [1, 4]},
+      "southeast_florida": {"peak": [1, 2, 3], "good": [4, 12]},
+      "florida_keys": {"peak": [1, 2, 3], "good": [4, 12]},
+      "southwest_florida": {"peak": [3, 4], "good": [5, 11]},
+      "tampa_bay": {"peak": [3, 4, 5], "good": [6, 10, 11]},
+      "big_bend": {"peak": [4, 5], "good": [6, 9, 10]},
+      "panhandle_alabama": {"peak": [3, 4, 5], "good": [6]},
+      "louisiana_mississippi": {"peak": [5, 6], "good": [4, 7, 8, 9]},
+      "upper_texas": {"peak": [4, 5], "good": [6, 7, 8, 9]}
     },
     "speckled-trout": {
-      "gulf": {"peak": [5, 6, 7, 8, 9, 10], "good": [1, 2, 3, 4, 11, 12]}
+      "gulf": {"peak": [5, 6, 7, 8, 9, 10], "good": [1, 2, 3, 4, 11, 12]},
+      "delmarva": {"peak": [10], "good": [9, 11]},
+      "virginia_capes": {"peak": [10, 11], "good": [5, 6, 9, 12]},
+      "outer_banks": {"peak": [10, 11], "good": [4, 5, 9, 12]},
+      "georgia_coast": {"peak": [10, 11, 12], "good": [3, 4, 5, 9]},
+      "space_treasure_coast": {"peak": [3, 4, 5, 11, 12], "good": [1, 2, 10]},
+      "southeast_florida": {"peak": [], "good": [1, 2, 3, 11, 12]},
+      "florida_keys": {"peak": [], "good": [1, 2, 3, 11, 12]},
+      "southwest_florida": {"peak": [1, 2, 3, 11, 12], "good": [4, 5, 10]},
+      "tampa_bay": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 9, 12]},
+      "big_bend": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 9, 12]},
+      "panhandle_alabama": {"peak": [3, 4, 10, 11, 12], "good": [1, 2, 5, 6, 9]},
+      "south_texas": {"peak": [2, 3, 4, 5, 10, 11], "good": [1, 6, 7, 8, 9, 12]}
     },
     "sailfish": {
       "atlantic_south": {"peak": [12, 1, 2, 3], "good": [4, 5, 10, 11]}
     },
     "pompano": {
       "atlantic_south": {"peak": [3, 4, 10, 11, 12], "good": [1, 2, 5, 9]},
-      "gulf": {"peak": [3, 4, 5, 9, 10], "good": [6, 11]}
+      "gulf": {"peak": [3, 4, 5, 9, 10], "good": [6, 11]},
+      "outer_banks": {"peak": [5, 9, 10], "good": [6, 7, 8]},
+      "south_carolina": {"peak": [4, 5, 9, 10], "good": [6, 7, 8, 11]},
+      "northeast_florida": {"peak": [3, 4, 10, 11], "good": [5, 9, 12]},
+      "space_treasure_coast": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]},
+      "southeast_florida": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "southwest_florida": {"peak": [3, 4, 10, 11], "good": [1, 2, 5, 9, 12]},
+      "tampa_bay": {"peak": [3, 4, 10, 11], "good": [5, 9]},
+      "big_bend": {"peak": [4, 5, 9, 10], "good": [3, 6, 11]},
+      "panhandle_alabama": {"peak": [3, 4, 5, 10], "good": [6, 9, 11]},
+      "upper_texas": {"peak": [], "good": [4, 5, 9, 10]},
+      "south_texas": {"peak": [4, 5, 9, 10], "good": [3, 6, 11]}
     },
     "tarpon": {
       "atlantic_south": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
-      "gulf": {"peak": [5, 6, 7], "good": [4, 8, 9, 10]}
+      "gulf": {"peak": [5, 6, 7], "good": [4, 8, 9, 10]},
+      "south_carolina": {"peak": [8, 9], "good": [7, 10]},
+      "georgia_coast": {"peak": [7, 8, 9], "good": [6, 10]},
+      "northeast_florida": {"peak": [7, 8, 9], "good": [6, 10]},
+      "space_treasure_coast": {"peak": [5, 6, 9, 10], "good": [4, 7, 8, 11]},
+      "southeast_florida": {"peak": [3, 4, 5, 10], "good": [1, 2, 6, 7, 8, 9, 11, 12]},
+      "florida_keys": {"peak": [4, 5, 6], "good": [2, 3, 7, 8]},
+      "southwest_florida": {"peak": [5, 6, 7], "good": [4, 8, 9]},
+      "tampa_bay": {"peak": [5, 6, 7], "good": [4, 8, 9]},
+      "big_bend": {"peak": [6, 7], "good": [5, 8, 9]},
+      "panhandle_alabama": {"peak": [], "good": [7, 8, 9]},
+      "louisiana_mississippi": {"peak": [7, 8], "good": [6, 9]},
+      "upper_texas": {"peak": [7, 8, 9], "good": [6, 10]},
+      "south_texas": {"peak": [7, 8, 9], "good": [6, 10]}
     },
     "snook": {
       "atlantic_south": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},
-      "gulf": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]}
+      "gulf": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},
+      "south_carolina": {"absent": true},
+      "georgia_coast": {"absent": true},
+      "northeast_florida": {"peak": [], "good": [5, 6, 7, 8, 9, 10]},
+      "space_treasure_coast": {"peak": [9, 10, 11], "good": [3, 4, 5, 6, 7, 8, 12]},
+      "florida_keys": {"peak": [], "good": [5, 6, 7, 8, 9, 10]},
+      "southwest_florida": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]},
+      "tampa_bay": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]},
+      "big_bend": {"absent": true},
+      "panhandle_alabama": {"absent": true},
+      "louisiana_mississippi": {"absent": true},
+      "upper_texas": {"absent": true},
+      "south_texas": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]}
     },
     "chinook-salmon": {
-      "alaska": {"peak": [5, 6, 7], "good": [1, 2, 3, 4, 8, 10, 11, 12]}
+      "alaska": {"peak": [5, 6, 7], "good": [1, 2, 3, 4, 8, 10, 11, 12]},
+      "central_coast": {"peak": [4, 5, 6], "good": [7]},
+      "bay_area": {"peak": [6, 7, 8], "good": [4, 5, 9]},
+      "north_coast": {"peak": [9, 10], "good": [7, 8, 11]},
+      "oregon": {"peak": [7, 8, 9, 10], "good": [6, 11]},
+      "washington_coast": {"peak": [7, 8], "good": [6, 9]},
+      "puget_sound": {"peak": [7, 8], "good": [1, 2, 11, 12]}
     },
     "coho-salmon": {
-      "alaska": {"peak": [8, 9], "good": [7, 10]}
+      "alaska": {"peak": [8, 9], "good": [7, 10]},
+      "oregon": {"peak": [7, 8, 9], "good": [6, 10]},
+      "washington_coast": {"peak": [8, 9], "good": [7, 10]},
+      "puget_sound": {"peak": [9, 10], "good": [8]}
     },
     "sockeye-salmon-red-salmon": {
       "alaska": {"peak": [6, 7], "good": [8]}
     },
     "pink-salmon-humpy": {
-      "alaska": {"peak": [7, 8], "good": [9]}
+      "alaska": {"peak": [7, 8], "good": [9]},
+      "puget_sound": {"peak": [8, 9], "good": [7]}
     },
     "chum-salmon-dog-salmon": {
-      "alaska": {"peak": [7, 8], "good": [6, 9]}
+      "alaska": {"peak": [7, 8], "good": [6, 9]},
+      "puget_sound": {"peak": [11], "good": [10, 12]}
     },
     "steelhead-trout-sea-run-rainbow": {
       "alaska": {"peak": [4, 5, 9, 10], "good": [3, 11]}
@@ -117,10 +285,15 @@
       "alaska": {"peak": [6, 7, 8], "good": [4, 5, 9, 10]}
     },
     "lingcod": {
-      "alaska": {"peak": [7, 8, 9], "good": [10]}
+      "alaska": {"peak": [7, 8, 9], "good": [10]},
+      "washington_coast": {"peak": [4, 5, 6, 7], "good": [3, 8, 9, 10]},
+      "puget_sound": {"peak": [5, 6], "good": []}
     },
     "black-rockfish": {
-      "alaska": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]}
+      "alaska": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "north_coast": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "oregon": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "washington_coast": {"peak": [4, 5, 6, 7, 8, 9], "good": [3, 10]}
     },
     "dusky-rockfish": {
       "alaska": {"peak": [6, 7, 8], "good": [5, 9]}
@@ -187,6 +360,197 @@
     },
     "shiner-perch": {
       "alaska": {"peak": [6, 7, 8], "good": [5, 9]}
+    },
+    "northern-sea-robin": {
+      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "gulf_of_maine": {"peak": [], "good": [7, 8, 9]}
+    },
+    "striped-sea-robin": {
+      "atlantic_north": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "gulf_of_maine": {"absent": true}
+    },
+    "clearnose-skate": {
+      "atlantic_north": {"peak": [5, 6, 10, 11], "good": [4, 7, 8, 9]},
+      "gulf_of_maine": {"absent": true}
+    },
+    "windowpane-flounder": {
+      "gulf_of_maine": {"peak": [5, 6, 10], "good": [4, 7, 8, 9, 11]}
+    },
+    "spotted-hake": {
+      "gulf_of_maine": {"peak": [9, 10], "good": [7, 8, 11]}
+    },
+    "longfin-inshore-squid": {
+      "gulf_of_maine": {"peak": [8, 9, 10], "good": [7]}
+    },
+    "atlantic-mackerel": {
+      "gulf_of_maine": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+    },
+    "pollock": {
+      "gulf_of_maine": {"peak": [8, 9, 10], "good": [6, 7, 11]},
+      "southern_new_england": {"peak": [], "good": [4, 5, 11, 12]},
+      "new_jersey": {"absent": true}
+    },
+    "winter-flounder": {
+      "gulf_of_maine": {"peak": [5, 6], "good": [4, 7, 8, 9]}
+    },
+    "cunner-bergall": {
+      "gulf_of_maine": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+    },
+    "black-drum": {
+      "new_jersey": {"peak": [5], "good": [4, 6]},
+      "delmarva": {"peak": [5], "good": [4, 6, 9, 10]},
+      "virginia_capes": {"peak": [4, 5], "good": [3, 6]},
+      "northeast_florida": {"peak": [1, 2, 3], "good": [4, 11, 12]},
+      "southeast_florida": {"peak": [], "good": [1, 2, 3]},
+      "southwest_florida": {"peak": [1, 2, 3], "good": [4, 12]},
+      "panhandle_alabama": {"peak": [2, 3], "good": [1, 4, 12]},
+      "louisiana_mississippi": {"peak": [1, 2, 3, 4], "good": [5, 12]},
+      "upper_texas": {"peak": [2, 3], "good": [1, 4, 12]},
+      "south_texas": {"peak": [2, 3, 4], "good": [1, 5, 12]}
+    },
+    "spot": {
+      "new_jersey": {"peak": [8, 9], "good": [7, 10]},
+      "delmarva": {"peak": [8, 9, 10], "good": [6, 7]},
+      "virginia_capes": {"peak": [9, 10], "good": [5, 6, 7, 8]},
+      "outer_banks": {"peak": [10, 11], "good": [9]},
+      "southeast_florida": {"absent": true},
+      "florida_keys": {"absent": true}
+    },
+    "atlantic-croaker": {
+      "new_jersey": {"peak": [], "good": [7, 8, 9]},
+      "delmarva": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "virginia_capes": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "outer_banks": {"peak": [9, 10], "good": [8, 11]},
+      "southeast_florida": {"absent": true},
+      "florida_keys": {"absent": true}
+    },
+    "jack-crevalle": {
+      "delmarva": {"peak": [], "good": [8, 9]}
+    },
+    "sheepshead": {
+      "delmarva": {"peak": [], "good": [7, 8, 9]},
+      "virginia_capes": {"peak": [7, 8, 9], "good": [6, 10]},
+      "southeast_florida": {"peak": [1, 2, 3], "good": [4, 12]},
+      "southwest_florida": {"peak": [1, 2, 3], "good": [4, 12]},
+      "tampa_bay": {"peak": [1, 2, 3], "good": [4, 12]},
+      "big_bend": {"peak": [2, 3, 4], "good": [1, 5, 12]},
+      "panhandle_alabama": {"peak": [2, 3, 4], "good": [1, 5, 12]},
+      "louisiana_mississippi": {"peak": [2, 3, 4], "good": [1, 5, 12]},
+      "upper_texas": {"peak": [2, 3, 4], "good": [1, 5, 12]},
+      "south_texas": {"peak": [2, 3, 4], "good": [1, 5, 12]}
+    },
+    "atlantic-spadefish": {
+      "virginia_capes": {"peak": [6, 7, 8], "good": [5, 9]}
+    },
+    "bonefish": {
+      "south_carolina": {"absent": true},
+      "georgia_coast": {"absent": true},
+      "northeast_florida": {"absent": true},
+      "space_treasure_coast": {"absent": true},
+      "southeast_florida": {"peak": [3, 4, 5, 10, 11], "good": [1, 2, 6, 7, 8, 9, 12]},
+      "florida_keys": {"peak": [3, 4, 5, 9, 10, 11], "good": [1, 2, 6, 7, 8, 12]}
+    },
+    "permit": {
+      "south_carolina": {"absent": true},
+      "georgia_coast": {"absent": true},
+      "northeast_florida": {"absent": true},
+      "southeast_florida": {"peak": [4, 5, 6], "good": [3, 7, 8]},
+      "florida_keys": {"peak": [3, 4, 5, 6], "good": [2, 7, 8, 9, 10]},
+      "southwest_florida": {"peak": [], "good": [4, 5, 6, 7, 8]},
+      "tampa_bay": {"peak": [], "good": [5, 6, 7, 8]},
+      "big_bend": {"absent": true},
+      "panhandle_alabama": {"peak": [], "good": [6, 7, 8, 9]},
+      "louisiana_mississippi": {"absent": true},
+      "upper_texas": {"absent": true},
+      "south_texas": {"peak": [], "good": [6, 7, 8]}
+    },
+    "tripletail": {
+      "georgia_coast": {"peak": [5, 6, 7], "good": [4, 8, 9]},
+      "panhandle_alabama": {"peak": [5, 6, 7, 8], "good": [9, 10]},
+      "louisiana_mississippi": {"peak": [6, 7, 8], "good": [5, 9]}
+    },
+    "whiting-sea-mullet": {
+      "northeast_florida": {"peak": [1, 2, 3, 4], "good": [5, 11, 12]},
+      "space_treasure_coast": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "southeast_florida": {"peak": [1, 2, 3, 12], "good": [4, 11]},
+      "florida_keys": {"absent": true},
+      "southwest_florida": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]},
+      "upper_texas": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]},
+      "south_texas": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]}
+    },
+    "great-barracuda": {
+      "florida_keys": {"peak": [1, 2, 3, 12], "good": [4, 11]}
+    },
+    "mangrove-snapper": {
+      "florida_keys": {"peak": [6, 7, 8], "good": [5, 9, 10]},
+      "tampa_bay": {"peak": [6, 7, 8, 9], "good": [5, 10]}
+    },
+    "southern-kingfish": {
+      "florida_keys": {"absent": true}
+    },
+    "gulf-flounder": {
+      "southwest_florida": {"peak": [1, 11, 12], "good": [2, 10]},
+      "big_bend": {"peak": [10, 11], "good": [9, 12]},
+      "panhandle_alabama": {"peak": [10, 11], "good": [9, 12]}
+    },
+    "southern-flounder": {
+      "big_bend": {"peak": [10, 11], "good": [9, 12]},
+      "panhandle_alabama": {"peak": [10, 11], "good": [9, 12]},
+      "louisiana_mississippi": {"peak": [10, 11], "good": [9, 12]},
+      "upper_texas": {"peak": [10, 11], "good": [9, 12]},
+      "south_texas": {"peak": [10, 11], "good": [3, 4, 9, 12]}
+    },
+    "sand-seatrout-white-trout": {
+      "louisiana_mississippi": {"peak": [3, 4, 10, 11], "good": [5, 6, 9]},
+      "upper_texas": {"peak": [3, 4], "good": [5, 9, 10]}
+    },
+    "yellowtail": {
+      "san_diego": {"peak": [5, 6, 7, 8, 9, 10], "good": [4, 11]},
+      "southern_california": {"peak": [7, 8, 9], "good": [6, 10]}
+    },
+    "pacific-bonito": {
+      "san_diego": {"peak": [6, 7, 8, 9, 10], "good": [5, 11]}
+    },
+    "kelp-bass-calico-bass": {
+      "san_diego": {"peak": [5, 6, 7, 8, 9, 10], "good": [4, 11]}
+    },
+    "spotted-sand-bass": {
+      "san_diego": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]}
+    },
+    "california-halibut": {
+      "san_diego": {"peak": [3, 4, 5, 6, 7], "good": [2, 8, 9, 10]},
+      "central_coast": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "bay_area": {"peak": [5, 6, 7, 8, 9], "good": [4, 10]},
+      "north_coast": {"peak": [6, 7, 8], "good": [5, 9]},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "leopard-shark": {
+      "southern_california": {"peak": [6, 7, 8, 9], "good": [5, 10]},
+      "bay_area": {"peak": [4, 5, 6, 7], "good": [3, 8, 9]}
+    },
+    "california-sheephead": {
+      "central_coast": {"peak": [], "good": [7, 8, 9]}
+    },
+    "halfmoon": {
+      "central_coast": {"peak": [], "good": [7, 8, 9]}
+    },
+    "barred-surfperch": {
+      "central_coast": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]}
+    },
+    "redtail-surfperch": {
+      "north_coast": {"peak": [3, 4, 5, 6], "good": [2, 7, 8, 9, 10]},
+      "oregon": {"peak": [4, 5, 6], "good": [3, 7, 8]},
+      "washington_coast": {"peak": [4, 5, 6], "good": [3, 7, 8]},
+      "puget_sound": {"absent": true}
+    },
+    "dungeness-crab-shore": {
+      "oregon": {"peak": [9, 10, 11], "good": [1, 2, 3, 4, 5, 6, 7, 8, 12]},
+      "puget_sound": {"peak": [7, 8], "good": [9]}
+    },
+    "market-squid-pacific": {
+      "puget_sound": {"peak": [10, 11, 12], "good": [1]}
     }
   }
 }

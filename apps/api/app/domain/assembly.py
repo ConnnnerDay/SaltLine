@@ -782,6 +782,7 @@ async def assemble_forecast(
     try:
         guidance = build_fishing_guidance(
             region=location.conditions_region,
+            zone=location.season_zone,
             water_temp_f=water_temperature.value,
             water_temp_is_fallback=water_temperature.is_fallback,
             month=local_month(now, location.timezone),

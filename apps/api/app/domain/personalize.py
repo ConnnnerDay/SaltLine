@@ -344,6 +344,7 @@ def _favorite_picks(
     )
     every = build_fishing_guidance(
         region=str(basis["region"]),
+        zone=str(basis.get("season_zone") or ""),
         water_temp_f=float(basis.get("water_temp_f", 65.0)),
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(basis.get("month", 1)),

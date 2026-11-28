@@ -28,7 +28,7 @@ export default async function FishPage() {
   const [species, prefs, locations] = await Promise.all([
     internalApiFetch<FishSummary[]>('/v1/species').catch(() => [] as FishSummary[]),
     internalApiFetch<Preferences>('/v1/me/preferences', { userId }).catch(() => null),
-    internalApiFetch<{ id: string; conditions_region: string; timezone?: string }[]>('/v1/locations').catch(() => []),
+    internalApiFetch<{ id: string; conditions_region: string; season_zone?: string; timezone?: string }[]>('/v1/locations').catch(() => []),
   ])
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
   // The month where the angler is, not on the (UTC) server.
@@ -46,8 +46,9 @@ export default async function FishPage() {
           </header>
           <FishGuide
             // Just each photo's URL: the full credits manifest stays on the server.
-            species={species.map((fish) => toGuideFish(fish, SPECIES_PHOTOS[fish.id]?.src ?? null))}
+            species={species.map((fish) => toGuideFish(fish, SPECIES_PHOTOS[fish.id]?.src ?? null, home?.season_zone))}
             initialRegion={home?.conditions_region ?? null}
+            homeZone={home?.season_zone || null}
             month={month}
             favorites={prefs?.favorite_species ?? []}
             units={prefs?.units ?? 'imperial'}

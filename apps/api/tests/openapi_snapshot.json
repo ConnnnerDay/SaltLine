@@ -615,6 +615,10 @@
             "title": "Nws Zone",
             "type": "string"
           },
+          "season_zone": {
+            "title": "Season Zone",
+            "type": "string"
+          },
           "shore_facing_deg": {
             "anyOf": [
               {
@@ -666,7 +670,8 @@
           "ndbc_stations",
           "nws_zone",
           "temp_region",
-          "conditions_region"
+          "conditions_region",
+          "season_zone"
         ],
         "title": "CuratedLocation",
         "type": "object"
@@ -1675,7 +1680,13 @@
       },
       "RegionSeason": {
         "properties": {
+          "absent": {
+            "default": false,
+            "title": "Absent",
+            "type": "boolean"
+          },
           "good_months": {
+            "default": [],
             "items": {
               "type": "integer"
             },
@@ -1683,6 +1694,7 @@
             "type": "array"
           },
           "peak_months": {
+            "default": [],
             "items": {
               "type": "integer"
             },
@@ -1690,10 +1702,6 @@
             "type": "array"
           }
         },
-        "required": [
-          "peak_months",
-          "good_months"
-        ],
         "title": "RegionSeason",
         "type": "object"
       },
@@ -1849,6 +1857,11 @@
           },
           "nws_zone": {
             "title": "Nws Zone",
+            "type": "string"
+          },
+          "season_zone": {
+            "default": "",
+            "title": "Season Zone",
             "type": "string"
           },
           "shore_facing_deg": {

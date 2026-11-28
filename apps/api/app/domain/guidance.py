@@ -62,6 +62,7 @@ _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 _CATALOGUE_PATH = _DATA_DIR / "guidance_species.json"
 _REGIONAL_SEASONS_PATH = _DATA_DIR / "regional_seasons.json"
 _RUNS_PATH = _DATA_DIR / "runs.json"
+_SEASON_ZONES_PATH = _DATA_DIR / "season_zones.json"
 _REGULATIONS_PATH = _DATA_DIR / "guidance_regulations.json"
 _REGULATIONS_STALE_MONTHS = 6
 """Legacy regulations.py's `_STALE_MONTHS`: older snapshots get flagged."""
@@ -74,6 +75,9 @@ MAX_PICKS = 6
 _TEMP_POINTS = 50.0
 _PEAK_POINTS = 30.0
 _GOOD_POINTS = 15.0
+# Out of season (neither a peak nor a good month where the angler is):
+# the right water alone doesn't make it a pick over a fish that's running.
+_OFF_SEASON_POINTS = -10.0
 _COLD_BOUNDARY_F = 65.0
 _ROUGH_SURF_FT = 4.0
 
@@ -159,6 +163,8 @@ class GuidanceBasis(BaseModel):
     water_temp_is_fallback: bool
     month: int
     region: str
+    season_zone: str = ""
+    """The local fishing area whose seasons were used ("" = the region's)."""
 
 
 class CalendarLevel(str, Enum):
@@ -363,30 +369,88 @@ def load_catalogue() -> tuple[dict[str, Any], ...]:
     data = json.loads(_CATALOGUE_PATH.read_text())
     seasons = _regional_seasons()
     return tuple(
-        {**species, "season_by_region": seasons.get(species["id"], {})}
+        _with_areas(species, seasons.get(species["id"], {}))
         for species in data["species"]
     )
 
 
-@lru_cache(maxsize=1)
-def _regional_seasons() -> dict[str, dict[str, dict[str, list[int]]]]:
-    """app/data/regional_seasons.json: per-region peak/good months for fish
-    whose timing differs by coast (the catalogue has one set, written for
-    the Carolinas)."""
-    data = json.loads(_REGIONAL_SEASONS_PATH.read_text())
+def _with_areas(
+    species: dict[str, Any], seasons: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """*species* with its regional seasons. A local area that adds the fish
+    to a region the catalogue doesn't list (striped bass in San Francisco
+    Bay) lists that region too, with the area's months for it, so the Fish
+    guide's region view finds it. `home_regions` keeps the catalogue's own
+    list: elsewhere in that region the fish still isn't found."""
+    zones = load_season_zones()
+    regions = list(species["regions"])
+    by_region = dict(seasons)
+    for area, months in seasons.items():
+        parent = zones.get(area, {}).get("region")
+        if not parent or months.get("absent") or parent in species["regions"]:
+            continue
+        if parent not in regions:
+            regions.append(parent)
+        by_region.setdefault(parent, months)
     return {
-        species_id: {
-            region: {"peak_months": months["peak"], "good_months": months["good"]}
-            for region, months in regions.items()
-        }
-        for species_id, regions in data["seasons"].items()
+        **species,
+        "regions": regions,
+        "home_regions": species["regions"],
+        "season_by_region": by_region,
     }
 
 
-def for_region(species: dict[str, Any], region: str) -> dict[str, Any]:
-    """*species* with its peak/good months for *region*, where they differ."""
-    override = species.get("season_by_region", {}).get(region)
-    return {**species, **override} if override else species
+@lru_cache(maxsize=1)
+def _regional_seasons() -> dict[str, dict[str, dict[str, Any]]]:
+    """app/data/regional_seasons.json: per-region or per-area peak/good
+    months for fish whose timing differs by coast (the catalogue has one
+    set, written for the Carolinas). An area's entry can instead be
+    `{"absent": true}`: the fish isn't found there although its broad
+    region has it (snook in Jacksonville, tarpon in Maine)."""
+    data = json.loads(_REGIONAL_SEASONS_PATH.read_text())
+    return {
+        species_id: {
+            area: (
+                {"absent": True}
+                if months.get("absent")
+                else {"peak_months": months["peak"], "good_months": months["good"]}
+            )
+            for area, months in areas.items()
+        }
+        for species_id, areas in data["seasons"].items()
+    }
+
+
+@lru_cache(maxsize=1)
+def load_season_zones() -> dict[str, dict[str, str]]:
+    """app/data/season_zones.json: the local fishing areas (a spot's
+    `season_zone`), each with its label and parent `conditions_region`."""
+    zones: dict[str, dict[str, str]] = json.loads(_SEASON_ZONES_PATH.read_text())[
+        "zones"
+    ]
+    return zones
+
+
+def lives_in(species: dict[str, Any], region: str, zone: str = "") -> bool:
+    """Whether *species* is found at a spot in *region* / local *zone*. The
+    area's own entry decides when there is one: absent, or present with
+    its own months (a fish the broad region misses, like pompano at
+    Myrtle Beach); otherwise the catalogue's regions do."""
+    area = species.get("season_by_region", {}).get(zone) if zone else None
+    if area is not None:
+        return not area.get("absent", False)
+    return region in species.get("home_regions", species["regions"])
+
+
+def for_region(species: dict[str, Any], region: str, zone: str = "") -> dict[str, Any]:
+    """*species* with its peak/good months for local *zone*, else for
+    *region*, where they differ from the catalogue's."""
+    seasons = species.get("season_by_region", {})
+    for key in (zone, region):
+        override = seasons.get(key) if key else None
+        if override and not override.get("absent"):
+            return {**species, **override}
+    return species
 
 
 def _temperature_points(species: dict[str, Any], water_temp: float) -> float | None:
@@ -408,7 +472,7 @@ def _season_points(species: dict[str, Any], month: int) -> float:
         return _PEAK_POINTS
     if month in species["good_months"]:
         return _GOOD_POINTS
-    return 0.0
+    return _OFF_SEASON_POINTS
 
 
 def _conditions_modifier(
@@ -615,14 +679,16 @@ def load_runs() -> list[dict[str, Any]]:
     return runs
 
 
-def _active_run(species_id: str, region: str, month: int) -> dict[str, Any] | None:
+def _active_run(
+    species_id: str, region: str, month: int, zone: str = ""
+) -> dict[str, Any] | None:
     """The run on now in *region* that this fish is part of, if any: the
     most specific one (the fall red drum run over the fall mullet run that
     red drum also follow)."""
     runs = [
         run
         for run in load_runs()
-        if region in run["regions"]
+        if (region in run["regions"] or (zone and zone in run["regions"]))
         and month in run["months"]
         and species_id in run["fish"]
     ]
@@ -807,7 +873,7 @@ _CALENDAR_TEMP_SLACK_F = 5.0
 
 
 def build_species_calendar(
-    region: str, monthly_temps: dict[int, float] | None = None
+    region: str, monthly_temps: dict[int, float] | None = None, zone: str = ""
 ) -> list[CalendarRow]:
     """Port of legacy `build_species_calendar` over this catalogue: each
     region species' peak/good months, blanked for any month whose regional
@@ -815,9 +881,9 @@ def build_species_calendar(
     survivable range (legacy's same slack). Catalogue order is kept."""
     rows: list[CalendarRow] = []
     for species in load_catalogue():
-        if region not in species["regions"]:
+        if not lives_in(species, region, zone):
             continue
-        species = for_region(species, region)
+        species = for_region(species, region, zone)
         if species.get("access", "shore") not in ("shore", "tidal"):
             continue
         months: list[CalendarLevel] = []
@@ -841,6 +907,7 @@ def build_species_calendar(
 def build_fishing_guidance(
     *,
     region: str,
+    zone: str = "",
     water_temp_f: float,
     water_temp_is_fallback: bool,
     month: int,
@@ -860,9 +927,9 @@ def build_fishing_guidance(
         "tidal": [],
     }
     for species in load_catalogue():
-        if region not in species["regions"]:
+        if not lives_in(species, region, zone):
             continue
-        species = for_region(species, region)
+        species = for_region(species, region, zone)
         access = species.get("access", "shore")
         if access not in picks:  # bait, non-target, protected: never a pick
             continue
@@ -879,7 +946,7 @@ def build_fishing_guidance(
             wave_range_ft=wave_range_ft,
             hour=hour,
         )
-        run = _active_run(species["id"], region, month)
+        run = _active_run(species["id"], region, month, zone)
         score = max(
             0.0,
             temp_points
@@ -939,6 +1006,7 @@ def build_fishing_guidance(
             water_temp_is_fallback=water_temp_is_fallback,
             month=month,
             region=region,
+            season_zone=zone,
         ),
         species=top_picks,
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],
@@ -951,7 +1019,7 @@ def build_fishing_guidance(
             wave_range_ft=wave_range_ft,
             hour=hour,
         ),
-        calendar=build_species_calendar(region, monthly_temps),
+        calendar=build_species_calendar(region, monthly_temps, zone),
     )
 
 

@@ -79,6 +79,7 @@ _BOAT = [
     "kitty-mitchell-yellowfin-grouper",
     "warsaw-grouper",
     "queen-triggerfish",
+    "cubera-snapper",  # Deep wrecks and reefs; not a beach or jetty fish.
     "banded-rudderfish",
     "greenspotted-rockfish",
     "sharpchin-rockfish",
@@ -238,7 +239,7 @@ FIELD_CORRECTIONS: dict[str, dict[str, Any]] = {
 # for California (winter feeder kings bite in 38-40F Kachemak Bay and
 # Sitka water; cod, halibut and char in the mid 30s). None keeps it.
 ALASKA_SPECIES: dict[str, int | None] = {
-    "chinook-salmon": 38,
+    "chinook-salmon": 36,
     "coho-salmon": 42,
     "sockeye-salmon-red-salmon": 44,
     "pink-salmon-humpy": 44,

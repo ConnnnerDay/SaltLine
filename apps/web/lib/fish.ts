@@ -14,13 +14,16 @@ export type FishSummary = {
   temp_ideal_high: number
   peak_months: number[]
   good_months: number[]
-  /** Peak/good months for regions where the timing differs from the above
-   * (apps/api's regional_seasons.json). */
-  season_by_region?: Record<string, { peak_months: number[]; good_months: number[] }>
+  /** Peak/good months for regions, or local fishing areas (ZONE_LABEL),
+   * where the timing differs from the above (apps/api's
+   * regional_seasons.json). `absent`: an area the fish isn't found in. */
+  season_by_region?: Record<string, AreaSeason>
   targets: string[]
   /** When and at what water temperature it spawns (not every fish has it). */
   spawn?: { months: number[]; temp_low: number; temp_high: number; note: string } | null
 }
+
+export type AreaSeason = { peak_months?: number[]; good_months?: number[]; absent?: boolean }
 
 export type FishRegulation = {
   state: string
@@ -63,6 +66,43 @@ export const REGION_LABEL: Record<string, string> = Object.fromEntries(
   REGIONS.map((region) => [region.key, region.label]),
 )
 
+/** apps/api's local fishing areas (app/data/season_zones.json, a spot's
+ * `season_zone`): finer than the regions, so Cape Cod and Atlantic City get
+ * their own seasons. apps/api's tests check the two lists match. */
+export const ZONE_LABEL: Record<string, string> = {
+  gulf_of_maine: 'Gulf of Maine',
+  southern_new_england: 'Cape Cod to Montauk',
+  new_jersey: 'New York Bight and Jersey Shore',
+  delmarva: 'Delaware and Maryland beaches',
+  virginia_capes: 'Virginia Beach and the Bay mouth',
+  outer_banks: 'Outer Banks',
+  southern_nc: 'Southern North Carolina',
+  south_carolina: 'South Carolina',
+  georgia_coast: 'Hilton Head and Georgia',
+  northeast_florida: 'Northeast Florida',
+  space_treasure_coast: 'Space and Treasure Coasts',
+  southeast_florida: 'Palm Beach to Miami',
+  florida_keys: 'Florida Keys',
+  southwest_florida: 'Southwest Florida',
+  tampa_bay: 'Tampa Bay',
+  big_bend: 'Big Bend and Forgotten Coast',
+  panhandle_alabama: 'Panhandle and Alabama',
+  louisiana_mississippi: 'Mississippi Sound and Louisiana',
+  upper_texas: 'Upper Texas coast',
+  south_texas: 'Coastal Bend and South Texas',
+  san_diego: 'San Diego',
+  southern_california: 'Orange County to Santa Barbara',
+  central_coast: 'Central Coast',
+  bay_area: 'San Francisco Bay Area',
+  north_coast: 'Redwood Coast',
+  oregon: 'Oregon coast',
+  washington_coast: 'Washington coast',
+  puget_sound: 'Puget Sound',
+  southcentral_alaska: 'Southcentral Alaska',
+  southeast_alaska: 'Southeast Alaska',
+  hawaii: 'Hawaii',
+}
+
 export const ACCESS_LABEL: Record<FishSummary['access'], string> = {
   shore: 'Shore & pier',
   boat: 'Boat',
@@ -87,13 +127,36 @@ export const MONTH_NAMES = [
 /** A fish's peak/good months, for one region when it has its own. */
 type Seasons = Pick<FishSummary, 'peak_months' | 'good_months' | 'season_by_region'>
 
-export function monthsFor(fish: Seasons, region?: string | null): { peak_months: number[]; good_months: number[] } {
-  return (region && fish.season_by_region?.[region]) || fish
+/** Which of a local area's or a region's own months apply (the area's
+ * first, as apps/api's `for_region`), or null for the catalogue's. */
+export function seasonKey(fish: Seasons, region?: string | null, zone?: string | null): string | null {
+  for (const key of [zone, region]) {
+    const entry = key ? fish.season_by_region?.[key] : undefined
+    if (entry && !entry.absent) return key ?? null
+  }
+  return null
 }
 
-export function seasonOf(fish: Seasons, month: number, region?: string | null): 'peak' | 'good' | 'off' {
-  const { peak_months, good_months } = monthsFor(fish, region)
+/** A fish's peak/good months: the local area's, else the region's, else
+ * the catalogue's. */
+export function monthsFor(
+  fish: Seasons,
+  region?: string | null,
+  zone?: string | null,
+): { peak_months: number[]; good_months: number[] } {
+  const key = seasonKey(fish, region, zone)
+  const entry = key ? fish.season_by_region?.[key] : undefined
+  return entry ? { peak_months: entry.peak_months ?? [], good_months: entry.good_months ?? [] } : fish
+}
+
+export function seasonOf(fish: Seasons, month: number, region?: string | null, zone?: string | null): 'peak' | 'good' | 'off' {
+  const { peak_months, good_months } = monthsFor(fish, region, zone)
   return peak_months.includes(month) ? 'peak' : good_months.includes(month) ? 'good' : 'off'
+}
+
+/** Whether a local area says the fish isn't found there. */
+export function absentIn(fish: Seasons, zone?: string | null): boolean {
+  return Boolean(zone && fish.season_by_region?.[zone]?.absent)
 }
 
 export function spawningIn(fish: { spawn?: { months: number[] } | null }, month: number): boolean {
@@ -131,7 +194,12 @@ export type GuideFish = Pick<
   'id' | 'name' | 'regions' | 'access' | 'temp_ideal_low' | 'temp_ideal_high' | 'peak_months' | 'good_months' | 'season_by_region'
 > & { spawn: { months: number[] } | null; photo: string | null }
 
-export function toGuideFish(fish: FishSummary, photo: string | null): GuideFish {
+export function toGuideFish(fish: FishSummary, photo: string | null, zone?: string | null): GuideFish {
+  // The regions' seasons (the guide switches between them) and the home
+  // area's; the other ~30 areas' would only weigh down the page.
+  const seasons = Object.fromEntries(
+    Object.entries(fish.season_by_region ?? {}).filter(([key]) => key in REGION_LABEL || key === zone),
+  )
   return {
     id: fish.id,
     name: fish.name,
@@ -141,7 +209,7 @@ export function toGuideFish(fish: FishSummary, photo: string | null): GuideFish 
     temp_ideal_high: fish.temp_ideal_high,
     peak_months: fish.peak_months,
     good_months: fish.good_months,
-    ...(fish.season_by_region && Object.keys(fish.season_by_region).length ? { season_by_region: fish.season_by_region } : {}),
+    ...(Object.keys(seasons).length ? { season_by_region: seasons } : {}),
     spawn: fish.spawn ? { months: fish.spawn.months } : null,
     photo,
   }

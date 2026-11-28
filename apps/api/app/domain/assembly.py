@@ -191,7 +191,7 @@ from app.domain.normalize import (
     normalize_water_temperature,
 )
 from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
-from app.domain.regional import wants_red_tide
+from app.domain.regional import count_site_for, wants_red_tide
 from app.domain.scoring import (
     STYLE_PROFILES,
     ForecastScore,
@@ -209,6 +209,7 @@ from app.providers.astronomy import compute_solunar_times as _compute_solunar_ti
 from app.providers.astronomy import compute_sun_times as _compute_sun_times
 from app.providers.astronomy import compute_twilight_times as _compute_twilight_times
 from app.providers.currents import TidalCurrents, fetch_tidal_currents
+from app.providers.dart import FishCountReport, fetch_fish_counts
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
 from app.providers.ndbc import BuoyObservation, fetch_buoy_observation
@@ -245,6 +246,7 @@ _SOURCE_NWS_GRIDPOINT_WIND = "nws:gridpoint_wind"
 _SOURCE_NOAA_COOPS_WIND = "noaa_coops:wind"
 _SOURCE_NOAA_COOPS_TIDES = "noaa_coops:tides"
 _SOURCE_HABSOS_RED_TIDE = "noaa_habsos:red_tide"
+_SOURCE_DART_COUNTS = "dart:fish_counts"
 
 _TIDE_WINDOW_DAYS = 2
 
@@ -310,6 +312,9 @@ class ForecastConditions(BaseModel):
     swell: list[SwellComponent] = []
     # How today's wind meets this coast (`wind_effect_for`).
     wind_effect: WindEffect | None = None
+    # Last week's salmon and steelhead over the nearest counting dam, for
+    # spots near the river's mouth (app.domain.regional.COUNT_SITES).
+    fish_counts: FishCountReport | None = None
     # This spot's monthly average water temperatures, January first (the
     # same regional profile the monthly-average fallback uses).
     water_temp_normals_f: list[float] = []
@@ -418,6 +423,25 @@ async def _fetch_red_tide(
         )
     except ProviderError as exc:
         return _FetchResult(value=None, error=str(exc))
+    except Exception:
+        # A regional extra must never cost the forecast itself.
+        _logger.exception("red tide lookup failed")
+        return _FetchResult(value=None, error="red tide lookup failed")
+
+
+async def _fetch_counts(
+    client: BoundedHTTPClient, *, project: str, site: str, river: str, today: date
+) -> _FetchResult[FishCountReport | None]:
+    try:
+        report = await fetch_fish_counts(
+            client, project=project, site=site, river=river, today=today
+        )
+    except ProviderError as exc:
+        return _FetchResult(value=None, error=str(exc))
+    except Exception:
+        _logger.exception("fish count lookup failed")
+        return _FetchResult(value=None, error="fish count lookup failed")
+    return _FetchResult(value=report, error=None)
 
 
 async def _fetch_tides(
@@ -563,6 +587,20 @@ async def assemble_forecast(
         if wants_red_tide(location)
         else None
     )
+    count_site = count_site_for(location)
+    counts_task = (
+        asyncio.create_task(
+            _fetch_counts(
+                client,
+                project=count_site.project,
+                site=count_site.site,
+                river=count_site.river,
+                today=local_today,
+            )
+        )
+        if count_site is not None
+        else None
+    )
     tide_strength_task = asyncio.create_task(
         fetch_tide_strength(
             client, location.coops_station, local_today, location.timezone
@@ -604,6 +642,11 @@ async def assemble_forecast(
         )
         if red_tide is not None:
             alerts = [red_tide, *alerts]
+    fish_counts: FishCountReport | None = None
+    if counts_task is not None:
+        counts_result = await counts_task
+        sources.append(_source_status(_SOURCE_DART_COUNTS, counts_result, now))
+        fish_counts = counts_result.value
 
     warnings: list[Warning] = []
     if marine_zone_result.error is not None:
@@ -989,6 +1032,7 @@ async def assemble_forecast(
     ]
     conditions.weather = point_weather
     conditions.currents = currents
+    conditions.fish_counts = fish_counts
     conditions.swell = marine_zone_conditions.swell if marine_zone_conditions else []
     conditions.wind_effect = wind_effect_for(
         wind_orientation_for(location), wind_direction

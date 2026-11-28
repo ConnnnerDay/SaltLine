@@ -979,3 +979,21 @@ async def test_red_tide_is_not_fetched_outside_its_states() -> None:
             _WRIGHTSVILLE_BEACH, client, _WATER_TEMP_PROFILES, now=_NOW
         )
     assert "noaa_habsos:red_tide" not in {s.provider for s in envelope.sources}
+
+
+@pytest.mark.asyncio
+async def test_a_broken_regional_source_never_costs_the_forecast(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def boom(*args: object, **kwargs: object) -> None:
+        raise TypeError("unexpected shape")
+
+    monkeypatch.setattr("app.domain.assembly.fetch_red_tide", boom)
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["noaa_habsos:red_tide"] == "unavailable"
+    assert envelope.state is ForecastState.FRESH

@@ -19,6 +19,7 @@ import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_NOUN, WATER_PHRASE, watersF
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
+import { FishCounts } from './fish-counts'
 import { SunAndMoon, WeatherAlerts, type SkyConditions } from './sky'
 import { NextDays } from './next-days'
 import { WindAndWaves } from './wind-waves'
@@ -200,6 +201,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   'ndbc:buoy': 'NDBC buoy',
   'noaa_coops:tides': 'Tide predictions',
   'noaa_habsos:red_tide': 'Red tide samples (FWC via NOAA HABSOS)',
+  'dart:fish_counts': 'Fish counts (Columbia River DART)',
   'noaa_coops:wind': 'CO-OPS wind (fallback)',
   'nws:gridpoint_wind': 'NWS gridpoint wind (fallback)',
 }
@@ -1804,6 +1806,11 @@ export function ForecastCard({
             tab: 'fish',
             content: (
               <>
+                {(forecast.conditions as { fish_counts?: unknown } | null)?.fish_counts ? (
+                  <Card className="flex min-w-0 flex-col overflow-hidden px-5 py-4 sm:px-6">
+                    <FishCounts forecast={forecast} linkFish={profile !== null} />
+                  </Card>
+                ) : null}
                 {forecast.recommendations && runsFor(forecast.recommendations.basis.region, forecast.recommendations.basis.month).length > 0 && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection

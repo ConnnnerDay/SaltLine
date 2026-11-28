@@ -191,6 +191,7 @@ from app.domain.normalize import (
     normalize_water_temperature,
 )
 from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
+from app.domain.regional import wants_red_tide
 from app.domain.scoring import (
     STYLE_PROFILES,
     ForecastScore,
@@ -208,6 +209,7 @@ from app.providers.astronomy import compute_solunar_times as _compute_solunar_ti
 from app.providers.astronomy import compute_sun_times as _compute_sun_times
 from app.providers.astronomy import compute_twilight_times as _compute_twilight_times
 from app.providers.currents import TidalCurrents, fetch_tidal_currents
+from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
 from app.providers.ndbc import BuoyObservation, fetch_buoy_observation
 from app.providers.noaa_coops import (
@@ -242,6 +244,7 @@ _SOURCE_NDBC_BUOY = "ndbc:buoy"
 _SOURCE_NWS_GRIDPOINT_WIND = "nws:gridpoint_wind"
 _SOURCE_NOAA_COOPS_WIND = "noaa_coops:wind"
 _SOURCE_NOAA_COOPS_TIDES = "noaa_coops:tides"
+_SOURCE_HABSOS_RED_TIDE = "noaa_habsos:red_tide"
 
 _TIDE_WINDOW_DAYS = 2
 
@@ -406,6 +409,17 @@ async def _fetch_buoy(
     return _FetchResult(value=None, error=first_error)
 
 
+async def _fetch_red_tide(
+    client: BoundedHTTPClient, lat: float, lng: float, now: datetime
+) -> _FetchResult[RedTideReport]:
+    try:
+        return _FetchResult(
+            value=await fetch_red_tide(client, lat, lng, now), error=None
+        )
+    except ProviderError as exc:
+        return _FetchResult(value=None, error=str(exc))
+
+
 async def _fetch_tides(
     client: BoundedHTTPClient, station_id: str, now: datetime, tz_name: str
 ) -> _FetchResult[list[TidePrediction]]:
@@ -543,6 +557,12 @@ async def assemble_forecast(
     currents_task = asyncio.create_task(
         _currents_or_none(client, location, local_today)
     )
+    # Regional sources (app.domain.regional): only where they mean something.
+    red_tide_task = (
+        asyncio.create_task(_fetch_red_tide(client, location.lat, location.lng, now))
+        if wants_red_tide(location)
+        else None
+    )
     tide_strength_task = asyncio.create_task(
         fetch_tide_strength(
             client, location.coops_station, local_today, location.timezone
@@ -573,6 +593,17 @@ async def assemble_forecast(
         _source_status(_SOURCE_NDBC_BUOY, buoy_result, now),
         _source_status(_SOURCE_NOAA_COOPS_TIDES, tides_result, now),
     ]
+    if red_tide_task is not None:
+        red_tide_result = await red_tide_task
+        sources.append(_source_status(_SOURCE_HABSOS_RED_TIDE, red_tide_result, now))
+        # Shown with (and scored like) the NWS alerts.
+        red_tide = (
+            red_tide_alert(red_tide_result.value)
+            if red_tide_result.value is not None
+            else None
+        )
+        if red_tide is not None:
+            alerts = [red_tide, *alerts]
 
     warnings: list[Warning] = []
     if marine_zone_result.error is not None:

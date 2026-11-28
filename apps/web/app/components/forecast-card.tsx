@@ -199,6 +199,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   'noaa_coops:water_temperature': 'Water temperature',
   'ndbc:buoy': 'NDBC buoy',
   'noaa_coops:tides': 'Tide predictions',
+  'noaa_habsos:red_tide': 'Red tide samples (FWC via NOAA HABSOS)',
   'noaa_coops:wind': 'CO-OPS wind (fallback)',
   'nws:gridpoint_wind': 'NWS gridpoint wind (fallback)',
 }

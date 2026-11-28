@@ -20,7 +20,13 @@ import pytest
 from app.domain.assembly import ForecastConditions, assemble_forecast
 from app.domain.confidence import AgedObservation, assess_confidence
 from app.domain.guidance import FishingGuidance
-from app.domain.models import ConfidenceLevel, ForecastState, SourceState, SourceStatus
+from app.domain.models import (
+    ConfidenceLevel,
+    ForecastEnvelope,
+    ForecastState,
+    SourceState,
+    SourceStatus,
+)
 from app.domain.scoring import ScoreVerdict
 from app.infra.http_client import BoundedHTTPClient
 from app.providers.locations import ResolvedLocation, load_water_temp_profiles
@@ -78,9 +84,16 @@ def _make_client(
     gridpoint_ok: bool = True,
     coops_wind_ok: bool = True,
     tides_ok: bool = True,
+    red_tide: dict[str, object] | None = None,
 ) -> BoundedHTTPClient:
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "HABSOS" in url:
+            return (
+                httpx.Response(200, json=red_tide)
+                if red_tide is not None
+                else httpx.Response(503)
+            )
         if "zones/forecast" in url:
             return (
                 httpx.Response(200, json=_MARINE_ZONE_FORECAST)
@@ -875,3 +888,94 @@ async def test_buoy_water_temp_used_when_the_tide_station_has_none() -> None:
     assert conditions.water_temperature.is_fallback is False
     assert conditions.water_temperature.value == 68.0
     assert conditions.water_temperature.provider == "ndbc"
+
+
+_SARASOTA = _WRIGHTSVILLE_BEACH.model_copy(
+    update={
+        "id": "sarasota-fl",
+        "name": "Sarasota",
+        "state": "FL",
+        "lat": 27.3364,
+        "lng": -82.5307,
+        "conditions_region": "gulf",
+        "season_zone": "southwest_florida",
+    }
+)
+
+
+def _red_tide_payload(category: str) -> dict[str, object]:
+    sampled = int(datetime(2024, 7, 12, 15, tzinfo=UTC).timestamp() * 1000)
+    return {
+        "features": [
+            {
+                "attributes": {
+                    "DESCRIPTION": "Siesta Key Beach",
+                    "LATITUDE": 27.27,
+                    "LONGITUDE": -82.55,
+                    "SAMPLE_DATE": sampled,
+                    "CATEGORY": category,
+                    "CELLCOUNT": 250000.0,
+                }
+            }
+        ]
+    }
+
+
+@pytest.mark.asyncio
+async def test_red_tide_near_a_florida_spot_is_an_alert_that_costs_points() -> None:
+    async def score_with(category: str) -> tuple[ForecastEnvelope, int]:
+        client = _make_client(
+            nws_ok=True,
+            coops_ok=True,
+            ndbc_ok=True,
+            red_tide=_red_tide_payload(category),
+        )
+        async with client:
+            envelope = await assemble_forecast(
+                _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+            )
+        assert envelope.conditions is not None
+        return envelope, envelope.conditions["score"]["score"]
+
+    bloom, bloom_score = await score_with("medium")
+    clear, clear_score = await score_with("not observed")
+
+    assert bloom.conditions is not None
+    alert = bloom.conditions["alerts"][0]
+    assert alert["event"] == "Red tide (medium)"
+    assert alert["severity"] == "Severe"
+    assert "Siesta Key Beach" in alert["headline"]
+    assert bloom_score < clear_score
+    assert any(
+        "red tide" in factor["description"].lower()
+        for factor in bloom.conditions["score"]["factors"]
+    )
+    assert clear.conditions is not None
+    assert not any(
+        a["event"].startswith("Red tide") for a in clear.conditions["alerts"]
+    )
+    status = {s.provider: s.state.value for s in clear.sources}
+    assert status["noaa_habsos:red_tide"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_red_tide_source_down_degrades_quietly() -> None:
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True, red_tide=None)
+    async with client:
+        envelope = await assemble_forecast(
+            _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["noaa_habsos:red_tide"] == "unavailable"
+    assert envelope.conditions is not None  # the forecast itself is fine
+
+
+@pytest.mark.asyncio
+async def test_red_tide_is_not_fetched_outside_its_states() -> None:
+    # The handler would answer 503; it must never be asked.
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            _WRIGHTSVILLE_BEACH, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert "noaa_habsos:red_tide" not in {s.provider for s in envelope.sources}

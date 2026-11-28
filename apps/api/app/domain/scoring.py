@@ -121,6 +121,12 @@ _HAZARD_ALERTS: tuple[tuple[str, float, str], ...] = (
     ("heat advisory", -2, "Heat Advisory in effect"),
     ("dense fog", -3, "Dense Fog Advisory in effect"),
     ("rip current", -2, "Rip currents: stay out of the water"),
+    # Red tide near the spot (app.providers.habsos): fish kills and a
+    # dead bite at medium and high counts.
+    ("red tide (high)", -20, "High red tide counts nearby"),
+    ("red tide (medium)", -12, "Medium red tide counts nearby"),
+    ("red tide (low)", -6, "Low red tide counts nearby"),
+    ("red tide (very low)", -2, "Very low red tide counts nearby"),
     ("beach hazards", -2, "Beach Hazards Statement in effect"),
 )
 

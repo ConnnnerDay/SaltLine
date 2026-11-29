@@ -1,0 +1,96 @@
+"""Which of a state's regulation areas a spot is in.
+
+Most states set one rule per fish statewide, but some split it: Florida
+sets red drum, spotted seatrout and snook rules by nine management
+regions, mackerel and bluefish limits by coast, reef fish gear north and
+south of 28°N, permit inside and outside the Special Permit Zone. A
+verified regulation (`app/data/regulations_verified/`) names the areas a
+variant applies to; this works out a spot's areas from its position, so
+it works for curated spots and "my location" points alike.
+
+Florida's boundaries are FWC's published ones (myfwc.com, the species
+pages' region descriptions), reduced to the coastal lines that matter for
+a shore or nearshore spot:
+
+- Panhandle | Big Bend: 84°20.800' W (near Alligator Point)
+- Big Bend | Tampa Bay: 28°09.350' N (Fred Howard Park)
+- Tampa Bay | Sarasota Bay: State Road 64, Manatee County (~27°29.8' N)
+- Sarasota Bay | Charlotte Harbor: 27°04.727' N (near Venice airport)
+- Charlotte Harbor | Southwest: 26°15.227' N (Vanderbilt Beach Rd)
+- Southwest: south of that, through the Keys (Monroe County)
+- Southeast: Martin-Palm Beach county line (~26°58' N) to Monroe County
+- Indian River Lagoon: New Smyrna Beach (29°01.755' N) to Martin-Palm Beach
+- Northeast: north of New Smyrna Beach to Georgia
+"""
+
+from __future__ import annotations
+
+_PANHANDLE_EAST_LNG = -(84 + 20.8 / 60)
+_FRED_HOWARD_LAT = 28 + 9.35 / 60
+_SR64_LAT = 27 + 29.8 / 60
+_VENICE_LAT = 27 + 4.727 / 60
+_VANDERBILT_LAT = 26 + 15.227 / 60
+_MARTIN_PALM_BEACH_LAT = 26 + 58.0 / 60
+_NEW_SMYRNA_LAT = 29 + 1.755 / 60
+_CAPE_FLORIDA_LAT = 25 + 40.0 / 60  # Special Permit Zone's Atlantic edge
+_AMELIA_SOUTH_LAT = 30.5  # south tip of Amelia Island (Weakfish Zone)
+_COLLIER_NORTH_LAT = 26.32  # Lee-Collier county line on the Gulf
+_MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
+# The Keys and Florida Bay: Monroe County below the mainland.
+_KEYS_NORTH_LAT = 25.35
+
+
+def _florida(lat: float, lng: float, region: str, zone: str) -> set[str]:
+    keys = zone == "florida_keys" or (lat < _KEYS_NORTH_LAT and lng < -80.25)
+    if keys:
+        coast = "monroe"
+    elif region == "gulf":
+        coast = "gulf_coast"
+    else:
+        coast = "atlantic_coast"
+    areas = {coast}
+
+    if coast == "gulf_coast":
+        if lng < _PANHANDLE_EAST_LNG:
+            areas.add("panhandle")
+        elif lat >= _FRED_HOWARD_LAT:
+            areas.add("big_bend")
+        elif lat >= _SR64_LAT:
+            areas.add("tampa_bay")
+        elif lat >= _VENICE_LAT:
+            areas.add("sarasota_bay")
+        elif lat >= _VANDERBILT_LAT:
+            areas.add("charlotte_harbor")
+        else:
+            areas.add("southwest")
+    elif coast == "monroe":
+        areas.add("southwest")
+    elif lat < _MARTIN_PALM_BEACH_LAT:
+        areas.add("southeast")
+    elif lat < _NEW_SMYRNA_LAT:
+        areas.add("indian_river_lagoon")
+    else:
+        areas.add("northeast")
+
+    spz = coast == "monroe" or (coast == "atlantic_coast" and lat < _CAPE_FLORIDA_LAT)
+    areas.add("spz" if spz else "not_spz")
+    weakfish = coast == "atlantic_coast" and lat >= _AMELIA_SOUTH_LAT
+    areas.add("weakfish_zone" if weakfish else "not_weakfish_zone")
+    barracuda = (
+        coast == "monroe"
+        or (coast == "gulf_coast" and lat < _COLLIER_NORTH_LAT)
+        or (coast == "atlantic_coast" and lat < _MARTIN_NORTH_LAT)
+    )
+    areas.add("barracuda_south" if barracuda else "not_barracuda_south")
+    areas.add("north_of_28" if lat >= 28.0 else "south_of_28")
+    return {f"FL:{area}" for area in areas}
+
+
+def regulation_areas(
+    state: str, lat: float, lng: float, region: str = "", zone: str = ""
+) -> frozenset[str]:
+    """The regulation areas of *state* the point is in ("FL:southwest",
+    "FL:gulf_coast"...); empty for a state that sets every rule statewide."""
+    if state == "FL":
+        return frozenset(_florida(lat, lng, region, zone))
+    return frozenset()

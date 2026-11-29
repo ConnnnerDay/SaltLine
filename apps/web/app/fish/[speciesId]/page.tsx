@@ -16,7 +16,9 @@ import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { RIGS, rigsFor } from '@/lib/rigs'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
-import { setRequestUnits } from '@/lib/request-units'
+import { requestUnits, setRequestUnits } from '@/lib/request-units'
+import { RegulationExtras } from '@/app/components/regulation-extras'
+import { Fragment } from 'react'
 import { BestSpots } from './best-spots'
 import { Identify } from './identify'
 import { HookIt } from '@/app/components/hook-it'
@@ -87,7 +89,8 @@ function LimitsTable({
         </thead>
         <tbody>
           {rows.map((rule) => (
-            <tr key={rule.state} className={cx('border-t border-border', rule.state === homeState && 'bg-primary-tint')}>
+            <Fragment key={rule.state}>
+            <tr className={cx('border-t border-border', rule.state === homeState && 'bg-primary-tint')}>
               <th scope="row" className="py-2 pr-3 font-bold text-text">
                 {rule.state}
                 {rule.state === homeState && <span className="ml-1.5 text-xs font-semibold text-primary">your state</span>}
@@ -110,6 +113,12 @@ function LimitsTable({
                 )}
               </td>
             </tr>
+            <tr className={cx(rule.state === homeState && 'bg-primary-tint')}>
+              <td colSpan={5} className="pb-3 pr-3">
+                <RegulationExtras regulation={rule} units={requestUnits()} />
+              </td>
+            </tr>
+            </Fragment>
           ))}
         </tbody>
       </table>

@@ -36,6 +36,11 @@ export type FishRegulation = {
   possibly_outdated: boolean
   season_status?: SeasonStatus | null
   season_note?: string | null
+  verified?: boolean
+  checked?: string | null
+  gear?: string[]
+  area?: string | null
+  variants?: { label: string; min_size: string | null; bag_limit: string | null; season: string | null }[]
 }
 
 export type FishDetail = FishSummary & {

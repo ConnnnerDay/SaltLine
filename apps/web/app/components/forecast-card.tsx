@@ -21,6 +21,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
 import { FishCounts } from './fish-counts'
+import { RegulationExtras, type RegulationDetail } from './regulation-extras'
 import { FisheryNotices, fisheryNoticesOf } from './fishery-notices'
 import { SunAndMoon, WeatherAlerts, type SkyConditions } from './sky'
 import { NextDays } from './next-days'
@@ -106,7 +107,7 @@ export type Regulation = {
   /** This month, read from `season` by apps/api. */
   season_status?: SeasonStatus | null
   season_note?: string | null
-}
+} & Omit<RegulationDetail, 'state' | 'source_url' | 'as_of'>
 
 export type SpeciesPick = {
   id: string
@@ -1293,22 +1294,7 @@ function SizeAndBagLimits({ guidance }: { guidance: FishingGuidance }) {
             </span>
             <SeasonBadge status={regulation.season_status} note={regulation.season_note} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
-            <span className="text-xs text-text-muted">
-              As of {formatAsOf(regulation.as_of)}
-              {regulation.source_url && (
-                <>
-                  {' · '}
-                  <a
-                    href={regulation.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary underline-offset-2 hover:underline"
-                  >
-                    Official {regulation.state} rules
-                  </a>
-                </>
-              )}
-            </span>
+            <RegulationExtras regulation={regulation} units={requestUnits()} />
           </li>
         )
       })}

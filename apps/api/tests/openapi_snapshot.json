@@ -1758,6 +1758,17 @@
       "Regulation": {
         "description": "Recreational limits for one species in one state, from the legacy\nsnapshot (provisional -- always shown with its age and official link).",
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "as_of": {
             "title": "As Of",
             "type": "string"
@@ -1772,6 +1783,25 @@
               }
             ],
             "title": "Bag Limit"
+          },
+          "checked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          },
+          "gear": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Gear",
+            "type": "array"
           },
           "min_size": {
             "anyOf": [
@@ -1846,6 +1876,19 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "variants": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RegulationVariant"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "verified": {
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1854,6 +1897,52 @@
           "possibly_outdated"
         ],
         "title": "Regulation",
+        "type": "object"
+      },
+      "RegulationVariant": {
+        "properties": {
+          "bag_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bag Limit"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "min_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Size"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "RegulationVariant",
         "type": "object"
       },
       "ReportKind": {

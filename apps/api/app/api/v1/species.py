@@ -32,10 +32,12 @@ from app.domain.guidance import (
     build_fishing_guidance,
     load_catalogue,
     load_regulations,
+    load_verified_regulations,
     regulation_for,
     tier_for_day,
 )
 from app.domain.preferences import PreferencesOut
+from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import wind_orientation_for
 from app.infra.timezones import safe_zone
 from app.providers.locations import load_water_temp_profiles
@@ -113,9 +115,10 @@ async def get_species(species_id: str) -> SpeciesDetail:
     if species is None:
         raise HTTPException(status_code=404, detail="unknown species")
     today = datetime.now(UTC).date()
+    states = set(load_regulations()["states"]) | set(load_verified_regulations())
     regulations = [
         regulation
-        for state in sorted(load_regulations()["states"])
+        for state in sorted(states)
         if (regulation := regulation_for(species_id, state, today)) is not None
     ]
     return SpeciesDetail.model_validate(
@@ -183,6 +186,14 @@ async def _spot_for(
     every = build_fishing_guidance(
         region=location.conditions_region,
         zone=location.season_zone,
+        reg_areas=regulation_areas(
+            location.state,
+            location.lat,
+            location.lng,
+            location.conditions_region,
+            location.season_zone,
+        ),
+        state=location.state,
         water_temp_f=float(water),
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(

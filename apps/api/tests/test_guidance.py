@@ -8,6 +8,7 @@ contract.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -939,7 +940,10 @@ def test_exact_closure_dates_set_the_season_status() -> None:
     assert status("southern-flounder", "TX", date(2026, 10, 15)) == "closed"
     fl = regulation_for("gulf-flounder", "FL", date(2026, 11, 1))
     assert (
-        fl is not None and fl.season_status == "closed" and fl.bag_limit == "5 per day"
+        fl is not None
+        and fl.season_status == "closed"
+        and fl.bag_limit == "5 per person"
+        and fl.verified
     )
     tx = regulation_for("southern-flounder", "TX", date(2026, 11, 25))
     assert tx is not None and tx.min_size == "15 in TL"
@@ -1134,3 +1138,86 @@ def test_fish_a_state_forbids_keeping_are_not_suggested_at_all() -> None:
     }
     assert "great-hammerhead-shark" not in every
     assert "scalloped-hammerhead-shark" not in every
+
+
+def _fl(species: str, day: date, *areas: str):  # type: ignore[no-untyped-def]
+    reg = regulation_for(species, "FL", day, frozenset(f"FL:{a}" for a in areas))
+    assert reg is not None
+    return reg
+
+
+def test_florida_rules_follow_fwc_regions() -> None:
+    nov = date(2026, 11, 29)
+    # Indian River Lagoon redfish are catch-and-release only; Tampa Bay's
+    # are 1 per person, 2 per vessel.
+    irl = _fl("red-drum", nov, "atlantic_coast", "indian_river_lagoon")
+    assert irl.season_status == "release_only" and irl.verified
+    assert irl.area == "Indian River Lagoon region"
+    tampa = _fl("red-drum", nov, "gulf_coast", "tampa_bay")
+    assert tampa.season_status == "open"
+    assert tampa.bag_limit == "1 per person per day; 2 per vessel"
+    # IRL seatrout close Nov 1 - Dec 31; Panhandle seatrout close in February.
+    assert _fl("speckled-trout", nov, "indian_river_lagoon").season_status == "closed"
+    assert (
+        _fl("speckled-trout", date(2027, 1, 5), "indian_river_lagoon").season_status
+        == "open"
+    )
+    assert (
+        _fl("speckled-trout", date(2027, 2, 10), "panhandle").season_status == "closed"
+    )
+    # Snook: Gulf closes Dec 1; the Atlantic side not until Dec 15.
+    assert _fl("snook", date(2026, 12, 5), "charlotte_harbor").season_status == "closed"
+    assert _fl("snook", date(2026, 12, 5), "southeast").season_status == "open"
+    # Bluefish: 3 on the Atlantic coast, 10 on the Gulf and in the Keys.
+    assert _fl("bluefish", nov, "atlantic_coast").bag_limit == "3 per person"
+    assert _fl("bluefish", nov, "monroe").bag_limit == "10 per person"
+
+
+def test_seasons_set_for_one_year_dont_carry_over() -> None:
+    # Gulf gag was open only Sept 1-30, 2026.
+    assert _fl("gag-grouper", date(2026, 9, 15), "gulf_coast").season_status == "open"
+    assert (
+        _fl("gag-grouper", date(2026, 11, 29), "gulf_coast").season_status == "closed"
+    )
+    next_year = _fl("gag-grouper", date(2027, 9, 15), "gulf_coast")
+    assert next_year.season_status == "check"
+    assert "2026" in (next_year.season_note or "")
+
+
+def test_without_a_spot_every_area_is_listed() -> None:
+    reg = regulation_for("red-drum", "FL", date(2026, 11, 29))
+    assert reg is not None and reg.season_status == "check"
+    assert {v.label for v in reg.variants} >= {"Indian River Lagoon region"}
+
+
+def test_gear_rules_come_with_the_limits() -> None:
+    gulf = _fl("gag-grouper", date(2026, 9, 15), "gulf_coast")
+    assert any("non-offset circle hooks" in g for g in gulf.gear)
+    assert any("descending device" in g for g in gulf.gear)
+    shark = _fl("blacktip-shark", date(2026, 11, 29), "southeast")
+    assert any("Shore-based Shark Fishing permit" in g for g in shark.gear)
+    assert _fl("lemon-shark", date(2026, 11, 29)).season_status == "prohibited"
+    snook = _fl("snook", date(2026, 10, 15), "southeast")
+    assert any("Snook permit" in g for g in snook.gear)
+
+
+def test_verified_files_name_real_species_areas_and_dates() -> None:
+    from app.domain.guidance import _verified_entry, load_verified_regulations
+
+    catalogue = {s["id"] for s in load_catalogue()}
+    for state, data in load_verified_regulations().items():
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", data["checked"]), state
+        for species_id in data["species"]:
+            assert species_id in catalogue, (state, species_id)
+            resolved = _verified_entry(data, species_id)
+            assert resolved is not None, (state, species_id)
+            assert resolved.get("source_url") or data.get("source_url")
+            if "gear_group" in resolved:
+                assert resolved["gear_group"] in data["gear_groups"]
+            for variant in resolved.get("variants", []):
+                assert variant["label"] and variant["areas"], (state, species_id)
+                assert all(a.startswith(f"{state}:") for a in variant["areas"])
+            for key in ("closed_periods", "open_periods"):
+                for start, end in resolved.get(key) or []:
+                    for value in (start, end):
+                        assert re.fullmatch(r"\d{2}-\d{2}", value), (state, species_id)

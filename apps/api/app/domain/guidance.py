@@ -109,6 +109,13 @@ class GuidanceTier(str, Enum):
     FAIR = "fair"
 
 
+class RegulationVariant(BaseModel):
+    label: str
+    min_size: str | None = None
+    bag_limit: str | None = None
+    season: str | None = None
+
+
 class Regulation(BaseModel):
     """Recreational limits for one species in one state, from the legacy
     snapshot (provisional -- always shown with its age and official link)."""
@@ -128,6 +135,20 @@ class Regulation(BaseModel):
     season_note: str | None = None
     """Plain words for a status that matters: "No harvest: release it",
     "Closed now: opens in July"."""
+    verified: bool = False
+    """Checked against the state agency's official page on `checked`
+    (`app/data/regulations_verified/`); False for the older snapshot."""
+    checked: str | None = None
+    """When it was checked, "YYYY-MM-DD"."""
+    gear: list[str] = []
+    """Required gear and methods: circle hooks, barbless hooks, permits,
+    what's prohibited."""
+    area: str | None = None
+    """The part of the state these limits are for, when they vary
+    ("Indian River Lagoon region")."""
+    variants: list[RegulationVariant] = []
+    """Every area's limits, when they vary and no single area applies (the
+    Fish guide, which isn't about one spot)."""
 
 
 def _in_period(today: date, start: str, end: str) -> bool:
@@ -165,6 +186,9 @@ class GuidanceBasis(BaseModel):
     region: str
     season_zone: str = ""
     """The local fishing area whose seasons were used ("" = the region's)."""
+    reg_areas: list[str] = []
+    """The state's regulation areas the spot is in
+    (`app.domain.regulation_areas`), whose limits the picks carry."""
 
 
 class CalendarLevel(str, Enum):
@@ -330,9 +354,135 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
     return None, None
 
 
-def regulation_for(species_id: str, state: str, today: date) -> Regulation | None:
-    """*species_id*'s limits in *state*, or `None` when the snapshot has no
-    entry (never a guess borrowed from another state)."""
+_VERIFIED_DIR = _DATA_DIR / "regulations_verified"
+
+
+@lru_cache(maxsize=1)
+def load_verified_regulations() -> dict[str, dict[str, Any]]:
+    """app/data/regulations_verified/<STATE>.json: limits, seasons and gear
+    rules checked against each state agency's official pages, by state."""
+    states: dict[str, dict[str, Any]] = {}
+    for path in sorted(_VERIFIED_DIR.glob("*.json")):
+        data = json.loads(path.read_text())
+        states[data["state"]] = data
+    return states
+
+
+def _verified_entry(state: dict[str, Any], species_id: str) -> dict[str, Any] | None:
+    entry = state["species"].get(species_id)
+    seen = {species_id}
+    while entry is not None and "same_as" in entry:
+        target = entry["same_as"]
+        if target in seen:
+            raise ValueError(f"same_as loop at {species_id}")
+        seen.add(target)
+        entry = state["species"].get(target)
+    return entry
+
+
+def _period_status(fields: dict[str, Any], today: date) -> tuple[str, str | None]:
+    """open/closed from exact dates: `closed_periods`, or `open_periods`
+    (closed outside them). A season set for one `year` says nothing about
+    another: "check" then."""
+    year = fields.get("year")
+    if year is not None and today.year != year:
+        return "check", f"The {year} season is over: check this year's dates"
+    opens = fields.get("open_periods")
+    if opens is not None:
+        if any(_in_period(today, start, end) for start, end in opens):
+            return "open", None
+        return "closed", "Closed season now: catch and release only"
+    if any(_in_period(today, s, e) for s, e in fields.get("closed_periods") or []):
+        return "closed", "Closed season now: catch and release only"
+    return "open", None
+
+
+def _verified_regulation(
+    state_code: str,
+    species_id: str,
+    today: date,
+    areas: frozenset[str],
+) -> Regulation | None:
+    state = load_verified_regulations().get(state_code)
+    if state is None:
+        return None
+    entry = _verified_entry(state, species_id)
+    if entry is None:
+        return None
+    variants = entry.get("variants") or []
+    matched = next((v for v in variants if set(v["areas"]) & areas), None)
+    fields = {k: v for k, v in entry.items() if k != "variants"}
+    if matched is not None:
+        fields.update({k: v for k, v in matched.items() if k not in ("areas", "label")})
+
+    gear = list(fields.get("gear") or [])
+    for group in state.get("gear_groups", {}).get(fields.get("gear_group", ""), []):
+        if not group["areas"] or set(group["areas"]) & areas:
+            gear.extend(group["gear"])
+        elif not areas:  # no spot: every area's rule, said for where
+            gear.extend(
+                f"{group.get('label', 'Some areas')}: {g}" for g in group["gear"]
+            )
+
+    status: str | None
+    note: str | None
+    if fields.get("prohibited"):
+        status, note = "prohibited", "No harvest: release it"
+    elif fields.get("release_only"):
+        status, note = "release_only", "Catch-and-release only"
+    elif variants and matched is None:
+        status, note = "check", "Varies by area in this state: see each area below"
+    elif (
+        fields.get("open_periods") or fields.get("closed_periods") or fields.get("year")
+    ):
+        status, note = _period_status(fields, today)
+    else:
+        status, note = season_status(fields.get("season"), today.month)
+    return Regulation(
+        state=state_code,
+        min_size=fields.get("min_size"),
+        bag_limit=fields.get("bag_limit"),
+        season=fields.get("season"),
+        notes=fields.get("notes"),
+        source_url=fields.get("source_url") or state.get("source_url"),
+        as_of=state["checked"][:7],
+        possibly_outdated=False,
+        season_status=status,
+        season_note=note,
+        verified=True,
+        checked=state["checked"],
+        gear=gear,
+        area=matched["label"] if matched else None,
+        variants=(
+            [
+                RegulationVariant(
+                    label=v["label"],
+                    min_size=v.get("min_size", entry.get("min_size")),
+                    bag_limit=v.get("bag_limit", entry.get("bag_limit")),
+                    season=v.get("season", entry.get("season")),
+                )
+                for v in variants
+            ]
+            if matched is None
+            else []
+        ),
+    )
+
+
+def regulation_for(
+    species_id: str,
+    state: str,
+    today: date,
+    areas: frozenset[str] = frozenset(),
+) -> Regulation | None:
+    """*species_id*'s limits in *state* (in its regulation *areas*, when
+    the state splits them; `app.domain.regulation_areas`): the verified
+    rules when the state's official pages have been checked for this fish,
+    else the older snapshot, else `None` (never a guess borrowed from
+    another state)."""
+    verified = _verified_regulation(state, species_id, today, areas)
+    if verified is not None:
+        return verified
     data = load_regulations()
     entry = data["states"].get(state, {}).get(species_id)
     if entry is None:
@@ -915,6 +1065,7 @@ def build_fishing_guidance(
     *,
     region: str,
     zone: str = "",
+    reg_areas: frozenset[str] = frozenset(),
     water_temp_f: float,
     water_temp_is_fallback: bool,
     month: int,
@@ -971,7 +1122,7 @@ def build_fishing_guidance(
             else species["explanation_warm"]
         )
         regulation = (
-            regulation_for(species["id"], state, today or date.today())
+            regulation_for(species["id"], state, today or date.today(), reg_areas)
             if state
             else None
         )
@@ -1023,6 +1174,7 @@ def build_fishing_guidance(
             month=month,
             region=region,
             season_zone=zone,
+            reg_areas=sorted(reg_areas),
         ),
         species=top_picks,
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],

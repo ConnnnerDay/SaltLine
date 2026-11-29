@@ -39,6 +39,7 @@ from app.domain.analytics import AnalyticsEvent
 from app.domain.catches import CatchEntry
 from app.domain.preferences import PreferencesOut, UserPreferences
 from app.domain.saved_locations import SavedLocation
+from app.domain.spot_reports import SpotReport, SpotReportVote
 
 router = APIRouter(
     prefix="/v1/me",
@@ -71,6 +72,14 @@ class ExportedAlert(BaseModel):
     enabled: bool
 
 
+class ExportedSpotReport(BaseModel):
+    location_id: str
+    kind: str
+    note: str | None
+    created_at: datetime
+    expires_at: datetime
+
+
 class AccountExport(BaseModel):
     preferences: PreferencesOut | None
     """Every preference the profile stores (fishing types, gear, target
@@ -79,6 +88,9 @@ class AccountExport(BaseModel):
     saved_locations: list[ExportedSavedLocation]
     catches: list[ExportedCatch] = []
     alerts: list[ExportedAlert] = []
+    spot_reports: list[ExportedSpotReport] = []
+    """Reports this account filed at spots (votes on others' aren't
+    exported: they're only a tally)."""
 
 
 @router.get("/export")
@@ -117,6 +129,18 @@ async def export_account_data(
         .all()
     )
 
+    report_rows = (
+        (
+            await session.execute(
+                select(SpotReport)
+                .where(SpotReport.user_id == user_id)
+                .order_by(SpotReport.created_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+
     return AccountExport(
         preferences=(
             PreferencesOut.model_validate(prefs, from_attributes=True)
@@ -150,6 +174,16 @@ async def export_account_data(
             )
             for row in alert_rows
         ],
+        spot_reports=[
+            ExportedSpotReport(
+                location_id=row.location_id,
+                kind=row.kind,
+                note=row.note,
+                created_at=row.created_at,
+                expires_at=row.expires_at,
+            )
+            for row in report_rows
+        ],
     )
 
 
@@ -159,6 +193,16 @@ async def delete_account_data(
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> None:
     await session.execute(delete(AlertRule).where(AlertRule.user_id == user_id))
+    # The account's reports (and every vote on them), and its votes on
+    # other anglers' reports.
+    own_reports = select(SpotReport.id).where(SpotReport.user_id == user_id)
+    await session.execute(
+        delete(SpotReportVote).where(SpotReportVote.report_id.in_(own_reports))
+    )
+    await session.execute(
+        delete(SpotReportVote).where(SpotReportVote.user_id == user_id)
+    )
+    await session.execute(delete(SpotReport).where(SpotReport.user_id == user_id))
     # Analytics events carry the user id; deleting the account removes them.
     await session.execute(
         delete(AnalyticsEvent).where(AnalyticsEvent.user_id == user_id)

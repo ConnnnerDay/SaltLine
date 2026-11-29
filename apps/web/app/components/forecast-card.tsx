@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
 import { Badge, type BadgeVariant, Button, Card } from './ui'
@@ -1316,12 +1317,15 @@ export function ForecastCard({
   profile = null,
   nearby = null,
   seen = null,
+  reports = null,
 }: {
   forecast: ForecastEnvelope
   /** "Nearby spots today" (streams in; shown on the Week tab). */
   nearby?: React.ReactNode
   /** "Fish seen nearby lately" (streams in; shown on the Biting tab). */
   seen?: React.ReactNode
+  /** "Angler reports" (streams in under the alerts; signed-in pages only). */
+  reports?: React.ReactNode
   /** Nearby public live-cam links (lib/get-cams.ts). */
   cams?: NearbyCam[]
   /** The signed-in user's fishing profile; null on the public share page. */
@@ -1462,6 +1466,7 @@ export function ForecastCard({
         alerts={(forecast.conditions as SkyConditions | null)?.alerts ?? []}
         timezone={forecast.location.timezone}
       />
+      {reports && <Suspense fallback={null}>{reports}</Suspense>}
       <Card className="overflow-hidden p-0!">
         <div className="flex flex-col gap-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-4">

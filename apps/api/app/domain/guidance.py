@@ -206,6 +206,10 @@ class FishingGuidance(BaseModel):
     tidal_species: list[SpeciesPick] = []
     """Top brackish/freshwater-edge picks (tidal creeks and rivers), merged
     in for kayak, wade, bridge and inshore-boat anglers."""
+    release_species: list[SpeciesPick] = []
+    """Fish biting here that this state closes to harvest right now (a
+    closed season, or catch-and-release only): never mixed into the picks
+    above, shown on their own as catch-and-release targets."""
     calendar: list[CalendarRow] = []
     """Every catalogue species offered in the region, month by month --
     the legacy "Species Calendar" (`build_species_calendar`)."""
@@ -904,6 +908,9 @@ def build_species_calendar(
     return rows
 
 
+_RELEASE_ONLY = {"closed", "release_only"}
+
+
 def build_fishing_guidance(
     *,
     region: str,
@@ -925,6 +932,7 @@ def build_fishing_guidance(
         "shore": [],
         "boat": [],
         "tidal": [],
+        "release": [],
     }
     for species in load_catalogue():
         if not lives_in(species, region, zone):
@@ -962,7 +970,19 @@ def build_fishing_guidance(
             if water_temp_f < _COLD_BOUNDARY_F
             else species["explanation_warm"]
         )
-        picks[access].append(
+        regulation = (
+            regulation_for(species["id"], state, today or date.today())
+            if state
+            else None
+        )
+        status = regulation.season_status if regulation else None
+        # The law decides before the bite does: never suggest a fish this
+        # state forbids keeping, and keep the closed and release-only ones
+        # out of the picks you'd plan a trip around.
+        if status == "prohibited":
+            continue
+        pool = picks["release"] if status in _RELEASE_ONLY else picks[access]
+        pool.append(
             (
                 score,
                 SpeciesPick(
@@ -986,11 +1006,7 @@ def build_fishing_guidance(
                     sinker=species["sinker"],
                     lures=species["lures"],
                     targets=species.get("targets", []),
-                    regulation=(
-                        regulation_for(species["id"], state, today or date.today())
-                        if state
-                        else None
-                    ),
+                    regulation=regulation,
                 ),
             )
         )
@@ -1011,6 +1027,7 @@ def build_fishing_guidance(
         species=top_picks,
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],
         tidal_species=[pick for _, pick in picks["tidal"][:max_picks]],
+        release_species=[pick for _, pick in picks["release"][:max_picks]],
         tackle_note=_tackle_note(wave_range_ft),
         pack=build_pack_for_today(
             top_picks,

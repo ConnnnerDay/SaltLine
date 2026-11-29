@@ -36,6 +36,7 @@ _CAPE_FLORIDA_LAT = 25 + 40.0 / 60  # Special Permit Zone's Atlantic edge
 _AMELIA_SOUTH_LAT = 30.5  # south tip of Amelia Island (Weakfish Zone)
 _COLLIER_NORTH_LAT = 26.32  # Lee-Collier county line on the Gulf
 _MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
+_CAPE_HATTERAS_LAT = 35.25
 # The Keys and Florida Bay: Monroe County below the mainland.
 _KEYS_NORTH_LAT = 25.35
 
@@ -93,4 +94,10 @@ def regulation_areas(
     "FL:gulf_coast"...); empty for a state that sets every rule statewide."""
     if state == "FL":
         return frozenset(_florida(lat, lng, region, zone))
+    if state == "NC":
+        # Cape Hatteras (35°13' N): black sea bass and scup rules split here;
+        # the Outer Banks north of the cape are "north", Hatteras village,
+        # Ocracoke and everything south and west of it "south".
+        north = lat >= _CAPE_HATTERAS_LAT and lng > -76.0
+        return frozenset({"NC:north_of_hatteras" if north else "NC:south_of_hatteras"})
     return frozenset()

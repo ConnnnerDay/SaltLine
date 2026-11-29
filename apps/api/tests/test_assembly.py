@@ -88,6 +88,21 @@ def _make_client(
 ) -> BoundedHTTPClient:
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "biosds582" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "features": [
+                        {
+                            "attributes": {
+                                "FULLNAME": "Matlahuayl State Marine Reserve",
+                                "Type": "SMR",
+                                "CCR": "Section 632 (b) (142)",
+                            }
+                        }
+                    ]
+                },
+            )
         if "HABSOS" in url:
             return (
                 httpx.Response(200, json=red_tide)
@@ -997,3 +1012,33 @@ async def test_a_broken_regional_source_never_costs_the_forecast(
     status = {s.provider: s.state.value for s in envelope.sources}
     assert status["noaa_habsos:red_tide"] == "unavailable"
     assert envelope.state is ForecastState.FRESH
+
+
+@pytest.mark.asyncio
+async def test_california_spots_name_the_marine_reserves_without_scoring_them() -> None:
+    la_jolla = _WRIGHTSVILLE_BEACH.model_copy(
+        update={
+            "id": "la-jolla-ca",
+            "name": "La Jolla",
+            "state": "CA",
+            "lat": 32.85,
+            "lng": -117.27,
+            "timezone": "America/Los_Angeles",
+            "conditions_region": "pacific_south",
+            "season_zone": "san_diego",
+        }
+    )
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            la_jolla, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert envelope.conditions is not None
+    events = [a["event"] for a in envelope.conditions["alerts"]]
+    assert "Marine reserve: no fishing" in events
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["cdfw:mpas"] == "ok"
+    assert not any(
+        "reserve" in factor["description"].lower()
+        for factor in envelope.conditions["score"]["factors"]
+    )

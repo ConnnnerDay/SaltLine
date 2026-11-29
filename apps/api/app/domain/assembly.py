@@ -191,7 +191,7 @@ from app.domain.normalize import (
     normalize_water_temperature,
 )
 from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
-from app.domain.regional import count_site_for, wants_red_tide
+from app.domain.regional import count_site_for, wants_mpas, wants_red_tide
 from app.domain.scoring import (
     STYLE_PROFILES,
     ForecastScore,
@@ -208,6 +208,7 @@ from app.providers.astronomy import compute_lunar_details as _compute_lunar_deta
 from app.providers.astronomy import compute_solunar_times as _compute_solunar_times
 from app.providers.astronomy import compute_sun_times as _compute_sun_times
 from app.providers.astronomy import compute_twilight_times as _compute_twilight_times
+from app.providers.cdfw_mpa import MarineProtectedArea, fetch_mpas_near, mpa_alert
 from app.providers.currents import TidalCurrents, fetch_tidal_currents
 from app.providers.dart import FishCountReport, fetch_fish_counts
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
@@ -247,6 +248,7 @@ _SOURCE_NOAA_COOPS_WIND = "noaa_coops:wind"
 _SOURCE_NOAA_COOPS_TIDES = "noaa_coops:tides"
 _SOURCE_HABSOS_RED_TIDE = "noaa_habsos:red_tide"
 _SOURCE_DART_COUNTS = "dart:fish_counts"
+_SOURCE_CDFW_MPAS = "cdfw:mpas"
 
 _TIDE_WINDOW_DAYS = 2
 
@@ -429,6 +431,18 @@ async def _fetch_red_tide(
         return _FetchResult(value=None, error="red tide lookup failed")
 
 
+async def _fetch_mpas(
+    client: BoundedHTTPClient, lat: float, lng: float
+) -> _FetchResult[list[MarineProtectedArea]]:
+    try:
+        return _FetchResult(value=await fetch_mpas_near(client, lat, lng), error=None)
+    except ProviderError as exc:
+        return _FetchResult(value=None, error=str(exc))
+    except Exception:
+        _logger.exception("MPA lookup failed")
+        return _FetchResult(value=None, error="MPA lookup failed")
+
+
 async def _fetch_counts(
     client: BoundedHTTPClient, *, project: str, site: str, river: str, today: date
 ) -> _FetchResult[FishCountReport | None]:
@@ -587,6 +601,11 @@ async def assemble_forecast(
         if wants_red_tide(location)
         else None
     )
+    mpas_task = (
+        asyncio.create_task(_fetch_mpas(client, location.lat, location.lng))
+        if wants_mpas(location)
+        else None
+    )
     count_site = count_site_for(location)
     counts_task = (
         asyncio.create_task(
@@ -642,6 +661,13 @@ async def assemble_forecast(
         )
         if red_tide is not None:
             alerts = [red_tide, *alerts]
+    if mpas_task is not None:
+        mpas_result = await mpas_task
+        sources.append(_source_status(_SOURCE_CDFW_MPAS, mpas_result, now))
+        # A rule, not a condition: shown with the alerts, never scored.
+        mpas = mpa_alert(mpas_result.value) if mpas_result.value else None
+        if mpas is not None:
+            alerts = [*alerts, mpas]
     fish_counts: FishCountReport | None = None
     if counts_task is not None:
         counts_result = await counts_task

@@ -8,6 +8,8 @@ is fetched only for spots where it applies:
   the Gulf states, where *Karenia brevis* blooms.
 - Fish counts (Columbia River DART): salmon and steelhead over a dam's
   ladders, for spots near the mouth of the river they're running up.
+- Marine Protected Areas (CDFW's official boundaries): California, where
+  fishing inside a reserve is a citation.
 """
 
 from __future__ import annotations
@@ -72,3 +74,7 @@ def count_site_for(location: _Point) -> CountSite | None:
 
 def wants_red_tide(location: _Spot) -> bool:
     return location.state in RED_TIDE_STATES
+
+
+def wants_mpas(location: _Spot) -> bool:
+    return location.state == "CA"

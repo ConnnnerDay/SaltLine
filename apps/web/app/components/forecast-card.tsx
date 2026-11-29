@@ -202,6 +202,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   'noaa_coops:tides': 'Tide predictions',
   'noaa_habsos:red_tide': 'Red tide samples (FWC via NOAA HABSOS)',
   'dart:fish_counts': 'Fish counts (Columbia River DART)',
+  'cdfw:mpas': 'Marine Protected Areas (CDFW)',
   'noaa_coops:wind': 'CO-OPS wind (fallback)',
   'nws:gridpoint_wind': 'NWS gridpoint wind (fallback)',
 }

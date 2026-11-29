@@ -380,6 +380,21 @@ def _verified_entry(state: dict[str, Any], species_id: str) -> dict[str, Any] | 
     return entry
 
 
+def _with_changes_in_effect(entry: dict[str, Any], today: date) -> dict[str, Any]:
+    """Apply an entry's scheduled rule changes that have taken effect.
+
+    `changes` lists {"from": "YYYY-MM-DD", ...fields}, oldest first: a new
+    limit announced ahead of time switches over on its own date."""
+    changes = entry.get("changes")
+    if not changes:
+        return entry
+    merged = {k: v for k, v in entry.items() if k != "changes"}
+    for change in changes:
+        if today >= date.fromisoformat(change["from"]):
+            merged.update({k: v for k, v in change.items() if k != "from"})
+    return merged
+
+
 def _period_status(fields: dict[str, Any], today: date) -> tuple[str, str | None]:
     """open/closed from exact dates: `closed_periods`, or `open_periods`
     (closed outside them). A season set for one `year` says nothing about
@@ -409,6 +424,7 @@ def _verified_regulation(
     entry = _verified_entry(state, species_id)
     if entry is None:
         return None
+    entry = _with_changes_in_effect(entry, today)
     variants = entry.get("variants") or []
     matched = next((v for v in variants if set(v["areas"]) & areas), None)
     fields = {k: v for k, v in entry.items() if k != "variants"}

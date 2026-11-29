@@ -1229,3 +1229,17 @@ def test_verified_files_name_real_species_areas_and_dates() -> None:
                 for start, end in resolved.get(key) or []:
                     for value in (start, end):
                         assert re.fullmatch(r"\d{2}-\d{2}", value), (state, species_id)
+            froms = [c["from"] for c in resolved.get("changes", [])]
+            assert froms == sorted(froms), (state, species_id)
+            for value in froms:
+                date.fromisoformat(value)
+
+
+def test_announced_rule_changes_switch_over_on_their_date() -> None:
+    # Georgia red drum: 5 a day, 14-23 in, until Jan 1, 2027; then 3, 15-24.
+    before = regulation_for("red-drum", "GA", date(2026, 12, 31))
+    after = regulation_for("red-drum", "GA", date(2027, 1, 1))
+    assert before is not None and after is not None
+    assert before.bag_limit is not None and "5" in before.bag_limit
+    assert after.bag_limit is not None and "3" in after.bag_limit
+    assert after.min_size is not None and "15-24" in after.min_size

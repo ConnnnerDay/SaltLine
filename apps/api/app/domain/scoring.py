@@ -127,6 +127,9 @@ _HAZARD_ALERTS: tuple[tuple[str, float, str], ...] = (
     ("red tide (medium)", -12, "Medium red tide counts nearby"),
     ("red tide (low)", -6, "Low red tide counts nearby"),
     ("red tide (very low)", -2, "Very low red tide counts nearby"),
+    # River runoff (app.domain.local_notices): murky, fresh water.
+    ("river running very high", -6, "River running very high: murky, fresh water"),
+    ("river running high", -3, "River running high: murky, fresher water"),
     ("beach hazards", -2, "Beach Hazards Statement in effect"),
 )
 

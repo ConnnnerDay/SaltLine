@@ -172,6 +172,7 @@ from app.domain.guidance import (
     local_month,
     rate_picks_for_day,
 )
+from app.domain.local_notices import holiday_alert, river_alert
 from app.domain.models import (
     ForecastEnvelope,
     ForecastState,
@@ -191,7 +192,13 @@ from app.domain.normalize import (
     normalize_water_temperature,
 )
 from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
-from app.domain.regional import count_site_for, wants_mpas, wants_red_tide
+from app.domain.regional import (
+    RiverMouth,
+    count_site_for,
+    river_mouth_for,
+    wants_mpas,
+    wants_red_tide,
+)
 from app.domain.scoring import (
     STYLE_PROFILES,
     ForecastScore,
@@ -214,6 +221,11 @@ from app.providers.dart import FishCountReport, fetch_fish_counts
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
 from app.providers.ndbc import BuoyObservation, fetch_buoy_observation
+from app.providers.nhc import (
+    TropicalSystem,
+    fetch_tropical_systems,
+    tropical_alerts,
+)
 from app.providers.noaa_coops import (
     CoopsWindReading,
     TidePrediction,
@@ -235,6 +247,7 @@ from app.providers.nws import (
     fetch_point_alerts,
     fetch_point_weather,
 )
+from app.providers.usgs import RiverFlow, fetch_river_flow
 
 _logger = logging.getLogger(__name__)
 
@@ -249,6 +262,19 @@ _SOURCE_NOAA_COOPS_TIDES = "noaa_coops:tides"
 _SOURCE_HABSOS_RED_TIDE = "noaa_habsos:red_tide"
 _SOURCE_DART_COUNTS = "dart:fish_counts"
 _SOURCE_CDFW_MPAS = "cdfw:mpas"
+_SOURCE_NHC_TROPICAL = "nhc:tropical"
+_SOURCE_USGS_RIVER = "usgs:river_flow"
+# Extras around the forecast: when one is down the wind, waves and water
+# temperature are just as sure, so they never count against confidence.
+_EXTRA_SOURCES = frozenset(
+    {
+        _SOURCE_HABSOS_RED_TIDE,
+        _SOURCE_DART_COUNTS,
+        _SOURCE_CDFW_MPAS,
+        _SOURCE_NHC_TROPICAL,
+        _SOURCE_USGS_RIVER,
+    }
+)
 
 _TIDE_WINDOW_DAYS = 2
 
@@ -431,6 +457,32 @@ async def _fetch_red_tide(
         return _FetchResult(value=None, error="red tide lookup failed")
 
 
+async def _fetch_tropical(
+    client: BoundedHTTPClient,
+) -> _FetchResult[list[TropicalSystem]]:
+    try:
+        return _FetchResult(value=await fetch_tropical_systems(client), error=None)
+    except ProviderError as exc:
+        return _FetchResult(value=None, error=str(exc))
+    except Exception:
+        _logger.exception("tropical system lookup failed")
+        return _FetchResult(value=None, error="tropical system lookup failed")
+
+
+async def _fetch_river(
+    client: BoundedHTTPClient, mouth: RiverMouth, today: date
+) -> _FetchResult[RiverFlow | None]:
+    try:
+        return _FetchResult(
+            value=await fetch_river_flow(client, mouth.gauge, today), error=None
+        )
+    except ProviderError as exc:
+        return _FetchResult(value=None, error=str(exc))
+    except Exception:
+        _logger.exception("river flow lookup failed")
+        return _FetchResult(value=None, error="river flow lookup failed")
+
+
 async def _fetch_mpas(
     client: BoundedHTTPClient, lat: float, lng: float
 ) -> _FetchResult[list[MarineProtectedArea]]:
@@ -601,6 +653,13 @@ async def assemble_forecast(
         if wants_red_tide(location)
         else None
     )
+    tropical_task = asyncio.create_task(_fetch_tropical(client))
+    river_mouth = river_mouth_for(location)
+    river_task = (
+        asyncio.create_task(_fetch_river(client, river_mouth, local_today))
+        if river_mouth is not None
+        else None
+    )
     mpas_task = (
         asyncio.create_task(_fetch_mpas(client, location.lat, location.lng))
         if wants_mpas(location)
@@ -661,6 +720,26 @@ async def assemble_forecast(
         )
         if red_tide is not None:
             alerts = [red_tide, *alerts]
+    tropical_result = await tropical_task
+    sources.append(_source_status(_SOURCE_NHC_TROPICAL, tropical_result, now))
+    if tropical_result.value:
+        alerts = [
+            *alerts,
+            *tropical_alerts(tropical_result.value, location.lat, location.lng),
+        ]
+    if river_task is not None and river_mouth is not None:
+        river_result = await river_task
+        sources.append(_source_status(_SOURCE_USGS_RIVER, river_result, now))
+        runoff = (
+            river_alert(river_result.value, river_mouth, local_today)
+            if river_result.value is not None
+            else None
+        )
+        if runoff is not None:
+            alerts = [*alerts, runoff]
+    crowds = holiday_alert(local_today)
+    if crowds is not None:
+        alerts = [*alerts, crowds]
     if mpas_task is not None:
         mpas_result = await mpas_task
         sources.append(_source_status(_SOURCE_CDFW_MPAS, mpas_result, now))
@@ -992,7 +1071,7 @@ async def assemble_forecast(
     state = ForecastState.FRESH if wind_wave_available else ForecastState.PARTIAL
 
     confidence = assess_confidence(
-        sources,
+        [source for source in sources if source.provider not in _EXTRA_SOURCES],
         now=now,
         observations=[
             AgedObservation("noaa_coops:water_temperature", water_temperature)

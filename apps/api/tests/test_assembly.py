@@ -85,9 +85,23 @@ def _make_client(
     coops_wind_ok: bool = True,
     tides_ok: bool = True,
     red_tide: dict[str, object] | None = None,
+    storms: dict[str, object] | None = None,
+    storms_ok: bool = True,
+    river: tuple[dict[str, object], str] | None = None,
 ) -> BoundedHTTPClient:
+    storms = storms if storms is not None else {"activeStorms": []}
+
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "nhc.noaa.gov" in url:
+            return (
+                httpx.Response(200, json=storms) if storms_ok else httpx.Response(503)
+            )
+        if "waterservices.usgs.gov" in url and river is not None:
+            latest, normals = river
+            if "/nwis/stat/" in url:
+                return httpx.Response(200, text=normals)
+            return httpx.Response(200, json=latest)
         if "biosds582" in url:
             return httpx.Response(
                 200,
@@ -1042,3 +1056,103 @@ async def test_california_spots_name_the_marine_reserves_without_scoring_them() 
         "reserve" in factor["description"].lower()
         for factor in envelope.conditions["score"]["factors"]
     )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_river_normals() -> None:
+    """The gauges' daily normals are cached per process; each test brings
+    its own."""
+    from app.providers import usgs
+
+    usgs._NORMALS.clear()
+
+
+_FORT_MYERS = _SARASOTA.model_copy(
+    update={"id": "fort-myers-beach-fl", "lat": 26.45, "lng": -81.95}
+)
+_S79_LATEST = {
+    "value": {
+        "timeSeries": [
+            {
+                "sourceInfo": {"siteName": "CALOOSAHATCHEE RIVER AT S-79"},
+                "values": [
+                    {
+                        "value": [
+                            {"value": "1800", "dateTime": "2024-07-15T07:45:00-04:00"}
+                        ]
+                    }
+                ],
+            }
+        ]
+    }
+}
+_S79_NORMALS = (
+    "agency_cd\tsite_no\tmonth_nu\tday_nu\tp50_va\tp75_va\n"
+    "5s\t15s\t3n\t3n\t12s\t12s\n"
+    "USGS\t02292900\t7\t15\t2100\t3900\n"
+)
+_KIRK = {
+    "activeStorms": [
+        {
+            "name": "Kirk",
+            "classification": "HU",
+            "intensity": "90",
+            "latitudeNumeric": 21.0,
+            "longitudeNumeric": -84.0,
+            "movementDir": 10,
+        }
+    ]
+}
+
+
+@pytest.mark.asyncio
+async def test_runoff_and_tropical_alerts_join_the_forecast() -> None:
+    high_normals = _S79_NORMALS.replace("2100\t3900", "300\t800")
+    client = _make_client(
+        nws_ok=True,
+        coops_ok=True,
+        ndbc_ok=True,
+        red_tide={"features": []},
+        storms=_KIRK,
+        river=(_S79_LATEST, high_normals),
+    )
+    async with client:
+        envelope = await assemble_forecast(
+            _FORT_MYERS, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert envelope.conditions is not None
+    events = [a["event"] for a in envelope.conditions["alerts"]]
+    assert "Tropical system: Kirk" in events
+    assert "River running very high" in events
+    factors = [f["description"] for f in envelope.conditions["score"]["factors"]]
+    assert any(f.startswith("River running very high") for f in factors)
+    # A distant storm is a heads-up, not a stay-home day.
+    assert envelope.conditions["score"]["verdict"] != "Poor" or any(
+        "wind" in f.lower() or "surf" in f.lower() for f in factors
+    )
+
+
+@pytest.mark.asyncio
+async def test_normal_river_and_extras_down_change_nothing() -> None:
+    async def forecast(**kwargs: object) -> ForecastEnvelope:
+        client = _make_client(
+            nws_ok=True,
+            coops_ok=True,
+            ndbc_ok=True,
+            red_tide={"features": []},
+            **kwargs,
+        )
+        async with client:
+            return await assemble_forecast(
+                _FORT_MYERS, client, _WATER_TEMP_PROFILES, now=_NOW
+            )
+
+    normal = await forecast(river=(_S79_LATEST, _S79_NORMALS))
+    assert normal.conditions is not None
+    assert not any(a["event"].startswith("River") for a in normal.conditions["alerts"])
+    down = await forecast(storms_ok=False)
+    status = {s.provider: s.state.value for s in down.sources}
+    assert status["nhc:tropical"] == "unavailable"
+    assert status["usgs:river_flow"] == "unavailable"
+    # Extras being down never lowers confidence in the forecast itself.
+    assert down.confidence.level == normal.confidence.level

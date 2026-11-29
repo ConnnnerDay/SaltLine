@@ -108,6 +108,15 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "NY":
+        # The Hudson above the George Washington Bridge; Long Island Sound
+        # (Throgs Neck Bridge east to the Orient Point - Watch Hill line);
+        # everything else is the New York Bight region (tautog rules).
+        if lat > 40.85 and lng < -73.88:
+            return frozenset({"NY:hudson"})
+        if lat >= 40.82 and -73.8 < lng < -72.25:
+            return frozenset({"NY:long_island_sound", "NY:marine"})
+        return frozenset({"NY:ny_bight", "NY:marine"})
     if state == "NJ":
         # Summer flounder sizes differ in Delaware Bay (west of Cape May)
         # and for shore anglers at Island Beach State Park.
@@ -118,7 +127,9 @@ def regulation_areas(
         return frozenset({"NJ:ocean"})
     if state == "DE":
         # Cape Henlopen (38.78 N) divides the ocean beaches from Delaware Bay.
-        return frozenset({"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"})
+        return frozenset(
+            {"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"}
+        )
     if state == "MD":
         # Ocean City and the coastal bays versus the Chesapeake side: the
         # Eastern Shore's spine runs well west of -75.4 in Maryland.

@@ -89,11 +89,15 @@ def _make_client(
     storms: Mapping[str, object] | None = None,
     storms_ok: bool = True,
     river: tuple[Mapping[str, object], str] | None = None,
+    notices: Mapping[str, object] | None = None,
 ) -> BoundedHTTPClient:
+    notices = notices if notices is not None else {"count": 0, "results": []}
     storms = storms if storms is not None else {"activeStorms": []}
 
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "federalregister.gov" in url:
+            return httpx.Response(200, json=notices)
         if "nhc.noaa.gov" in url:
             return (
                 httpx.Response(200, json=storms) if storms_ok else httpx.Response(503)
@@ -1060,12 +1064,13 @@ async def test_california_spots_name_the_marine_reserves_without_scoring_them() 
 
 
 @pytest.fixture(autouse=True)
-def _fresh_river_normals() -> None:
-    """The gauges' daily normals are cached per process; each test brings
-    its own."""
-    from app.providers import usgs
+def _fresh_caches() -> None:
+    """Gauge normals and the Federal Register list are cached per process;
+    each test brings its own."""
+    from app.providers import federal_register, usgs
 
     usgs._NORMALS.clear()
+    federal_register._cache = None
 
 
 _FORT_MYERS = _SARASOTA.model_copy(

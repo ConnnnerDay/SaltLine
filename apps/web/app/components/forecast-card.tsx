@@ -20,6 +20,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
 import { FishCounts } from './fish-counts'
+import { FisheryNotices, fisheryNoticesOf } from './fishery-notices'
 import { SunAndMoon, WeatherAlerts, type SkyConditions } from './sky'
 import { NextDays } from './next-days'
 import { WindAndWaves } from './wind-waves'
@@ -205,6 +206,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   'cdfw:mpas': 'Marine Protected Areas (CDFW)',
   'nhc:tropical': 'Tropical systems (National Hurricane Center)',
   'usgs:river_flow': 'River flow (USGS)',
+  'federal_register:fishery_notices': 'Federal fishing rules (NOAA via Federal Register)',
   'noaa_coops:wind': 'CO-OPS wind (fallback)',
   'nws:gridpoint_wind': 'NWS gridpoint wind (fallback)',
 }
@@ -1778,6 +1780,11 @@ export function ForecastCard({
                     <CollapsibleSection title="Size & bag limits">
                       <SizeAndBagLimits guidance={forecast.recommendations} />
                     </CollapsibleSection>
+                  </Card>
+                )}
+                {fisheryNoticesOf(forecast).length > 0 && (
+                  <Card className="flex min-w-0 flex-col overflow-hidden px-5 py-4 sm:px-6">
+                    <FisheryNotices forecast={forecast} />
                   </Card>
                 )}
               </>

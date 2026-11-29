@@ -12,6 +12,7 @@ rule for CI.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import UTC, datetime
 
 import httpx
@@ -84,10 +85,10 @@ def _make_client(
     gridpoint_ok: bool = True,
     coops_wind_ok: bool = True,
     tides_ok: bool = True,
-    red_tide: dict[str, object] | None = None,
-    storms: dict[str, object] | None = None,
+    red_tide: Mapping[str, object] | None = None,
+    storms: Mapping[str, object] | None = None,
     storms_ok: bool = True,
-    river: tuple[dict[str, object], str] | None = None,
+    river: tuple[Mapping[str, object], str] | None = None,
 ) -> BoundedHTTPClient:
     storms = storms if storms is not None else {"activeStorms": []}
 
@@ -1134,13 +1135,18 @@ async def test_runoff_and_tropical_alerts_join_the_forecast() -> None:
 
 @pytest.mark.asyncio
 async def test_normal_river_and_extras_down_change_nothing() -> None:
-    async def forecast(**kwargs: object) -> ForecastEnvelope:
+    async def forecast(
+        *,
+        storms_ok: bool = True,
+        river: tuple[Mapping[str, object], str] | None = None,
+    ) -> ForecastEnvelope:
         client = _make_client(
             nws_ok=True,
             coops_ok=True,
             ndbc_ok=True,
             red_tide={"features": []},
-            **kwargs,
+            storms_ok=storms_ok,
+            river=river,
         )
         async with client:
             return await assemble_forecast(

@@ -108,3 +108,19 @@ def test_only_spots_near_the_columbia_mouth_get_bonneville_counts() -> None:
     assert {"astoria-or", "long-beach-wa", "seaside-or"} <= near
     assert "newport-or" not in near and "seattle-wa" not in near
     assert "westport-wa" not in near
+
+
+@pytest.mark.asyncio
+async def test_a_day_not_posted_yet_is_left_out_of_last_years_week_too() -> None:
+    # This year's latest day (Nov 26) isn't in yet; last year has all seven.
+    this_year = _csv(2026, 10, 0, 0).replace(
+        "Bonneville,2026-11-26,,0,,0,,,10,,,,,,,,,,\n", ""
+    )
+    client = _client(this_year, _csv(2025, 10, 0, 0))
+    async with client:
+        report = await fetch_fish_counts(
+            client, project="BON", site="B", river="C", today=date(2026, 11, 27)
+        )
+    assert report is not None
+    assert report.days == 6
+    assert (report.counts[0].count, report.counts[0].last_year) == (60, 60)

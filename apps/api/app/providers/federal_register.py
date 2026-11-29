@@ -104,6 +104,22 @@ def _named_states(title: str) -> list[str]:
     return [abbr for name, abbr in _STATES.items() if name in match.group(1)]
 
 
+# The South Atlantic council's waters: North Carolina to the Keys. Its
+# conditions_regions (atlantic_mid, atlantic_south) also hold Virginia,
+# Maryland and Delaware, whose federal waters it doesn't manage.
+_SOUTH_ATLANTIC_STATES = ["NC", "SC", "GA", "FL"]
+
+
+def _council_states(parts: set[str], title: str) -> list[str]:
+    low = title.lower()
+    south_atlantic_only = (
+        "622" in parts
+        and ("south atlantic" in low or "atlantic region" in low)
+        and "gulf" not in low
+    )
+    return list(_SOUTH_ATLANTIC_STATES) if south_atlantic_only else []
+
+
 def _is_for_anglers(title: str, action: str) -> bool:
     low = title.lower()
     if "commercial" in low and "recreational" not in low:
@@ -153,7 +169,7 @@ def parse_notices(payload: object) -> list[FisheryNotice]:
                 effective=_date(doc.get("effective_on")),
                 url=str(doc.get("html_url") or ""),
                 regions=regions,
-                states=_named_states(title),
+                states=_named_states(title) or _council_states(parts, title),
             )
         )
     return notices

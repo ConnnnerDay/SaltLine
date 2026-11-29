@@ -163,3 +163,15 @@ def test_account_deletion_and_export_cover_reports(client: TestClient) -> None:
     assert client.delete("/v1/me").status_code == 204
     _as("bob")
     assert client.get(_SPOT).json() == []
+
+
+def test_taking_reports_down_doesnt_reset_the_daily_limit(client: TestClient) -> None:
+    ids = [
+        client.post(_SPOT, json={"kind": kind}).json()["id"]
+        for kind in ("closure", "debris", "water", "wildlife", "event")
+    ]
+    for report_id in ids:
+        assert client.delete(f"/v1/reports/{report_id}").status_code == 204
+    assert client.get(_SPOT).json() == []
+    # Five filed today, even if they're gone: the sixth waits.
+    assert client.post(_SPOT, json={"kind": "other"}).status_code == 429

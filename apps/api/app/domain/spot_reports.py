@@ -10,8 +10,10 @@ for weeks). Other anglers can say "still there", which keeps it up, or
 
 Abuse ceilings (`app.domain.limits`): five new reports per account per
 day, twenty active at once, one active report per account, spot and
-kind. Notes are short, plain text, cleaned of control and direction-
-override characters, and may not carry links.
+kind. A report taken down lapses at once and loses its note but still
+counts toward the day; lapsed reports are purged after a week. Notes are
+short, plain text, cleaned of control and direction-override characters,
+and may not carry links.
 
 Same ownership model as the catch log: rows keyed by Better Auth's
 opaque `user_id`, removed by account deletion and included in export.

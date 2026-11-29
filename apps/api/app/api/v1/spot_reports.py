@@ -89,6 +89,21 @@ async def _active_report(session: AsyncSession, report_id: int) -> SpotReport:
     return row
 
 
+# Lapsed reports are kept this long (they count toward the daily limit
+# and show in the author's export), then purged.
+_KEEP_LAPSED = timedelta(days=7)
+
+
+async def _purge_lapsed(session: AsyncSession, now: datetime) -> None:
+    lapsed = select(SpotReport.id).where(SpotReport.expires_at < now - _KEEP_LAPSED)
+    await session.execute(
+        delete(SpotReportVote).where(SpotReportVote.report_id.in_(lapsed))
+    )
+    await session.execute(
+        delete(SpotReport).where(SpotReport.expires_at < now - _KEEP_LAPSED)
+    )
+
+
 @router.get("/v1/locations/{location_id}/reports")
 async def list_reports(
     location_id: str,
@@ -137,6 +152,7 @@ async def file_report(
     # A real spot (curated, or a valid coastal point), not any string.
     await resolve_location_id(location_id, state)
     now = datetime.now(UTC)
+    await _purge_lapsed(session, now)
     recent = await session.scalar(
         select(func.count())
         .select_from(SpotReport)
@@ -230,8 +246,12 @@ async def delete_report(
     # Someone else's report is "not found", never "forbidden".
     if row is None or row.user_id != user_id:
         raise HTTPException(status_code=404, detail="report not found")
+    # Taken down, not erased: it lapses now and its note is gone, but it
+    # still counts toward today's limit (else post-delete-repost would
+    # dodge it). Old lapsed reports are purged when new ones are filed.
     await session.execute(
         delete(SpotReportVote).where(SpotReportVote.report_id == report_id)
     )
-    await session.delete(row)
+    row.expires_at = min(_aware(row.expires_at), datetime.now(UTC))
+    row.note = None
     await session.commit()

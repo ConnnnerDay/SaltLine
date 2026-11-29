@@ -139,6 +139,15 @@ async def fetch_fish_counts(
     if not this_year:
         return None
     previous = None if isinstance(last_year, BaseException) else last_year
+    if previous:
+        # Like for like: only last year's days this year has counts for
+        # (the latest day is often not posted yet).
+        counted_days = {(day.month, day.day) for day in this_year}
+        previous = {
+            day: counts
+            for day, counts in previous.items()
+            if (day.month, day.day) in counted_days
+        }
     counts = [
         FishCount(
             name=name,

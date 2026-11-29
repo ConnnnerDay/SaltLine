@@ -213,3 +213,36 @@ def test_holiday_alert_wording() -> None:
     assert alert.event == "Holiday crowds: Memorial Day weekend"
     assert alert.severity == "Minor"
     assert holiday_alert(date(2026, 6, 10)) is None
+
+
+def test_storms_only_reach_the_coasts_their_swell_can() -> None:
+    def storm(storm_id: str, lat: float, lng: float, heading: int) -> dict[str, object]:
+        return _storm(storm_id, "HU", "100", lat, lng, heading) | {"id": storm_id}
+
+    systems = parse_current_storms(
+        {
+            "activeStorms": [
+                storm("ep102026", 17.0, -101.0, 300),  # off southern Mexico
+                storm("al092026", 25.0, -92.0, 330),  # western Gulf
+                storm("al082026", 28.0, -76.0, 10),  # east of the Bahamas
+                storm("al072026", 18.0, -80.0, 320),  # western Caribbean
+            ]
+        }
+    )
+
+    def names(lat: float, lng: float, region: str) -> list[str]:
+        return [
+            a.event.split(": ")[1] for a in tropical_alerts(systems, lat, lng, region)
+        ]
+
+    # Mexico is between Texas and the Pacific storm.
+    assert names(27.6, -97.2, "gulf") == ["al092026"]
+    # Florida shields Pensacola from the Atlantic storm; the Caribbean one
+    # can come up through the Yucatan Channel.
+    assert "al082026" not in names(30.4, -87.2, "gulf")
+    assert "al072026" in names(30.4, -87.2, "gulf")
+    # And shields Myrtle Beach from the Gulf storm.
+    assert names(33.7, -78.9, "atlantic_mid") == ["al082026"]
+    # The Pacific storm reaches no Atlantic or Gulf spot, and the Gulf
+    # storm no Pacific one.
+    assert names(32.7, -117.3, "pacific_south") == []

@@ -9,7 +9,8 @@ import { cx } from './ui/cx'
 const ago = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
 
 function timeAgo(iso: string, now: number): string {
-  const minutes = Math.round((new Date(iso).getTime() - now) / 60000)
+  // `now` is when the page loaded: a report posted since then is "just now", not "in 10 minutes".
+  const minutes = Math.min(0, Math.round((new Date(iso).getTime() - now) / 60000))
   if (Math.abs(minutes) < 1) return 'just now'
   if (Math.abs(minutes) < 60) return ago.format(minutes, 'minute')
   const hours = Math.round(minutes / 60)

@@ -1067,10 +1067,11 @@ async def test_california_spots_name_the_marine_reserves_without_scoring_them() 
 def _fresh_caches() -> None:
     """Gauge normals and the Federal Register list are cached per process;
     each test brings its own."""
-    from app.providers import federal_register, usgs
+    from app.providers import federal_register, nhc, usgs
 
     usgs._NORMALS.clear()
     federal_register._cache = None
+    nhc._cache = None
 
 
 _FORT_MYERS = _SARASOTA.model_copy(
@@ -1161,6 +1162,9 @@ async def test_normal_river_and_extras_down_change_nothing() -> None:
     normal = await forecast(river=(_S79_LATEST, _S79_NORMALS))
     assert normal.conditions is not None
     assert not any(a["event"].startswith("River") for a in normal.conditions["alerts"])
+    from app.providers import nhc
+
+    nhc._cache = None  # the storm list is cached between forecasts
     down = await forecast(storms_ok=False)
     status = {s.provider: s.state.value for s in down.sources}
     assert status["nhc:tropical"] == "unavailable"

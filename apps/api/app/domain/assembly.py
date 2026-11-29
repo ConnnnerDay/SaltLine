@@ -751,7 +751,12 @@ async def assemble_forecast(
     if tropical_result.value:
         alerts = [
             *alerts,
-            *tropical_alerts(tropical_result.value, location.lat, location.lng),
+            *tropical_alerts(
+                tropical_result.value,
+                location.lat,
+                location.lng,
+                location.conditions_region,
+            ),
         ]
     if river_task is not None and river_mouth is not None:
         river_result = await river_task

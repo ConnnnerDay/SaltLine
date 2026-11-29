@@ -133,3 +133,12 @@ def test_state_names_in_titles() -> None:
     ]
     assert sorted(_named_states("Gag Season off Alabama and Florida")) == ["AL", "FL"]
     assert _named_states("Amendment 62") == []
+
+
+def test_south_atlantic_rules_stop_at_north_carolina() -> None:
+    notices = parse_notices(_PAYLOAD)
+    season = "2026 South Atlantic Red Snapper Recreational Fishing Season"
+    for state, expected in (("VA", False), ("MD", False), ("NC", True), ("FL", True)):
+        region = "atlantic_south" if state == "FL" else "atlantic_mid"
+        titles = {n.title for n in notices_for(notices, region, state)}
+        assert (season in titles) is expected, state

@@ -12,6 +12,7 @@ to matter for safety, NWS's own watches and warnings do that.
 from __future__ import annotations
 
 import math
+import time
 from datetime import datetime
 
 from pydantic import BaseModel
@@ -42,6 +43,9 @@ _COMPASS = (
 
 
 class TropicalSystem(BaseModel):
+    storm_id: str = ""
+    """NHC's id: "al" Atlantic basin (with the Gulf and Caribbean), "ep"
+    East Pacific, "cp" Central Pacific."""
     name: str
     kind: str
     """"Hurricane", "Tropical Storm"... (NHC's classification spelled out)."""
@@ -94,6 +98,7 @@ def parse_current_storms(payload: object) -> list[TropicalSystem]:
         advisory = storm.get("publicAdvisory")
         systems.append(
             TropicalSystem(
+                storm_id=str(storm.get("id") or "").lower(),
                 name=str(storm.get("name") or "Unnamed").strip(),
                 kind=_KIND.get(code, "Tropical system"),
                 wind_kt=wind,
@@ -109,10 +114,21 @@ def parse_current_storms(payload: object) -> list[TropicalSystem]:
     return systems
 
 
+# One list serves every spot; NHC updates it every few hours, more often
+# for special advisories.
+_CACHE_SECONDS = 600
+_cache: tuple[float, list[TropicalSystem]] | None = None
+
+
 async def fetch_tropical_systems(client: BoundedHTTPClient) -> list[TropicalSystem]:
-    """Every active system NHC is tracking. Raises a ProviderError when
-    NHC doesn't answer."""
-    return parse_current_storms(await client.get_json(CURRENT_STORMS_URL))
+    """Every active system NHC is tracking (cached ten minutes). Raises a
+    ProviderError when NHC doesn't answer."""
+    global _cache
+    if _cache is not None and time.monotonic() - _cache[0] < _CACHE_SECONDS:
+        return _cache[1]
+    systems = parse_current_storms(await client.get_json(CURRENT_STORMS_URL))
+    _cache = (time.monotonic(), systems)
+    return systems
 
 
 def _miles_and_bearing(
@@ -134,13 +150,46 @@ def _miles_and_bearing(
     return miles, (math.degrees(math.atan2(y, x)) + 360) % 360
 
 
+def _storm_waters(system: TropicalSystem) -> str:
+    """Which water the storm is over: "pacific", "gulf", "caribbean" or
+    "atlantic". Swell doesn't cross land: an East Pacific hurricane off
+    Mexico sends nothing to Texas, and Florida shields the Gulf from an
+    Atlantic storm off the Bahamas (and the other way round)."""
+    if system.storm_id[:2] in ("ep", "cp", "wp"):
+        return "pacific"
+    if system.lng < -81.0 and system.lat > 21.5:
+        return "gulf"
+    if system.lat <= 21.5 and system.lng < -60.0:
+        return "caribbean"
+    return "atlantic"
+
+
+def _spot_waters(region: str) -> set[str]:
+    """The storm waters whose swell can reach a spot in *region*."""
+    if region.startswith(("pacific", "hawaii", "alaska")):
+        return {"pacific"}
+    if region == "gulf":
+        return {"gulf", "caribbean"}
+    if region == "atlantic_south":
+        # The Keys and southeast Florida face the Caribbean too.
+        return {"atlantic", "caribbean"}
+    return {"atlantic"}
+
+
+# A storm this close and heading for the spot counts whatever lies
+# between: it can cross Florida, or come ashore and track up the coast.
+_HEADING_HERE_MILES = 600.0
+
+
 def tropical_alerts(
-    systems: list[TropicalSystem], lat: float, lng: float
+    systems: list[TropicalSystem], lat: float, lng: float, region: str = ""
 ) -> list[WeatherAlert]:
     """An alert per active system within reach of (*lat*, *lng*), nearest
-    first. The event never says "hurricane" or "tropical storm": those
-    words are reserved for NWS's local watches and warnings, which the
-    score treats as a day to stay home."""
+    first: over water whose swell reaches this coast (*region*, a
+    `conditions_region`), or close and heading this way. The event never
+    says "hurricane" or "tropical storm": those words are reserved for
+    NWS's local watches and warnings, which the score treats as a day to
+    stay home."""
     alerts: list[tuple[float, WeatherAlert]] = []
     for system in systems:
         miles, toward_spot = _miles_and_bearing(system.lat, system.lng, lat, lng)
@@ -150,6 +199,9 @@ def tropical_alerts(
         heading_here = system.moving_toward_deg is not None and (
             abs((system.moving_toward_deg - toward_spot + 180) % 360 - 180) <= 45
         )
+        same_waters = not region or _storm_waters(system) in _spot_waters(region)
+        if not same_waters and not (heading_here and miles <= _HEADING_HERE_MILES):
+            continue
         strength = (
             f"Category {system.category}, {system.wind_kt} kt"
             if system.category

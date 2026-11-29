@@ -1,0 +1,102 @@
+{
+  "state": "DE",
+  "checked": "2026-11-29",
+  "agency": "Delaware DNREC Division of Fish and Wildlife",
+  "source_url": "https://www.eregulations.com/delaware/fishing/tidal-seasons-size-creel-limits",
+  "gear_groups": {
+    "de-shark": [
+      {"areas": [], "gear": ["Non-offset, corrodible (carbon or mild steel, not stainless) circle hooks when fishing for sharks, except with flies or artificial lures", "Release sharks you don't keep without taking them out of the water: cut the line near the hook or use a dehooking device; no gaffs or clubbing", "Land sharks with head, tail and fins attached", "Federal HMS Angling Permit needed to keep sharks from a vessel in federal waters"]}
+    ]
+  },
+  "species": {
+    "striped-bass": {
+      "bag_limit": "1 per person",
+      "gear": ["Non-offset circle hooks when fishing for striped bass with natural bait (clams, squid, mackerel, menhaden, worms, eels)", "Catch and release only on the spawning grounds (Nanticoke River, upper Delaware River and their tributaries) April 1 - May 31"],
+      "variants": [
+        {"label": "Atlantic Ocean beaches and inland bays", "areas": ["DE:ocean"], "min_size": "Slot 28-31 in", "season": "Open year-round"},
+        {"label": "Delaware Bay, River and tributaries", "areas": ["DE:delaware_bay"], "min_size": "Slot 28-31 in; July 1 - Aug 31 only 20-24 in", "season": "Open year-round (catch and release on spawning grounds April 1 - May 31)"}
+      ]
+    },
+    "american-eel": {"min_size": "9 in", "bag_limit": "25 per person", "season": "Open year-round"},
+    "american-shad": {"min_size": "None", "bag_limit": "2 per person", "season": "Open year-round except the Nanticoke River and its tributaries (closed)"},
+    "hickory-shad": {"min_size": "None", "bag_limit": "10 per person", "season": "Open year-round except the Nanticoke River and its tributaries (closed)"},
+    "alewife": {"season": "River herring: closed, no harvest", "prohibited": true},
+    "blueback-herring": {"same_as": "alewife"},
+    "atlantic-croaker": {"min_size": "8 in", "bag_limit": "50 per person", "season": "Open year-round"},
+    "black-drum": {"min_size": "16 in", "bag_limit": "3 per person", "season": "Open year-round"},
+    "black-sea-bass": {"min_size": "12.5 in", "bag_limit": "15 per person", "season": "Open May 1 - Dec 31", "open_periods": [["05-01", "12-31"]]},
+    "bluefish": {"min_size": "None", "bag_limit": "5 from shore or a private vessel (7 on a charter or headboat)", "season": "Open year-round"},
+    "channel-catfish": {"min_size": "None", "bag_limit": "None", "season": "Open year-round"},
+    "blue-catfish": {"same_as": "channel-catfish"},
+    "flathead-catfish": {"same_as": "channel-catfish"},
+    "cobia": {"min_size": "43 in", "bag_limit": "2 per angler or 2 per vessel", "season": "Open year-round"},
+    "red-drum": {"min_size": "Slot 20-27 in", "bag_limit": "5 per person", "season": "Open year-round"},
+    "scup-porgy": {"min_size": "9 in", "bag_limit": "30 per person", "season": "Open year-round"},
+    "spanish-mackerel": {"min_size": "14 in", "bag_limit": "15 per person", "season": "Open year-round"},
+    "spot": {"min_size": "None", "bag_limit": "50 per person (new for 2026)", "season": "Open year-round"},
+    "speckled-trout": {"min_size": "12 in", "bag_limit": "No daily limit", "season": "Open year-round"},
+    "southern-flounder": {
+      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
+      "bag_limit": "4 per person",
+      "season": "Open year-round",
+      "notes": "Delaware's summer flounder rule."
+    },
+    "flounder": {"same_as": "southern-flounder"},
+    "winter-flounder": {"min_size": "12 in", "bag_limit": "2 per person", "season": "Open Feb 11 - Apr 10", "open_periods": [["02-11", "04-10"]]},
+    "tautog": {"min_size": "16 in", "bag_limit": "4 per person", "season": "Open Jan 1 - May 15 and July 1 - Dec 31", "closed_periods": [["05-16", "06-30"]]},
+    "blueline-tilefish": {"min_size": "None", "bag_limit": "3 per person from a private vessel (5 or 7 on for-hire vessels)", "season": "Open May 1 - Oct 31", "open_periods": [["05-01", "10-31"]]},
+    "golden-tilefish": {"min_size": "None", "bag_limit": "8 per person", "season": "Open year-round"},
+    "weakfish-gray-trout": {"min_size": "13 in", "bag_limit": "1 per person", "season": "Open year-round"},
+    "white-perch": {"min_size": "8 in", "bag_limit": "No daily limit", "season": "Open year-round"},
+    "smooth-dogfish": {"min_size": "None", "bag_limit": "None", "season": "Open year-round"},
+    "spiny-dogfish": {"same_as": "smooth-dogfish"},
+    "blacktip-shark": {
+      "min_size": "54 in fork length",
+      "bag_limit": "1 shark of any species per shore angler (1 per vessel from a boat), plus 1 bonnethead and 1 Atlantic sharpnose per angler",
+      "season": "Open Jan 1 - May 14 and July 16 - Dec 31",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "de-shark"
+    },
+    "bull-shark": {"same_as": "blacktip-shark"},
+    "lemon-shark": {"same_as": "blacktip-shark"},
+    "nurse-shark": {"same_as": "blacktip-shark"},
+    "spinner-shark": {"same_as": "blacktip-shark"},
+    "tiger-shark": {"same_as": "blacktip-shark"},
+    "great-hammerhead-shark": {
+      "min_size": "78 in fork length",
+      "bag_limit": "1 shark of any species per shore angler (1 per vessel from a boat)",
+      "season": "Open Jan 1 - May 14 and July 16 - Dec 31",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "de-shark"
+    },
+    "scalloped-hammerhead-shark": {"same_as": "great-hammerhead-shark"},
+    "thresher-shark": {
+      "min_size": "54 in fork length",
+      "bag_limit": "1 shark of any species per shore angler (1 per vessel from a boat)",
+      "season": "Open year-round",
+      "gear_group": "de-shark"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 per angler in addition to the 1-shark limit (bonnethead too)",
+      "season": "Open year-round",
+      "gear_group": "de-shark"
+    },
+    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "blacknose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 shark of any species per shore angler (1 per vessel from a boat)",
+      "season": "Open year-round",
+      "gear_group": "de-shark"
+    },
+    "finetooth-shark": {"same_as": "blacknose-shark"},
+    "sandbar-shark": {"season": "Prohibited: release immediately without removing it from the water", "prohibited": true, "gear_group": "de-shark"},
+    "sand-tiger-shark": {"same_as": "sandbar-shark"},
+    "dusky-shark": {"same_as": "sandbar-shark"},
+    "shortfin-mako-shark": {"same_as": "sandbar-shark"},
+    "atlantic-angel-shark": {"same_as": "sandbar-shark"},
+    "caribbean-reef-shark": {"same_as": "sandbar-shark"},
+    "sixgill-shark": {"same_as": "sandbar-shark"},
+    "sevengill-shark": {"same_as": "sandbar-shark"}
+  }
+}

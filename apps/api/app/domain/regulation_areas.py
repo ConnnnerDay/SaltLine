@@ -39,6 +39,7 @@ _MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
 _CAPE_HATTERAS_LAT = 35.25
 _JEREMY_INLET_LAT = 32 + 31.0 / 60
 _CAPE_HENRY = (36.93, -76.0)
+_CAPE_HENLOPEN_LAT = 38.78
 # The Keys and Florida Bay: Monroe County below the mainland.
 _KEYS_NORTH_LAT = 25.35
 
@@ -106,6 +107,9 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "DE":
+        # Cape Henlopen (38.78 N) divides the ocean beaches from Delaware Bay.
+        return frozenset({"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"})
     if state == "MD":
         # Ocean City and the coastal bays versus the Chesapeake side: the
         # Eastern Shore's spine runs well west of -75.4 in Maryland.

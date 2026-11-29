@@ -108,6 +108,13 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "RI":
+        # Winter flounder can't be kept in Narragansett Bay north of the
+        # COLREGS line, or in Potter Pond, Point Judith Pond and the
+        # Harbor of Refuge.
+        upper_bay = lat > 41.47 and -71.45 < lng < -71.17
+        galilee = 41.35 <= lat <= 41.42 and -71.56 <= lng <= -71.46
+        return frozenset({"RI:no_winter_flounder" if upper_bay or galilee else "RI:open_waters"})
     if state == "NY":
         # The Hudson above the George Washington Bridge; Long Island Sound
         # (Throgs Neck Bridge east to the Orient Point - Watch Hill line);

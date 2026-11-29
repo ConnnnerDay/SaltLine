@@ -38,6 +38,7 @@ _COLLIER_NORTH_LAT = 26.32  # Lee-Collier county line on the Gulf
 _MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
 _CAPE_HATTERAS_LAT = 35.25
 _JEREMY_INLET_LAT = 32 + 31.0 / 60
+_CAPE_HENRY = (36.93, -76.0)
 # The Keys and Florida Bay: Monroe County below the mainland.
 _KEYS_NORTH_LAT = 25.35
 
@@ -105,4 +106,22 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "VA":
+        return frozenset(
+            {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
+        )
     return frozenset()
+
+
+def _in_chesapeake(lat: float, lng: float) -> bool:
+    """Virginia's Chesapeake Bay side versus its coastal waters (ocean,
+    Virginia Beach and the Eastern Shore's seaside), as VMRC splits striped
+    bass rules. The bay mouth runs Cape Henry to Cape Charles; above it the
+    line is the Eastern Shore's spine, about (37.12, -75.97) to
+    (37.9, -75.6)."""
+    if lat < _CAPE_HENRY[0]:
+        return False
+    if lat < 37.12:
+        return lng < _CAPE_HENRY[1]
+    spine = -75.97 + (lat - 37.12) / (37.9 - 37.12) * (75.97 - 75.6)
+    return lng < spine

@@ -1256,3 +1256,20 @@ def test_south_florida_snooks_arent_suggested_on_the_northern_gulf() -> None:
             assert not lives_in(fish, "gulf", zone), (species_id, zone)
         assert lives_in(fish, "gulf", "southwest_florida")
         assert lives_in(fish, "atlantic_south", "southeast_florida")
+
+
+def test_virginia_striped_bass_splits_bay_and_coast() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    bay = regulation_areas("VA", 37.033, -76.0836)  # CBBT
+    coast = regulation_areas("VA", 36.8529, -75.978)  # Virginia Beach
+    assert bay == {"VA:chesapeake_bay"} and coast == {"VA:coastal"}
+    # Mid-April: the coast is closed (Apr 1 - May 15), the bay too.
+    april = date(2026, 4, 20)
+    reg = regulation_for("striped-bass", "VA", april, coast)
+    assert reg is not None and reg.season_status == "closed"
+    # Late October: the bay's fall season is open with its 19-24 in slot.
+    reg = regulation_for("striped-bass", "VA", date(2026, 10, 20), bay)
+    assert reg is not None and reg.season_status == "open"
+    assert reg.min_size == "Slot 19-24 in"
+    assert any("circle hooks" in g for g in reg.gear)

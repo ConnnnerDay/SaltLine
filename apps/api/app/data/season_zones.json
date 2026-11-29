@@ -1,0 +1,129 @@
+{
+  "_comment": "Local fishing areas, finer than conditions_region: each spot's season_zone. Fish seasons in regional_seasons.json can be keyed by one of these (it wins over the broad region). The broad region is the area's parent, for validation and fallback.",
+  "zones": {
+    "gulf_of_maine": {
+      "label": "Gulf of Maine",
+      "region": "atlantic_north"
+    },
+    "southern_new_england": {
+      "label": "Cape Cod to Montauk",
+      "region": "atlantic_north"
+    },
+    "new_jersey": {
+      "label": "New York Bight and Jersey Shore",
+      "region": "atlantic_north"
+    },
+    "delmarva": {
+      "label": "Delaware and Maryland beaches",
+      "region": "atlantic_mid"
+    },
+    "virginia_capes": {
+      "label": "Virginia Beach and the Bay mouth",
+      "region": "atlantic_mid"
+    },
+    "outer_banks": {
+      "label": "Outer Banks",
+      "region": "atlantic_mid"
+    },
+    "southern_nc": {
+      "label": "Southern North Carolina",
+      "region": "atlantic_mid"
+    },
+    "south_carolina": {
+      "label": "South Carolina",
+      "region": "atlantic_south"
+    },
+    "georgia_coast": {
+      "label": "Hilton Head and Georgia",
+      "region": "atlantic_south"
+    },
+    "northeast_florida": {
+      "label": "Northeast Florida",
+      "region": "atlantic_south"
+    },
+    "space_treasure_coast": {
+      "label": "Space and Treasure Coasts",
+      "region": "atlantic_south"
+    },
+    "southeast_florida": {
+      "label": "Palm Beach to Miami",
+      "region": "atlantic_south"
+    },
+    "florida_keys": {
+      "label": "Florida Keys",
+      "region": "atlantic_south"
+    },
+    "southwest_florida": {
+      "label": "Southwest Florida",
+      "region": "gulf"
+    },
+    "tampa_bay": {
+      "label": "Tampa Bay",
+      "region": "gulf"
+    },
+    "big_bend": {
+      "label": "Big Bend and Forgotten Coast",
+      "region": "gulf"
+    },
+    "panhandle_alabama": {
+      "label": "Panhandle and Alabama",
+      "region": "gulf"
+    },
+    "louisiana_mississippi": {
+      "label": "Mississippi Sound and Louisiana",
+      "region": "gulf"
+    },
+    "upper_texas": {
+      "label": "Upper Texas coast",
+      "region": "gulf"
+    },
+    "south_texas": {
+      "label": "Coastal Bend and South Texas",
+      "region": "gulf"
+    },
+    "san_diego": {
+      "label": "San Diego",
+      "region": "pacific_south"
+    },
+    "southern_california": {
+      "label": "Orange County to Santa Barbara",
+      "region": "pacific_south"
+    },
+    "central_coast": {
+      "label": "Central Coast",
+      "region": "pacific"
+    },
+    "bay_area": {
+      "label": "San Francisco Bay Area",
+      "region": "pacific"
+    },
+    "north_coast": {
+      "label": "Redwood Coast",
+      "region": "pacific"
+    },
+    "oregon": {
+      "label": "Oregon coast",
+      "region": "pacific"
+    },
+    "washington_coast": {
+      "label": "Washington coast",
+      "region": "pacific"
+    },
+    "puget_sound": {
+      "label": "Puget Sound",
+      "region": "pacific"
+    },
+    "southcentral_alaska": {
+      "label": "Southcentral Alaska",
+      "region": "alaska"
+    },
+    "southeast_alaska": {
+      "label": "Southeast Alaska",
+      "region": "alaska"
+    },
+    "hawaii": {
+      "label": "Hawaii",
+      "region": "hawaii_conditions"
+    }
+  }
+}

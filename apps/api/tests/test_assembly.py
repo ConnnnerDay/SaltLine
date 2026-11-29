@@ -12,6 +12,7 @@ rule for CI.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import UTC, datetime
 
 import httpx
@@ -20,7 +21,13 @@ import pytest
 from app.domain.assembly import ForecastConditions, assemble_forecast
 from app.domain.confidence import AgedObservation, assess_confidence
 from app.domain.guidance import FishingGuidance
-from app.domain.models import ConfidenceLevel, ForecastState, SourceState, SourceStatus
+from app.domain.models import (
+    ConfidenceLevel,
+    ForecastEnvelope,
+    ForecastState,
+    SourceState,
+    SourceStatus,
+)
 from app.domain.scoring import ScoreVerdict
 from app.infra.http_client import BoundedHTTPClient
 from app.providers.locations import ResolvedLocation, load_water_temp_profiles
@@ -78,9 +85,49 @@ def _make_client(
     gridpoint_ok: bool = True,
     coops_wind_ok: bool = True,
     tides_ok: bool = True,
+    red_tide: Mapping[str, object] | None = None,
+    storms: Mapping[str, object] | None = None,
+    storms_ok: bool = True,
+    river: tuple[Mapping[str, object], str] | None = None,
+    notices: Mapping[str, object] | None = None,
 ) -> BoundedHTTPClient:
+    notices = notices if notices is not None else {"count": 0, "results": []}
+    storms = storms if storms is not None else {"activeStorms": []}
+
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "federalregister.gov" in url:
+            return httpx.Response(200, json=notices)
+        if "nhc.noaa.gov" in url:
+            return (
+                httpx.Response(200, json=storms) if storms_ok else httpx.Response(503)
+            )
+        if "waterservices.usgs.gov" in url and river is not None:
+            latest, normals = river
+            if "/nwis/stat/" in url:
+                return httpx.Response(200, text=normals)
+            return httpx.Response(200, json=latest)
+        if "biosds582" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "features": [
+                        {
+                            "attributes": {
+                                "FULLNAME": "Matlahuayl State Marine Reserve",
+                                "Type": "SMR",
+                                "CCR": "Section 632 (b) (142)",
+                            }
+                        }
+                    ]
+                },
+            )
+        if "HABSOS" in url:
+            return (
+                httpx.Response(200, json=red_tide)
+                if red_tide is not None
+                else httpx.Response(503)
+            )
         if "zones/forecast" in url:
             return (
                 httpx.Response(200, json=_MARINE_ZONE_FORECAST)
@@ -875,3 +922,252 @@ async def test_buoy_water_temp_used_when_the_tide_station_has_none() -> None:
     assert conditions.water_temperature.is_fallback is False
     assert conditions.water_temperature.value == 68.0
     assert conditions.water_temperature.provider == "ndbc"
+
+
+_SARASOTA = _WRIGHTSVILLE_BEACH.model_copy(
+    update={
+        "id": "sarasota-fl",
+        "name": "Sarasota",
+        "state": "FL",
+        "lat": 27.3364,
+        "lng": -82.5307,
+        "conditions_region": "gulf",
+        "season_zone": "southwest_florida",
+    }
+)
+
+
+def _red_tide_payload(category: str) -> dict[str, object]:
+    sampled = int(datetime(2024, 7, 12, 15, tzinfo=UTC).timestamp() * 1000)
+    return {
+        "features": [
+            {
+                "attributes": {
+                    "DESCRIPTION": "Siesta Key Beach",
+                    "LATITUDE": 27.27,
+                    "LONGITUDE": -82.55,
+                    "SAMPLE_DATE": sampled,
+                    "CATEGORY": category,
+                    "CELLCOUNT": 250000.0,
+                }
+            }
+        ]
+    }
+
+
+@pytest.mark.asyncio
+async def test_red_tide_near_a_florida_spot_is_an_alert_that_costs_points() -> None:
+    async def score_with(category: str) -> tuple[ForecastEnvelope, int]:
+        client = _make_client(
+            nws_ok=True,
+            coops_ok=True,
+            ndbc_ok=True,
+            red_tide=_red_tide_payload(category),
+        )
+        async with client:
+            envelope = await assemble_forecast(
+                _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+            )
+        assert envelope.conditions is not None
+        return envelope, envelope.conditions["score"]["score"]
+
+    bloom, bloom_score = await score_with("medium")
+    clear, clear_score = await score_with("not observed")
+
+    assert bloom.conditions is not None
+    alert = bloom.conditions["alerts"][0]
+    assert alert["event"] == "Red tide (medium)"
+    assert alert["severity"] == "Severe"
+    assert "Siesta Key Beach" in alert["headline"]
+    assert bloom_score < clear_score
+    assert any(
+        "red tide" in factor["description"].lower()
+        for factor in bloom.conditions["score"]["factors"]
+    )
+    assert clear.conditions is not None
+    assert not any(
+        a["event"].startswith("Red tide") for a in clear.conditions["alerts"]
+    )
+    status = {s.provider: s.state.value for s in clear.sources}
+    assert status["noaa_habsos:red_tide"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_red_tide_source_down_degrades_quietly() -> None:
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True, red_tide=None)
+    async with client:
+        envelope = await assemble_forecast(
+            _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["noaa_habsos:red_tide"] == "unavailable"
+    assert envelope.conditions is not None  # the forecast itself is fine
+
+
+@pytest.mark.asyncio
+async def test_red_tide_is_not_fetched_outside_its_states() -> None:
+    # The handler would answer 503; it must never be asked.
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            _WRIGHTSVILLE_BEACH, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert "noaa_habsos:red_tide" not in {s.provider for s in envelope.sources}
+
+
+@pytest.mark.asyncio
+async def test_a_broken_regional_source_never_costs_the_forecast(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def boom(*args: object, **kwargs: object) -> None:
+        raise TypeError("unexpected shape")
+
+    monkeypatch.setattr("app.domain.assembly.fetch_red_tide", boom)
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            _SARASOTA, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["noaa_habsos:red_tide"] == "unavailable"
+    assert envelope.state is ForecastState.FRESH
+
+
+@pytest.mark.asyncio
+async def test_california_spots_name_the_marine_reserves_without_scoring_them() -> None:
+    la_jolla = _WRIGHTSVILLE_BEACH.model_copy(
+        update={
+            "id": "la-jolla-ca",
+            "name": "La Jolla",
+            "state": "CA",
+            "lat": 32.85,
+            "lng": -117.27,
+            "timezone": "America/Los_Angeles",
+            "conditions_region": "pacific_south",
+            "season_zone": "san_diego",
+        }
+    )
+    client = _make_client(nws_ok=True, coops_ok=True, ndbc_ok=True)
+    async with client:
+        envelope = await assemble_forecast(
+            la_jolla, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert envelope.conditions is not None
+    events = [a["event"] for a in envelope.conditions["alerts"]]
+    assert "Marine reserve: no fishing" in events
+    status = {s.provider: s.state.value for s in envelope.sources}
+    assert status["cdfw:mpas"] == "ok"
+    assert not any(
+        "reserve" in factor["description"].lower()
+        for factor in envelope.conditions["score"]["factors"]
+    )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_caches() -> None:
+    """Gauge normals and the Federal Register list are cached per process;
+    each test brings its own."""
+    from app.providers import federal_register, nhc, usgs
+
+    usgs._NORMALS.clear()
+    federal_register._cache = None
+    nhc._cache = None
+
+
+_FORT_MYERS = _SARASOTA.model_copy(
+    update={"id": "fort-myers-beach-fl", "lat": 26.45, "lng": -81.95}
+)
+_S79_LATEST = {
+    "value": {
+        "timeSeries": [
+            {
+                "sourceInfo": {"siteName": "CALOOSAHATCHEE RIVER AT S-79"},
+                "values": [
+                    {
+                        "value": [
+                            {"value": "1800", "dateTime": "2024-07-15T07:45:00-04:00"}
+                        ]
+                    }
+                ],
+            }
+        ]
+    }
+}
+_S79_NORMALS = (
+    "agency_cd\tsite_no\tmonth_nu\tday_nu\tp50_va\tp75_va\n"
+    "5s\t15s\t3n\t3n\t12s\t12s\n"
+    "USGS\t02292900\t7\t15\t2100\t3900\n"
+)
+_KIRK = {
+    "activeStorms": [
+        {
+            "name": "Kirk",
+            "classification": "HU",
+            "intensity": "90",
+            "latitudeNumeric": 21.0,
+            "longitudeNumeric": -84.0,
+            "movementDir": 10,
+        }
+    ]
+}
+
+
+@pytest.mark.asyncio
+async def test_runoff_and_tropical_alerts_join_the_forecast() -> None:
+    high_normals = _S79_NORMALS.replace("2100\t3900", "300\t800")
+    client = _make_client(
+        nws_ok=True,
+        coops_ok=True,
+        ndbc_ok=True,
+        red_tide={"features": []},
+        storms=_KIRK,
+        river=(_S79_LATEST, high_normals),
+    )
+    async with client:
+        envelope = await assemble_forecast(
+            _FORT_MYERS, client, _WATER_TEMP_PROFILES, now=_NOW
+        )
+    assert envelope.conditions is not None
+    events = [a["event"] for a in envelope.conditions["alerts"]]
+    assert "Tropical system: Kirk" in events
+    assert "River running very high" in events
+    factors = [f["description"] for f in envelope.conditions["score"]["factors"]]
+    assert any(f.startswith("River running very high") for f in factors)
+    # A distant storm is a heads-up, not a stay-home day.
+    assert envelope.conditions["score"]["verdict"] != "Poor" or any(
+        "wind" in f.lower() or "surf" in f.lower() for f in factors
+    )
+
+
+@pytest.mark.asyncio
+async def test_normal_river_and_extras_down_change_nothing() -> None:
+    async def forecast(
+        *,
+        storms_ok: bool = True,
+        river: tuple[Mapping[str, object], str] | None = None,
+    ) -> ForecastEnvelope:
+        client = _make_client(
+            nws_ok=True,
+            coops_ok=True,
+            ndbc_ok=True,
+            red_tide={"features": []},
+            storms_ok=storms_ok,
+            river=river,
+        )
+        async with client:
+            return await assemble_forecast(
+                _FORT_MYERS, client, _WATER_TEMP_PROFILES, now=_NOW
+            )
+
+    normal = await forecast(river=(_S79_LATEST, _S79_NORMALS))
+    assert normal.conditions is not None
+    assert not any(a["event"].startswith("River") for a in normal.conditions["alerts"])
+    from app.providers import nhc
+
+    nhc._cache = None  # the storm list is cached between forecasts
+    down = await forecast(storms_ok=False)
+    status = {s.provider: s.state.value for s in down.sources}
+    assert status["nhc:tropical"] == "unavailable"
+    assert status["usgs:river_flow"] == "unavailable"
+    # Extras being down never lowers confidence in the forecast itself.
+    assert down.confidence.level == normal.confidence.level

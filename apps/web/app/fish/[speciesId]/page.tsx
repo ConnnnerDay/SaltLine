@@ -9,8 +9,9 @@ import { SpeciesPhotoFigure } from '@/app/components/species-photo'
 import { auth } from '@/lib/auth'
 import { InternalApiError, internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
-import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, TARGET_LABEL, monthSpan, monthsFor, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
+import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, TARGET_LABEL, ZONE_LABEL, absentIn, monthSpan, monthsFor, seasonKey, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
 import { localizeText, temp, type Units } from '@/lib/units'
+import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { RIGS, rigsFor } from '@/lib/rigs'
@@ -133,7 +134,7 @@ export default async function FishDetailPage({ params }: Props) {
   }
   const [prefs, locations, saved, catalogue] = await Promise.all([
     internalApiFetch<Preferences>('/v1/me/preferences', { userId }).catch(() => null),
-    internalApiFetch<{ id: string; state: string; conditions_region: string }[]>('/v1/locations').catch(() => []),
+    internalApiFetch<{ id: string; state: string; conditions_region: string; season_zone?: string; timezone?: string }[]>('/v1/locations').catch(() => []),
     internalApiFetch<SavedLocation[]>('/v1/me/locations', { userId }).catch(() => [] as SavedLocation[]),
     internalApiFetch<{ id: string; name: string }[]>('/v1/species').catch(() => []),
   ])
@@ -148,12 +149,17 @@ export default async function FishDetailPage({ params }: Props) {
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
   const homeState = home?.state ?? null
-  // The season calendar follows the home spot's region when this fish's
-  // timing there differs from the catalogue's (regional_seasons.json).
-  const seasonRegion = home && fish.season_by_region?.[home.conditions_region] ? home.conditions_region : null
-  const months = monthsFor(fish, seasonRegion)
-  const month = new Date().getMonth() + 1
-  const now = seasonOf(fish, month, seasonRegion)
+  // The season calendar follows the home spot's local area, else its
+  // region, when this fish's timing there differs from the catalogue's
+  // (regional_seasons.json).
+  const homeZone = home?.season_zone || null
+  const seasonFrom = seasonKey(fish, home?.conditions_region, homeZone)
+  const seasonLabel = seasonFrom && (ZONE_LABEL[seasonFrom] ?? `the ${REGION_LABEL[seasonFrom] ?? seasonFrom}`)
+  const notAtHome = absentIn(fish, homeZone) && homeZone ? ZONE_LABEL[homeZone] : null
+  const months = monthsFor(fish, seasonFrom)
+  // The month where the angler is, not on the (UTC) server.
+  const month = monthIn(home?.timezone)
+  const now = seasonOf(fish, month, seasonFrom)
   const regulations = [...fish.regulations].sort(
     (a, b) => Number(b.state === homeState) - Number(a.state === homeState) || a.state.localeCompare(b.state),
   )
@@ -225,7 +231,7 @@ export default async function FishDetailPage({ params }: Props) {
                 <div>
                   <div className="grid grid-cols-12 gap-0.5" aria-hidden="true">
                     {MONTH_NAMES.map((name, index) => {
-                      const level = seasonOf(fish, index + 1, seasonRegion)
+                      const level = seasonOf(fish, index + 1, seasonFrom)
                       return (
                         <span
                           key={name}
@@ -252,7 +258,14 @@ export default async function FishDetailPage({ params }: Props) {
                   <p className="mt-2 flex gap-3 text-xs text-text-muted">
                     <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-tier-prime" /> Peak</span>
                     <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-tier-high" /> Good</span>
-                    {seasonRegion && <span>Season for the {REGION_LABEL[seasonRegion] ?? seasonRegion}, where your home spot is</span>}
+                    {notAtHome ? (
+                      <span>
+                        Not usually found around {notAtHome}, where your home spot is
+                        {seasonLabel && `. Season shown for ${seasonLabel}`}
+                      </span>
+                    ) : (
+                      seasonLabel && <span>Season for {seasonLabel}, where your home spot is</span>
+                    )}
                   </p>
                 </div>
                 <dl className="grid grid-cols-2 gap-3">
@@ -301,7 +314,7 @@ export default async function FishDetailPage({ params }: Props) {
                 <h2 className="section-label">How to catch it</h2>
                 <dl className="flex flex-col gap-3">
                   <Fact label="Bait" value={say(fish.bait)} />
-                  <HookIt hows={hooksFor(fish.bait)} say={say} label="How to hook these baits" />
+                  <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
                   <Fact label="Rig" value={say(fish.rig)} />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Fact label="Hook" value={say(fish.hook_size)} />

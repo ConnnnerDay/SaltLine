@@ -35,6 +35,14 @@
             },
             "title": "Saved Locations",
             "type": "array"
+          },
+          "spot_reports": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExportedSpotReport"
+            },
+            "title": "Spot Reports",
+            "type": "array"
           }
         },
         "required": [
@@ -42,6 +50,22 @@
           "saved_locations"
         ],
         "title": "AccountExport",
+        "type": "object"
+      },
+      "AlertEmailIn": {
+        "description": "The account's current email, for every one of its alert rules.",
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "AlertEmailIn",
         "type": "object"
       },
       "AlertRuleIn": {
@@ -599,6 +623,10 @@
             "title": "Nws Zone",
             "type": "string"
           },
+          "season_zone": {
+            "title": "Season Zone",
+            "type": "string"
+          },
           "shore_facing_deg": {
             "anyOf": [
               {
@@ -650,7 +678,8 @@
           "ndbc_stations",
           "nws_zone",
           "temp_region",
-          "conditions_region"
+          "conditions_region",
+          "season_zone"
         ],
         "title": "CuratedLocation",
         "type": "object"
@@ -807,6 +836,48 @@
           "saved_at"
         ],
         "title": "ExportedSavedLocation",
+        "type": "object"
+      },
+      "ExportedSpotReport": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "location_id",
+          "kind",
+          "note",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "ExportedSpotReport",
         "type": "object"
       },
       "FishingTime": {
@@ -1659,7 +1730,13 @@
       },
       "RegionSeason": {
         "properties": {
+          "absent": {
+            "default": false,
+            "title": "Absent",
+            "type": "boolean"
+          },
           "good_months": {
+            "default": [],
             "items": {
               "type": "integer"
             },
@@ -1667,6 +1744,7 @@
             "type": "array"
           },
           "peak_months": {
+            "default": [],
             "items": {
               "type": "integer"
             },
@@ -1674,10 +1752,6 @@
             "type": "array"
           }
         },
-        "required": [
-          "peak_months",
-          "good_months"
-        ],
         "title": "RegionSeason",
         "type": "object"
       },
@@ -1782,6 +1856,20 @@
         "title": "Regulation",
         "type": "object"
       },
+      "ReportKind": {
+        "enum": [
+          "dredging",
+          "closure",
+          "event",
+          "crowded",
+          "debris",
+          "water",
+          "wildlife",
+          "other"
+        ],
+        "title": "ReportKind",
+        "type": "string"
+      },
       "ResolvedLocation": {
         "description": "A forecast-ready location \u2014 either a curated spot as-is, or an\nassembled dynamic point. `is_dynamic=False` means every field came\ndirectly from `CuratedLocation`; `is_dynamic=True` means station IDs\nwere resolved from live catalogs and the coarse regional fields were\ninherited from the nearest curated neighbor (see\n`resolve_dynamic_location`).\n\n`anchor_miles` is `None` for a curated location \u2014 it *is* the named\nspot, so there's no meaningful \"distance to the nearest real\nstation\" to report \u2014 and for a dynamic point where no anchor\n(curated neighbor, CO-OPS station, or NDBC buoy) was found at all.\nOtherwise it's `resolve_dynamic_location`'s nearest-anchor distance,\nadded so a later confidence assessment (`app.domain.confidence`) has\nreal distance data to work with instead of none at all.",
         "properties": {
@@ -1833,6 +1921,11 @@
           },
           "nws_zone": {
             "title": "Nws Zone",
+            "type": "string"
+          },
+          "season_zone": {
+            "default": "",
+            "title": "Season Zone",
             "type": "string"
           },
           "shore_facing_deg": {
@@ -2448,6 +2541,104 @@
         "title": "SpotForSpecies",
         "type": "object"
       },
+      "SpotReportIn": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "SpotReportIn",
+        "type": "object"
+      },
+      "SpotReportOut": {
+        "description": "A report as any angler sees it: no reporter identity.",
+        "properties": {
+          "cleared": {
+            "title": "Cleared",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Vote"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "still_there": {
+            "title": "Still There",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "note",
+          "created_at",
+          "expires_at",
+          "still_there",
+          "cleared",
+          "mine",
+          "my_vote"
+        ],
+        "title": "SpotReportOut",
+        "type": "object"
+      },
       "TargetGroup": {
         "description": "The original profile's \"What are you mostly fishing for?\".",
         "enum": [
@@ -2508,6 +2699,19 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VoteIn": {
+        "properties": {
+          "still_there": {
+            "title": "Still There",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "still_there"
+        ],
+        "title": "VoteIn",
         "type": "object"
       },
       "Warning": {
@@ -2956,6 +3160,102 @@
         ]
       }
     },
+    "/v1/locations/{location_id}/reports": {
+      "get": {
+        "operationId": "list_reports_v1_locations__location_id__reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpotReportOut"
+                  },
+                  "title": "Response List Reports V1 Locations  Location Id  Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Reports",
+        "tags": [
+          "spot reports"
+        ]
+      },
+      "post": {
+        "operationId": "file_report_v1_locations__location_id__reports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpotReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File Report",
+        "tags": [
+          "spot reports"
+        ]
+      }
+    },
     "/v1/locations/{location_id}/sightings": {
       "get": {
         "description": "Fish recently seen near a location (iNaturalist research-grade\nobservations, last 60 days, within ~15 miles). `null` when iNaturalist\ncan't be reached -- the forecast page just leaves the section out.",
@@ -3076,6 +3376,41 @@
           }
         },
         "summary": "Upsert Alert",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/v1/me/alerts/email": {
+      "put": {
+        "description": "Point every one of this user's alerts at their current email.\napps/web calls it when the account's email changes, so alerts never\nkeep going to an address the user has left (which might now be\nsomeone else's).",
+        "operationId": "set_alert_email_v1_me_alerts_email_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertEmailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Alert Email",
         "tags": [
           "alerts"
         ]
@@ -3418,6 +3753,94 @@
         "summary": "Update Preferences",
         "tags": [
           "preferences"
+        ]
+      }
+    },
+    "/v1/reports/{report_id}": {
+      "delete": {
+        "operationId": "delete_report_v1_reports__report_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Report",
+        "tags": [
+          "spot reports"
+        ]
+      }
+    },
+    "/v1/reports/{report_id}/vote": {
+      "post": {
+        "description": "\"Still there\" keeps the report up for another full stretch of its\nkind; \"cleared\" counts toward hiding it. One vote per angler (a new\none replaces the old); not on your own report.",
+        "operationId": "vote_on_report_v1_reports__report_id__vote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vote On Report",
+        "tags": [
+          "spot reports"
         ]
       }
     },

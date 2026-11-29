@@ -53,6 +53,7 @@ def test_catalogue_is_curated_and_every_species_is_region_gated() -> None:
         "pacific",
         "pacific_south",
         "hawaii_conditions",
+        "alaska",
     }
     for species in catalogue:
         assert species["regions"], species["id"]
@@ -113,14 +114,15 @@ def test_season_points_match_legacy(month: int, expected: float) -> None:
     assert _season_points(_RED_DRUM, month) == expected
 
 
-def test_off_season_scores_zero_season_points() -> None:
+def test_off_season_costs_season_points() -> None:
     tautog = next(s for s in load_catalogue() if s["id"] == "tautog")
     off_month = next(
         m
         for m in range(1, 13)
         if m not in tautog["peak_months"] + tautog["good_months"]
     )
-    assert _season_points(tautog, off_month) == 0.0
+    # Below an in-season fish in the same water, not just level with it.
+    assert _season_points(tautog, off_month) < 0
 
 
 # --- build_fishing_guidance ----------------------------------------------
@@ -220,13 +222,13 @@ def test_local_month_uses_location_timezone() -> None:
 
 
 def test_calendar_lists_every_region_species_with_12_months() -> None:
-    from app.domain.guidance import build_species_calendar
+    from app.domain.guidance import build_species_calendar, lives_in
 
     rows = build_species_calendar("atlantic_mid")
     region_ids = [
         s["id"]
         for s in load_catalogue()
-        if "atlantic_mid" in s["regions"]
+        if lives_in(s, "atlantic_mid")
         and s.get("access", "shore") in ("shore", "tidal")
     ]
     assert [row.id for row in rows] == region_ids
@@ -631,13 +633,82 @@ def test_regional_seasons_only_name_real_species_and_regions() -> None:
     data = json.loads(
         (Path(__file__).parent.parent / "app/data/regional_seasons.json").read_text()
     )
+    from app.domain.guidance import load_season_zones
+
+    zones = load_season_zones()
     catalogue = {s["id"]: s for s in load_catalogue()}
-    for species_id, regions in data["seasons"].items():
+    for species_id, areas in data["seasons"].items():
         assert species_id in catalogue, species_id
-        for region, months in regions.items():
-            assert region in catalogue[species_id]["regions"], (species_id, region)
+        home = catalogue[species_id]["home_regions"]
+        for area, months in areas.items():
+            if area in zones:
+                if months.get("absent"):
+                    # Only meaningful where the fish would otherwise be found.
+                    assert set(months) == {"absent"}, (species_id, area)
+                    continue
+            else:
+                # A broad region: the catalogue must list the fish there.
+                assert area in home, (species_id, area)
+            assert months["peak"] or months["good"], (species_id, area)
             assert not set(months["peak"]) & set(months["good"]), species_id
             assert all(1 <= m <= 12 for m in months["peak"] + months["good"])
+
+
+def test_every_spot_has_a_known_fishing_area_in_its_coast() -> None:
+    from app.domain.guidance import load_season_zones
+    from app.providers.locations import load_curated_locations
+
+    zones = load_season_zones()
+    coast = {
+        "atlantic_north": "atlantic",
+        "atlantic_mid": "atlantic",
+        "atlantic_south": "atlantic",
+        "gulf": "gulf",
+        "pacific": "pacific",
+        "pacific_south": "pacific",
+        "alaska": "alaska",
+        "hawaii_conditions": "hawaii",
+    }
+    for spot in load_curated_locations():
+        assert spot.season_zone in zones, spot.id
+        parent = zones[spot.season_zone]["region"]
+        assert coast[parent] == coast[spot.conditions_region], spot.id
+
+
+def test_local_areas_split_the_broad_regions() -> None:
+    from app.domain.guidance import build_fishing_guidance, for_region, lives_in
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    snook, striper = catalogue["snook"], catalogue["striped-bass"]
+    # Snook: a summer fish in Naples, missing on the Panhandle, and a fall
+    # mullet-run fish at Sebastian Inlet.
+    assert lives_in(snook, "gulf", "southwest_florida")
+    assert not lives_in(snook, "gulf", "panhandle_alabama")
+    assert (
+        10 in for_region(snook, "atlantic_south", "space_treasure_coast")["peak_months"]
+    )
+    # Striped bass: Maine in summer, Jersey spring and fall, San Francisco
+    # Bay (a region the catalogue doesn't list) but not Oregon.
+    assert 7 in for_region(striper, "atlantic_north", "gulf_of_maine")["peak_months"]
+    assert 7 not in for_region(striper, "atlantic_north", "new_jersey")["peak_months"]
+    assert lives_in(striper, "pacific", "bay_area")
+    assert not lives_in(striper, "pacific", "oregon")
+    assert "pacific" in striper["regions"]  # listed in the Fish guide
+    # An area without its own entry keeps the region's months.
+    assert (
+        for_region(striper, "atlantic_north", "southern_new_england")["peak_months"]
+        == for_region(striper, "atlantic_north")["peak_months"]
+    )
+    # Picks follow the area: no snook in a Pensacola summer.
+    pensacola = build_fishing_guidance(
+        region="gulf",
+        zone="panhandle_alabama",
+        water_temp_f=84.0,
+        water_temp_is_fallback=False,
+        month=7,
+    )
+    assert "snook" not in {p.id for p in pensacola.species}
+    assert pensacola.basis.season_zone == "panhandle_alabama"
 
 
 def _rated(score: int, verdict: str | None) -> dict[str, Any]:
@@ -962,3 +1033,43 @@ def test_regulation_carries_this_months_season_status() -> None:
     reg = regulation_for("red-drum", "NC", date(2026, 5, 1))
     assert reg is not None
     assert reg.season_status in ("open", "check", None)
+
+
+def test_alaska_picks_are_alaska_fish_in_alaska_seasons() -> None:
+    from app.domain.guidance import for_region
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    alaska_ids = {i for i, s in catalogue.items() if "alaska" in s["regions"]}
+    assert {"chinook-salmon", "pacific-halibut", "lingcod"} <= alaska_ids
+    # No Gulf or Atlantic fish sneak into Alaska.
+    assert "red-drum" not in alaska_ids and "striped-bass" not in alaska_ids
+
+    # July in Southcentral (54F): salmon season, picks are Alaska fish.
+    july = _guidance(region="alaska", water_temp_f=54.0, month=7)
+    assert july.species
+    assert {pick.id for pick in july.species} <= alaska_ids
+    # January (37F): winter feeder kings and cod still count, nothing
+    # warm-water does.
+    january = _guidance(region="alaska", water_temp_f=38.0, month=1)
+    assert january.species
+    assert {pick.id for pick in january.species} <= alaska_ids
+
+    # Alaska months replace the California ones: lingcod opens July 1 in
+    # Southcentral, not a winter fish there.
+    lingcod = for_region(catalogue["lingcod"], "alaska")
+    assert 1 not in lingcod["peak_months"] and 7 in lingcod["peak_months"]
+
+
+def test_area_labels_match_the_web_copy() -> None:
+    """apps/web/lib/fish.ts's ZONE_LABEL copies app/data/season_zones.json."""
+    import re
+    from pathlib import Path
+
+    from app.domain.guidance import load_season_zones
+
+    source = Path(__file__).resolve().parents[2] / "web" / "lib" / "fish.ts"
+    if not source.exists():  # api checked out on its own
+        pytest.skip("apps/web not present")
+    block = source.read_text().split("export const ZONE_LABEL", 1)[1].split("}", 1)[0]
+    web = dict(re.findall(r"^\s*(\w+): '([^']+)',", block, re.MULTILINE))
+    assert web == {key: zone["label"] for key, zone in load_season_zones().items()}

@@ -90,6 +90,9 @@ _DIRS_BY_ORIENTATION: dict[str, tuple[set[str], set[str]]] = {
     "west": (_ONSHORE_DIRS_WEST, _OFFSHORE_DIRS_WEST),
     "gulf": (_ONSHORE_DIRS_GULF, _OFFSHORE_DIRS_GULF),
     "hawaii": (set(), set()),
+    # Fjords, inlets and islands face every way: without a spot's own
+    # facing there is no honest onshore/offshore call.
+    "alaska": (set(), set()),
 }
 
 _SOLUNAR_RATING_BONUS = {"Excellent": 8, "Good": 4, "Fair": 0, "Poor": -6}
@@ -118,6 +121,15 @@ _HAZARD_ALERTS: tuple[tuple[str, float, str], ...] = (
     ("heat advisory", -2, "Heat Advisory in effect"),
     ("dense fog", -3, "Dense Fog Advisory in effect"),
     ("rip current", -2, "Rip currents: stay out of the water"),
+    # Red tide near the spot (app.providers.habsos): fish kills and a
+    # dead bite at medium and high counts.
+    ("red tide (high)", -20, "High red tide counts nearby"),
+    ("red tide (medium)", -12, "Medium red tide counts nearby"),
+    ("red tide (low)", -6, "Low red tide counts nearby"),
+    ("red tide (very low)", -2, "Very low red tide counts nearby"),
+    # River runoff (app.domain.local_notices): murky, fresh water.
+    ("river running very high", -6, "River running very high: murky, fresh water"),
+    ("river running high", -3, "River running high: murky, fresher water"),
     ("beach hazards", -2, "Beach Hazards Statement in effect"),
 )
 
@@ -307,6 +319,8 @@ def wind_orientation_for_region(conditions_region: str) -> str:
         return "gulf"
     if cr.startswith("hawaii"):
         return "hawaii"
+    if cr.startswith("alaska"):
+        return "alaska"
     return "east"
 
 

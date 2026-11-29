@@ -4,11 +4,10 @@ import { pickWarning } from '@/lib/fish-id'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { cx } from '@/app/components/ui/cx'
-import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, REGIONS, seasonOf, spawningIn, type FishSummary } from '@/lib/fish'
+import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, REGIONS, ZONE_LABEL, absentIn, seasonOf, spawningIn, type FishSummary, type GuideFish } from '@/lib/fish'
 import { BaitThisMonth } from './bait-this-month'
 import { temp, type Units } from '@/lib/units'
 
-type GuideFish = FishSummary & { photo: string | null }
 
 const PAGE = 48
 const SEASONS = [
@@ -29,6 +28,7 @@ const chip = (on: boolean) =>
 export function FishGuide({
   species,
   initialRegion,
+  homeZone = null,
   month,
   units,
   favorites = [],
@@ -36,6 +36,9 @@ export function FishGuide({
   favorites?: string[]
   species: GuideFish[]
   initialRegion: string | null
+  /** The home spot's local fishing area: its seasons (and the fish it
+   * doesn't have) apply while its region is picked. */
+  homeZone?: string | null
   month: number
   units: Units
 }) {
@@ -50,15 +53,16 @@ export function FishGuide({
   const order = useMemo(() => new Map(species.map((fish, index) => [fish.id, index])), [species])
   // Seasons differ by coast; with a region picked, use that region's months.
   const regionKey = region === 'all' ? null : region
+  const zoneKey = homeZone && region === initialRegion ? homeZone : null
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     return species
       .filter((fish) => !mineOnly || mine.has(fish.id))
-      .filter((fish) => mineOnly || region === 'all' || fish.regions.includes(region))
+      .filter((fish) => mineOnly || region === 'all' || (fish.regions.includes(region) && !absentIn(fish, zoneKey)))
       .filter((fish) => kinds.includes(fish.access))
       .filter((fish) => !q || fish.name.toLowerCase().includes(q))
       .filter((fish) => {
-        const now = seasonOf(fish, month, regionKey)
+        const now = seasonOf(fish, month, regionKey, zoneKey)
         if (season === 'spawn') return spawningIn(fish, month)
         return season === 'all' || (season === 'peak' ? now === 'peak' : now !== 'off')
       })
@@ -66,10 +70,10 @@ export function FishGuide({
       // targeted shore fish lead), not the alphabet.
       .sort(
         (a, b) =>
-          SEASON_RANK[seasonOf(a, month, regionKey)] - SEASON_RANK[seasonOf(b, month, regionKey)] ||
+          SEASON_RANK[seasonOf(a, month, regionKey, zoneKey)] - SEASON_RANK[seasonOf(b, month, regionKey, zoneKey)] ||
           order.get(a.id)! - order.get(b.id)!,
       )
-  }, [species, order, query, region, season, kinds, month, mineOnly, mine])
+  }, [species, order, query, region, season, kinds, month, mineOnly, mine, zoneKey])
 
   function toggleKind(kind: FishSummary['access']) {
     setKinds((current) => (current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind]))
@@ -161,6 +165,7 @@ export function FishGuide({
 
       <p className="text-sm text-text-muted" aria-live="polite">
         {results.length} fish{mineOnly ? ' in My fish' : region !== 'all' && ` in the ${REGION_LABEL[region]}`}
+        {!mineOnly && zoneKey && ZONE_LABEL[zoneKey] && <> · seasons for {ZONE_LABEL[zoneKey]}</>}
         {season === 'spawn'
           ? ', spawning now'
           : season !== 'all' && (season === 'peak' ? ', at their peak now' : ', in season now')}
@@ -175,7 +180,7 @@ export function FishGuide({
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.slice(0, shown).map((fish) => {
-            const now = seasonOf(fish, month, regionKey)
+            const now = seasonOf(fish, month, regionKey, zoneKey)
             return (
               <li key={fish.id}>
                 <Link

@@ -72,6 +72,9 @@ _DEFAULT_CONDITIONS_REGION = "atlantic_mid"
 _DEFAULT_TIMEZONE = "America/New_York"
 _NWS_ZONE_INHERIT_MILES = 75.0
 _SHORE_FACING_INHERIT_MILES = 10.0
+# A fishing area's seasons carry over along the same stretch of coast;
+# past this, the broad region's seasons are the honest fallback.
+_SEASON_ZONE_INHERIT_MILES = 150.0
 
 # IANA timezone by coastal state. Every US coastal state is single-timezone
 # except Florida, whose panhandle (west of the Apalachicola River, ~85°W) is
@@ -115,6 +118,10 @@ class CuratedLocation(BaseModel):
     nws_zone: str
     temp_region: str
     conditions_region: str
+    season_zone: str
+    """The local fishing area (`app/data/season_zones.json`): finer than
+    `conditions_region`, so Cape Cod and Atlantic City, or Naples and
+    Galveston, get their own fish seasons."""
     temp_offset: int = 0
     shore_facing_deg: int | None = None
     """Compass bearing the beach faces (toward the water), for onshore vs
@@ -161,6 +168,7 @@ class ResolvedLocation(BaseModel):
     conditions_region: str
     temp_offset: int
     is_dynamic: bool
+    season_zone: str = ""
     anchor_miles: float | None = None
     shore_facing_deg: int | None = None
 
@@ -405,6 +413,12 @@ def resolve_dynamic_location(
         else None
     )
 
+    season_zone = (
+        nearest.location.season_zone
+        if nearest and nearest_miles <= _SEASON_ZONE_INHERIT_MILES
+        else ""
+    )
+
     name = _dynamic_name(lat, lng, nearest.location if nearest else None, nearest_miles)
 
     anchor_candidates = [nearest_miles]
@@ -428,6 +442,7 @@ def resolve_dynamic_location(
         shore_facing_deg=shore_facing_deg,
         temp_region=temp_region,
         conditions_region=conditions_region,
+        season_zone=season_zone,
         temp_offset=temp_offset,
         is_dynamic=True,
         anchor_miles=anchor_miles if anchor_miles != float("inf") else None,
@@ -452,6 +467,7 @@ def resolved_from_curated(location: CuratedLocation) -> ResolvedLocation:
         nws_zone=location.nws_zone,
         temp_region=location.temp_region,
         conditions_region=location.conditions_region,
+        season_zone=location.season_zone,
         temp_offset=location.temp_offset,
         is_dynamic=False,
         shore_facing_deg=location.shore_facing_deg,

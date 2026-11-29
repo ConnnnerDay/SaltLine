@@ -421,6 +421,11 @@ def _verified_regulation(
     state = load_verified_regulations().get(state_code)
     if state is None:
         return None
+    covers = state.get("covers")
+    if covers and areas and not set(covers["areas"]) & areas:
+        # The checked rules are for another part of the state (Maryland's
+        # ocean side, not its Chesapeake Bay): not these.
+        return None
     entry = _verified_entry(state, species_id)
     if entry is None:
         return None
@@ -470,7 +475,7 @@ def _verified_regulation(
         verified=True,
         checked=state["checked"],
         gear=gear,
-        area=matched["label"] if matched else None,
+        area=matched["label"] if matched else (covers or {}).get("label"),
         variants=(
             [
                 RegulationVariant(

@@ -1273,3 +1273,16 @@ def test_virginia_striped_bass_splits_bay_and_coast() -> None:
     assert reg is not None and reg.season_status == "open"
     assert reg.min_size == "Slot 19-24 in"
     assert any("circle hooks" in g for g in reg.gear)
+
+
+def test_rules_checked_for_one_coast_dont_apply_on_the_other() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    ocean_city = regulation_areas("MD", 38.3365, -75.0849)
+    annapolis = regulation_areas("MD", 38.98, -76.49)
+    today = date(2026, 11, 29)
+    ocean = regulation_for("red-drum", "MD", today, ocean_city)
+    assert ocean is not None and ocean.verified
+    assert ocean.area == "Atlantic Ocean, coastal bays and their tributaries"
+    bay = regulation_for("red-drum", "MD", today, annapolis)
+    assert bay is None or not bay.verified

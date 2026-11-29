@@ -1,0 +1,119 @@
+{
+  "state": "MD",
+  "checked": "2026-11-29",
+  "agency": "Maryland Department of Natural Resources (DNR)",
+  "source_url": "https://www.eregulations.com/maryland/fishing/atlantic-seasons-sizes-limits",
+  "covers": {"areas": ["MD:atlantic"], "label": "Atlantic Ocean, coastal bays and their tributaries"},
+  "gear_groups": {
+    "md-shark": [
+      {"areas": [], "gear": ["Handline or rod and reel only", "Corrodible, non-stainless-steel circle hooks except with artificial flies or lures", "Carry a device that can quickly cut the leader or hook", "Release a shark you won't keep in the water: don't drag it onto sand or a deck, sit on it or gaff it", "Land sharks with head, tail and fins attached"]}
+    ]
+  },
+  "species": {
+    "striped-bass": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/striped-bass",
+      "min_size": "Slot 28-31 in",
+      "bag_limit": "1 per person per day",
+      "season": "Open Jan 1 - Dec 31, 2026 in state waters; never in federal waters (3-200 miles)",
+      "gear": ["Non-offset circle hooks whenever using fish, crabs, worms or processed bait for striped bass; treble hooks prohibited", "No gaff or cast net to land a striped bass", "No more than two hooks or sets of hooks per line", "Striped bass may not be used as bait; land them whole"]
+    },
+    "american-eel": {
+      "min_size": "9 in",
+      "bag_limit": "25 per person per day",
+      "season": "Open Jan 1 - Aug 31 (year-round for spears and baited traps or pots)",
+      "closed_periods": [["09-01", "12-31"]]
+    },
+    "black-drum": {"min_size": "16 in", "bag_limit": "1 per person per day, 6 per boat", "season": "Open year-round"},
+    "black-sea-bass": {
+      "min_size": "12.5 in (excluding tail filament)",
+      "bag_limit": "15 per person per day",
+      "season": "Open May 1 - Dec 31",
+      "open_periods": [["05-01", "12-31"]]
+    },
+    "bluefish": {"min_size": "8 in", "bag_limit": "5 per person from shore or a private boat (7 on a for-hire boat)", "season": "Open year-round"},
+    "cobia": {
+      "min_size": "43 in total length",
+      "bag_limit": "1 per person per day, or up to 2 per vessel with 2 or more aboard",
+      "season": "Open June 15 - Sept 20; catch and release only Sept 21 - June 14",
+      "open_periods": [["06-15", "09-20"]]
+    },
+    "atlantic-croaker": {"min_size": "9 in", "bag_limit": "25 per person per day", "season": "Open year-round"},
+    "mahi-mahi-dolphinfish": {"min_size": "None", "bag_limit": "10 per person, 54 per boat (federal waters)", "season": "Open year-round"},
+    "red-drum": {"min_size": "Slot 18-26 in", "bag_limit": "3 per person per day", "season": "Open year-round"},
+    "scup-porgy": {"min_size": "9 in", "bag_limit": "30 per person per day", "season": "Open year-round"},
+    "sheepshead": {"min_size": "12 in", "bag_limit": "4 per person per day", "season": "Open year-round"},
+    "spanish-mackerel": {"min_size": "14 in", "bag_limit": "15 per person per day", "season": "Open year-round"},
+    "spot": {"min_size": "None", "bag_limit": "50 per person per day", "season": "Open year-round"},
+    "speckled-trout": {"min_size": "14 in", "bag_limit": "4 per person per day", "season": "Open year-round"},
+    "southern-flounder": {
+      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
+      "bag_limit": "4 per person per day",
+      "season": "Open year-round",
+      "notes": "Maryland's summer flounder (fluke) rule."
+    },
+    "flounder": {"same_as": "southern-flounder"},
+    "tautog": {
+      "min_size": "16 in",
+      "bag_limit": "4 a day Jan 1 - May 15; 2 a day July 1 - Oct 31; 4 a day Nov 1 - Dec 31",
+      "season": "Open July 1 - May 15; catch and release only May 16 - June 30",
+      "closed_periods": [["05-16", "06-30"]]
+    },
+    "wahoo": {"min_size": "None", "bag_limit": "2 per person (federal waters)", "season": "Open year-round"},
+    "weakfish-gray-trout": {"min_size": "13 in", "bag_limit": "1 per person per day", "season": "Open year-round"},
+    "alewife": {"season": "Closed", "prohibited": true},
+    "blueback-herring": {"same_as": "alewife"},
+    "american-shad": {"same_as": "alewife"},
+    "hickory-shad": {"same_as": "alewife"},
+    "atlantic-sharpnose-shark": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/sharks",
+      "min_size": "None",
+      "bag_limit": "1 Atlantic sharpnose and 1 bonnethead per angler per day, plus 1 other approved shark (1 per trip from a vessel)",
+      "season": "Open year-round",
+      "gear_group": "md-shark"
+    },
+    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "blacknose-shark": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/sharks",
+      "min_size": "54 in fork length",
+      "bag_limit": "1 approved shark per shore angler per day, or 1 per vessel per trip",
+      "season": "Open year-round",
+      "gear_group": "md-shark"
+    },
+    "finetooth-shark": {"same_as": "blacknose-shark"},
+    "thresher-shark": {"same_as": "blacknose-shark"},
+    "blacktip-shark": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/sharks",
+      "min_size": "54 in fork length",
+      "bag_limit": "1 approved shark per shore angler per day, or 1 per vessel per trip",
+      "season": "Open year-round except May 15 - July 15",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "md-shark"
+    },
+    "bull-shark": {"same_as": "blacktip-shark"},
+    "lemon-shark": {"same_as": "blacktip-shark"},
+    "nurse-shark": {"same_as": "blacktip-shark"},
+    "spinner-shark": {"same_as": "blacktip-shark"},
+    "tiger-shark": {"same_as": "blacktip-shark"},
+    "great-hammerhead-shark": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/sharks",
+      "min_size": "78 in fork length",
+      "bag_limit": "1 approved shark per shore angler per day, or 1 per vessel per trip",
+      "season": "Open year-round except May 15 - July 15",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "md-shark"
+    },
+    "scalloped-hammerhead-shark": {"same_as": "great-hammerhead-shark"},
+    "smooth-dogfish": {"source_url": "https://www.eregulations.com/maryland/fishing/sharks", "min_size": "None", "bag_limit": "None", "season": "Open year-round"},
+    "spiny-dogfish": {"same_as": "smooth-dogfish"},
+    "sandbar-shark": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/sharks",
+      "season": "May not be kept: release it in the water",
+      "prohibited": true,
+      "gear_group": "md-shark"
+    },
+    "dusky-shark": {"same_as": "sandbar-shark"},
+    "sand-tiger-shark": {"same_as": "sandbar-shark"},
+    "shortfin-mako-shark": {"same_as": "sandbar-shark"},
+    "atlantic-angel-shark": {"same_as": "sandbar-shark"}
+  }
+}

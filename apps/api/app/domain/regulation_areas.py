@@ -106,6 +106,10 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "MD":
+        # Ocean City and the coastal bays versus the Chesapeake side: the
+        # Eastern Shore's spine runs well west of -75.4 in Maryland.
+        return frozenset({"MD:atlantic" if lng > -75.4 else "MD:chesapeake_bay"})
     if state == "VA":
         return frozenset(
             {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}

@@ -37,6 +37,7 @@ _AMELIA_SOUTH_LAT = 30.5  # south tip of Amelia Island (Weakfish Zone)
 _COLLIER_NORTH_LAT = 26.32  # Lee-Collier county line on the Gulf
 _MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
 _CAPE_HATTERAS_LAT = 35.25
+_JEREMY_INLET_LAT = 32 + 31.0 / 60
 # The Keys and Florida Bay: Monroe County below the mainland.
 _KEYS_NORTH_LAT = 25.35
 
@@ -100,4 +101,8 @@ def regulation_areas(
         # Ocracoke and everything south and west of it "south".
         north = lat >= _CAPE_HATTERAS_LAT and lng > -76.0
         return frozenset({"NC:north_of_hatteras" if north else "NC:south_of_hatteras"})
+    if state == "SC":
+        # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
+        south = lat < _JEREMY_INLET_LAT
+        return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
     return frozenset()

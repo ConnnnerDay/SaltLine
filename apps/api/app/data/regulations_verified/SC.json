@@ -1,0 +1,168 @@
+{
+  "state": "SC",
+  "checked": "2026-11-29",
+  "agency": "South Carolina Department of Natural Resources (SCDNR)",
+  "source_url": "https://www.eregulations.com/southcarolina/fishing/finfish-size-catch-limits",
+  "gear_groups": {
+    "sc-gamefish": [
+      {"areas": [], "gear": ["With natural bait on a 4/0 or larger hook: non-stainless-steel, non-offset circle hooks (cobia, red drum, spotted seatrout, tarpon, striped bass; effective July 1, 2026)", "Gamefish may not be taken with nets"]}
+    ],
+    "sc-shark": [
+      {"areas": [], "gear": ["Rod and reel or handline only", "Non-offset, non-stainless-steel circle hooks except with flies or artificial lures", "No gigging sharks", "Land with fins, head and tail attached"]}
+    ],
+    "sc-reef": [
+      {"areas": [], "gear": ["Non-stainless, non-offset circle hooks with natural bait", "Use a dehooking tool and carry a descending device ready for use"]}
+    ]
+  },
+  "species": {
+    "red-drum": {
+      "min_size": "Slot 18-25 in total length",
+      "bag_limit": "1 per person per day, no more than 2 per boat (state waters); possession prohibited in federal waters",
+      "season": "Open year-round; no gigging Dec 1 - Feb 28",
+      "gear_group": "sc-gamefish",
+      "gear": ["Rod and reel or gig only", "No gigging Dec 1 - Feb 28"],
+      "notes": "New limits effective July 1, 2026 (Act No. 231): was 15-23 in and 2 per person."
+    },
+    "speckled-trout": {
+      "min_size": "14 in total length",
+      "bag_limit": "10 per person per day",
+      "season": "Open year-round; no gigging Dec 1 - Feb 28",
+      "gear_group": "sc-gamefish",
+      "gear": ["Rod and reel or gig only", "No gigging Dec 1 - Feb 28"]
+    },
+    "southern-flounder": {
+      "min_size": "16 in total length",
+      "bag_limit": "5 per person per day, no more than 10 per boat",
+      "season": "Open year-round",
+      "gear": ["Bag limit applies to hook and line or gig", "No gigging flounder in salt water during daylight hours"],
+      "notes": "One rule for southern, summer and Gulf flounder."
+    },
+    "flounder": {"same_as": "southern-flounder"},
+    "gulf-flounder": {"same_as": "southern-flounder"},
+    "black-drum": {"min_size": "Slot 14-27 in total length", "bag_limit": "5 per person per day", "season": "Open year-round"},
+    "bluefish": {"min_size": "None", "bag_limit": "5 per person per day (7 in the for-hire fishery)", "season": "Open year-round"},
+    "sheepshead": {"min_size": "14 in total length", "bag_limit": "10 per person per day, no more than 30 per boat", "season": "Open year-round"},
+    "striped-bass": {
+      "min_size": "26 in total length (27 in, 2 a day, in the lower Savannah River)",
+      "bag_limit": "3 per person per day, Oct 1 - June 15",
+      "season": "Possession prohibited June 16 - Sept 30 (except the lower Savannah River)",
+      "closed_periods": [["06-16", "09-30"]],
+      "gear_group": "sc-gamefish",
+      "gear": ["Rod and reel only"]
+    },
+    "tarpon": {
+      "min_size": "77 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "sc-gamefish",
+      "gear": ["Rod and reel only"]
+    },
+    "tripletail": {"min_size": "18 in total length", "bag_limit": "3 per person per day, no more than 9 per boat", "season": "Open year-round"},
+    "weakfish-gray-trout": {"min_size": "12 in total length", "bag_limit": "1 per person per day", "season": "Open year-round"},
+    "spot": {
+      "min_size": "None",
+      "bag_limit": "50 per person per day, Atlantic croaker, spot and whiting combined (hook and line)",
+      "season": "Open year-round"
+    },
+    "atlantic-croaker": {"same_as": "spot"},
+    "whiting-sea-mullet": {"same_as": "spot"},
+    "pompano": {"min_size": "None", "bag_limit": "None", "season": "Open year-round", "notes": "No South Carolina regulations for Florida pompano."},
+    "hardhead-catfish-sea-catfish": {"season": "Possession prohibited: release immediately", "prohibited": true},
+    "gafftopsail-catfish": {"same_as": "hardhead-catfish-sea-catfish"},
+    "cobia": {
+      "min_size": "36 in fork length",
+      "gear_group": "sc-gamefish",
+      "gear": ["Rod and reel or gig only in state waters"],
+      "variants": [
+        {"label": "State waters south of Jeremy Inlet (Edisto Island, 32°31' N)", "areas": ["SC:south_of_jeremy"], "bag_limit": "1 per person per day, no more than 3 per boat", "season": "Closed May 1 - 31", "closed_periods": [["05-01", "05-31"]]},
+        {"label": "North of Jeremy Inlet and federal waters", "areas": ["SC:north_of_jeremy"], "bag_limit": "1 per person per day, no more than 6 per boat", "season": "Open year-round"}
+      ]
+    },
+    "king-mackerel": {"min_size": "24 in fork length", "bag_limit": "3 per person per day", "season": "Open year-round"},
+    "spanish-mackerel": {"min_size": "12 in fork length", "bag_limit": "15 per person per day", "season": "Open year-round"},
+    "atlantic-sharpnose-shark": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/sharks-size-catch-limits",
+      "min_size": "None",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "sc-shark"
+    },
+    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "blacktip-shark": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/sharks-size-catch-limits",
+      "min_size": "54 in fork length",
+      "bag_limit": "1 shark per vessel per trip",
+      "season": "Open year-round",
+      "gear_group": "sc-shark"
+    },
+    "bull-shark": {"same_as": "blacktip-shark"},
+    "spinner-shark": {"same_as": "blacktip-shark"},
+    "lemon-shark": {"same_as": "blacktip-shark"},
+    "tiger-shark": {"same_as": "blacktip-shark"},
+    "nurse-shark": {"same_as": "blacktip-shark"},
+    "finetooth-shark": {"same_as": "blacktip-shark"},
+    "blacknose-shark": {"same_as": "blacktip-shark"},
+    "thresher-shark": {"same_as": "blacktip-shark"},
+    "great-hammerhead-shark": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/sharks-size-catch-limits",
+      "min_size": "78 in fork length",
+      "season": "Open year-round",
+      "gear_group": "sc-shark"
+    },
+    "scalloped-hammerhead-shark": {"same_as": "great-hammerhead-shark"},
+    "sandbar-shark": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/sharks-size-catch-limits",
+      "season": "Possession prohibited: release without removing it from the water",
+      "prohibited": true,
+      "gear_group": "sc-shark"
+    },
+    "sand-tiger-shark": {"same_as": "sandbar-shark"},
+    "dusky-shark": {"same_as": "sandbar-shark"},
+    "shortfin-mako-shark": {"same_as": "sandbar-shark"},
+    "atlantic-angel-shark": {"same_as": "sandbar-shark"},
+    "smooth-dogfish": {"source_url": "https://www.eregulations.com/southcarolina/fishing/sharks-size-catch-limits", "min_size": "None", "bag_limit": "None", "season": "Open year-round", "notes": "No South Carolina regulations for spiny or smooth dogfish."},
+    "spiny-dogfish": {"same_as": "smooth-dogfish"},
+    "black-sea-bass": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "13 in total length",
+      "bag_limit": "7 per person per day",
+      "season": "Open year-round",
+      "gear_group": "sc-reef"
+    },
+    "mangrove-snapper": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10 per person snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "sc-reef"
+    },
+    "gray-triggerfish": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "12 in fork length",
+      "season": "Open year-round",
+      "gear_group": "sc-reef"
+    },
+    "atlantic-spadefish": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "14 in total length (state waters)",
+      "bag_limit": "30 per boat per day (state waters)",
+      "season": "Open year-round",
+      "gear_group": "sc-reef"
+    },
+    "greater-amberjack": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "28 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Closed in April (federal waters)",
+      "closed_periods": [["04-01", "04-30"]],
+      "gear_group": "sc-reef"
+    },
+    "red-snapper": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/snapper-grouper-complex-size-catch-limits",
+      "min_size": "20 in total length in state waters",
+      "bag_limit": "2 per person per day in state waters; possession prohibited in federal waters",
+      "season": "Open in state waters",
+      "gear_group": "sc-reef"
+    }
+  }
+}

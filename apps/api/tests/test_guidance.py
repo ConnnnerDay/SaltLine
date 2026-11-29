@@ -287,8 +287,16 @@ def test_regulation_is_flagged_outdated_after_six_months() -> None:
 
     year, month = (int(p) for p in load_regulations()["as_of"].split("-"))
     later = date(year + 1, month, 1)
-    reg = regulation_for("red-drum", "NC", later)
-    assert reg is not None and reg.possibly_outdated is True
+    # A fish still from the older snapshot (NC cobia is set by a
+    # proclamation not yet verified).
+    reg = regulation_for("cobia", "NC", later)
+    assert reg is not None and not reg.verified and reg.possibly_outdated is True
+    # Verified rules age too: a check from November 2026 is due again by
+    # mid-2027.
+    fresh = regulation_for("red-drum", "NC", date(2026, 12, 1))
+    stale = regulation_for("red-drum", "NC", date(2027, 7, 1))
+    assert fresh is not None and fresh.verified and not fresh.possibly_outdated
+    assert stale is not None and stale.possibly_outdated
 
 
 def test_no_regulation_is_invented_for_a_missing_state() -> None:

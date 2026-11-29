@@ -446,7 +446,9 @@ def _verified_regulation(
         notes=fields.get("notes"),
         source_url=fields.get("source_url") or state.get("source_url"),
         as_of=state["checked"][:7],
-        possibly_outdated=False,
+        # Rules change: a check this old is due another.
+        possibly_outdated=(_months_between(state["checked"][:7], today) or 0)
+        > _REGULATIONS_STALE_MONTHS,
         season_status=status,
         season_note=note,
         verified=True,

@@ -1244,3 +1244,15 @@ def test_announced_rule_changes_switch_over_on_their_date() -> None:
     assert before.bag_limit is not None and "5" in before.bag_limit
     assert after.bag_limit is not None and "3" in after.bag_limit
     assert after.min_size is not None and "15-24" in after.min_size
+
+
+def test_south_florida_snooks_arent_suggested_on_the_northern_gulf() -> None:
+    from app.domain.guidance import lives_in
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    for species_id in ("fat-snook", "swordspine-snook"):
+        fish = catalogue[species_id]
+        for zone in ("panhandle_alabama", "louisiana_mississippi", "upper_texas"):
+            assert not lives_in(fish, "gulf", zone), (species_id, zone)
+        assert lives_in(fish, "gulf", "southwest_florida")
+        assert lives_in(fish, "atlantic_south", "southeast_florida")

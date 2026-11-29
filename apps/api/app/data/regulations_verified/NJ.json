@@ -1,0 +1,140 @@
+{
+  "state": "NJ",
+  "checked": "2026-11-29",
+  "agency": "New Jersey Division of Fish & Wildlife",
+  "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/state-size-possession-limits",
+  "gear_groups": {
+    "nj-size": [
+      {"areas": [], "gear": ["Fish with a minimum size may not be filleted or cleaned at sea (permitted party boats excepted)"]}
+    ],
+    "nj-shark": [
+      {"areas": [], "gear": ["Non-offset, corrodible, non-stainless-steel circle hooks, except with flies or artificial lures", "Handline or rod and reel only; release sharks you don't keep immediately", "Land sharks with head, tail and fins attached; no filleting at sea"]}
+    ]
+  },
+  "species": {
+    "american-eel": {"min_size": "9 in", "bag_limit": "25 per person", "season": "Open year-round", "gear_group": "nj-size"},
+    "black-drum": {"min_size": "16 in", "bag_limit": "3 per person", "season": "Open year-round", "gear_group": "nj-size"},
+    "black-sea-bass": {
+      "min_size": "12.5 in (not counting the tail filament)",
+      "bag_limit": "10 (May 15 - June 21); 1 (June 22 - Sept 22); 10 (Sept 23 - Oct 31); 15 (Nov 1 - Dec 31)",
+      "season": "Open May 15 - Dec 31 (federal waters may differ)",
+      "open_periods": [["05-15", "12-31"]],
+      "gear_group": "nj-size"
+    },
+    "bluefish": {"min_size": "None", "bag_limit": "5 per person (7 on a permitted party/charter boat)", "season": "Open year-round"},
+    "cobia": {"min_size": "43 in", "bag_limit": "1 per person, 2 per vessel", "season": "Open year-round", "gear_group": "nj-size"},
+    "atlantic-cod": {
+      "min_size": "23 in",
+      "bag_limit": "5 per person",
+      "season": "Open Jan 1 - May 31 and Sept 1 - Dec 31",
+      "closed_periods": [["06-01", "08-31"]],
+      "gear_group": "nj-size"
+    },
+    "haddock": {"min_size": "18 in", "bag_limit": "No limit", "season": "Open year-round", "gear_group": "nj-size"},
+    "pollock": {"min_size": "19 in", "bag_limit": "No limit", "season": "Open year-round", "gear_group": "nj-size"},
+    "red-drum": {"min_size": "18 in to less than 27 in", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "nj-size"},
+    "alewife": {"season": "River herring: no open season, possession prohibited", "prohibited": true},
+    "blueback-herring": {"same_as": "alewife"},
+    "american-shad": {"min_size": "None", "bag_limit": "Delaware River and tributaries only: up to 2 within the 6-shad limit; none anywhere else", "season": "Delaware River only"},
+    "hickory-shad": {"min_size": "None", "bag_limit": "6 shad per person", "season": "Open year-round"},
+    "scup-porgy": {
+      "min_size": "10 in",
+      "bag_limit": "30 per person",
+      "season": "Open Jan 1 - June 30 and Sept 1 - Dec 31",
+      "closed_periods": [["07-01", "08-31"]],
+      "gear_group": "nj-size"
+    },
+    "spanish-mackerel": {"min_size": "14 in", "bag_limit": "10 per person", "season": "Open year-round", "gear_group": "nj-size"},
+    "striped-bass": {
+      "min_size": "Slot 28-31 in",
+      "bag_limit": "1 per person",
+      "gear_group": "nj-size",
+      "gear": ["Non-offset circle hooks required when fishing with bait", "Angling only (no nets); no gaffing striped bass", "Federal waters (3-200 nautical miles) closed"],
+      "notes": "Striped Bass Bonus Program permit holders may keep one more at 24 to less than 28 in from May 15 - Dec 31.",
+      "variants": [
+        {"label": "Atlantic Ocean (0-3 nautical miles)", "areas": ["NJ:ocean"], "season": "Open year-round in the ocean; bays and other marine waters closed Jan 1 - Feb 28"},
+        {"label": "Delaware River and tributaries (Calhoun St. Bridge to Salem River)", "areas": ["NJ:delaware_bay"], "season": "Open March 1 - 31 and June 1 - Dec 31", "open_periods": [["03-01", "03-31"], ["06-01", "12-31"]]}
+      ]
+    },
+    "southern-flounder": {
+      "bag_limit": "3 per person",
+      "season": "Open May 4 - Sept 25 (federal waters may differ)",
+      "open_periods": [["05-04", "09-25"]],
+      "gear_group": "nj-size",
+      "gear": ["One legal fluke may be filleted for bait if the rack is kept intact for measuring"],
+      "notes": "New Jersey's summer flounder (fluke) rule.",
+      "variants": [
+        {"label": "Island Beach State Park, shore fishing", "areas": ["NJ:island_beach"], "min_size": "16 in", "bag_limit": "2 per person"},
+        {"label": "Delaware Bay and tributaries", "areas": ["NJ:delaware_bay"], "min_size": "17 in"},
+        {"label": "All other New Jersey waters", "areas": ["NJ:ocean"], "min_size": "18 in"}
+      ]
+    },
+    "flounder": {"same_as": "southern-flounder"},
+    "tautog": {
+      "min_size": "15 in",
+      "bag_limit": "4 (Jan 1 - Feb 28 and April); 1 (Aug 1 - Nov 15); 5 (Nov 16 - Dec 31)",
+      "season": "Open Jan 1 - Feb 28, April 1 - 30, and Aug 1 - Dec 31",
+      "open_periods": [["01-01", "02-29"], ["04-01", "04-30"], ["08-01", "12-31"]],
+      "gear_group": "nj-size"
+    },
+    "weakfish-gray-trout": {"min_size": "13 in", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "nj-size"},
+    "winter-flounder": {
+      "min_size": "12 in",
+      "bag_limit": "2 per person",
+      "season": "Open March 1 - Dec 31",
+      "open_periods": [["03-01", "12-31"]],
+      "gear_group": "nj-size"
+    },
+    "blacktip-shark": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
+      "min_size": "54 in fork length",
+      "bag_limit": "1 per person per trip",
+      "season": "Open Jan 1 - May 14 and July 16 - Dec 31",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "nj-shark"
+    },
+    "bull-shark": {"same_as": "blacktip-shark"},
+    "lemon-shark": {"same_as": "blacktip-shark"},
+    "nurse-shark": {"same_as": "blacktip-shark"},
+    "tiger-shark": {"same_as": "blacktip-shark"},
+    "spinner-shark": {"same_as": "blacktip-shark"},
+    "great-hammerhead-shark": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
+      "min_size": "78 in fork length",
+      "bag_limit": "1 per person per trip",
+      "season": "Open Jan 1 - May 14 and July 16 - Dec 31",
+      "closed_periods": [["05-15", "07-15"]],
+      "gear_group": "nj-shark"
+    },
+    "scalloped-hammerhead-shark": {"same_as": "great-hammerhead-shark"},
+    "atlantic-sharpnose-shark": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
+      "min_size": "None in state waters",
+      "bag_limit": "1 per person per trip",
+      "season": "Open year-round",
+      "gear_group": "nj-shark"
+    },
+    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "finetooth-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "blacknose-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "blue-shark": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
+      "min_size": "54 in fork length",
+      "bag_limit": "1 per person per trip",
+      "season": "Open year-round",
+      "gear_group": "nj-shark"
+    },
+    "porbeagle-shark": {"same_as": "blue-shark"},
+    "thresher-shark": {"same_as": "blue-shark"},
+    "smoothhound-shark": {"source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks", "min_size": "None", "bag_limit": "No limit", "season": "Open year-round"},
+    "smooth-dogfish": {"same_as": "smoothhound-shark"},
+    "shortfin-mako-shark": {"source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks", "season": "Zero possession allowed", "prohibited": true, "gear_group": "nj-shark"},
+    "sandbar-shark": {"source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks", "season": "Prohibited: must be released", "prohibited": true, "gear_group": "nj-shark"},
+    "sand-tiger-shark": {"same_as": "sandbar-shark"},
+    "dusky-shark": {"same_as": "sandbar-shark"},
+    "atlantic-angel-shark": {"same_as": "sandbar-shark"},
+    "caribbean-reef-shark": {"same_as": "sandbar-shark"},
+    "sixgill-shark": {"same_as": "sandbar-shark"},
+    "sevengill-shark": {"same_as": "sandbar-shark"}
+  }
+}

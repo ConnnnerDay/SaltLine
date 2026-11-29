@@ -200,7 +200,7 @@ async def _spot_for(
             p
             # Freshwater river fish (`tidal_species`) aren't scored at
             # saltwater spots.
-            for p in [*every.species, *every.boat_species]
+            for p in [*every.species, *every.boat_species, *every.release_species]
             if p.id == species_id
         ),
         None,

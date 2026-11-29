@@ -357,7 +357,10 @@ def _favorite_picks(
     )
     # Freshwater and brackish river fish (`tidal_species`) never join a
     # saltwater spot's picks, even starred.
-    scored = {pick.id: pick for pick in [*every.species, *every.boat_species]}
+    scored = {
+        pick.id: pick
+        for pick in [*every.species, *every.boat_species, *every.release_species]
+    }
     picks = []
     for species_id in favorite_ids:
         pick = scored.get(species_id)

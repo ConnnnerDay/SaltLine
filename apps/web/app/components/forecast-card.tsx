@@ -134,6 +134,9 @@ export type FishingGuidance = {
     region: string
   }
   species: SpeciesPick[]
+  /** Biting here but closed to harvest in this state right now (a closed
+   * season, or catch-and-release only): never mixed into `species`. */
+  release_species?: SpeciesPick[]
   tackle_note: string | null
   /** The original "Pack for today" card; absent on older envelopes. */
   pack?: { headline: string; rows: { kind: string; label: string; value: string }[] } | null
@@ -900,6 +903,30 @@ function WhatsBiting({
         <p className="rounded-md border border-marginal-border bg-marginal-bg px-3 py-2 text-sm text-marginal-text">
           {guidance.tackle_note}
         </p>
+      )}
+
+      {(guidance.release_species?.length ?? 0) > 0 && (
+        <div className="flex flex-col gap-2 border-t border-border pt-3">
+          <h3 className="text-sm font-semibold text-text">Catch and release only right now</h3>
+          <p className="-mt-1 text-xs text-text-muted">Biting here, but you can’t keep them in this state today.</p>
+          <ul className="flex flex-col gap-1.5">
+            {guidance.release_species!.slice(0, 4).map((pick) => (
+              <li key={pick.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                {linkFish ? (
+                  <a href={`/fish/${pick.id}`} className="font-semibold text-text no-underline hover:underline">
+                    {pick.name}
+                  </a>
+                ) : (
+                  <span className="font-semibold text-text">{pick.name}</span>
+                )}
+                <span className="text-text-muted">
+                  {pick.regulation?.season_note ?? 'Closed to harvest now'}
+                  {pick.regulation?.season ? ` (${pick.regulation.season})` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   )

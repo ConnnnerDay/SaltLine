@@ -1073,3 +1073,64 @@ def test_area_labels_match_the_web_copy() -> None:
     block = source.read_text().split("export const ZONE_LABEL", 1)[1].split("}", 1)[0]
     web = dict(re.findall(r"^\s*(\w+): '([^']+)',", block, re.MULTILINE))
     assert web == {key: zone["label"] for key, zone in load_season_zones().items()}
+
+
+def test_closed_and_release_only_fish_are_never_keeper_picks() -> None:
+    # Florida closes flounder Oct 15 - Nov 30, and bonefish are
+    # catch-and-release only year round.
+    guidance = build_fishing_guidance(
+        region="atlantic_south",
+        zone="southeast_florida",
+        water_temp_f=74.0,
+        water_temp_is_fallback=False,
+        month=11,
+        state="FL",
+        today=date(2026, 11, 29),
+        max_picks=10_000,
+    )
+    keepers = {p.id for p in [*guidance.species, *guidance.boat_species]}
+    release = {p.id: p for p in guidance.release_species}
+    for fish in ("southern-flounder", "gulf-flounder", "bonefish"):
+        assert fish not in keepers, fish
+    assert {"gulf-flounder", "bonefish"} <= set(release)
+    assert release["bonefish"].regulation is not None
+    assert release["bonefish"].regulation.season_status == "release_only"
+    # The pack is built from keepers only.
+    pack_text = str(guidance.pack.model_dump() if guidance.pack else "")
+    assert "Bonefish" not in pack_text and "flounder" not in pack_text.lower()
+
+    # December 1 the flounder season reopens.
+    december = build_fishing_guidance(
+        region="atlantic_south",
+        zone="southeast_florida",
+        water_temp_f=74.0,
+        water_temp_is_fallback=False,
+        month=12,
+        state="FL",
+        today=date(2026, 12, 1),
+        max_picks=10_000,
+    )
+    assert "gulf-flounder" in {p.id for p in december.species}
+
+
+def test_fish_a_state_forbids_keeping_are_not_suggested_at_all() -> None:
+    guidance = build_fishing_guidance(
+        region="atlantic_south",
+        zone="southeast_florida",
+        water_temp_f=80.0,
+        water_temp_is_fallback=False,
+        month=7,
+        state="FL",
+        today=date(2026, 7, 15),
+        max_picks=10_000,
+    )
+    every = {
+        p.id
+        for p in [
+            *guidance.species,
+            *guidance.boat_species,
+            *guidance.release_species,
+        ]
+    }
+    assert "great-hammerhead-shark" not in every
+    assert "scalloped-hammerhead-shark" not in every

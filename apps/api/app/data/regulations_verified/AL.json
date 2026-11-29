@@ -1,0 +1,337 @@
+{
+  "state": "AL",
+  "checked": "2026-11-29",
+  "agency": "Alabama Marine Resources Division (ADCNR)",
+  "source_url": "https://www.outdooralabama.com/fishing/saltwater-recreational-size-creel-limits",
+  "gear_groups": {
+    "al-license": [
+      {
+        "areas": [],
+        "gear": [
+          "Alabama saltwater fishing license (or Saltwater Angler Registry when exempt or fishing from a licensed public pier)"
+        ]
+      }
+    ],
+    "al-reef": [
+      {
+        "areas": [],
+        "gear": [
+          "Alabama saltwater fishing license plus a Gulf Reef Fish Endorsement",
+          "State waters for reef fish extend 9 nautical miles; Alabama opens and closes these with federal waters"
+        ]
+      }
+    ],
+    "al-snapper-check": [
+      {
+        "areas": [],
+        "gear": [
+          "Alabama saltwater fishing license plus a Gulf Reef Fish Endorsement",
+          "Report each one you keep through Snapper Check"
+        ]
+      }
+    ],
+    "al-shark": [
+      {
+        "areas": [],
+        "gear": [
+          "Alabama saltwater fishing license",
+          "No chumming or bloodbaiting for sharks within 300 ft of shore or from a public pier",
+          "No shark fishing from a pier or beach in a way that endangers swimmers or beachgoers"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "sheepshead": {
+      "min_size": "12 in fork length",
+      "bag_limit": "8 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "speckled-trout": {
+      "min_size": "Slot 15-22 in total length; one over 22 in allowed",
+      "bag_limit": "6 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "red-drum": {
+      "min_size": "Slot 16-26 in total length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "cobia": {
+      "min_size": "36 in fork length",
+      "bag_limit": "1 per person, no more than 2 per vessel",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "king-mackerel": {
+      "min_size": "24 in fork length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "spanish-mackerel": {
+      "min_size": "None",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "pompano": {
+      "min_size": "12 in total length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "striped-bass": {
+      "min_size": "16 in total length",
+      "bag_limit": "2 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "southern-flounder": {
+      "min_size": "14 in total length",
+      "bag_limit": "5 per person per day",
+      "season": "Closed the month of November",
+      "closed_periods": [
+        [
+          "11-01",
+          "11-30"
+        ]
+      ],
+      "gear_group": "al-license"
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "gulf-flounder": {
+      "same_as": "southern-flounder"
+    },
+    "tripletail": {
+      "min_size": "18 in total length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "snook": {
+      "min_size": "28 in total length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "fat-snook": {
+      "same_as": "snook"
+    },
+    "swordspine-snook": {
+      "same_as": "snook"
+    },
+    "tarpon": {
+      "min_size": "60 in total length",
+      "bag_limit": "Only with a tarpon tag ($67 each) to possess, kill or harvest a tarpon",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "striped-mullet": {
+      "min_size": "None",
+      "bag_limit": "Oct 24 - Dec 31: 25 per person from the shoreline, or 25 per boat",
+      "season": "Open year-round; no cast netting or snagging mullet in Theodore Industrial Canal, Dog River, Fowl River and their tributaries",
+      "gear_group": "al-license"
+    },
+    "yellowfin-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "bigeye-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "No creel limit",
+      "season": "Open year-round",
+      "gear_group": "al-license"
+    },
+    "gag-grouper": {
+      "min_size": "24 in total length",
+      "bag_limit": "2 per person, within the 4-grouper aggregate",
+      "season": "Open only when federal Gulf waters are open: check NOAA Fisheries' Gulf closures",
+      "gear_group": "al-reef"
+    },
+    "red-grouper": {
+      "min_size": "20 in total length",
+      "bag_limit": "2 per person, within the 4-grouper aggregate",
+      "season": "Open only when federal Gulf waters are open: check NOAA Fisheries' Gulf closures",
+      "gear_group": "al-reef"
+    },
+    "black-grouper": {
+      "min_size": "24 in total length",
+      "bag_limit": "4 per person grouper aggregate (no more than 2 red and 2 gag)",
+      "season": "Open only when federal Gulf waters are open: check NOAA Fisheries' Gulf closures",
+      "gear_group": "al-reef"
+    },
+    "kitty-mitchell-yellowfin-grouper": {
+      "min_size": "20 in total length",
+      "bag_limit": "4 per person grouper aggregate (no more than 2 red and 2 gag)",
+      "season": "Open only when federal Gulf waters are open: check NOAA Fisheries' Gulf closures",
+      "gear_group": "al-reef"
+    },
+    "scamp-grouper": {
+      "min_size": "16 in total length",
+      "bag_limit": "4 per person grouper aggregate (no more than 2 red and 2 gag)",
+      "season": "Open only when federal Gulf waters are open: check NOAA Fisheries' Gulf closures",
+      "gear_group": "al-reef"
+    },
+    "greater-amberjack": {
+      "min_size": "34 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Alabama follows the federal season: 2026 open Sept 1 - Oct 14",
+      "open_periods": [
+        [
+          "09-01",
+          "10-14"
+        ]
+      ],
+      "year": 2026,
+      "gear_group": "al-snapper-check"
+    },
+    "gray-triggerfish": {
+      "min_size": "15 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Closed January-February and June-July every year, and whenever federal waters close",
+      "closed_periods": [
+        [
+          "01-01",
+          "02-29"
+        ],
+        [
+          "06-01",
+          "07-31"
+        ]
+      ],
+      "gear_group": "al-snapper-check"
+    },
+    "lesser-amberjack": {
+      "min_size": "Slot 14-22 in fork length",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round; Alabama closes it whenever federal Gulf waters close",
+      "gear_group": "al-reef"
+    },
+    "amberjack-juvenile-banded": {
+      "same_as": "lesser-amberjack"
+    },
+    "red-snapper": {
+      "source_url": "https://www.outdooralabama.com/mrd-season-closures-notices-and-updates",
+      "min_size": "16 in total length",
+      "bag_limit": "2 per person per day, state and federal waters",
+      "season": "2026 private-angler season: opened May 22, open until Dec 31 or until Alabama's quota is met",
+      "open_periods": [
+        [
+          "05-22",
+          "12-31"
+        ]
+      ],
+      "year": 2026,
+      "gear_group": "al-snapper-check"
+    },
+    "vermilion-snapper-beeliner": {
+      "min_size": "10 in total length",
+      "bag_limit": "10 per person per day",
+      "season": "Open year-round; Alabama closes it whenever federal Gulf waters close",
+      "gear_group": "al-reef"
+    },
+    "lane-snapper": {
+      "min_size": "10 in total length",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round; Alabama closes it whenever federal Gulf waters close",
+      "gear_group": "al-reef"
+    },
+    "mangrove-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "10 per person per day",
+      "season": "Open year-round; Alabama closes it whenever federal Gulf waters close",
+      "gear_group": "al-reef"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "great-hammerhead-shark": {
+      "min_size": "78 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "great-hammerhead-shark"
+    },
+    "blacktip-shark": {
+      "min_size": "54 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "al-shark"
+    },
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "spinner-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "lemon-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "tiger-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "thresher-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "sandbar-shark": {
+      "season": "Prohibited species (unless you hold a NOAA Fisheries sandbar shark research permit)",
+      "prohibited": true,
+      "gear_group": "al-shark"
+    },
+    "sand-tiger-shark": {
+      "season": "Prohibited species: no harvest",
+      "prohibited": true,
+      "gear_group": "al-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "shortfin-mako-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "sevengill-shark": {
+      "same_as": "sand-tiger-shark"
+    },
+    "nassau-grouper": {
+      "season": "Prohibited species: no harvest",
+      "prohibited": true
+    },
+    "eagle-ray-spotted": {
+      "same_as": "nassau-grouper"
+    }
+  }
+}

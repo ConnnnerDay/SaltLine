@@ -1,0 +1,334 @@
+{
+  "state": "TX",
+  "checked": "2026-11-29",
+  "agency": "Texas Parks and Wildlife Department (TPWD)",
+  "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits",
+  "gear_groups": {
+    "tx-license": [
+      {
+        "areas": [],
+        "gear": [
+          "Texas fishing license with a saltwater endorsement"
+        ]
+      }
+    ],
+    "tx-reef": [
+      {
+        "areas": [],
+        "gear": [
+          "Texas fishing license with a saltwater endorsement",
+          "Use a venting tool or rigged descending device on reef fish showing barotrauma (state and federal waters)"
+        ]
+      }
+    ],
+    "tx-shark": [
+      {
+        "areas": [],
+        "gear": [
+          "Texas fishing license with a saltwater endorsement",
+          "Non-offset, non-stainless-steel circle hooks are required when fishing for sharks in state waters",
+          "1 shark per person per day in total, all allowable species combined"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "red-drum": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/drum-bag-length-limits",
+      "min_size": "Slot 20-28 in",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license",
+      "notes": "One red drum over 28 in a license year with a Red Drum Tag, and one more with a Bonus Red Drum Tag (in addition to the bag)."
+    },
+    "black-drum": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/drum-bag-length-limits",
+      "min_size": "Slot 14-30 in; one over 52 in allowed per person per day",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "speckled-trout": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/seatrout-bag-length-limits",
+      "min_size": "Slot 15-20 in",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license",
+      "notes": "One spotted seatrout over 28 in a license year with a Spotted Seatrout Tag, and one more with a Bonus tag."
+    },
+    "southern-flounder": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/flounder-bag-length-limits",
+      "min_size": "15 in",
+      "bag_limit": "5 per person per day (possession limit equals the daily bag)",
+      "season": "Closed Nov 1 - Dec 14 (bag limit 0)",
+      "closed_periods": [
+        [
+          "11-01",
+          "12-14"
+        ]
+      ],
+      "gear_group": "tx-license",
+      "notes": "All flounder species."
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "gulf-flounder": {
+      "same_as": "southern-flounder"
+    },
+    "sheepshead": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/sheepshead-bag-length-limits",
+      "min_size": "15 in",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "striped-bass": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/bass-bag-length-limits-saltwater",
+      "min_size": "18 in",
+      "bag_limit": "5 per person per day (striped bass and hybrids combined)",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "gafftopsail-catfish": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/catfish-bag-length-limits-saltwater",
+      "min_size": "14 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "cobia": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/cobia-bag-length-limits",
+      "min_size": "40 in",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "king-mackerel": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/mackerel-bag-length-limits",
+      "min_size": "27 in",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "spanish-mackerel": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/mackerel-bag-length-limits",
+      "min_size": "14 in",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "striped-mullet": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/mullet-bag-length-limits",
+      "min_size": "None; in October - January, none over 12 in may be taken or kept on a boat",
+      "bag_limit": "No limit",
+      "season": "Open year-round; mullet over 12 in may not be kept October through January",
+      "gear_group": "tx-license"
+    },
+    "snook": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/snook-bag-length-limits",
+      "min_size": "Slot 24-28 in",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "fat-snook": {
+      "same_as": "snook"
+    },
+    "swordspine-snook": {
+      "same_as": "snook"
+    },
+    "tarpon": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/tarpon-bag-length-limits",
+      "min_size": "85 in",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "tripletail": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/tripletail-bag-length-limits",
+      "min_size": "17 in",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "tx-license"
+    },
+    "gray-triggerfish": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/triggerfish-bag-length-limits",
+      "min_size": "16 in",
+      "bag_limit": "20 per person per day",
+      "season": "Open year-round in state waters",
+      "gear_group": "tx-reef"
+    },
+    "greater-amberjack": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/amberjack-bag-length-limits",
+      "min_size": "38 in",
+      "bag_limit": "1 per person per day",
+      "season": "2026 federal-waters season: Sept 1 - Oct 14 only",
+      "open_periods": [
+        [
+          "09-01",
+          "10-14"
+        ]
+      ],
+      "year": 2026,
+      "gear_group": "tx-reef"
+    },
+    "gag-grouper": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/grouper-bag-length-limits",
+      "min_size": "24 in",
+      "bag_limit": "2 per person per day",
+      "season": "Open in Texas state waters; federal waters follow the federal season",
+      "gear_group": "tx-reef"
+    },
+    "black-grouper": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/grouper-bag-length-limits",
+      "min_size": "24 in",
+      "bag_limit": "4 per person per day",
+      "season": "Open in Texas state waters",
+      "gear_group": "tx-reef"
+    },
+    "nassau-grouper": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/grouper-bag-length-limits",
+      "season": "Catch and release only (bag 0)",
+      "release_only": true,
+      "gear_group": "tx-reef"
+    },
+    "red-snapper": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/snapper-bag-length-limits",
+      "min_size": "15 in (state waters); 16 in (federal waters)",
+      "bag_limit": "4 per person per day in state waters; 2 in federal waters when open",
+      "season": "State waters: open year-round. Federal waters: the 2026 private-angler season closed Nov 20.",
+      "gear_group": "tx-reef",
+      "gear": [
+        "Pole and line; circle hooks only when using natural bait"
+      ]
+    },
+    "lane-snapper": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/snapper-bag-length-limits",
+      "min_size": "8 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "tx-reef"
+    },
+    "vermilion-snapper-beeliner": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/snapper-bag-length-limits",
+      "min_size": "10 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "tx-reef"
+    },
+    "atlantic-sharpnose-shark": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/shark-bag-length-limits",
+      "min_size": "24 in",
+      "bag_limit": "1 shark per person per day, all species combined",
+      "season": "Open year-round",
+      "gear_group": "tx-shark"
+    },
+    "blacktip-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "great-hammerhead-shark": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/shark-bag-length-limits",
+      "min_size": "99 in",
+      "bag_limit": "1 shark per person per day, all species combined",
+      "season": "Open year-round",
+      "gear_group": "tx-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "great-hammerhead-shark"
+    },
+    "bull-shark": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/shark-bag-length-limits",
+      "min_size": "64 in",
+      "bag_limit": "1 shark per person per day, all species combined",
+      "season": "Open year-round",
+      "gear_group": "tx-shark"
+    },
+    "spinner-shark": {
+      "same_as": "bull-shark"
+    },
+    "lemon-shark": {
+      "same_as": "bull-shark"
+    },
+    "tiger-shark": {
+      "same_as": "bull-shark"
+    },
+    "nurse-shark": {
+      "same_as": "bull-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "bull-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "bull-shark"
+    },
+    "thresher-shark": {
+      "same_as": "bull-shark"
+    },
+    "sandbar-shark": {
+      "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/shark-bag-length-limits",
+      "season": "Prohibited shark: catch and release only",
+      "prohibited": true,
+      "gear_group": "tx-shark"
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "shortfin-mako-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sevengill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-croaker": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "gear_group": "tx-license",
+      "notes": "Not on TPWD's list of regulated saltwater species: Texas sets no bag, possession or length limit for it."
+    },
+    "whiting-sea-mullet": {
+      "same_as": "atlantic-croaker"
+    },
+    "bluefish": {
+      "same_as": "atlantic-croaker"
+    },
+    "pompano": {
+      "same_as": "atlantic-croaker"
+    },
+    "striped-burrfish-spiny-boxfish": {
+      "same_as": "atlantic-croaker"
+    },
+    "conger-eel": {
+      "same_as": "atlantic-croaker"
+    },
+    "false-albacore": {
+      "same_as": "atlantic-croaker"
+    },
+    "mangrove-snapper": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round in Texas state waters",
+      "gear_group": "tx-reef",
+      "notes": "Not on TPWD's list of regulated species: no Texas limit in state waters (out to 9 nautical miles). Federal Gulf reef-fish rules apply beyond that."
+    },
+    "almaco-jack": {
+      "same_as": "mangrove-snapper"
+    }
+  }
+}

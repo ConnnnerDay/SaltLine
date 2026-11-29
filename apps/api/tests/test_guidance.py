@@ -940,12 +940,13 @@ def test_exact_closure_dates_set_the_season_status() -> None:
         assert reg is not None
         return reg.season_status
 
-    # TX flounder closes Oct 15 - Nov 30 (closed_periods).
+    # TX flounder closes Nov 1 - Dec 14 (TPWD 2026-27; the old snapshot's
+    # Oct 15 - Nov 30 was out of date).
     assert status("southern-flounder", "TX", date(2026, 6, 1)) == "open"
     assert status("southern-flounder", "TX", date(2026, 11, 25)) == "closed"
-    # The month-level reading alone would call all of October closed.
-    assert status("southern-flounder", "TX", date(2026, 10, 10)) == "open"
-    assert status("southern-flounder", "TX", date(2026, 10, 15)) == "closed"
+    assert status("southern-flounder", "TX", date(2026, 10, 20)) == "open"
+    assert status("southern-flounder", "TX", date(2026, 12, 14)) == "closed"
+    assert status("southern-flounder", "TX", date(2026, 12, 15)) == "open"
     fl = regulation_for("gulf-flounder", "FL", date(2026, 11, 1))
     assert (
         fl is not None
@@ -954,7 +955,7 @@ def test_exact_closure_dates_set_the_season_status() -> None:
         and fl.verified
     )
     tx = regulation_for("southern-flounder", "TX", date(2026, 11, 25))
-    assert tx is not None and tx.min_size == "15 in TL"
+    assert tx is not None and tx.min_size == "15 in" and tx.verified
 
 
 # --- season status (this month, read from the snapshot's season text) -------

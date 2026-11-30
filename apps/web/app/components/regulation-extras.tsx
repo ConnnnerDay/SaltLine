@@ -18,6 +18,9 @@ export type RegulationDetail = {
   measure?: string | null
   /** The agency's own words for measuring, when it gives them. */
   measure_how?: string | null
+  /** "resident" / "nonresident": these limits are for that kind of angler
+   * (their home spot's state decides); absent when one rule fits everyone. */
+  residency?: string | null
 }
 
 const AGENCY: Record<string, string> = {
@@ -57,6 +60,13 @@ export function RegulationExtras({
   const howToMeasure = regulation.measure_how ?? (measure && measure in MEASURE_HOW ? MEASURE_HOW[measure] : null)
   return (
     <div className="flex flex-col gap-1.5 text-sm">
+      {regulation.residency && (
+        <span className="text-xs font-semibold text-primary">
+          {regulation.residency === 'resident'
+            ? `${regulation.state} resident limits (your home spot is in ${regulation.state})`
+            : `Nonresident limits: your home spot isn't in ${regulation.state}`}
+        </span>
+      )}
       {regulation.area && <span className="text-xs font-semibold text-text-muted">For the {regulation.area}</span>}
       {(regulation.variants?.length ?? 0) > 0 && (
         <ul className="flex flex-col gap-1 rounded-md border border-border px-3 py-2">

@@ -26,7 +26,8 @@
      "Alaska sport fishing license (king salmon stamp to fish for king salmon)",
      "One closely attended line with no more than two hooks, or one plug, spoon or spinner, or two flies",
      "No gaffing a fish you will release",
-     "Check ADF&G emergency orders before you fish: limits change in-season"
+     "Check ADF&G emergency orders before you fish: limits change in-season",
+     "Beyond 3 nautical miles (federal waters), Alaska residents follow the nonresident limits too"
     ]
    }
   ],
@@ -445,7 +446,13 @@
        "01-01",
        "12-31"
       ]
-     ]
+     ],
+     "resident": {
+      "bag_limit": "6 per day, 6 in possession"
+     },
+     "nonresident": {
+      "bag_limit": "4 per day, 8 a year (harvest record required)"
+     }
     },
     {
      "label": "Southcentral and Kodiak salt waters",
@@ -516,7 +523,33 @@
        "09-01",
        "11-30"
       ]
-     ]
+     ],
+     "resident": {
+      "min_size": "None",
+      "bag_limit": "1 per day, 2 in possession",
+      "season": "Open May 16 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "11-30"
+       ]
+      ]
+     },
+     "nonresident": {
+      "min_size": "Only one 30-35 in and one 55 in or longer a year",
+      "bag_limit": "1 per day, 2 a year (harvest record required)",
+      "season": "Open May 16 - June 14 and Sept 1 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "06-14"
+       ],
+       [
+        "09-01",
+        "11-30"
+       ]
+      ]
+     }
     },
     {
      "label": "Central Southeast outside waters (Sitka)",
@@ -536,7 +569,33 @@
        "09-01",
        "11-30"
       ]
-     ]
+     ],
+     "resident": {
+      "min_size": "None",
+      "bag_limit": "1 per day, 2 in possession",
+      "season": "Open May 16 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "11-30"
+       ]
+      ]
+     },
+     "nonresident": {
+      "min_size": "Only one 30-35 in and one 55 in or longer a year",
+      "bag_limit": "1 per day, 2 a year (harvest record required)",
+      "season": "Open May 16 - June 30 and Sept 1 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "06-30"
+       ],
+       [
+        "09-01",
+        "11-30"
+       ]
+      ]
+     }
     },
     {
      "label": "Southern Southeast outer coast",
@@ -556,7 +615,33 @@
        "09-01",
        "11-30"
       ]
-     ]
+     ],
+     "resident": {
+      "min_size": "None",
+      "bag_limit": "1 per day, 2 in possession",
+      "season": "Open May 16 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "11-30"
+       ]
+      ]
+     },
+     "nonresident": {
+      "min_size": "Only one 30-35 in and one 55 in or longer a year",
+      "bag_limit": "1 per day, 2 a year (harvest record required)",
+      "season": "Open May 16 - July 31 and Sept 1 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "07-31"
+       ],
+       [
+        "09-01",
+        "11-30"
+       ]
+      ]
+     }
     },
     {
      "label": "Southern and central Southeast inside waters (Ketchikan)",
@@ -573,7 +658,29 @@
        "05-16",
        "11-30"
       ]
-     ]
+     ],
+     "resident": {
+      "min_size": "None",
+      "bag_limit": "1 per day, 2 in possession",
+      "season": "Open May 16 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "11-30"
+       ]
+      ]
+     },
+     "nonresident": {
+      "min_size": "Only one 30-35 in and one 55 in or longer a year",
+      "bag_limit": "1 per day, 2 a year (harvest record required)",
+      "season": "Open May 16 - Nov 30",
+      "open_periods": [
+       [
+        "05-16",
+        "11-30"
+       ]
+      ]
+     }
     },
     {
      "label": "Cook Inlet and Kachemak Bay",
@@ -690,7 +797,13 @@
        "01-01",
        "12-31"
       ]
-     ]
+     ],
+     "resident": {
+      "bag_limit": "3 pelagic rockfish per day, 6 in possession"
+     },
+     "nonresident": {
+      "bag_limit": "2 pelagic rockfish per day, 4 in possession"
+     }
     },
     {
      "label": "Cook Inlet and the North Gulf Coast (2026 emergency order)",
@@ -767,7 +880,27 @@
      "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southeast/2026se_sfregs_general_freshwater_saltwater.pdf",
      "min_size": "None",
      "bag_limit": "Residents: 1 demersal shelf rockfish per day, 2 in possession. Nonresidents: 1 a year (July 1 - Aug 25 only), harvest record required",
-     "season": "Residents: open year-round. Nonresidents: July 1 - Aug 25 only"
+     "season": "Residents: open year-round. Nonresidents: July 1 - Aug 25 only",
+     "resident": {
+      "bag_limit": "1 demersal shelf rockfish per day, 2 in possession",
+      "season": "Open year-round",
+      "open_periods": [
+       [
+        "01-01",
+        "12-31"
+       ]
+      ]
+     },
+     "nonresident": {
+      "bag_limit": "1 demersal shelf rockfish a year (harvest record required)",
+      "season": "Open July 1 - Aug 25 only",
+      "open_periods": [
+       [
+        "07-01",
+        "08-25"
+       ]
+      ]
+     }
     },
     {
      "label": "Cook Inlet and the North Gulf Coast (2026 emergency order)",
@@ -847,7 +980,27 @@
      "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southeast/2026se_sfregs_general_freshwater_saltwater.pdf",
      "min_size": "None",
      "bag_limit": "Residents: 1 demersal shelf rockfish per day. Nonresidents: 1 a year (July 1 - Aug 25 only)",
-     "season": "Residents: open year-round. Nonresidents: July 1 - Aug 25 only"
+     "season": "Residents: open year-round. Nonresidents: July 1 - Aug 25 only",
+     "resident": {
+      "bag_limit": "1 demersal shelf rockfish per day, 2 in possession",
+      "season": "Open year-round",
+      "open_periods": [
+       [
+        "01-01",
+        "12-31"
+       ]
+      ]
+     },
+     "nonresident": {
+      "bag_limit": "1 demersal shelf rockfish a year (harvest record required)",
+      "season": "Open July 1 - Aug 25 only",
+      "open_periods": [
+       [
+        "07-01",
+        "08-25"
+       ]
+      ]
+     }
     },
     {
      "label": "Cook Inlet and the North Gulf Coast",

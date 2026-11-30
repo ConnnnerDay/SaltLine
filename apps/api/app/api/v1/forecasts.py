@@ -39,7 +39,7 @@ import logging
 import time
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import AppState, get_app_state, resolve_location_id
 from app.api.internal_auth import require_internal_signature
@@ -79,8 +79,36 @@ async def load_preferences(
     return PreferencesOut.model_validate(row, from_attributes=True) if row else None
 
 
+_HOME_STATES: dict[str, str | None] = {}
+"""Home spot id -> its state (a spot's state never changes)."""
+
+
+async def home_state_of(prefs: PreferencesOut | None, state: AppState) -> str | None:
+    """The state the angler lives in, taken from their home spot (the saved
+    default location); None without one, or if it can't be resolved."""
+    spot = prefs.default_location_id if prefs else None
+    if not spot:
+        return None
+    if spot not in _HOME_STATES:
+        try:
+            location = await resolve_location_id(spot, state)
+        except HTTPException:
+            found = None
+        except Exception:
+            _logger.warning("could not resolve home spot", exc_info=True)
+            return None  # maybe transient: don't remember it
+        else:
+            found = location.state or None
+        if len(_HOME_STATES) > 10_000:
+            _HOME_STATES.clear()
+        _HOME_STATES[spot] = found
+    return _HOME_STATES[spot]
+
+
 def personalized_with(
-    envelope: ForecastEnvelope, prefs: PreferencesOut | None
+    envelope: ForecastEnvelope,
+    prefs: PreferencesOut | None,
+    home_state: str | None = None,
 ) -> ForecastEnvelope:
     """*envelope* with the profile applied (app.domain.personalize); the
     shared envelope unchanged without one, or on any failure --
@@ -88,7 +116,7 @@ def personalized_with(
     if prefs is None:
         return envelope
     try:
-        return personalize(envelope, prefs)
+        return personalize(envelope, prefs, home_state=home_state)
     except Exception:
         _logger.warning("could not personalize forecast", exc_info=True)
         return envelope
@@ -98,7 +126,8 @@ async def _personalized(
     envelope: ForecastEnvelope, user_id: str | None, state: AppState
 ) -> ForecastEnvelope:
     """Apply the signed-in user's fishing profile (app.domain.personalize)."""
-    return personalized_with(envelope, await load_preferences(user_id, state))
+    prefs = await load_preferences(user_id, state)
+    return personalized_with(envelope, prefs, await home_state_of(prefs, state))
 
 
 @router.get("/{location_id}")

@@ -159,7 +159,15 @@ export default async function FishDetailPage({ params }: Props) {
   const rigIds = rigsFor(`${fish.rig} ${fish.sinker}`).slice(0, 2)
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
-  const homeState = home?.state ?? null
+  // The home spot's state is taken as where the angler lives: resident
+  // limits there, nonresident limits in every other state.
+  const homeState =
+    home?.state ?? saved.find((spot) => spot.location_id === prefs?.default_location_id)?.state ?? null
+  if (homeState) {
+    fish = await internalApiFetch<FishDetail>(
+      `/v1/species/${encodeURIComponent(speciesId)}?home=${encodeURIComponent(homeState)}`,
+    ).catch(() => fish)
+  }
   // The season calendar follows the home spot's local area, else its
   // region, when this fish's timing there differs from the catalogue's
   // (regional_seasons.json).

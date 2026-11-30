@@ -1851,6 +1851,17 @@
             "title": "Possibly Outdated",
             "type": "boolean"
           },
+          "residency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residency"
+          },
           "season": {
             "anyOf": [
               {
@@ -3982,6 +3993,7 @@
     },
     "/v1/species/{species_id}": {
       "get": {
+        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both.",
         "operationId": "get_species_v1_species__species_id__get",
         "parameters": [
           {
@@ -3991,6 +4003,23 @@
             "schema": {
               "title": "Species Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home"
             }
           }
         ],

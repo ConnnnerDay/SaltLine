@@ -1402,3 +1402,45 @@ def test_tackle_advice_follows_local_gear_rules() -> None:
         regulation_for("pacific-staghorn-sculpin", "WA", today, seattle),
     )
     assert "barbless" in sculpin["hook_size"]
+
+
+def test_residents_and_nonresidents_get_their_own_limits() -> None:
+    from app.domain.guidance import apply_residency, has_residency_rules
+
+    juneau = frozenset({"AK:se_north"})
+    july = date(2027, 7, 10)
+    both = regulation_for("lingcod", "AK", july, juneau)
+    assert both is not None and both.residency is None
+    assert "Nonresidents" in (both.bag_limit or "")
+    local = regulation_for("lingcod", "AK", july, juneau, resident=True)
+    visitor = regulation_for("lingcod", "AK", july, juneau, resident=False)
+    assert local is not None and visitor is not None
+    assert (local.residency, local.season_status) == ("resident", "open")
+    assert (visitor.residency, visitor.season_status) == ("nonresident", "closed")
+    # States whose rules are the same for everyone are left alone.
+    assert has_residency_rules("AK")
+    assert not has_residency_rules("HI")
+
+    pick = {
+        "id": "lingcod",
+        "name": "Lingcod",
+        "score": 70,
+        "regulation": local.model_dump(mode="json"),
+    }
+    recs = {
+        "basis": {"region": "pacific_alaska", "reg_areas": sorted(juneau)},
+        "species": [],
+        "boat_species": [pick],
+        "release_species": [],
+    }
+    as_visitor = apply_residency(recs, home_state="NC", today=july)
+    assert as_visitor["boat_species"] == []
+    assert as_visitor["release_species"][0]["regulation"]["residency"] == (
+        "nonresident"
+    )
+    back = apply_residency(as_visitor, home_state="AK", today=july)
+    assert back["release_species"] == []
+    # Back to its own list (lingcod is a shore pick in the catalogue).
+    assert back["species"][0]["regulation"]["residency"] == "resident"
+    hawaii = {"species": [{**pick, "regulation": {"state": "HI"}}]}
+    assert apply_residency(hawaii, home_state="NC", today=july) is hawaii

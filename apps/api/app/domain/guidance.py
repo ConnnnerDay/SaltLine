@@ -190,15 +190,19 @@ class SpeciesPick(BaseModel):
     heavy fluorocarbon")."""
 
 
-_WIRE_BAN = re.compile(r"no wire or metal (?:lines or )?leaders", re.I)
-_CIRCLE_RULE = re.compile(r"circle hooks?", re.I)
-_BARBLESS_RULE = re.compile(r"barbless", re.I)
+_WIRE_BAN = re.compile(r"no wire or metal (?:lines or )?leaders", re.IGNORECASE)
+_CIRCLE_RULE = re.compile(r"circle hooks?", re.IGNORECASE)
+_BARBLESS_RULE = re.compile(r"barbless", re.IGNORECASE)
 _TREBLE_BAN = re.compile(
     r"treble hooks? (?:are )?prohibited|no treble|treble hook or any other multiple hook",
-    re.I,
+    re.IGNORECASE,
 )
-_WIRE = re.compile(r"\b(?:wire|steel|metal)(?: or heavy fluorocarbon)? leader\b", re.I)
-_NON_CIRCLE = re.compile(r"\b(?:J-?hook|octopus hook|kahle hook|treble)\b", re.I)
+_WIRE = re.compile(
+    r"\b(?:wire|steel|metal)(?: or heavy fluorocarbon)? leader\b", re.IGNORECASE
+)
+_NON_CIRCLE = re.compile(
+    r"\b(?:J-?hook|octopus hook|kahle hook|treble)\b", re.IGNORECASE
+)
 
 
 def fit_tackle(
@@ -220,29 +224,37 @@ def fit_tackle(
             f"Wire and metal leaders are illegal from shore and near shore {where}: "
             "use heavy fluorocarbon or mono, and hooks no wider than 1.5 in (gap)."
         )
-    if _CIRCLE_RULE.search(gear) and re.search(r"bait|circle hook", gear, re.I):
-        stainless = re.search(r"non-stainless|corrodible", gear, re.I)
+    if _CIRCLE_RULE.search(gear) and re.search(
+        r"bait|circle hook", gear, re.IGNORECASE
+    ):
+        stainless = re.search(r"non-stainless|corrodible", gear, re.IGNORECASE)
         kind = (
             "non-offset, non-stainless circle hook"
             if stainless
             else "non-offset circle hook"
         )
-        if _NON_CIRCLE.search(hook) and not re.search(r"circle", hook, re.I):
+        if _NON_CIRCLE.search(hook) and not re.search(r"circle", hook, re.IGNORECASE):
             hook = _NON_CIRCLE.sub(kind, hook, count=1)
             hook = re.sub(r"\s+with stinger", "", hook)
             notes.append(
                 f"Circle hooks are required with bait for this fish {where}: no J-hooks or trebles on bait."
             )
-        elif re.search(r"circle", hook, re.I) and stainless and "stainless" not in hook:
-            hook = re.sub(r"circle hook", kind, hook, count=1, flags=re.I)
+        elif (
+            re.search(r"circle", hook, re.IGNORECASE)
+            and stainless
+            and "stainless" not in hook
+        ):
+            hook = re.sub(r"circle hook", kind, hook, count=1, flags=re.IGNORECASE)
             notes.append(
                 f"Use non-stainless circle hooks {where}, so a lost hook rusts out."
             )
-        if re.search(r"treble|stinger", rig, re.I):
+        if re.search(r"treble|stinger", rig, re.IGNORECASE):
             notes.append(
                 "Stinger and treble rigs are for lures only here; don't fish them with natural bait."
             )
-    if _TREBLE_BAN.search(gear) and re.search(r"treble", f"{rig} {hook}", re.I):
+    if _TREBLE_BAN.search(gear) and re.search(
+        r"treble", f"{rig} {hook}", re.IGNORECASE
+    ):
         notes.append(f"Treble hooks are prohibited with bait for this fish {where}.")
     if _BARBLESS_RULE.search(gear) and "barbless" not in hook.lower():
         hook = f"{hook}, barbless (or pinch the barbs flat)"
@@ -548,17 +560,18 @@ def _with_changes_in_effect(entry: dict[str, Any], today: date) -> dict[str, Any
 
 
 _MEASURE_WORDS = (
-    ("LJFL", re.compile(r"lower jaw fork|\bLJFL\b", re.I)),
-    ("CFL", re.compile(r"curved fork|\bCFL\b", re.I)),
-    ("FL", re.compile(r"fork length|\bFL\b", re.I)),
+    ("LJFL", re.compile(r"lower jaw fork|\bLJFL\b", re.IGNORECASE)),
+    ("CFL", re.compile(r"curved fork|\bCFL\b", re.IGNORECASE)),
+    ("FL", re.compile(r"fork length|\bFL\b", re.IGNORECASE)),
     (
         "CW",
         re.compile(
-            r"carapace width|across the (?:shell|back)|spike to spike|\bCW\b", re.I
+            r"carapace width|across the (?:shell|back)|spike to spike|\bCW\b",
+            re.IGNORECASE,
         ),
     ),
-    ("CL", re.compile(r"carapace length|eye socket|\bCL\b", re.I)),
-    ("TL", re.compile(r"total length|\bTL\b", re.I)),
+    ("CL", re.compile(r"carapace length|eye socket|\bCL\b", re.IGNORECASE)),
+    ("TL", re.compile(r"total length|\bTL\b", re.IGNORECASE)),
 )
 
 
@@ -1376,7 +1389,7 @@ def build_fishing_guidance(
                         *condition_reasons,
                     ],
                     explanation=explanation,
-                    **(tackle := fit_tackle(species, regulation)),
+                    **fit_tackle(species, regulation),
                     sinker=species["sinker"],
                     targets=species.get("targets", []),
                     regulation=regulation,

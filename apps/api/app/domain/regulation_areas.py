@@ -36,6 +36,8 @@ _CAPE_FLORIDA_LAT = 25 + 40.0 / 60  # Special Permit Zone's Atlantic edge
 _AMELIA_SOUTH_LAT = 30.5  # south tip of Amelia Island (Weakfish Zone)
 _COLLIER_NORTH_LAT = 26.32  # Lee-Collier county line on the Gulf
 _MARTIN_NORTH_LAT = 27.26  # St. Lucie-Martin county line on the Atlantic
+_MARTIN_SOUTH_LAT = 26.97  # Martin-Palm Beach county line
+_VOLUSIA_NORTH_LAT = 29.43  # Flagler-Volusia county line
 _CAPE_HATTERAS_LAT = 35.25
 _JEREMY_INLET_LAT = 32 + 31.0 / 60
 _CAPE_HENRY = (36.93, -76.0)
@@ -88,6 +90,9 @@ def _florida(lat: float, lng: float, region: str, zone: str) -> set[str]:
     )
     areas.add("barracuda_south" if barracuda else "not_barracuda_south")
     areas.add("north_of_28" if lat >= 28.0 else "south_of_28")
+    # Puffers (Sphoeroides) can't be taken in Volusia through Martin counties.
+    if coast == "atlantic_coast" and _MARTIN_SOUTH_LAT <= lat <= _VOLUSIA_NORTH_LAT:
+        areas.add("puffer_ban")
     return {f"FL:{area}" for area in areas}
 
 

@@ -1,6 +1,6 @@
 {
   "state": "FL",
-  "checked": "2026-11-29",
+  "checked": "2026-11-30",
   "agency": "Florida Fish and Wildlife Conservation Commission (FWC)",
   "source_url": "https://myfwc.com/fishing/saltwater/recreational/",
   "gear_groups": {
@@ -693,6 +693,1182 @@
     },
     "shortfin-mako-shark": {
       "same_as": "great-hammerhead-shark"
+    },
+    "black-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "24 in total length",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "24 in total length",
+          "bag_limit": "1 gag or black grouper per person, 2 per vessel, within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "red-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "2 per person within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "scamp-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "16 in total length",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "kitty-mitchell-yellowfin-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "yellowmouth-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "20 in total length (state)",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "20 in total length",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "red-hind": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "rock-hind": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "coney": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "graysby": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Dec 31",
+          "open_periods": [
+            [
+              "05-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "yellowedge-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open year-round"
+        }
+      ]
+    },
+    "misty-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round in state waters (federal: closed Feb 1 - Mar 31 beyond 20 fathoms)"
+        },
+        {
+          "label": "Atlantic and all Monroe County waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 3 within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open year-round"
+        }
+      ]
+    },
+    "snowy-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf (not Monroe County)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "Up to 4 within the 4-grouper aggregate (Gulf)",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic and Monroe County",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "1 per vessel per day within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - June 6",
+          "open_periods": [
+            [
+              "05-01",
+              "06-06"
+            ]
+          ]
+        }
+      ]
+    },
+    "warsaw-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "min_size": "None",
+      "bag_limit": "1 per vessel per day in state waters; harvest prohibited in Atlantic federal waters",
+      "season": "Open year-round in state waters"
+    },
+    "tiger-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "gear_group": "fl-reef",
+      "min_size": "None",
+      "bag_limit": "Within the grouper aggregate (4 Gulf, 3 Atlantic)",
+      "season": "Open year-round",
+      "notes": "Not named on FWC's grouper list; counted in the grouper aggregate."
+    },
+    "nassau-grouper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+      "season": "Harvest prohibited",
+      "prohibited": true
+    },
+    "red-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state and federal waters (private anglers)",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "16 in total length",
+          "bag_limit": "2 per person (charter captain and crew: 0)",
+          "season": "2026: May 22 - July 31; Sept 1 - Oct 4; Oct 9 - 25; Oct 30 - Nov 1; Nov 7-8, 14-15, 21-22; Nov 26-29; Dec 1-31; Jan 1-4, 2027",
+          "open_periods": [
+            [
+              "05-22",
+              "07-31"
+            ],
+            [
+              "09-01",
+              "10-04"
+            ],
+            [
+              "10-09",
+              "10-25"
+            ],
+            [
+              "10-30",
+              "11-01"
+            ],
+            [
+              "11-07",
+              "11-08"
+            ],
+            [
+              "11-14",
+              "11-15"
+            ],
+            [
+              "11-21",
+              "11-22"
+            ],
+            [
+              "11-26",
+              "11-29"
+            ],
+            [
+              "12-01",
+              "12-31"
+            ]
+          ],
+          "year": 2026
+        },
+        {
+          "label": "Atlantic state and federal waters",
+          "areas": [
+            "FL:atlantic_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "1 per person",
+          "season": "2026: open Dec 1 - 31 only",
+          "open_periods": [
+            [
+              "12-01",
+              "12-31"
+            ]
+          ],
+          "year": 2026
+        }
+      ]
+    },
+    "vermilion-snapper-beeliner": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "10 in total length",
+          "bag_limit": "10 per person (not in the snapper aggregate)",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic",
+          "areas": [
+            "FL:atlantic_coast"
+          ],
+          "min_size": "12 in total length",
+          "bag_limit": "5 per person (not in the snapper aggregate)",
+          "season": "Open year-round"
+        }
+      ]
+    },
+    "schoolmaster-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "min_size": "10 in total length",
+      "bag_limit": "10 per person within the 10-snapper aggregate",
+      "season": "Open year-round"
+    },
+    "mutton-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "min_size": "18 in total length",
+      "bag_limit": "5 per person within the 10-snapper aggregate",
+      "season": "Open year-round"
+    },
+    "cubera-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "min_size": "12 in total length; no more than 2 over 30 in per person or vessel",
+      "bag_limit": "10 per person within the 10-snapper aggregate",
+      "season": "Open year-round"
+    },
+    "lane-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "10 in total length (state)",
+          "bag_limit": "20 per person (not in the snapper aggregate)",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic",
+          "areas": [
+            "FL:atlantic_coast"
+          ],
+          "min_size": "8 in total length",
+          "bag_limit": "10 per person within the 10-snapper aggregate",
+          "season": "Open year-round"
+        }
+      ]
+    },
+    "yellowtail-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "min_size": "12 in total length",
+      "bag_limit": "Up to 10 per person within the 10-snapper aggregate",
+      "season": "Open year-round"
+    },
+    "dog-snapper": {
+      "same_as": "yellowtail-snapper"
+    },
+    "mahogany-snapper": {
+      "same_as": "yellowtail-snapper"
+    },
+    "queen-snapper": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+      "gear_group": "fl-reef",
+      "min_size": "None",
+      "bag_limit": "Up to 10 per person within the 10-snapper aggregate",
+      "season": "Open year-round"
+    },
+    "silk-snapper": {
+      "same_as": "queen-snapper"
+    },
+    "wenchman-snapper": {
+      "same_as": "queen-snapper"
+    },
+    "yelloweye-snapper": {
+      "same_as": "queen-snapper"
+    },
+    "golden-tilefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/tilefish/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state waters",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "2 fish or 100 lb per person, whichever is more",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic state waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "1 per person within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open year-round in state waters (Atlantic federal waters closed Mar 27 - Dec 31, 2026)"
+        }
+      ]
+    },
+    "blueline-tilefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/tilefish/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state waters",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "2 fish or 100 lb per person, whichever is more",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic state waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "None",
+          "bag_limit": "2 per person within the 3-grouper/tilefish aggregate (Atlantic and Monroe County)",
+          "season": "Open May 1 - Aug 31",
+          "open_periods": [
+            [
+              "05-01",
+              "08-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "gray-tilefish": {
+      "same_as": "blueline-tilefish"
+    },
+    "tilefish-blueline-juvenilegrey": {
+      "same_as": "blueline-tilefish"
+    },
+    "red-porgy": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/red-porgy/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state waters",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "2 fish or 100 lb per person, whichever is more",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic state waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "14 in total length",
+          "bag_limit": "1 per person",
+          "season": "Open May - June",
+          "open_periods": [
+            [
+              "05-01",
+              "06-30"
+            ]
+          ]
+        }
+      ]
+    },
+    "hogfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/hogfish/",
+      "gear_group": "fl-reef",
+      "variants": [
+        {
+          "label": "Gulf state waters",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "14 in fork length",
+          "bag_limit": "5 per person",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic, and everything south of Cape Sable including the Keys",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "16 in fork length",
+          "bag_limit": "1 per person",
+          "season": "Open May 1 - Oct 31",
+          "open_periods": [
+            [
+              "05-01",
+              "10-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "ocean-triggerfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/triggerfish/",
+      "gear_group": "fl-reef",
+      "min_size": "None",
+      "bag_limit": "2 fish or 100 lb per person, whichever is more",
+      "season": "Open year-round",
+      "notes": "Not a marine-life species (unlike queen triggerfish); FWC's default limit applies."
+    },
+    "mahi-mahi-dolphinfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/dolphinfish/",
+      "variants": [
+        {
+          "label": "Gulf state waters",
+          "areas": [
+            "FL:gulf_coast"
+          ],
+          "min_size": "None",
+          "bag_limit": "10 per person or 60 per vessel, whichever is less",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Atlantic state waters",
+          "areas": [
+            "FL:atlantic_coast",
+            "FL:monroe"
+          ],
+          "min_size": "20 in fork length",
+          "bag_limit": "5 per person or 30 per vessel, whichever is less",
+          "season": "Open year-round"
+        }
+      ],
+      "gear": [
+        "Charter captain and crew may not keep a bag limit"
+      ]
+    },
+    "wahoo": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/wahoo/",
+      "min_size": "None",
+      "bag_limit": "2 per person",
+      "season": "Open year-round"
+    },
+    "blue-marlin": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "99 in lower jaw fork length",
+      "bag_limit": "1 billfish per person",
+      "season": "Open year-round",
+      "gear": [
+        "Federal HMS Angling Permit in federal waters"
+      ]
+    },
+    "white-marlin": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "66 in lower jaw fork length",
+      "bag_limit": "1 billfish per person",
+      "season": "Open year-round",
+      "gear": [
+        "Federal HMS Angling Permit in federal waters"
+      ]
+    },
+    "sailfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "63 in lower jaw fork length",
+      "bag_limit": "1 billfish per person",
+      "season": "Open year-round",
+      "gear": [
+        "Federal HMS Angling Permit in federal waters",
+        "A sailfish you'll release may not be taken out of the water in federal waters or with an HMS permit aboard"
+      ]
+    },
+    "swordfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "47 in lower jaw fork length",
+      "bag_limit": "1 billfish per person",
+      "season": "Open year-round",
+      "gear": [
+        "Federal HMS Angling Permit in federal waters"
+      ]
+    },
+    "blackfin-tuna": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "None",
+      "bag_limit": "2 per person or 10 per vessel, whichever is greater",
+      "season": "Open year-round"
+    },
+    "false-albacore": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "min_size": "None",
+      "bag_limit": "2 fish or 100 lb per person, whichever is more (little tunny and Atlantic bonito)",
+      "season": "Open year-round"
+    },
+    "atlantic-bonito": {
+      "same_as": "false-albacore"
+    },
+    "yellowfin-tuna": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+      "season": "Federal rules apply in state waters too: check NOAA Fisheries' Atlantic HMS limits",
+      "gear": [
+        "Federal HMS Angling Permit required in state and federal waters"
+      ]
+    },
+    "skipjack-tuna": {
+      "same_as": "yellowfin-tuna"
+    },
+    "albacore-tuna": {
+      "same_as": "yellowfin-tuna"
+    },
+    "red-lionfish-invasive": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/lionfish/",
+      "min_size": "None",
+      "bag_limit": "Unlimited",
+      "season": "Open year-round",
+      "notes": "Invasive: FWC encourages removing every lionfish."
+    },
+    "striped-mullet": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/mullet/",
+      "min_size": "None",
+      "bag_limit": "50 per person (vessel: 50 Sept 1 - Jan 31, 100 Feb 1 - Aug 31)",
+      "season": "Open year-round"
+    },
+    "eagle-ray-spotted": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/sharks/",
+      "season": "Harvest prohibited in state and federal waters",
+      "prohibited": true
+    },
+    "finetooth-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "bull-shark"
+    },
+    "caribbean-reef-shark": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/sharks/",
+      "season": "Prohibited shark: release it in the water",
+      "prohibited": true,
+      "gear_group": "fl-shark"
+    },
+    "brown-shark-sandbar": {
+      "same_as": "sandbar-shark"
+    },
+    "southern-puffer": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/puffer/",
+      "variants": [
+        {
+          "label": "Volusia, Brevard, Indian River, St. Lucie and Martin counties",
+          "areas": [
+            "FL:puffer_ban"
+          ],
+          "season": "Taking puffers (genus Sphoeroides) prohibited",
+          "prohibited": true
+        },
+        {
+          "label": "Elsewhere in Florida",
+          "areas": [
+            "FL:gulf_coast",
+            "FL:monroe",
+            "FL:atlantic_coast"
+          ],
+          "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+          "release_only": true
+        }
+      ]
+    },
+    "checkered-puffer": {
+      "same_as": "southern-puffer"
+    },
+    "bandtail-puffer": {
+      "same_as": "southern-puffer"
+    },
+    "sharpnose-puffer": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "striped-burrfish-spiny-boxfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "balloonfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "porcupinefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "honeycomb-cowfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "scrawled-cowfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "smooth-trunkfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "gray-angelfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "french-angelfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "queen-angelfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "rock-beauty": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "banded-butterflyfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "foureye-butterflyfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "reef-butterflyfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "spotfin-butterflyfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "fringed-filefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "orange-filefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "orangespotted-filefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "planehead-filefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "scrawled-filefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "queen-triggerfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "cleaning-goby": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "naked-goby": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "neon-goby": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "sharknose-goby": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "butter-hamlet": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "mutton-hamlet": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "greater-soapfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "midnight-parrotfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "stoplight-parrotfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "porkfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "blue-tang-surgeonfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "doctorfish-tang": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "ocean-surgeon": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "bluehead-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "clown-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "creole-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "puddingwife-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "slippery-dick-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "yellowhead-wrasse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "spanish-hogfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "feather-blenny": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "striped-blenny": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "sergeant-major-damselfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "yellowtail-damselfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "chain-moray": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "green-moray-eel": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "spotted-moray-eel": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "lined-seahorse": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "dusky-pipefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "gulf-pipefish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "highhat": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "jackknife-fish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "spotted-drum": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "cubbyu": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "gulf-toadfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "oyster-toadfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "leopard-toadfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "shortnose-batfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "sargassumfish": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/marine-life/",
+      "season": "FWC marine-life species: may be kept only alive (live well, recreational license), 20 marine-life organisms per day with no more than 5 of one species",
+      "release_only": true
+    },
+    "blue-crab-atlantic": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/blue-crab/",
+      "min_size": "None",
+      "bag_limit": "10 gallons of whole crabs per person per day; no egg-bearing crabs",
+      "season": "Open year-round",
+      "gear": [
+        "Up to 5 registered recreational traps per person (free FWC trap registration), with bycatch-reduction throats",
+        "Crab snares are not legal gear"
+      ]
+    },
+    "stone-crab": {
+      "source_url": "https://myfwc.com/fishing/saltwater/recreational/stone-crab/",
+      "min_size": "Claws 2 7/8 in; only claws may be taken",
+      "bag_limit": "1 gallon of claws per person or 2 per vessel, whichever is less; no claws from egg-bearing crabs",
+      "season": "Open Oct 15 - May 1",
+      "open_periods": [
+        [
+          "10-15",
+          "05-01"
+        ]
+      ],
+      "gear": [
+        "Up to 5 registered recreational traps per person",
+        "No spears, hooks or anything that punctures or crushes the crab"
+      ]
     }
+  },
+  "unlisted": {
+    "source_url": "https://myfwc.com/fishing/saltwater/recreational/unregulated/",
+    "min_size": "None",
+    "bag_limit": "2 fish or 100 lb per person per day, whichever is more (FWC default for unregulated species)",
+    "season": "Open year-round",
+    "notes": "No species-specific Florida rule: the statutory default bag limit applies."
   }
 }

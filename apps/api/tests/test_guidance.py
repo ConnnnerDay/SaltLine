@@ -1309,3 +1309,28 @@ def test_california_shore_gear_and_areas() -> None:
     assert sturgeon is not None and sturgeon.season_status == "release_only"
     quillback = regulation_for("quillback-rockfish", "CA", today, eureka)
     assert quillback is not None and quillback.season_status == "prohibited"
+
+
+def test_florida_default_and_marine_life_rules() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    cocoa = regulation_areas(
+        "FL", 28.32, -80.6, "atlantic_south", "space_treasure_coast"
+    )
+    naples = regulation_areas("FL", 26.14, -81.8, "gulf", "southwest_florida")
+    # An unlisted fish gets FWC's statutory default, not "no limit".
+    kingfish = regulation_for("gulf-kingfish", "FL", today, naples)
+    assert kingfish is not None and kingfish.verified
+    assert kingfish.bag_limit is not None and "100 lb" in kingfish.bag_limit
+    # Puffers can't be taken in Volusia - Martin; elsewhere only kept alive.
+    puffer = regulation_for("southern-puffer", "FL", today, cocoa)
+    assert puffer is not None and puffer.season_status == "prohibited"
+    elsewhere = regulation_for("southern-puffer", "FL", today, naples)
+    assert elsewhere is not None and elsewhere.season_status == "release_only"
+    # Atlantic hogfish closes Nov 1; Gulf stays open.
+    assert regulation_for("hogfish", "FL", today, cocoa).season_status == "closed"  # type: ignore[union-attr]
+    assert regulation_for("hogfish", "FL", today, naples).season_status == "open"  # type: ignore[union-attr]
+    # The catch-all never reaches crabs, or a fish page for a Pacific fish.
+    assert regulation_for("market-squid-pacific", "FL", today) is None
+    assert regulation_for("black-rockfish", "FL", today, catch_all=False) is None

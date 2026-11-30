@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
+from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -40,7 +41,7 @@ from app.domain.preferences import PreferencesOut
 from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import wind_orientation_for
 from app.infra.timezones import safe_zone
-from app.providers.locations import load_water_temp_profiles
+from app.providers.locations import load_curated_locations, load_water_temp_profiles
 
 router = APIRouter(
     prefix="/v1/species",
@@ -116,14 +117,34 @@ async def get_species(species_id: str) -> SpeciesDetail:
         raise HTTPException(status_code=404, detail="unknown species")
     today = datetime.now(UTC).date()
     states = set(load_regulations()["states"]) | set(load_verified_regulations())
+    # A state's catch-all rule ("2 fish or 100 lb" for anything unlisted)
+    # only says something about a fish that lives off that state.
+    home = set(species.get("regions") or [])
     regulations = [
         regulation
         for state in sorted(states)
-        if (regulation := regulation_for(species_id, state, today)) is not None
+        if (
+            regulation := regulation_for(
+                species_id,
+                state,
+                today,
+                catch_all=bool(home & _state_regions().get(state, set())),
+            )
+        )
+        is not None
     ]
     return SpeciesDetail.model_validate(
         {**_summary(species), "regulations": regulations}
     )
+
+
+@lru_cache(maxsize=1)
+def _state_regions() -> dict[str, set[str]]:
+    """The conditions regions each state's curated spots fall in."""
+    regions: dict[str, set[str]] = {}
+    for location in load_curated_locations():
+        regions.setdefault(location.state, set()).add(location.conditions_region)
+    return regions
 
 
 MAX_SPOTS = 12

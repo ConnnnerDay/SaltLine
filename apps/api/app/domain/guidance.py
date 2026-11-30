@@ -380,6 +380,26 @@ def _verified_entry(state: dict[str, Any], species_id: str) -> dict[str, Any] | 
     return entry
 
 
+_SHELLFISH_WORDS = (
+    "crab",
+    "squid",
+    "lobster",
+    "shrimp",
+    "prawn",
+    "clam",
+    "oyster",
+    "scallop",
+    "octopus",
+    "mussel",
+)
+
+
+def _is_shellfish(species_id: str) -> bool:
+    """Crabs, squid and other invertebrates: a state's finfish catch-all
+    doesn't cover them."""
+    return any(word in species_id for word in _SHELLFISH_WORDS)
+
+
 def _with_changes_in_effect(entry: dict[str, Any], today: date) -> dict[str, Any]:
     """Apply an entry's scheduled rule changes that have taken effect.
 
@@ -417,6 +437,7 @@ def _verified_regulation(
     species_id: str,
     today: date,
     areas: frozenset[str],
+    catch_all: bool = True,
 ) -> Regulation | None:
     state = load_verified_regulations().get(state_code)
     if state is None:
@@ -427,6 +448,16 @@ def _verified_regulation(
         # ocean side, not its Chesapeake Bay): not these.
         return None
     entry = _verified_entry(state, species_id)
+    if (
+        entry is None
+        and catch_all
+        and state.get("unlisted")
+        and not _is_shellfish(species_id)
+    ):
+        # The agency's own catch-all for fish it doesn't list by name
+        # (Florida's "2 fish or 100 lb", Texas's "no limit", Washington's
+        # "unclassified marine fish: closed").
+        entry = state["unlisted"]
     if entry is None:
         return None
     entry = _with_changes_in_effect(entry, today)
@@ -497,13 +528,14 @@ def regulation_for(
     state: str,
     today: date,
     areas: frozenset[str] = frozenset(),
+    catch_all: bool = True,
 ) -> Regulation | None:
     """*species_id*'s limits in *state* (in its regulation *areas*, when
     the state splits them; `app.domain.regulation_areas`): the verified
     rules when the state's official pages have been checked for this fish,
     else the older snapshot, else `None` (never a guess borrowed from
     another state)."""
-    verified = _verified_regulation(state, species_id, today, areas)
+    verified = _verified_regulation(state, species_id, today, areas, catch_all)
     if verified is not None:
         return verified
     data = load_regulations()

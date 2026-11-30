@@ -180,9 +180,9 @@ def _alaska(lat: float, lng: float) -> str | None:
     Southeast (east of Cape Suckling, split into the lingcod sections),
     Prince William Sound (Cape Fairfield to Cape Suckling, Whittier and
     Valdez), the North Gulf Coast (Gore Point to Cape Fairfield: Seward)
-    and Cook Inlet salt waters (west of Gore Point, north of Cape Douglas,
-    south of Anchorage). None elsewhere (Kodiak, Anchorage, the Bering
-    Sea): those rules aren't verified yet."""
+    Cook Inlet salt waters (west of Gore Point and north of Cape Douglas,
+    Anchorage included) and Kodiak Island. None elsewhere (the Alaska
+    Peninsula, Aleutians, Bering Sea): those rules aren't verified yet."""
     if lng > -143.9 and lat < 60.5:
         if lat >= 57.5:
             return "se_north"
@@ -193,7 +193,9 @@ def _alaska(lat: float, lng: float) -> str | None:
         return "pws"
     if lat <= 60.35 and -150.95 < lng <= -148.15:
         return "north_gulf"
-    if 58.85 < lat < 60.9 and -154.5 < lng <= -150.95:
+    # Upper Cook Inlet (Anchorage, Turnagain and Knik arms) follows the
+    # Cook Inlet salt water rules too.
+    if 58.85 < lat < 61.6 and -154.5 < lng <= -149.0:
         return "cook_inlet"
     if 56.5 < lat < 58.75 and -155.0 < lng < -151.5:
         return "kodiak"

@@ -108,6 +108,8 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "CA":
+        return frozenset(_california(lat, lng))
     if state == "MA":
         return frozenset(
             {
@@ -156,6 +158,43 @@ def regulation_areas(
             {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
         )
     return frozenset()
+
+
+def _california(lat: float, lng: float) -> set[str]:
+    """CDFW's lines: the five groundfish management areas (40 10' Cape
+    Mendocino, 38 57.5' Point Arena, 37 11' Pigeon Point, 34 27' Point
+    Conception), Point Sur (36 18' N, California halibut), and San
+    Francisco / San Pablo bays (surfperch)."""
+    if lat >= 40 + 10 / 60:
+        gf = "northern"
+    elif lat >= 38 + 57.5 / 60:
+        gf = "mendocino"
+    elif lat >= 37 + 11 / 60:
+        gf = "san_francisco"
+    elif lat >= 34 + 27 / 60:
+        gf = "central"
+    else:
+        gf = "southern"
+    areas = {f"CA:{gf}"}
+    areas.add("CA:north_of_pt_sur" if lat >= 36 + 18.4 / 60 else "CA:south_of_pt_sur")
+    conception = lat >= 34 + 27 / 60
+    areas.add("CA:north_of_conception" if conception else "CA:south_of_conception")
+    areas.add("CA:north_of_pigeon" if lat >= 37 + 11 / 60 else "CA:south_of_pigeon")
+    if _in_sf_bay(lat, lng):
+        areas.add("CA:sf_bay")
+    else:
+        areas.add("CA:ocean")
+    return areas
+
+
+def _in_sf_bay(lat: float, lng: float) -> bool:
+    """San Francisco and San Pablo bays: inside the Golden Gate (122 29' W)
+    north of it, and east of the Peninsula's bay shore south of it."""
+    if not (37.4 < lat < 38.2 and lng < -121.9):
+        return False
+    if lat >= 37.79:
+        return lng > -122.49
+    return lng > -122.40 + (37.79 - lat) * 0.5
 
 
 def _ma_gulf_of_maine(lat: float, lng: float) -> bool:

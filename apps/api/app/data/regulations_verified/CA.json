@@ -1,0 +1,940 @@
+{
+ "state": "CA",
+ "checked": "2026-11-30",
+ "agency": "California Department of Fish and Wildlife (CDFW)",
+ "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+ "gear_groups": {
+  "ca-general": [
+   {
+    "areas": [],
+    "gear": [
+     "California sport fishing license (not needed on public piers)",
+     "No more than two rods and lines on a public pier"
+    ]
+   },
+   {
+    "areas": [
+     "CA:south_of_pigeon"
+    ],
+    "label": "South of Pigeon Point",
+    "gear": [
+     "From shore, piers and jetties or within 1,000 yards of shore: no wire or metal lines or leaders, and no hooks wider than 1.5 in (inside gap)"
+    ]
+   },
+   {
+    "areas": [
+     "CA:sf_bay"
+    ],
+    "label": "San Francisco Bay",
+    "gear": [
+     "Only one line with no more than three hooks"
+    ]
+   }
+  ],
+  "ca-groundfish": [
+   {
+    "areas": [],
+    "gear": [
+     "California sport fishing license (not needed on public piers)",
+     "With rockfish, lingcod, cabezon, greenlings or scorpionfish aboard: one line, no more than two hooks",
+     "From a boat: carry a descending device ready to release rockfish at depth"
+    ]
+   },
+   {
+    "areas": [
+     "CA:south_of_pigeon"
+    ],
+    "label": "South of Pigeon Point",
+    "gear": [
+     "From shore, piers and jetties or within 1,000 yards of shore: no wire or metal lines or leaders, and no hooks wider than 1.5 in (inside gap)"
+    ]
+   }
+  ],
+  "ca-salmon": [
+   {
+    "areas": [
+     "CA:north_of_conception"
+    ],
+    "label": "North of Point Conception",
+    "gear": [
+     "No more than two single-point, single-shank barbless hooks",
+     "One rod only when fishing for salmon"
+    ]
+   },
+   {
+    "areas": [
+     "CA:mendocino",
+     "CA:san_francisco",
+     "CA:central"
+    ],
+    "label": "Cape Mendocino to Point Conception",
+    "gear": [
+     "Bait fishing other than trolling: no more than two barbless circle hooks, hard-tied no more than 5 in apart"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "pacific-barracuda": {
+   "min_size": "28 in total length",
+   "bag_limit": "10, within the 20-fish general limit",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "kelp-bass-calico-bass": {
+   "min_size": "14 in total length",
+   "bag_limit": "5 kelp, barred sand and spotted sand bass combined; no more than 4 barred sand bass",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "barred-sand-bass": {
+   "same_as": "kelp-bass-calico-bass"
+  },
+  "spotted-sand-bass": {
+   "same_as": "kelp-bass-calico-bass"
+  },
+  "striped-bass-west-coast": {
+   "bag_limit": "2 per person",
+   "season": "Open year-round",
+   "variants": [
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:north_of_conception"
+     ],
+     "min_size": "18 in total length"
+    },
+    {
+     "label": "South of Point Conception",
+     "areas": [
+      "CA:south_of_conception"
+     ],
+     "min_size": "None"
+    }
+   ],
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "striped-bass": {
+   "same_as": "striped-bass-west-coast"
+  },
+  "pacific-bonito": {
+   "min_size": "24 in fork length or 5 lb; up to 5 smaller fish allowed",
+   "bag_limit": "10 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "corbina": {
+   "min_size": "None",
+   "bag_limit": "10 of this species within the 20-fish general daily limit",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "spotfin-croaker": {
+   "same_as": "corbina"
+  },
+  "yellowfin-croaker": {
+   "same_as": "corbina"
+  },
+  "black-croaker-xieb": {
+   "same_as": "corbina"
+  },
+  "white-croaker": {
+   "same_as": "corbina"
+  },
+  "opaleye": {
+   "same_as": "corbina"
+  },
+  "halfmoon": {
+   "same_as": "corbina"
+  },
+  "sargo": {
+   "same_as": "corbina"
+  },
+  "salema": {
+   "same_as": "corbina"
+  },
+  "pacific-corvina": {
+   "same_as": "corbina"
+  },
+  "queenfish": {
+   "min_size": "None",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "jacksmelt": {
+   "same_as": "queenfish"
+  },
+  "topsmelt": {
+   "same_as": "queenfish"
+  },
+  "pacific-mackerel": {
+   "same_as": "queenfish"
+  },
+  "jack-mackerel": {
+   "same_as": "queenfish"
+  },
+  "northern-anchovy": {
+   "same_as": "queenfish"
+  },
+  "pacific-anchovy": {
+   "same_as": "queenfish"
+  },
+  "pacific-sardine": {
+   "same_as": "queenfish"
+  },
+  "pacific-sanddab": {
+   "same_as": "queenfish"
+  },
+  "starry-flounder": {
+   "same_as": "queenfish"
+  },
+  "petrale-sole": {
+   "same_as": "queenfish"
+  },
+  "speckled-sand-dab": {
+   "same_as": "queenfish"
+  },
+  "longfin-sanddab": {
+   "same_as": "queenfish"
+  },
+  "blacksmith-pacific": {
+   "min_size": "None",
+   "bag_limit": "10 of this species within the 20-fish general daily limit",
+   "season": "Open year-round",
+   "notes": "No species-specific limit: California's general limit of 20 finfish, no more than 10 of one species, applies.",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "rock-wrasse": {
+   "same_as": "blacksmith-pacific"
+  },
+  "señorita-wrasse": {
+   "same_as": "blacksmith-pacific"
+  },
+  "plainfin-midshipman": {
+   "same_as": "blacksmith-pacific"
+  },
+  "monkeyface-prickleback": {
+   "same_as": "blacksmith-pacific"
+  },
+  "pacific-staghorn-sculpin": {
+   "same_as": "blacksmith-pacific"
+  },
+  "california-flying-fish": {
+   "same_as": "blacksmith-pacific"
+  },
+  "shovelnose-guitarfish": {
+   "same_as": "blacksmith-pacific"
+  },
+  "banded-guitarfish": {
+   "same_as": "blacksmith-pacific"
+  },
+  "bat-ray": {
+   "same_as": "blacksmith-pacific"
+  },
+  "round-stingray": {
+   "same_as": "blacksmith-pacific"
+  },
+  "thornback-ray": {
+   "same_as": "blacksmith-pacific"
+  },
+  "pacific-electric-ray": {
+   "same_as": "blacksmith-pacific"
+  },
+  "california-moray": {
+   "same_as": "blacksmith-pacific"
+  },
+  "pacific-tomcod": {
+   "same_as": "blacksmith-pacific"
+  },
+  "california-halibut": {
+   "min_size": "22 in total length",
+   "season": "Open year-round",
+   "variants": [
+    {
+     "label": "North of Point Sur (Monterey County)",
+     "areas": [
+      "CA:north_of_pt_sur"
+     ],
+     "bag_limit": "2 per person"
+    },
+    {
+     "label": "South of Point Sur",
+     "areas": [
+      "CA:south_of_pt_sur"
+     ],
+     "bag_limit": "5 per person"
+    }
+   ],
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "white-seabass": {
+   "min_size": "28 in total length",
+   "bag_limit": "3 per person",
+   "variants": [
+    {
+     "label": "South of Point Conception",
+     "areas": [
+      "CA:south_of_conception"
+     ],
+     "season": "Open year-round; only 1 fish March 15 - June 15"
+    },
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:north_of_conception"
+     ],
+     "season": "Open year-round"
+    }
+   ],
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "leopard-shark": {
+   "min_size": "36 in total length",
+   "bag_limit": "3 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "shortfin-mako-shark": {
+   "min_size": "None",
+   "bag_limit": "2 of each species",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "thresher-shark": {
+   "same_as": "shortfin-mako-shark"
+  },
+  "blue-shark": {
+   "same_as": "shortfin-mako-shark"
+  },
+  "sixgill-shark": {
+   "min_size": "None",
+   "bag_limit": "1 of each species",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "sevengill-shark": {
+   "same_as": "sixgill-shark"
+  },
+  "tope-shark-soupfin": {
+   "min_size": "None",
+   "bag_limit": "1 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-groundfish",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "california-sheephead": {
+   "min_size": "12 in total length",
+   "bag_limit": "2 per person",
+   "season": "Shore anglers and divers: open year-round. Boat anglers: March 1 - Dec 31",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "redtail-surfperch": {
+   "min_size": "10.5 in total length",
+   "bag_limit": "10 within the 20-fish general limit (San Francisco and San Pablo bays: 5 surfperch of all species combined)",
+   "variants": [
+    {
+     "label": "San Francisco and San Pablo bays",
+     "areas": [
+      "CA:sf_bay"
+     ],
+     "season": "Closed April 1 - July 31",
+     "closed_periods": [
+      [
+       "04-01",
+       "07-31"
+      ]
+     ]
+    },
+    {
+     "label": "Open coast",
+     "areas": [
+      "CA:ocean"
+     ],
+     "season": "Open year-round"
+    }
+   ],
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "barred-surfperch": {
+   "min_size": "None",
+   "bag_limit": "10 within the 20-fish general limit (San Francisco and San Pablo bays: 5 surfperch of all species combined)",
+   "variants": [
+    {
+     "label": "San Francisco and San Pablo bays",
+     "areas": [
+      "CA:sf_bay"
+     ],
+     "season": "Closed April 1 - July 31",
+     "closed_periods": [
+      [
+       "04-01",
+       "07-31"
+      ]
+     ]
+    },
+    {
+     "label": "Open coast",
+     "areas": [
+      "CA:ocean"
+     ],
+     "season": "Open year-round"
+    }
+   ],
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "calico-surfperch": {
+   "same_as": "barred-surfperch"
+  },
+  "walleye-surfperch": {
+   "same_as": "barred-surfperch"
+  },
+  "silver-surfperch": {
+   "same_as": "barred-surfperch"
+  },
+  "spotfin-surfperch": {
+   "same_as": "barred-surfperch"
+  },
+  "black-perch": {
+   "same_as": "barred-surfperch"
+  },
+  "pile-perch": {
+   "same_as": "barred-surfperch"
+  },
+  "rubberlip-seaperch": {
+   "same_as": "barred-surfperch"
+  },
+  "striped-seaperch": {
+   "same_as": "barred-surfperch"
+  },
+  "white-seaperch": {
+   "same_as": "barred-surfperch"
+  },
+  "rainbow-seaperch": {
+   "same_as": "barred-surfperch"
+  },
+  "pink-seaperch": {
+   "same_as": "barred-surfperch"
+  },
+  "sharpnose-surfperch": {
+   "same_as": "barred-surfperch"
+  },
+  "dwarf-perch": {
+   "same_as": "barred-surfperch"
+  },
+  "shiner-perch": {
+   "min_size": "None",
+   "bag_limit": "20, in addition to the 20-fish general limit",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "yellowtail": {
+   "min_size": "24 in fork length (5 fish may be shorter)",
+   "bag_limit": "10 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "albacore-tuna": {
+   "min_size": "None",
+   "bag_limit": "10 south of Point Conception; 25 north of it",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "pacific-bluefin-tuna": {
+   "min_size": "None",
+   "bag_limit": "2 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "yellowfin-tuna": {
+   "min_size": "None",
+   "bag_limit": "10 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "striped-marlin": {
+   "min_size": "None",
+   "bag_limit": "1 per person",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "mahi-mahi-dolphinfish": {
+   "min_size": "None",
+   "bag_limit": "10 within the 20-fish general limit",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "night-smelt": {
+   "min_size": "None",
+   "bag_limit": "25 lb of true smelt combined",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "surf-smelt-pacific": {
+   "same_as": "night-smelt"
+  },
+  "pacific-herring": {
+   "min_size": "None",
+   "bag_limit": "10 gallons",
+   "season": "Open year-round",
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "green-sturgeon": {
+   "season": "Take or possession prohibited",
+   "prohibited": true,
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "white-sturgeon-sport": {
+   "season": "Catch and release only (October - June); a sturgeon over 60 in fork length may not be taken out of the water",
+   "release_only": true,
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "coho-salmon": {
+   "season": "No coho (silver) salmon may be kept",
+   "prohibited": true,
+   "gear_group": "ca-salmon",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "steelhead-trout-sea-run-rainbow": {
+   "season": "Taking steelhead in the ocean is prohibited",
+   "prohibited": true,
+   "gear_group": "ca-general",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "chinook-salmon": {
+   "min_size": "20 in total length",
+   "bag_limit": "2 salmon per day",
+   "season": "2026 seasons ended; closed statewide from Nov 1, 2026 until the 2027 openers (north of Cape Mendocino: May 1, 2027). Check wildlife.ca.gov/oceansalmon or the hotline (800) 662-9825",
+   "closed_periods": [
+    [
+     "11-01",
+     "12-31"
+    ]
+   ],
+   "year": 2026,
+   "gear_group": "ca-salmon",
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline"
+  },
+  "pink-salmon-humpy": {
+   "same_as": "chinook-salmon"
+  },
+  "chum-salmon-dog-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "sockeye-salmon-red-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "black-rockfish": {
+   "min_size": "None (fillets must keep all their skin)",
+   "bag_limit": "10 rockfish, cabezon and greenlings combined",
+   "variants": [
+    {
+     "label": "Southern Management Area (Point Conception to Mexico)",
+     "areas": [
+      "CA:southern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31; all depths April - June; inside 50 fathoms July - Sept; nearshore species closed Oct - Dec",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:central",
+      "CA:san_francisco",
+      "CA:mendocino",
+      "CA:northern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    }
+   ],
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "blue-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "brown-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "black-and-yellow-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "china-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "gopher-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "grass-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "kelp-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "olive-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "treefish": {
+   "same_as": "black-rockfish"
+  },
+  "cabezon": {
+   "same_as": "black-rockfish"
+  },
+  "kelp-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "rock-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "painted-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "bocaccio": {
+   "same_as": "black-rockfish"
+  },
+  "chilipepper-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "greenspotted-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "greenstriped-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "honeycomb-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "speckled-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "starry-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "squarespot-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "stripetail-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "tiger-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "widow-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "yellowtail-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "rosy-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "halfbanded-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "shortbelly-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "swordspine-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "pygmy-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "darkblotched-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "redbanded-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "rougheye-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "sharpchin-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "splitnose-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-ocean-perch": {
+   "same_as": "black-rockfish"
+  },
+  "dusky-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "copper-rockfish": {
+   "min_size": "None",
+   "bag_limit": "1 copper rockfish, within the 10-fish RCG limit",
+   "variants": [
+    {
+     "label": "Southern Management Area (Point Conception to Mexico)",
+     "areas": [
+      "CA:southern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31; all depths April - June; inside 50 fathoms July - Sept; nearshore species closed Oct - Dec",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:central",
+      "CA:san_francisco",
+      "CA:mendocino",
+      "CA:northern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    }
+   ],
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "canary-rockfish": {
+   "min_size": "None",
+   "bag_limit": "2 canary rockfish, within the 10-fish RCG limit",
+   "variants": [
+    {
+     "label": "Southern Management Area (Point Conception to Mexico)",
+     "areas": [
+      "CA:southern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31; all depths April - June; inside 50 fathoms July - Sept; nearshore species closed Oct - Dec",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:central",
+      "CA:san_francisco",
+      "CA:mendocino",
+      "CA:northern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    }
+   ],
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "vermilion-rockfish": {
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish",
+   "min_size": "None",
+   "variants": [
+    {
+     "label": "Northern Management Area (Oregon border to Cape Mendocino)",
+     "areas": [
+      "CA:northern"
+     ],
+     "bag_limit": "4 vermilion/sunset rockfish, within the 10-fish RCG limit",
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Mendocino, San Francisco and Central areas",
+     "areas": [
+      "CA:mendocino",
+      "CA:san_francisco",
+      "CA:central"
+     ],
+     "bag_limit": "2 vermilion/sunset rockfish, within the 10-fish RCG limit",
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Southern Management Area",
+     "areas": [
+      "CA:southern"
+     ],
+     "bag_limit": "2 vermilion/sunset rockfish, within the 10-fish RCG limit",
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31; all depths April - June; inside 50 fathoms July - Sept; nearshore species closed Oct - Dec",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    }
+   ]
+  },
+  "lingcod": {
+   "min_size": "22 in total length",
+   "bag_limit": "2 per person",
+   "variants": [
+    {
+     "label": "Southern Management Area (Point Conception to Mexico)",
+     "areas": [
+      "CA:southern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31; all depths April - June; inside 50 fathoms July - Sept; nearshore species closed Oct - Dec",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "North of Point Conception",
+     "areas": [
+      "CA:central",
+      "CA:san_francisco",
+      "CA:mendocino",
+      "CA:northern"
+     ],
+     "season": "From shore, piers and jetties: open year-round. From a boat: closed Jan 1 - Mar 31, open all depths April 1 - Dec 31",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    }
+   ],
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "quillback-rockfish": {
+   "season": "No retention at any time, all depths",
+   "prohibited": true,
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "yelloweye-rockfish": {
+   "same_as": "quillback-rockfish"
+  },
+  "cowcod": {
+   "same_as": "quillback-rockfish"
+  },
+  "pacific-cod": {
+   "min_size": "None",
+   "bag_limit": "10 of this species within the 20-fish general daily limit",
+   "season": "Open year-round",
+   "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Groundfish-Summary",
+   "gear_group": "ca-groundfish"
+  },
+  "sablefish-black-cod": {
+   "same_as": "pacific-cod"
+  },
+  "pacific-whiting-hake": {
+   "same_as": "pacific-cod"
+  },
+  "pacific-grenadier": {
+   "same_as": "pacific-cod"
+  },
+  "arrowtooth-flounder": {
+   "same_as": "pacific-cod"
+  },
+  "pacific-spiny-dogfish": {
+   "same_as": "pacific-cod"
+  },
+  "big-skate": {
+   "same_as": "pacific-cod"
+  },
+  "california-skate": {
+   "same_as": "pacific-cod"
+  },
+  "longnose-skate": {
+   "same_as": "pacific-cod"
+  },
+  "dover-sole": {
+   "same_as": "pacific-cod"
+  },
+  "english-sole": {
+   "same_as": "pacific-cod"
+  },
+  "rock-sole": {
+   "same_as": "pacific-cod"
+  },
+  "sand-sole": {
+   "same_as": "pacific-cod"
+  },
+  "butter-sole": {
+   "same_as": "pacific-cod"
+  },
+  "rex-sole": {
+   "same_as": "pacific-cod"
+  },
+  "flathead-sole": {
+   "same_as": "pacific-cod"
+  },
+  "longspine-thornyhead": {
+   "same_as": "pacific-cod"
+  },
+  "shortspine-thornyhead": {
+   "same_as": "pacific-cod"
+  }
+ }
+}

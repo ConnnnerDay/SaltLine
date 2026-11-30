@@ -1286,3 +1286,26 @@ def test_rules_checked_for_one_coast_dont_apply_on_the_other() -> None:
     assert ocean.area == "Atlantic Ocean, coastal bays and their tributaries"
     bay = regulation_for("red-drum", "MD", today, annapolis)
     assert bay is None or not bay.verified
+
+
+def test_california_shore_gear_and_areas() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    san_diego = regulation_areas("CA", 32.75, -117.25)
+    eureka = regulation_areas("CA", 40.8, -124.2)
+    halibut = regulation_for("california-halibut", "CA", today, san_diego)
+    assert halibut is not None and halibut.bag_limit == "5 per person"
+    # South of Pigeon Point: no wire leaders from shore or piers.
+    assert any("no wire or metal" in g for g in halibut.gear)
+    north = regulation_for("california-halibut", "CA", today, eureka)
+    assert north is not None and north.bag_limit == "2 per person"
+    assert not any("no wire or metal" in g for g in north.gear)
+    # Salmon need barbless hooks north of Point Conception.
+    salmon = regulation_for("chinook-salmon", "CA", today, eureka)
+    assert salmon is not None and any("barbless" in g for g in salmon.gear)
+    # White sturgeon is catch-and-release only; quillback can't be kept.
+    sturgeon = regulation_for("white-sturgeon-sport", "CA", today, san_diego)
+    assert sturgeon is not None and sturgeon.season_status == "release_only"
+    quillback = regulation_for("quillback-rockfish", "CA", today, eureka)
+    assert quillback is not None and quillback.season_status == "prohibited"

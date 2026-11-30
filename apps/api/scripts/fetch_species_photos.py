@@ -307,6 +307,194 @@ SCIENTIFIC: dict[str, str] = {
     "roi": "Cephalopholis argus",
 }
 
+# Photos first matched by common name that turned out to show another
+# animal (a rabbit for "coney", a shrub for "wahoo", Port Jackson shark for
+# horn shark...) or none at all: relinked by exact scientific name with
+# `--inat --relink`.
+SCIENTIFIC.update(
+    {
+        "black-snapper-black-sea-bass-juvenile": "Centropristis striata",
+        "brown-rockfish": "Sebastes auriculatus",
+        "butterfish": "Peprilus triacanthus",
+        "clown-wrasse": "Halichoeres maculipinna",
+        "coney": "Cephalopholis fulva",
+        "cusk": "Brosme brosme",
+        "fourspot-flounder": "Hippoglossina oblonga",
+        "goosefish-monkfish": "Lophius americanus",
+        "hogfish": "Lachnolaimus maximus",
+        "horn-shark": "Heterodontus francisci",
+        "kawakawa-mackerel-tuna": "Euthynnus affinis",
+        "kitty-mitchell-yellowfin-grouper": "Mycteroperca venenosa",
+        "kumu-whitesaddle-goatfish": "Parupeneus porphyreus",
+        "awa-milkfish": "Chanos chanos",
+        "bigeye-priacanthus-arenatus": "Priacanthus arenatus",
+        "mojarra-yellowfin-mojarra": "Gerres cinereus",
+        "olive-rockfish": "Sebastes serranoides",
+        "palometa": "Trachinotus goodei",
+        "pigfish": "Orthopristis chrysoptera",
+        "pink-seaperch": "Zalembius rosaceus",
+        "queen-snapper": "Etelis oculatus",
+        "red-goatfish": "Mullus auratus",
+        "red-grouper": "Epinephelus morio",
+        "remora-sharksucker": "Echeneis naucrates",
+        "sand-tilefish": "Malacanthus plumieri",
+        "sea-raven": "Hemitripterus americanus",
+        "sheepshead-minnow-killifish": "Cyprinodon variegatus",
+        "sheepshead-porgy": "Archosargus probatocephalus",
+        "spotted-goatfish": "Pseudupeneus maculatus",
+        "striped-blenny": "Chasmodes bosquianus",
+        "striped-mullet": "Mugil cephalus",
+        "wahoo": "Acanthocybium solandri",
+        "sailfish": "Istiophorus platypterus",
+        "pacific-anchovy": "Engraulis mordax",
+        "red-snapper": "Lutjanus campechanus",
+        "mahi-mahi-dolphinfish": "Coryphaena hippurus",
+        "white-marlin": "Kajikia albida",
+        "ribbonfish-atlantic-cutlassfish": "Trichiurus lepturus",
+        "scalloped-hammerhead-shark": "Sphyrna lewini",
+        "shortfin-mako-shark": "Isurus oxyrinchus",
+        "butterfly-ray": "Gymnura micrura",
+        "eagle-ray-spotted": "Aetobatus narinari",
+        "star-drum": "Stellifer lanceolatus",
+        "spanish-sardine": "Sardinella aurita",
+        "spottail-pinfish": "Diplodus holbrookii",
+        "golden-tilefish": "Lopholatilus chamaeleonticeps",
+        "wreckfish": "Polyprion americanus",
+        "conger-eel": "Conger oceanicus",
+        "whitebone-porgy": "Calamus leucosteus",
+        "grass-porgy": "Calamus arctifrons",
+        "blue-striped-grunt": "Haemulon sciurus",
+        "sailors-choice-grunt": "Haemulon parra",
+        "margate": "Haemulon album",
+        "ocean-triggerfish": "Canthidermis sufflamen",
+        "atlantic-angel-shark": "Squatina dumeril",
+        "cero-mackerel": "Scomberomorus regalis",
+        "albacore-tuna": "Thunnus alalunga",
+        "frigate-mackerel": "Auxis thazard",
+        "sergeant-major-damselfish": "Abudefduf saxatilis",
+        "yellowedge-grouper": "Hyporthodus flavolimbatus",
+        "spotted-moray-eel": "Gymnothorax moringa",
+        "green-moray-eel": "Gymnothorax funebris",
+        "southern-sennet": "Sphyraena picudilla",
+        "blue-tang-surgeonfish": "Acanthurus coeruleus",
+        "gray-angelfish": "Pomacanthus arcuatus",
+        "red-lionfish-invasive": "Pterois volitans",
+        "puddingwife-wrasse": "Halichoeres radiatus",
+        "bluehead-wrasse": "Thalassoma bifasciatum",
+        "striped-sea-robin": "Prionotus evolans",
+        "northern-sea-robin": "Prionotus carolinus",
+        "blueback-herring": "Alosa aestivalis",
+        "amberjack-juvenile-banded": "Seriola zonata",
+        "lined-seahorse": "Hippocampus erectus",
+        "thornback-ray": "Platyrhinoidis triseriata",
+        "great-hammerhead-shark": "Sphyrna mokarran",
+        "swordfish": "Xiphias gladius",
+        "steelhead-trout-sea-run-rainbow": "Oncorhynchus mykiss",
+        "opakapaka-pink-snapper": "Pristipomoides filamentosus",
+        "onaga-long-tail-red-snapper": "Etelis coruscans",
+        "opah-moonfish": "Lampris guttatus",
+        "porbeagle-shark": "Lamna nasus",
+        "lehi-amberjack-silvermouth-jack": "Aphareus rutilans",
+        "dover-sole": "Microstomus pacificus",
+        "pacific-spiny-dogfish": "Squalus suckleyi",
+        "sixgill-shark": "Hexanchus griseus",
+        "sevengill-shark": "Notorynchus cepedianus",
+        "tope-shark-soupfin": "Galeorhinus galeus",
+        "chilipepper-rockfish": "Sebastes goodei",
+        "moano-goatfish": "Parupeneus multifasciatus",
+        "pygmy-rockfish": "Sebastes wilsoni",
+        "bowfin": "Amia calva",
+        "dusky-rockfish": "Sebastes variabilis",
+        "speckled-sand-dab": "Citharichthys stigmaeus",
+        "cottonwick-grunt": "Haemulon melanurum",
+        "kole-surgeonfish": "Ctenochaetus strigosus",
+        "gizzard-shad": "Dorosoma cepedianum",
+        "balloonfish": "Diodon holocanthus",
+        "sharpnose-puffer": "Canthigaster rostrata",
+        "leatherjacket-atlantic": "Oligoplites saurus",
+        "gray-smoothhound": "Mustelus californicus",
+        "brown-smoothhound": "Mustelus henlei",
+        "ocean-surgeon": "Acanthurus tractus",
+        "foureye-butterflyfish": "Chaetodon capistratus",
+        "white-seaperch": "Phanerodon furcatus",
+        "weke-ula-goatfish": "Mulloidichthys vanicolensis",
+        "pacific-whiting-hake": "Merluccius productus",
+        "blacksmith-pacific": "Chromis punctipinnis",
+        "pacific-sailfish": "Istiophorus platypterus",
+        "ehu-squirrelfish-snapper": "Etelis carbunculus",
+        "pacific-grenadier": "Coryphaenoides acrolepis",
+        "walleye-pollock": "Gadus chalcogrammus",
+        "glasseye-snapper": "Heteropriacanthus cruentatus",
+        "gray-tilefish": "Caulolatilus microps",
+        "brown-shark-sandbar": "Carcharhinus plumbeus",
+        "topsmelt": "Atherinops affinis",
+        "spiny-lobster-pacific": "Panulirus interruptus",
+        "atlantic-torpedo-ray": "Tetronarce nobiliana",
+        "pacific-sierra-mackerel": "Scomberomorus sierra",
+        "salema": "Haemulon californiensis",
+        "mutton-hamlet": "Alphestes afer",
+        "smoothhound-shark": "Mustelus canis",
+        "oceanic-bonito": "Katsuwonus pelamis",
+        "california-flying-fish": "Cheilopogon pinnatibarbatus",
+        "cleaning-goby": "Elacatinus oceanops",
+        "porcupinefish": "Diodon hystrix",
+        "pacific-chub": "Scomber japonicus",
+        "fat-snook": "Centropomus parallelus",
+        "moonfish-atlantic": "Selene setapinnis",
+        "blue-crab-atlantic": "Callinectes sapidus",
+        "stone-crab": "Menippe mercenaria",
+        "rock-crab-pacific": "Cancer productus",
+        "tomcod-atlantic": "Microgadus tomcod",
+        "atlantic-halfbeak": "Hemiramphus brasiliensis",
+        "market-squid-pacific": "Doryteuthis opalescens",
+        "dwarf-perch": "Micrometrus minimus",
+        "pacific-corvina": "Cynoscion parvipinnis",
+        "spotfin-surfperch": "Hyperprosopon anale",
+        "gindai-pink-snapper-hawaii": "Pristipomoides zonatus",
+        "kalekale-sunset-snapper-hawaii": "Pristipomoides sieboldii",
+        "striped-bonito-pacific": "Sarda orientalis",
+        "shrimp-spot-prawn-pacific": "Pandalus platyceros",
+    }
+)
+# Linked photos to replace even though one is on file.
+RELINK = {
+    "black-snapper-black-sea-bass-juvenile",
+    "brown-rockfish",
+    "butterfish",
+    "clown-wrasse",
+    "coney",
+    "cusk",
+    "fourspot-flounder",
+    "goosefish-monkfish",
+    "hogfish",
+    "horn-shark",
+    "kawakawa-mackerel-tuna",
+    "kitty-mitchell-yellowfin-grouper",
+    "kumu-whitesaddle-goatfish",
+    "awa-milkfish",
+    "bigeye-priacanthus-arenatus",
+    "mojarra-yellowfin-mojarra",
+    "olive-rockfish",
+    "palometa",
+    "pigfish",
+    "pink-seaperch",
+    "queen-snapper",
+    "red-goatfish",
+    "red-grouper",
+    "remora-sharksucker",
+    "sand-tilefish",
+    "sea-raven",
+    "sheepshead-minnow-killifish",
+    "sheepshead-porgy",
+    "spotted-goatfish",
+    "striped-blenny",
+    "striped-mullet",
+    "wahoo",
+    "sailfish",
+    "pacific-anchovy",
+}
+
+
 _FREE_LICENSE = re.compile(r"^(cc[- ]|cc0|public domain|pd)", re.IGNORECASE)
 
 
@@ -607,15 +795,39 @@ def main() -> None:
     )
     for species in catalogue:
         species_id = species["id"]
-        if species_id in manifest and (
-            manifest[species_id]["src"].startswith("https://")
-            or (_PHOTO_DIR / f"{species_id}.jpg").exists()
+        relink = "--relink" in sys.argv and species_id in RELINK
+        if (
+            not relink
+            and species_id in manifest
+            and (
+                manifest[species_id]["src"].startswith("https://")
+                or (_PHOTO_DIR / f"{species_id}.jpg").exists()
+            )
         ):
             manifest[species_id]["credit"] = _plain(manifest[species_id]["credit"])
             continue
         article = ARTICLES.get(species_id)
         scientific = SCIENTIFIC.get(species_id)
         try:
+            if "--relink" in sys.argv and not scientific:
+                continue  # never guess by common name when relinking
+            if inat and scientific and ("--relink" in sys.argv or "--link" in sys.argv):
+                # Linked, not copied, like the bulk catalogue.
+                photo = _photo_from_inat(scientific)
+                if photo is not None:
+                    manifest[species_id] = {
+                        "src": photo["image_url"],
+                        "credit": photo["credit"],
+                        "license": photo["license"],
+                        "license_url": photo["license_url"],
+                        "source_url": photo["source_url"],
+                    }
+                    print(f"  linked {species_id}: {photo['license']}")
+                    _MANIFEST.write_text(
+                        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+                    )
+                time.sleep(1)
+                continue
             if inat and scientific:
                 photo = _photo_from_inat(scientific)
             elif inat and not article:

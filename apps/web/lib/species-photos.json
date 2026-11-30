@@ -27,6 +27,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/89918827"
   },
+  "albacore-tuna": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/636947875/medium.jpg",
+    "credit": "(c) Alison Kock, alcuni diritti riservati (CC BY-NC), caricata da Alison Kock via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/636947875"
+  },
   "alewife": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/263780887/medium.jpg",
     "credit": "joethenaturalist via iNaturalist",
@@ -54,6 +61,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/11976021"
+  },
+  "amberjack-juvenile-banded": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/413946333/medium.jpg",
+    "credit": "Frank Krasovec via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/413946333"
   },
   "american-eel": {
     "src": "/species/american-eel.jpg",
@@ -97,6 +111,13 @@
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "source_url": "https://www.inaturalist.org/photos/415106509"
   },
+  "atlantic-angel-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/37412691/medium.jpg",
+    "credit": "white_walker via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/37412691"
+  },
   "atlantic-bluefin-tuna": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/161933338/medium.jpeg",
     "credit": "Sylvain Le Bris via iNaturalist",
@@ -138,6 +159,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/609513314"
+  },
+  "atlantic-halfbeak": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/88477612/medium.jpg",
+    "credit": "rwcannon57 via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/88477612"
   },
   "atlantic-herring": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/85509891/medium.jpg",
@@ -209,6 +237,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/703612235"
   },
+  "atlantic-torpedo-ray": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/332552125/medium.jpg",
+    "credit": "jgrimshaw via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/332552125"
+  },
   "atlantic-wolffish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/14456211/medium.jpg",
     "credit": "Poul Erik Rasmussen via iNaturalist",
@@ -222,6 +257,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/124520494"
+  },
+  "balloonfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/246231050/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/246231050"
   },
   "ballyhoo-balao": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/88477612/medium.jpg",
@@ -350,11 +392,11 @@
     "source_url": "https://www.inaturalist.org/photos/146714953"
   },
   "bigeye-priacanthus-arenatus": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/339035558/medium.jpeg",
-    "credit": "no rights reserved, uploaded by nickjeff13 via iNaturalist",
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/684967050/medium.jpg",
+    "credit": "no rights reserved, uploaded by Chris Spain via iNaturalist",
     "license": "CC0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "source_url": "https://www.inaturalist.org/photos/339035558"
+    "source_url": "https://www.inaturalist.org/photos/684967050"
   },
   "bigeye-scad": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/89918827/medium.jpg",
@@ -427,11 +469,11 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Centropristis_striata.png"
   },
   "black-snapper-black-sea-bass-juvenile": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/28343914/medium.png",
-    "credit": "Williams, J. T.; Carpenter, K. E.; Van Tassell, J. L.; Hoetjes, P.; Toller, W.; Etnoyer, P.; Smith, M. via iNaturalist",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/28343914"
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/11662926/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/11662926"
   },
   "blackbelly-rosefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/256319001/medium.jpg",
@@ -468,6 +510,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/158363279"
   },
+  "blacksmith-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/90517218/medium.jpg",
+    "credit": "Brian Gratwicke via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/90517218"
+  },
   "blacktip-shark": {
     "src": "/species/blacktip-shark.jpg",
     "credit": "Luis P. B. via iNaturalist",
@@ -481,6 +530,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/13010379"
+  },
+  "blue-crab-atlantic": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/712582855/medium.jpg",
+    "credit": "Le Gallais via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/712582855"
   },
   "blue-marlin": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/161629363/medium.jpg",
@@ -510,6 +566,27 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/358688436"
   },
+  "blue-striped-grunt": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/89086083/medium.jpg",
+    "credit": "Bernd Dietrich via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/89086083"
+  },
+  "blue-tang-surgeonfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/260767068/medium.jpeg",
+    "credit": "Brice C. via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/260767068"
+  },
+  "blueback-herring": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/21145474/medium.jpg",
+    "credit": "Nick Tepper via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/21145474"
+  },
   "bluefish": {
     "src": "/species/bluefish.jpg",
     "credit": "Unknown author",
@@ -523,6 +600,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/121038930"
+  },
+  "bluehead-wrasse": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/323848392/medium.jpg",
+    "credit": "Pauline Walsh Jacobson via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/323848392"
   },
   "blueline-tilefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/349805935/medium.jpg",
@@ -559,12 +643,33 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/30458297"
   },
+  "bowfin": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/71576108/medium.jpg",
+    "credit": "Phil's 1stPix via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/71576108"
+  },
   "brown-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/110585605/medium.jpg",
     "credit": "KJ via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/110585605"
+  },
+  "brown-shark-sandbar": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/182239485/medium.jpg",
+    "credit": "Nicholas Hess via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/182239485"
+  },
+  "brown-smoothhound": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/4719519/medium.jpg",
+    "credit": "Morgan via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/4719519"
   },
   "buffalo-sculpin": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/350949576/medium.jpeg",
@@ -595,11 +700,18 @@
     "source_url": "https://www.inaturalist.org/photos/344951549"
   },
   "butterfish": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/28048923/medium.jpg",
-    "credit": "Joe Kunkel via iNaturalist",
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/713604052/medium.jpg",
+    "credit": "kary via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/28048923"
+    "source_url": "https://www.inaturalist.org/photos/713604052"
+  },
+  "butterfly-ray": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/12116697/medium.jpg",
+    "credit": "Tomas Willems & Hans Hillewaert via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/12116697"
   },
   "c-o-sole": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/57807750/medium.jpg",
@@ -628,6 +740,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/4603204"
+  },
+  "california-flying-fish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/307611847/medium.jpg",
+    "credit": "Alex Castelein via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/307611847"
   },
   "california-halibut": {
     "src": "/species/california-halibut.jpg",
@@ -678,6 +797,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/290208487"
   },
+  "cero-mackerel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/85940956/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/85940956"
+  },
   "chain-moray": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6889697/medium.jpg",
     "credit": "Sylvain Corbel via iNaturalist",
@@ -706,6 +832,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/113730613"
   },
+  "chilipepper-rockfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/168292638/medium.jpg",
+    "credit": "Lauren Martin via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/168292638"
+  },
   "china-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/26381/medium.jpg",
     "credit": "Pat Kight via iNaturalist",
@@ -726,6 +859,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/264986338"
+  },
+  "cleaning-goby": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/478963366/medium.jpg",
+    "credit": "Frank Krasovec via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/478963366"
   },
   "clearnose-skate": {
     "src": "/species/clearnose-skate.jpg",
@@ -762,6 +902,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/570749875"
   },
+  "conger-eel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/170990091/medium.jpg",
+    "credit": "asli ertekin via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/170990091"
+  },
   "copper-rockfish": {
     "src": "/species/copper-rockfish.jpg",
     "credit": "Andrew Harmer via iNaturalist",
@@ -775,6 +922,13 @@
     "license": "CC BY-SA 3.0",
     "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
     "source_url": "https://commons.wikimedia.org/wiki/File:California_corbina.JPG"
+  },
+  "cottonwick-grunt": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/229031526/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229031526"
   },
   "cowcod": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/70129022/medium.jpg",
@@ -853,6 +1007,13 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/3448799"
   },
+  "dover-sole": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/128249697/medium.jpg",
+    "credit": "Gregory C Jensen via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/128249697"
+  },
   "dungeness-crab-shore": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/446850127/medium.jpg",
     "credit": "Neil McDaniel via iNaturalist",
@@ -867,6 +1028,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/3769503"
   },
+  "dusky-rockfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/245644437/medium.jpg",
+    "credit": "Michael Verdirame via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/245644437"
+  },
   "dusky-shark": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/8561593/medium.jpg",
     "credit": "Richard Ling via iNaturalist",
@@ -874,12 +1042,33 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/8561593"
   },
+  "dwarf-perch": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/146290976/medium.jpg",
+    "credit": "Sean via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/146290976"
+  },
   "dwarf-sand-perch": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/414171715/medium.jpg",
     "credit": "Frank Krasovec via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/414171715"
+  },
+  "eagle-ray-spotted": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/195315918/medium.jpg",
+    "credit": "michel candel via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/195315918"
+  },
+  "ehu-squirrelfish-snapper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/216170503/medium.jpeg",
+    "credit": "mscott via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/216170503"
   },
   "english-sole": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/167067247/medium.jpg",
@@ -901,6 +1090,13 @@
     "license": "CC BY-NC-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/29909093"
+  },
+  "fat-snook": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/12116462/medium.jpg",
+    "credit": "Robertson Ross via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/12116462"
   },
   "feather-blenny": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/288723451/medium.jpg",
@@ -951,6 +1147,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/231501202"
   },
+  "foureye-butterflyfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/232139774/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/232139774"
+  },
   "fourspot-flounder": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/28048900/medium.jpg",
     "credit": "Joe Kunkel via iNaturalist",
@@ -978,6 +1181,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/406314036"
+  },
+  "frigate-mackerel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/678639346/medium.jpg",
+    "credit": "Kenneth Manole via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/678639346"
   },
   "fringed-filefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/27155257/medium.jpg",
@@ -1007,6 +1217,34 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/423220135"
   },
+  "gindai-pink-snapper-hawaii": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/27071851/medium.jpg",
+    "credit": "NOAA Photo Library via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/27071851"
+  },
+  "gizzard-shad": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/10003775/medium.jpeg",
+    "credit": "Fishes of Texas team via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/10003775"
+  },
+  "glasseye-snapper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/40289615/medium.jpg",
+    "credit": "patrick van thull via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/40289615"
+  },
+  "golden-tilefish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/82896436/medium.jpg",
+    "credit": "crawfishking via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/82896436"
+  },
   "goldface-tilefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/189334620/medium.jpeg",
     "credit": "Dominick Porcelli via iNaturalist",
@@ -1015,11 +1253,11 @@
     "source_url": "https://www.inaturalist.org/photos/189334620"
   },
   "goosefish-monkfish": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/172562640/medium.jpg",
-    "credit": "Ken Graham via iNaturalist",
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/115514769/medium.jpg",
+    "credit": "Alex Shure via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/172562640"
+    "source_url": "https://www.inaturalist.org/photos/115514769"
   },
   "gopher-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/26238/medium.jpg",
@@ -1028,12 +1266,40 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/26238"
   },
+  "grass-porgy": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/5971221/medium.jpg",
+    "credit": "Robertson & Van Tassell D. & J. via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/5971221"
+  },
   "grass-rockfish": {
     "src": "/species/grass-rockfish.jpg",
     "credit": "Jacob via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/456948376"
+  },
+  "gray-angelfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/229358667/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229358667"
+  },
+  "gray-smoothhound": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/250034344/medium.png",
+    "credit": "Alexis via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/250034344"
+  },
+  "gray-tilefish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/349805935/medium.jpg",
+    "credit": "James-LaFontaine via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/349805935"
   },
   "gray-triggerfish": {
     "src": "/species/gray-triggerfish.jpg",
@@ -1056,6 +1322,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/463595824"
   },
+  "great-hammerhead-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/12399600/medium.jpg",
+    "credit": "Christa Rohrbach via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/12399600"
+  },
   "greater-amberjack": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/300897123/medium.jpg",
     "credit": "Luis P. B. via iNaturalist",
@@ -1069,6 +1342,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/414575928"
+  },
+  "green-moray-eel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/400873304/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/400873304"
   },
   "green-sturgeon": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/507846284/medium.jpg",
@@ -1294,6 +1574,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/233701070"
   },
+  "kalekale-sunset-snapper-hawaii": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/172533364/medium.jpg",
+    "credit": "Ken Graham via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/172533364"
+  },
   "kawakawa-mackerel-tuna": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/347226630/medium.jpg",
     "credit": "Yinan Li via iNaturalist",
@@ -1343,6 +1630,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/95854257"
   },
+  "kole-surgeonfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/13774739/medium.jpg",
+    "credit": "David Rolla via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/13774739"
+  },
   "kumu-whitesaddle-goatfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/2364088/medium.jpg",
     "credit": "104623964081378888743 via iNaturalist",
@@ -1371,6 +1665,20 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/32058892"
   },
+  "leatherjacket-atlantic": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/225382948/medium.jpeg",
+    "credit": "Squidpastry via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/225382948"
+  },
+  "lehi-amberjack-silvermouth-jack": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/109882869/medium.jpg",
+    "credit": "(c) NOAA Photo Library, osa oikeuksista pidätetään (CC BY) via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/109882869"
+  },
   "lemon-shark": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/70552759/medium.jpg",
     "credit": "Albert kok via iNaturalist",
@@ -1398,6 +1706,13 @@
     "license": "CC BY-NC-ND 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/326348866"
+  },
+  "lined-seahorse": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/8837860/medium.jpg",
+    "credit": "Robertson Ross via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/8837860"
   },
   "lingcod": {
     "src": "/species/lingcod.jpg",
@@ -1504,6 +1819,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/188915"
   },
+  "mahi-mahi-dolphinfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/361046671/medium.jpg",
+    "credit": "Luis P. B. via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/361046671"
+  },
   "mahogany-snapper": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/443677515/medium.jpg",
     "credit": "Kevin Bryant via iNaturalist",
@@ -1524,6 +1846,20 @@
     "license": "CC BY-NC-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/237987787"
+  },
+  "margate": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/229031504/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229031504"
+  },
+  "market-squid-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/690640824/medium.jpg",
+    "credit": "hewittdoesit via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/690640824"
   },
   "menpachi": {
     "src": "/species/menpachi.jpg",
@@ -1546,6 +1882,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/463023738"
   },
+  "moano-goatfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/252802210/medium.jpg",
+    "credit": "uwkwaj via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/252802210"
+  },
   "moi": {
     "src": "/species/moi.jpg",
     "credit": "NNPS photo - Bryan Harry",
@@ -1567,6 +1910,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/336622936"
   },
+  "moonfish-atlantic": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/502861027/medium.jpg",
+    "credit": "jrfleullan via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/502861027"
+  },
   "mu": {
     "src": "/species/mu.jpg",
     "credit": "François Libert via iNaturalist",
@@ -1580,6 +1930,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/21705657"
+  },
+  "mutton-hamlet": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/110030024/medium.jpg",
+    "credit": "renata lepage via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/110030024"
   },
   "mutton-snapper": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/253644892/medium.jpeg",
@@ -1651,6 +2008,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/734872690"
   },
+  "northern-sea-robin": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/149530882/medium.jpg",
+    "credit": "Neil DeMaster via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/149530882"
+  },
   "northern-stargazer": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/65942484/medium.jpg",
     "credit": "craigjhowe via iNaturalist",
@@ -1679,6 +2043,27 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/216346730"
   },
+  "ocean-surgeon": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/415505249/medium.jpg",
+    "credit": "Pauline Walsh Jacobson via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/415505249"
+  },
+  "ocean-triggerfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/229031359/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229031359"
+  },
+  "oceanic-bonito": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/31259311/medium.jpeg",
+    "credit": "Clinton Duffy via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/31259311"
+  },
   "offshore-hake": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/58883925/medium.jpg",
     "credit": "César Meiners Mandujano via iNaturalist",
@@ -1701,11 +2086,11 @@
     "source_url": "https://www.inaturalist.org/photos/4520263"
   },
   "olive-rockfish": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/71434536/medium.jpg",
-    "credit": "Sebastian Doak via iNaturalist",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/71434536"
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/62129349/medium.jpeg",
+    "credit": "stevelonhart via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/62129349"
   },
   "omilu-bluefin-trevally": {
     "src": "/species/omilu-bluefin-trevally.jpg",
@@ -1713,6 +2098,27 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/20989833"
+  },
+  "onaga-long-tail-red-snapper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/216167536/medium.jpg",
+    "credit": "mscott via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/216167536"
+  },
+  "opah-moonfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/330365039/medium.jpg",
+    "credit": "Rvalette via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/330365039"
+  },
+  "opakapaka-pink-snapper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/602374568/medium.jpg",
+    "credit": "Jiayuan Lin via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/602374568"
   },
   "opaleye": {
     "src": "/species/opaleye.jpg",
@@ -1750,11 +2156,11 @@
     "source_url": "https://www.inaturalist.org/photos/156065863"
   },
   "pacific-anchovy": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/426756/medium.gif",
-    "credit": "FAO via iNaturalist",
-    "license": "CC BY-NC 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/426756"
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/19101/medium.jpg",
+    "credit": "Beth Hoffman via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/19101"
   },
   "pacific-barracuda": {
     "src": "/species/pacific-barracuda.jpg",
@@ -1777,12 +2183,26 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/229544907"
   },
+  "pacific-chub": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/188918/medium.jpg",
+    "credit": "BJ Stacey via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/188918"
+  },
   "pacific-cod": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/340745230/medium.jpg",
     "credit": "dpcmiller via iNaturalist",
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "source_url": "https://www.inaturalist.org/photos/340745230"
+  },
+  "pacific-corvina": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/512245170/medium.jpg",
+    "credit": "Jacob via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/512245170"
   },
   "pacific-crevalle-jack": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/256100254/medium.jpeg",
@@ -1797,6 +2217,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/10256813"
+  },
+  "pacific-grenadier": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/21538985/medium.jpg",
+    "credit": "Dr Cherisse Du Preez via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/21538985"
   },
   "pacific-halibut": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/11335315/medium.jpeg",
@@ -1833,6 +2260,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/101126025"
   },
+  "pacific-sailfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/152543/medium.jpg",
+    "credit": "Robin Hughes via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/152543"
+  },
   "pacific-sanddab": {
     "src": "/species/pacific-sanddab.jpg",
     "credit": "Gregory C Jensen via iNaturalist",
@@ -1854,12 +2288,26 @@
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "source_url": "https://www.inaturalist.org/photos/101112497"
   },
+  "pacific-sierra-mackerel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/384548363/medium.jpg",
+    "credit": "Ricardo Betancur via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/384548363"
+  },
   "pacific-spadefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92066198/medium.jpg",
     "credit": "Julian Jimenez via iNaturalist",
     "license": "CC BY-NC-ND 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/92066198"
+  },
+  "pacific-spiny-dogfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/258284796/medium.jpg",
+    "credit": "ilovenudis via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/258284796"
   },
   "pacific-staghorn-sculpin": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/613591045/medium.jpg",
@@ -1874,6 +2322,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/114631581"
+  },
+  "pacific-whiting-hake": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/745159818/medium.jpg",
+    "credit": "Jacob via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/745159818"
   },
   "painted-greenling": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/618784853/medium.jpg",
@@ -1987,12 +2442,33 @@
     "license_url": "",
     "source_url": "https://commons.wikimedia.org/wiki/File:American_food_and_game_fishes_(Plate_(28))_BHL8308905.jpg"
   },
+  "porbeagle-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/261649646/medium.jpg",
+    "credit": "mumudu via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/261649646"
+  },
+  "porcupinefish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/229031599/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229031599"
+  },
   "porkfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/124779/medium.jpg",
     "credit": "Brian Gratwicke via iNaturalist",
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "source_url": "https://www.inaturalist.org/photos/124779"
+  },
+  "puddingwife-wrasse": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/385915931/medium.jpg",
+    "credit": "Pauline Walsh Jacobson via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/385915931"
   },
   "queen-angelfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/27156306/medium.jpg",
@@ -2078,12 +2554,26 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/41089539"
   },
+  "red-lionfish-invasive": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/4675175/medium.jpg",
+    "credit": "808_Diver via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/4675175"
+  },
   "red-porgy": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/25844058/medium.jpg",
     "credit": "whodden via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/25844058"
+  },
+  "red-snapper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/477289574/medium.jpg",
+    "credit": "Frank Krasovec via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/477289574"
   },
   "redbanded-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/101125999/medium.jpg",
@@ -2134,12 +2624,26 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/22375212"
   },
+  "ribbonfish-atlantic-cutlassfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/101136838/medium.jpg",
+    "credit": "俊仁 (Toshihito) 小林 (Kobayashi) via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/101136838"
+  },
   "rock-beauty": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/31269060/medium.jpg",
     "credit": "Nacho Amatt via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/31269060"
+  },
+  "rock-crab-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/100280808/medium.jpeg",
+    "credit": "Sara Thiebaud via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/100280808"
   },
   "rock-greenling": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/242567491/medium.jpg",
@@ -2246,6 +2750,20 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/152543"
   },
+  "sailors-choice-grunt": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/99151853/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/99151853"
+  },
+  "salema": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/4549800/medium.jpg",
+    "credit": "no rights reserved, uploaded by Jesse Rorabaugh via iNaturalist",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://www.inaturalist.org/photos/4549800"
+  },
   "sand-drum": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/599527411/medium.jpg",
     "credit": "Kenneth Manole via iNaturalist",
@@ -2323,6 +2841,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/569320295"
   },
+  "scalloped-hammerhead-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/86555463/medium.jpeg",
+    "credit": "Kris Mikael Krister via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/86555463"
+  },
   "scamp-grouper": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/439727547/medium.jpg",
     "credit": "Frank Krasovec via iNaturalist",
@@ -2379,6 +2904,20 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/149530882"
   },
+  "sergeant-major-damselfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/201212504/medium.jpg",
+    "credit": "François Libert via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/201212504"
+  },
+  "sevengill-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/93739798/medium.jpg",
+    "credit": "Erik Schlögl via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/93739798"
+  },
   "señorita-wrasse": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/7436934/medium.jpeg",
     "credit": "Jonathan Lavan, underpressurephotog.com via iNaturalist",
@@ -2407,6 +2946,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/99566299"
   },
+  "sharpnose-puffer": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/161072731/medium.jpg",
+    "credit": "Pauline Walsh Jacobson via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/161072731"
+  },
   "sharpnose-surfperch": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/439885145/medium.jpeg",
     "credit": "Vince Golder via iNaturalist",
@@ -2422,18 +2968,18 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Sheepshead.jpg"
   },
   "sheepshead-minnow-killifish": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/711812819/medium.jpg",
-    "credit": "kary via iNaturalist",
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/21906298/medium.jpg",
+    "credit": "Alex R via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/711812819"
+    "source_url": "https://www.inaturalist.org/photos/21906298"
   },
   "sheepshead-porgy": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/58909568/medium.jpg",
-    "credit": "Matteo Cassella via iNaturalist",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/58909568"
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/200273/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/200273"
   },
   "shiner-perch": {
     "src": "/species/shiner-perch.jpg",
@@ -2463,6 +3009,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/382794323"
   },
+  "shortfin-mako-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/70551905/medium.jpg",
+    "credit": "Obra Shalom Campo Grande via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/70551905"
+  },
   "shortnose-batfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/30927817/medium.jpg",
     "credit": "terence zahner via iNaturalist",
@@ -2490,6 +3043,13 @@
     "license": "CC BY-NC-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/2441883"
+  },
+  "shrimp-spot-prawn-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/439022245/medium.jpg",
+    "credit": "Josh Houston via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/439022245"
   },
   "silk-snapper": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/395302799/medium.jpg",
@@ -2526,6 +3086,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/457528156"
   },
+  "sixgill-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/559648696/medium.jpg",
+    "credit": "ajustinfocus.com via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/559648696"
+  },
   "skilletfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/447150889/medium.jpeg",
     "credit": "Emilio Concari via iNaturalist",
@@ -2560,6 +3127,13 @@
     "license": "CC BY-NC-ND 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/59012903"
+  },
+  "smoothhound-shark": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/217211066/medium.jpg",
+    "credit": "Neil DeMaster via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/217211066"
   },
   "snook": {
     "src": "/species/snook.jpg",
@@ -2603,6 +3177,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/45647957"
   },
+  "southern-sennet": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/711852975/medium.jpg",
+    "credit": "Fish_man via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/711852975"
+  },
   "southern-stingray": {
     "src": "/species/southern-stingray.jpg",
     "credit": "Kerry Lewis via iNaturalist",
@@ -2624,12 +3205,26 @@
     "license_url": "",
     "source_url": "https://commons.wikimedia.org/wiki/File:Spanish_mack_photo3_exp.jpg"
   },
+  "spanish-sardine": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/133400500/medium.jpeg",
+    "credit": "Dennis Rabeling via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/133400500"
+  },
   "speckled-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/460814671/medium.jpg",
     "credit": "Jacob via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/460814671"
+  },
+  "speckled-sand-dab": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/434064618/medium.jpeg",
+    "credit": "André Giraldi via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/434064618"
   },
   "speckled-trout": {
     "src": "/species/speckled-trout.jpg",
@@ -2651,6 +3246,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/394671370"
+  },
+  "spiny-lobster-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/107696794/medium.jpeg",
+    "credit": "Patnitsa via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/107696794"
   },
   "splitnose-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/178839951/medium.jpg",
@@ -2687,6 +3289,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/463988430"
   },
+  "spottail-pinfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/60050995/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/60050995"
+  },
   "spotted-drum": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/421182200/medium.jpg",
     "credit": "Pauline Walsh Jacobson via iNaturalist",
@@ -2714,6 +3323,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/73781556"
+  },
+  "spotted-moray-eel": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/49051528/medium.jpg",
+    "credit": "Kevin Bryant via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/49051528"
   },
   "spotted-sand-bass": {
     "src": "/species/spotted-sand-bass.jpg",
@@ -2743,6 +3359,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/150721261"
   },
+  "star-drum": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/460460799/medium.jpg",
+    "credit": "Vince Golder via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/460460799"
+  },
   "starry-flounder": {
     "src": "/species/starry-flounder.jpg",
     "credit": "André Giraldi via iNaturalist",
@@ -2756,6 +3379,20 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/166897509"
+  },
+  "steelhead-trout-sea-run-rainbow": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/425305836/medium.jpeg",
+    "credit": "Vince Golder via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/425305836"
+  },
+  "stone-crab": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/629257255/medium.jpg",
+    "credit": "Ondřej Radosta via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/629257255"
   },
   "stoplight-parrotfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/48690384/medium.jpg",
@@ -2784,6 +3421,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/587651589"
+  },
+  "striped-bonito-pacific": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/335850587/medium.jpg",
+    "credit": "sala_mandur_luvr via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/335850587"
   },
   "striped-burrfish-spiny-boxfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/59037834/medium.jpeg",
@@ -2821,11 +3465,18 @@
     "source_url": "https://www.inaturalist.org/photos/108087556"
   },
   "striped-mullet": {
-    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/14100919/medium.jpeg",
-    "credit": "nmalan8 via iNaturalist",
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/11976021/medium.jpeg",
+    "credit": "Ian Banks via iNaturalist",
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "source_url": "https://www.inaturalist.org/photos/14100919"
+    "source_url": "https://www.inaturalist.org/photos/11976021"
+  },
+  "striped-sea-robin": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/485865888/medium.jpeg",
+    "credit": "uconnbirdfish via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/485865888"
   },
   "striped-seaperch": {
     "src": "/species/striped-seaperch.jpg",
@@ -2854,6 +3505,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/217085917"
+  },
+  "swordfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/11989857/medium.jpg",
+    "credit": "FWC Fish and Wildlife Research Institute via iNaturalist",
+    "license": "CC BY-NC-ND 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/11989857"
   },
   "swordspine-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/460813880/medium.jpg",
@@ -2890,6 +3548,13 @@
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Tautog_(Tautoga_onitis),_United_States_imported_from_iNaturalist_photo_442131359.jpg"
   },
+  "thornback-ray": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/10358915/medium.jpg",
+    "credit": "Steven Sennikoff via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/10358915"
+  },
   "thresher-shark": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/165807506/medium.jpg",
     "credit": "arapp5 via iNaturalist",
@@ -2925,12 +3590,33 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/342096316"
   },
+  "tomcod-atlantic": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/32046155/medium.jpg",
+    "credit": "Claude Nozères via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/32046155"
+  },
   "tomtate": {
     "src": "/species/tomtate.jpg",
     "credit": "François Libert via iNaturalist",
     "license": "CC BY-NC-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "source_url": "https://www.inaturalist.org/photos/237394600"
+  },
+  "tope-shark-soupfin": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/84400443/medium.jpeg",
+    "credit": "alexburton via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/84400443"
+  },
+  "topsmelt": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/265679018/medium.jpg",
+    "credit": "Thomas Menut via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/265679018"
   },
   "treefish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/94893104/medium.jpg",
@@ -2995,6 +3681,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/234424567"
   },
+  "walleye-pollock": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/86096392/medium.jpg",
+    "credit": "George Berninger Jr. via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/86096392"
+  },
   "walleye-surfperch": {
     "src": "/species/walleye-surfperch.jpg",
     "credit": "Jacob via iNaturalist",
@@ -3030,6 +3723,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "source_url": "https://www.inaturalist.org/photos/305558859"
   },
+  "weke-ula-goatfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/26390468/medium.jpg",
+    "credit": "Georgina Jones via iNaturalist",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/26390468"
+  },
   "white-croaker": {
     "src": "/species/white-croaker.jpg",
     "credit": "Vince Golder via iNaturalist",
@@ -3051,6 +3751,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/22917775"
   },
+  "white-marlin": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/247966781/medium.jpg",
+    "credit": "Antonio Amaral via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/247966781"
+  },
   "white-perch": {
     "src": "/species/white-perch.jpg",
     "credit": "Emilio Concari via iNaturalist",
@@ -3064,6 +3771,13 @@
     "license": "CC BY-NC 4.0",
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/228543659"
+  },
+  "white-seaperch": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/436006243/medium.jpg",
+    "credit": "Jeremy_Jodoin via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/436006243"
   },
   "white-sturgeon-sport": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/110158308/medium.jpg",
@@ -3121,6 +3835,13 @@
     "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "source_url": "https://www.inaturalist.org/photos/88468317"
   },
+  "wreckfish": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/443679828/medium.png",
+    "credit": "jgrimshaw via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/443679828"
+  },
   "yellow-goatfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/151095227/medium.jpeg",
     "credit": "Jay Brasher via iNaturalist",
@@ -3141,6 +3862,13 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "source_url": "https://www.inaturalist.org/photos/441018034"
+  },
+  "yellowedge-grouper": {
+    "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/94061295/medium.jpg",
+    "credit": "victornc via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/94061295"
   },
   "yelloweye-rockfish": {
     "src": "https://inaturalist-open-data.s3.amazonaws.com/photos/616141651/medium.jpg",

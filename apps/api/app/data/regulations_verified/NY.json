@@ -377,6 +377,32 @@
     },
     "sevengill-shark": {
       "same_as": "sandbar-shark"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://dec.ny.gov/things-to-do/saltwater-fishing/recreational-fishing-regulations",
+      "min_size": "None listed",
+      "bag_limit": "No limit on NYSDEC's list",
+      "season": "Not on NYSDEC's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "NYSDEC doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/newyork/fishing/statewide-seasons-catch-limits",
+      "min_size": "None",
+      "bag_limit": "Any number",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Not given its own limit in New York's statewide rules: \"all other species, any number\"."
     }
   },
   "unlisted": {

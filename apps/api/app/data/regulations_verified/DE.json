@@ -299,6 +299,19 @@
       "bag_limit": "50 per person",
       "season": "Open year-round",
       "source_url": "https://www.eregulations.com/delaware/fishing/tidal-seasons-size-creel-limits"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://www.eregulations.com/delaware/fishing/tidal-seasons-size-creel-limits",
+      "min_size": "None listed",
+      "bag_limit": "No limit on DNREC's list",
+      "season": "Not on DNREC's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "DNREC doesn't list this fish, so no state size or bag limit applies to it."
     }
   },
   "unlisted": {

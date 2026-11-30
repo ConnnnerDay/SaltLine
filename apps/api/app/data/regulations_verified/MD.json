@@ -353,6 +353,25 @@
     "blueline-tilefish": {
       "season": "Follow federal limits, seasons, permits and reporting (federal private recreational tilefish permit required north of NC)",
       "source_url": "https://www.eregulations.com/maryland/fishing/atlantic-seasons-sizes-limits"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/atlantic-seasons-sizes-limits",
+      "min_size": "None listed",
+      "bag_limit": "None listed",
+      "season": "Not on Maryland DNR's summary of limits, which doesn't cover every regulated species: check before keeping one"
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/chesapeake-bay-seasons-sizes-limits",
+      "min_size": "None by hook and line (8 in with other gear)",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Maryland's Chesapeake Bay and freshwater tables set no white perch limit for hook and line."
     }
   },
   "unlisted": {

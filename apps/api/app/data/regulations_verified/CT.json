@@ -211,6 +211,19 @@
     },
     "pollock": {
       "same_as": "atlantic-cod"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "min_size": "None",
+      "bag_limit": "None listed",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "CT DEEP: no license required for squid; no size or creel limit is set."
     }
   },
   "measure": "TL",

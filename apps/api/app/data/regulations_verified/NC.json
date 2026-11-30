@@ -625,6 +625,19 @@
    "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
    "season": "Unlawful to possess (river herring)",
    "prohibited": true
+  },
+  "longfin-inshore-squid": {
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
+   "min_size": "None listed",
+   "bag_limit": "No limit on NC DMF's list",
+   "season": "Not on NC DMF's recreational size and bag limit list; federal rules can apply in federal waters",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "NC DMF doesn't list this fish, so no state size or bag limit applies to it."
   }
  },
  "unlisted": {

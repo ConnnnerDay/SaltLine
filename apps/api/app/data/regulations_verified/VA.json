@@ -415,6 +415,19 @@
       "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
       "gear_group": "va-license",
       "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php",
+      "min_size": "None listed",
+      "bag_limit": "No limit on VMRC's list",
+      "season": "Not on VMRC's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "VMRC doesn't list this fish, so no state size or bag limit applies to it."
     }
   },
   "unlisted": {

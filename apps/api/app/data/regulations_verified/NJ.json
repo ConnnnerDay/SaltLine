@@ -352,6 +352,32 @@
     },
     "sevengill-shark": {
       "same_as": "sandbar-shark"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/state-size-possession-limits",
+      "min_size": "None listed",
+      "bag_limit": "No limit on NJ Fish & Wildlife's list",
+      "season": "Not on NJ Fish & Wildlife's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "NJ Fish & Wildlife doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/newjersey/fishing/freshwater/size-season-creel-limits",
+      "min_size": "None",
+      "bag_limit": "25 combined with other sunfish, perch, catfish and similar species",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Managed under New Jersey's freshwater rules."
     }
   },
   "unlisted": {

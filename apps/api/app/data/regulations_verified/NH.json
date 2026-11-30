@@ -232,6 +232,19 @@
    "bag_limit": "No limit",
    "season": "Open year-round",
    "gear_group": "nh-ground"
+  },
+  "longfin-inshore-squid": {
+   "source_url": "https://www.eregulations.com/newhampshire/fishing/saltwater/recreational-commercial-regulations",
+   "min_size": "None listed",
+   "bag_limit": "No limit on NH Fish and Game's list",
+   "season": "Not on NH Fish and Game's recreational rules list; federal rules can apply in federal waters",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "NH Fish and Game doesn't list this fish, so no state size or bag limit applies to it."
   }
  },
  "unlisted": {

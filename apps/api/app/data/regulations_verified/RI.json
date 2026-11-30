@@ -143,6 +143,19 @@
       "min_size": "14 in",
       "bag_limit": "No limit",
       "season": "Open year-round"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://dem.ri.gov/natural-resources-bureau/marine-fisheries/marine-fisheries-minimum-sizes-possession-limits",
+      "min_size": "None listed",
+      "bag_limit": "No limit on RI DEM's list",
+      "season": "Not on RI DEM's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "RI DEM doesn't list this fish, so no state size or bag limit applies to it."
     }
   },
   "unlisted": {

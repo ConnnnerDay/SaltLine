@@ -287,9 +287,9 @@ def test_regulation_is_flagged_outdated_after_six_months() -> None:
 
     year, month = (int(p) for p in load_regulations()["as_of"].split("-"))
     later = date(year + 1, month, 1)
-    # A fish still from the older snapshot (Alaska's rules couldn't be read
-    # from ADF&G, so they stay unverified).
-    reg = regulation_for("lingcod", "AK", later)
+    # A fish still from the older snapshot: Kodiak isn't one of the Alaska
+    # areas checked so far.
+    reg = regulation_for("lingcod", "AK", later, frozenset({"AK:other"}))
     assert reg is not None and not reg.verified and reg.possibly_outdated is True
     # Verified rules age too: a check from November 2026 is due again by
     # mid-2027.

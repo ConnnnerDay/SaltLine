@@ -113,6 +113,10 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "AK":
+        area = _alaska(lat, lng)
+        # "other": not a verified area, so Alaska's checked rules don't apply.
+        return frozenset({f"AK:{area or 'other'}"})
     if state == "HI":
         # Maui has its own rules (HAR 13-95.1) for goatfish and large uhu.
         maui = 20.5 < lat < 21.05 and -156.72 < lng < -155.95
@@ -169,6 +173,29 @@ def regulation_areas(
             {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
         )
     return frozenset()
+
+
+def _alaska(lat: float, lng: float) -> str | None:
+    """ADF&G sport-fishing areas for the salt waters the app covers:
+    Southeast (east of Cape Suckling, split into the lingcod sections),
+    Prince William Sound (Cape Fairfield to Cape Suckling, Whittier and
+    Valdez), the North Gulf Coast (Gore Point to Cape Fairfield: Seward)
+    and Cook Inlet salt waters (west of Gore Point, north of Cape Douglas,
+    south of Anchorage). None elsewhere (Kodiak, Anchorage, the Bering
+    Sea): those rules aren't verified yet."""
+    if lng > -143.9 and lat < 60.5:
+        if lat >= 57.5:
+            return "se_north"
+        if lat >= 56.0:
+            return "se_central_outside" if lng < -134.6 else "se_central_inside"
+        return "se_south_outside" if lng < -133.6 else "se_south_inside"
+    if lat > 60.35 and -149.0 < lng <= -143.9:
+        return "pws"
+    if lat <= 60.35 and -150.95 < lng <= -148.15:
+        return "north_gulf"
+    if 58.85 < lat < 60.9 and -154.5 < lng <= -150.95:
+        return "cook_inlet"
+    return None
 
 
 def _washington(lat: float, lng: float) -> str:

@@ -1,0 +1,697 @@
+{
+ "state": "WA",
+ "checked": "2026-11-30",
+ "agency": "Washington Department of Fish and Wildlife (WDFW)",
+ "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+ "gear_groups": {
+  "wa-marine": [
+   {
+    "areas": [],
+    "gear": [
+     "Washington saltwater or combination fishing license",
+     "One line with up to 2 hooks unless noted"
+    ]
+   },
+   {
+    "areas": [
+     "WA:area5",
+     "WA:area6_7",
+     "WA:puget_sound",
+     "WA:hood_canal"
+    ],
+    "label": "Marine Areas 5-13",
+    "gear": [
+     "Barbless hooks required for all species (forage fish jigs excepted)"
+    ]
+   }
+  ],
+  "wa-bottomfish": [
+   {
+    "areas": [],
+    "gear": [
+     "Washington saltwater or combination fishing license",
+     "Descending device rigged and ready on any boat fishing for bottomfish or halibut",
+     "Yelloweye rockfish may not be fished for or kept anywhere in 2026"
+    ]
+   },
+   {
+    "areas": [
+     "WA:area5",
+     "WA:area6_7",
+     "WA:puget_sound",
+     "WA:hood_canal"
+    ],
+    "label": "Marine Areas 5-13",
+    "gear": [
+     "Barbless hooks required for all species",
+     "No bottomfishing in water deeper than 120 ft (Areas 7-13) or seaward of the Bottomfish Closure line (Areas 5-6)"
+    ]
+   }
+  ],
+  "wa-salmon": [
+   {
+    "areas": [],
+    "gear": [
+     "Single-point barbless hooks and a hand-held rod and line",
+     "Catch Record Card required",
+     "Areas 5-13: don't bring a salmon aboard (inside the gunwale) if it can't be kept"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "black-rockfish": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west of Bonilla-Tatoosh)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 rockfish within the 9-bottomfish limit (no more than 5 canary from July; copper, quillback and vermilion released through July)",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 per day; only black, blue/deacon, yellowtail and widow rockfish may be kept",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Area 5 (Sekiu and Pillar Point)",
+     "areas": [
+      "WA:area5"
+     ],
+     "min_size": "None",
+     "bag_limit": "First 3 black or blue/deacon rockfish caught west of Slip Point; first 1 east of it",
+     "season": "Open May 1 - Sept 30",
+     "open_periods": [
+      [
+       "05-01",
+       "09-30"
+      ]
+     ]
+    },
+    {
+     "label": "Puget Sound, Hood Canal, east Strait and San Juans (Areas 6-13)",
+     "areas": [
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing rockfish",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "blue-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "yellowtail-rockfish": {
+   "gear_group": "wa-bottomfish",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west of Bonilla-Tatoosh)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 rockfish within the 9-bottomfish limit (no more than 5 canary from July; copper, quillback and vermilion released through July)",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 per day; only black, blue/deacon, yellowtail and widow rockfish may be kept",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Puget Sound, Hood Canal, east Strait and San Juans (Areas 6-13)",
+     "areas": [
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing rockfish",
+     "prohibited": true
+    }
+   ]
+  },
+  "widow-rockfish": {
+   "gear_group": "wa-bottomfish",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west of Bonilla-Tatoosh)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 rockfish within the 9-bottomfish limit (no more than 5 canary from July; copper, quillback and vermilion released through July)",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 per day; only black, blue/deacon, yellowtail and widow rockfish may be kept",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Puget Sound, Hood Canal, east Strait and San Juans (Areas 6-13)",
+     "areas": [
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing rockfish",
+     "prohibited": true
+    }
+   ]
+  },
+  "copper-rockfish": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west of Bonilla-Tatoosh)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "7 rockfish within the 9-bottomfish limit (no more than 5 canary from July; copper, quillback and vermilion released through July)",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "season": "Release: only black, blue/deacon, yellowtail and widow rockfish may be kept here",
+     "release_only": true
+    },
+    {
+     "label": "Area 5 (Sekiu and Pillar Point)",
+     "areas": [
+      "WA:area5"
+     ],
+     "season": "Release: only black and blue/deacon rockfish may be kept here",
+     "release_only": true
+    },
+    {
+     "label": "Puget Sound, Hood Canal, east Strait and San Juans (Areas 6-13)",
+     "areas": [
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing rockfish",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "china-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "quillback-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "vermilion-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "canary-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "brown-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "kelp-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "greenstriped-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "tiger-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "redbanded-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "rosy-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "bocaccio": {
+   "same_as": "copper-rockfish"
+  },
+  "chilipepper-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "olive-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "gopher-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "grass-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "black-and-yellow-rockfish": {
+   "same_as": "copper-rockfish"
+  },
+  "yelloweye-rockfish": {
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+   "gear_group": "wa-bottomfish",
+   "season": "Unlawful to fish for, keep or possess in all Marine Areas in 2026",
+   "prohibited": true
+  },
+  "lingcod": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "2 per day",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year); deepwater lines apply some months",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "2 per day",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "Slot 26-36 in",
+     "bag_limit": "1 per day",
+     "season": "Hook and line: May 1 - June 15",
+     "open_periods": [
+      [
+       "05-01",
+       "06-15"
+      ]
+     ]
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "cabezon": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "1 per day",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "18 in",
+     "bag_limit": "1 per day",
+     "season": "Open May 1 - Nov 30",
+     "open_periods": [
+      [
+       "05-01",
+       "11-30"
+      ]
+     ]
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "redtail-surfperch": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast and Area 4",
+     "areas": [
+      "WA:coast",
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "12 surfperch (not part of the bottomfish limit)",
+     "season": "From the beach: open year-round. From a boat on the outer coast: with the bottomfish season",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "None",
+     "bag_limit": "10 surfperch",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "striped-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "pile-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "walleye-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "silver-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "white-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "calico-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "barred-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "black-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "rubberlip-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "spotfin-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "sharpnose-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "pink-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "dwarf-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "rainbow-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "shiner-perch": {
+   "gear_group": "wa-bottomfish",
+   "min_size": "None",
+   "bag_limit": "15 shiner perch (not part of the bottomfish limit)",
+   "season": "Open year-round (closed in Hood Canal)",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "pacific-cod": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish limit",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish limit",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Areas 5-7",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7"
+     ],
+     "min_size": "None",
+     "bag_limit": "2 of each species",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Areas 8-13 (Puget Sound and Hood Canal)",
+     "areas": [
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to retention",
+     "prohibited": true
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "walleye-pollock": {
+   "same_as": "pacific-cod"
+  },
+  "pacific-whiting-hake": {
+   "same_as": "pacific-cod"
+  },
+  "wolf-eel": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Areas 5-13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Closed to retention",
+     "prohibited": true
+    },
+    {
+     "label": "Outer coast and Area 4",
+     "areas": [
+      "WA:coast",
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish limit",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    }
+   ],
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "sixgill-shark": {
+   "season": "Closed to fishing for, keeping or possessing (sixgills may not be taken out of the water)",
+   "prohibited": true,
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "sevengill-shark": {
+   "same_as": "sixgill-shark"
+  },
+  "thresher-shark": {
+   "same_as": "sixgill-shark"
+  },
+  "green-sturgeon": {
+   "season": "Unlawful to fish for or keep green sturgeon",
+   "prohibited": true,
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "white-sturgeon-sport": {
+   "season": "Catch and release only; a sturgeon over 55 in fork length can't be taken out of the water",
+   "release_only": true,
+   "gear": [
+    "One single-point barbless hook and bait",
+    "Night closure in effect"
+   ],
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "eulachon-smelt": {
+   "season": "Closed to fishing for eulachon (Columbia River smelt)",
+   "prohibited": true,
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "albacore-tuna": {
+   "min_size": "None",
+   "bag_limit": "No daily limit",
+   "season": "Open year-round",
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "pacific-mackerel": {
+   "same_as": "albacore-tuna"
+  },
+  "jack-mackerel": {
+   "same_as": "albacore-tuna"
+  },
+  "pacific-bluefin-tuna": {
+   "min_size": "None",
+   "bag_limit": "2 of each per day",
+   "season": "Open year-round",
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "yellowfin-tuna": {
+   "same_as": "pacific-bluefin-tuna"
+  },
+  "mahi-mahi-dolphinfish": {
+   "min_size": "None",
+   "bag_limit": "2 of each species ('other food fish')",
+   "season": "Open year-round",
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "opah-moonfish": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "striped-marlin": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "swordfish": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "pacific-barracuda": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "white-seabass": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "pacific-bonito": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "yellowtail": {
+   "same_as": "mahi-mahi-dolphinfish"
+  },
+  "steelhead-trout-sea-run-rainbow": {
+   "min_size": "None",
+   "bag_limit": "2 hatchery steelhead (wild steelhead must be released)",
+   "season": "Check each marine area's salmon and steelhead seasons",
+   "gear_group": "wa-salmon",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "chinook-salmon": {
+   "season": "Seasons differ by marine area and change by emergency rule: check WDFW's marine area rules and emergency rules before keeping one (ocean Area 2 closed after Sept 30, 2026)",
+   "gear_group": "wa-salmon",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "coho-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "pink-salmon-humpy": {
+   "same_as": "chinook-salmon"
+  },
+  "chum-salmon-dog-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "sockeye-salmon-red-salmon": {
+   "same_as": "chinook-salmon"
+  }
+ }
+}

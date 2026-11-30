@@ -108,6 +108,8 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "WA":
+        return frozenset({f"WA:{_washington(lat, lng)}"})
     if state == "CA":
         return frozenset(_california(lat, lng))
     if state == "MA":
@@ -158,6 +160,30 @@ def regulation_areas(
             {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
         )
     return frozenset()
+
+
+def _washington(lat: float, lng: float) -> str:
+    """WDFW marine areas grouped by shared bottomfish rules: the outer
+    coast (Areas 1-3 and Area 4 west of the Bonilla-Tatoosh line), Area 4
+    east of that line (Neah Bay to the Sekiu River), Area 5 (Sekiu to Low
+    Point), Areas 6-7 (east Strait and San Juans), Hood Canal (Area 12) and
+    the rest of Puget Sound (Areas 8-11 and 13)."""
+    if (
+        lng < -124.72
+        or (lat < 48.15 and lng < -123.9)
+        or (lat < 48.3 and lng < -124.55)
+    ):
+        return "coast"
+    if lng < -124.30:
+        return "area4_east"
+    if lng < -123.83:
+        return "area5"
+    if (lat >= 48.05 and lng < -122.75) or lat >= 48.45:
+        return "area6_7"
+    hood_canal = (47.35 < lat < 47.87 and -123.2 < lng < -122.85) or (
+        47.7 < lat < 47.87 and -122.85 <= lng < -122.62
+    )
+    return "hood_canal" if hood_canal else "puget_sound"
 
 
 def _california(lat: float, lng: float) -> set[str]:

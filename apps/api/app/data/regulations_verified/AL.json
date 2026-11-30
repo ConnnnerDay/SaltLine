@@ -1,6 +1,6 @@
 {
   "state": "AL",
-  "checked": "2026-11-29",
+  "checked": "2026-11-30",
   "agency": "Alabama Marine Resources Division (ADCNR)",
   "source_url": "https://www.outdooralabama.com/fishing/saltwater-recreational-size-creel-limits",
   "gear_groups": {
@@ -332,6 +332,15 @@
     },
     "eagle-ray-spotted": {
       "same_as": "nassau-grouper"
+    },
+    "banded-rudderfish": {
+      "same_as": "lesser-amberjack"
     }
+  },
+  "unlisted": {
+    "source_url": "https://www.outdooralabama.com/fishing/saltwater-recreational-size-creel-limits",
+    "min_size": "None listed",
+    "bag_limit": "None listed",
+    "season": "Not on ADCNR's summary of limits, which doesn't cover every regulated species: check before keeping one"
   }
 }

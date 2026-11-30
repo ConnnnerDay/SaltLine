@@ -1,55 +1,134 @@
 {
   "state": "LA",
-  "checked": "2026-11-29",
+  "checked": "2026-11-30",
   "agency": "Louisiana Department of Wildlife and Fisheries (LDWF)",
   "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits",
   "gear_groups": {
     "la-rolp": [
-      {"areas": [], "gear": ["Recreational Offshore Landing Permit (free; anglers 18 and older) to possess tunas, billfish, swordfish, amberjacks, groupers, hinds, snappers, dolphinfish, wahoo, cobia and gray triggerfish"]}
+      {
+        "areas": [],
+        "gear": [
+          "Recreational Offshore Landing Permit (free; anglers 18 and older) to possess tunas, billfish, swordfish, amberjacks, groupers, hinds, snappers, dolphinfish, wahoo, cobia and gray triggerfish"
+        ]
+      }
     ],
     "la-reef": [
-      {"areas": [], "gear": ["Recreational Offshore Landing Permit (free; anglers 18 and older)", "Charter captain and crew may not keep red snapper, greater amberjack or any grouper"]}
+      {
+        "areas": [],
+        "gear": [
+          "Recreational Offshore Landing Permit (free; anglers 18 and older)",
+          "Charter captain and crew may not keep red snapper, greater amberjack or any grouper"
+        ]
+      }
     ],
     "la-shark": [
-      {"areas": [], "gear": ["Land sharks whole: no finning", "Federal HMS permit needed to fish for sharks from a vessel in federal waters; federal rules differ"]}
+      {
+        "areas": [],
+        "gear": [
+          "Land sharks whole: no finning",
+          "Federal HMS permit needed to fish for sharks from a vessel in federal waters; federal rules differ"
+        ]
+      }
     ]
   },
   "species": {
-    "cobia": {"min_size": "36 in fork length", "bag_limit": "1 per person per day, no more than 2 per vessel", "season": "Open year-round", "gear_group": "la-rolp"},
-    "black-drum": {"min_size": "Slot 16-27 in total length; one over 27 in allowed", "bag_limit": "5 per person per day", "season": "Open year-round"},
+    "cobia": {
+      "min_size": "36 in fork length",
+      "bag_limit": "1 per person per day, no more than 2 per vessel",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "black-drum": {
+      "min_size": "Slot 16-27 in total length; one over 27 in allowed",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round"
+    },
     "red-drum": {
       "min_size": "Slot 18-27 in total length; none over 27 in",
       "bag_limit": "4 per person per day",
       "season": "Open year-round in state waters; possession in federal waters prohibited",
-      "gear": ["Charter captain and crew may not keep red drum"]
+      "gear": [
+        "Charter captain and crew may not keep red drum"
+      ]
     },
     "southern-flounder": {
       "min_size": "None",
       "bag_limit": "10 per person per day",
       "season": "No possession Oct 15 - Nov 30",
-      "closed_periods": [["10-15", "11-30"]]
+      "closed_periods": [
+        [
+          "10-15",
+          "11-30"
+        ]
+      ]
     },
-    "flounder": {"same_as": "southern-flounder"},
-    "gulf-flounder": {"same_as": "southern-flounder"},
-    "king-mackerel": {"min_size": "24 in fork length", "bag_limit": "3 per person per day", "season": "Open year-round"},
-    "spanish-mackerel": {"min_size": "12 in fork length", "bag_limit": "15 per person per day", "season": "Open year-round"},
-    "striped-mullet": {"min_size": "None", "bag_limit": "100 lb per person per day", "season": "Open year-round"},
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "gulf-flounder": {
+      "same_as": "southern-flounder"
+    },
+    "king-mackerel": {
+      "min_size": "24 in fork length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round"
+    },
+    "spanish-mackerel": {
+      "min_size": "12 in fork length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round"
+    },
+    "striped-mullet": {
+      "min_size": "None",
+      "bag_limit": "100 lb per person per day",
+      "season": "Open year-round"
+    },
     "speckled-trout": {
       "min_size": "Slot 13-20 in total length; no more than 2 over 20 in",
       "bag_limit": "15 per person per day",
       "season": "Open year-round",
-      "gear": ["Charter captain and crew may not keep spotted seatrout"]
+      "gear": [
+        "Charter captain and crew may not keep spotted seatrout"
+      ]
     },
-    "wahoo": {"min_size": "None", "bag_limit": "5 per person per day (new for 2026)", "season": "Open year-round", "gear_group": "la-rolp"},
-    "tripletail": {"min_size": "18 in total length", "bag_limit": "5 per person per day", "season": "Open year-round"},
-    "hogfish": {"min_size": "14 in fork length", "bag_limit": "5 per person per day", "season": "Open year-round"},
-    "yellowfin-tuna": {"min_size": "27 in curved fork length", "bag_limit": "3 per person per day", "season": "Open year-round", "gear_group": "la-rolp"},
-    "bigeye-tuna": {"min_size": "27 in curved fork length", "bag_limit": "No bag or possession limit", "season": "Open year-round", "gear_group": "la-rolp"},
+    "wahoo": {
+      "min_size": "None",
+      "bag_limit": "5 per person per day (new for 2026)",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "tripletail": {
+      "min_size": "18 in total length",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round"
+    },
+    "hogfish": {
+      "min_size": "14 in fork length",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round"
+    },
+    "yellowfin-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "bigeye-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "No bag or possession limit",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
     "gag-grouper": {
       "min_size": "24 in total length",
       "bag_limit": "2 per person, within the 4-grouper aggregate",
       "season": "Closed Jan 1 - Aug 31 (extended for 2026)",
-      "closed_periods": [["01-01", "08-31"]],
+      "closed_periods": [
+        [
+          "01-01",
+          "08-31"
+        ]
+      ],
       "gear_group": "la-reef"
     },
     "black-grouper": {
@@ -76,65 +155,240 @@
       "season": "Open year-round inshore; closed Feb 1 - Mar 31 seaward of the 20-fathom (120 ft) curve",
       "gear_group": "la-reef"
     },
-    "nassau-grouper": {"season": "Take and possession prohibited", "prohibited": true},
+    "nassau-grouper": {
+      "season": "Take and possession prohibited",
+      "prohibited": true
+    },
     "red-snapper": {
       "min_size": "16 in total length",
       "bag_limit": "4 per person per day (subject to change mid-season)",
       "season": "Louisiana sets the state-water season and changes it often: check LDWF's red snapper page before keeping one",
       "gear_group": "la-reef"
     },
-    "mutton-snapper": {"min_size": "18 in total length", "bag_limit": "No more than 5, within the 10-snapper aggregate", "season": "Open year-round", "gear_group": "la-rolp"},
-    "mangrove-snapper": {"min_size": "12 in total length (federal waters may differ)", "bag_limit": "Within the 10-snapper aggregate", "season": "Open year-round", "gear_group": "la-rolp"},
-    "yellowtail-snapper": {"same_as": "mangrove-snapper"},
-    "lane-snapper": {"min_size": "8 in total length (federal waters may differ)", "bag_limit": "Within the 20-fish reef fish aggregate", "season": "Open year-round", "gear_group": "la-rolp"},
-    "vermilion-snapper-beeliner": {"min_size": "10 in total length", "bag_limit": "No more than 10, within the 20-fish reef fish aggregate", "season": "Open year-round", "gear_group": "la-rolp"},
-    "almaco-jack": {"min_size": "None", "bag_limit": "Within the 20-fish reef fish aggregate", "season": "Open year-round", "gear_group": "la-rolp"},
+    "mutton-snapper": {
+      "min_size": "18 in total length",
+      "bag_limit": "No more than 5, within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "mangrove-snapper": {
+      "min_size": "12 in total length (federal waters may differ)",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "yellowtail-snapper": {
+      "same_as": "mangrove-snapper"
+    },
+    "lane-snapper": {
+      "min_size": "8 in total length (federal waters may differ)",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "vermilion-snapper-beeliner": {
+      "min_size": "10 in total length",
+      "bag_limit": "No more than 10, within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "almaco-jack": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
     "gray-triggerfish": {
       "min_size": "15 in fork length",
       "bag_limit": "1 per person, within the 20-fish reef fish aggregate",
       "season": "Closed Jan 1 - end of Feb and June 1 - July 31",
-      "closed_periods": [["01-01", "02-29"], ["06-01", "07-31"]],
+      "closed_periods": [
+        [
+          "01-01",
+          "02-29"
+        ],
+        [
+          "06-01",
+          "07-31"
+        ]
+      ],
       "gear_group": "la-rolp"
     },
     "greater-amberjack": {
       "min_size": "34 in fork length",
       "bag_limit": "1 per person per day",
       "season": "Open Sept 1 - Oct 31 only (or until the quota is met)",
-      "open_periods": [["09-01", "10-31"]],
+      "open_periods": [
+        [
+          "09-01",
+          "10-31"
+        ]
+      ],
       "gear_group": "la-reef"
     },
-    "lesser-amberjack": {"min_size": "Slot 14-22 in fork length", "bag_limit": "5 per person, lesser amberjack and banded rudderfish combined", "season": "Open year-round", "gear_group": "la-rolp"},
-    "amberjack-juvenile-banded": {"same_as": "lesser-amberjack"},
-    "atlantic-sharpnose-shark": {"min_size": "None", "bag_limit": "1 per person per day (Atlantic sharpnose and bonnethead)", "season": "Open year-round", "gear_group": "la-shark"},
-    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
+    "lesser-amberjack": {
+      "min_size": "Slot 14-22 in fork length",
+      "bag_limit": "5 per person, lesser amberjack and banded rudderfish combined",
+      "season": "Open year-round",
+      "gear_group": "la-rolp"
+    },
+    "amberjack-juvenile-banded": {
+      "same_as": "lesser-amberjack"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 per person per day (Atlantic sharpnose and bonnethead)",
+      "season": "Open year-round",
+      "gear_group": "la-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
     "blacktip-shark": {
       "min_size": "None (state waters)",
       "bag_limit": "None under state rules (new for 2026); federal waters differ",
       "season": "Open year-round",
       "gear_group": "la-shark"
     },
-    "bull-shark": {"same_as": "blacktip-shark"},
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
     "spinner-shark": {
       "min_size": "54 in fork length",
       "bag_limit": "1 shark in aggregate per vessel per trip",
       "season": "Open year-round",
       "gear_group": "la-shark"
     },
-    "tiger-shark": {"same_as": "spinner-shark"},
-    "lemon-shark": {"same_as": "spinner-shark"},
-    "nurse-shark": {"same_as": "spinner-shark"},
-    "great-hammerhead-shark": {"same_as": "spinner-shark"},
-    "scalloped-hammerhead-shark": {"same_as": "spinner-shark"},
-    "finetooth-shark": {"same_as": "spinner-shark"},
-    "blacknose-shark": {"same_as": "spinner-shark"},
-    "thresher-shark": {"same_as": "spinner-shark"},
-    "shortfin-mako-shark": {"season": "Prohibited species since 2026: must be released", "prohibited": true, "gear_group": "la-shark"},
-    "sandbar-shark": {"season": "Prohibited: no harvest", "prohibited": true, "gear_group": "la-shark"},
-    "sand-tiger-shark": {"same_as": "sandbar-shark"},
-    "dusky-shark": {"same_as": "sandbar-shark"},
-    "atlantic-angel-shark": {"same_as": "sandbar-shark"},
-    "caribbean-reef-shark": {"same_as": "sandbar-shark"},
-    "sixgill-shark": {"same_as": "sandbar-shark"},
-    "sevengill-shark": {"same_as": "sandbar-shark"}
+    "tiger-shark": {
+      "same_as": "spinner-shark"
+    },
+    "lemon-shark": {
+      "same_as": "spinner-shark"
+    },
+    "nurse-shark": {
+      "same_as": "spinner-shark"
+    },
+    "great-hammerhead-shark": {
+      "same_as": "spinner-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "spinner-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "spinner-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "spinner-shark"
+    },
+    "thresher-shark": {
+      "same_as": "spinner-shark"
+    },
+    "shortfin-mako-shark": {
+      "season": "Prohibited species since 2026: must be released",
+      "prohibited": true,
+      "gear_group": "la-shark"
+    },
+    "sandbar-shark": {
+      "season": "Prohibited: no harvest",
+      "prohibited": true,
+      "gear_group": "la-shark"
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sevengill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "banded-rudderfish": {
+      "same_as": "lesser-amberjack"
+    },
+    "blue-marlin": {
+      "min_size": "99 in lower jaw fork length",
+      "bag_limit": "No bag or possession limit",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "white-marlin": {
+      "min_size": "66 in lower jaw fork length",
+      "bag_limit": "No bag or possession limit",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "sailfish": {
+      "min_size": "63 in lower jaw fork length",
+      "bag_limit": "No bag or possession limit",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "swordfish": {
+      "min_size": "47 in lower jaw fork length (or 25 in cleithrum to keel)",
+      "bag_limit": "1 per person, no more than 4 per vessel per trip",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "blueline-tilefish": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "goldface-tilefish": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "golden-tilefish": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "gray-tilefish": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-rolp",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    },
+    "warsaw-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 per vessel, within the 4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "la-reef",
+      "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits"
+    }
+  },
+  "unlisted": {
+    "source_url": "https://www.eregulations.com/louisiana/fishing/saltwater-creel-size-limits",
+    "min_size": "None listed",
+    "bag_limit": "No limit on LDWF's list",
+    "season": "Not on LDWF's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "LDWF doesn't list this fish, so no state size or bag limit applies to it."
   }
 }

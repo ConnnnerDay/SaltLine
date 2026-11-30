@@ -422,6 +422,31 @@ _FRESHWATER_IDS = frozenset(
 )
 
 
+@lru_cache(maxsize=1)
+def _state_regions() -> dict[str, frozenset[str]]:
+    """The conditions regions each state's curated spots fall in."""
+    from app.providers.locations import load_curated_locations
+
+    regions: dict[str, set[str]] = {}
+    for location in load_curated_locations():
+        regions.setdefault(location.state, set()).add(location.conditions_region)
+    return {state: frozenset(found) for state, found in regions.items()}
+
+
+@lru_cache(maxsize=1)
+def _home_regions() -> dict[str, frozenset[str]]:
+    return {s["id"]: frozenset(s["regions"]) for s in load_catalogue()}
+
+
+def _lives_off(species_id: str, state: str) -> bool:
+    """Whether the fish is found off *state* at all: a state's catch-all
+    rule says nothing about a fish from another coast."""
+    return bool(
+        _home_regions().get(species_id, frozenset())
+        & _state_regions().get(state, frozenset())
+    )
+
+
 def _is_shellfish(species_id: str) -> bool:
     """Crabs, squid and other invertebrates: a state's finfish catch-all
     doesn't cover them."""
@@ -482,6 +507,7 @@ def _verified_regulation(
         and state.get("unlisted")
         and not _is_shellfish(species_id)
         and species_id not in _FRESHWATER_IDS
+        and _lives_off(species_id, state_code)
     ):
         # The agency's own catch-all for fish it doesn't list by name
         # (Florida's "2 fish or 100 lb", Texas's "no limit", Washington's

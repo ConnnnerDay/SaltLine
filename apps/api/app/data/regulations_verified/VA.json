@@ -1,75 +1,200 @@
 {
   "state": "VA",
-  "checked": "2026-11-29",
+  "checked": "2026-11-30",
   "agency": "Virginia Marine Resources Commission (VMRC)",
   "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php",
   "gear_groups": {
     "va-license": [
-      {"areas": [], "gear": ["Virginia saltwater recreational fishing license, unless on a licensed pier, charter boat or private boat"]}
+      {
+        "areas": [],
+        "gear": [
+          "Virginia saltwater recreational fishing license, unless on a licensed pier, charter boat or private boat"
+        ]
+      }
     ],
     "va-shark": [
-      {"areas": [], "gear": ["Virginia saltwater recreational fishing license, unless on a licensed pier, charter boat or private boat", "Sharks by rod and reel or handline only: no spearing or bowfishing", "Land sharks with head and fins attached"]}
+      {
+        "areas": [],
+        "gear": [
+          "Virginia saltwater recreational fishing license, unless on a licensed pier, charter boat or private boat",
+          "Sharks by rod and reel or handline only: no spearing or bowfishing",
+          "Land sharks with head and fins attached"
+        ]
+      }
     ]
   },
   "species": {
     "striped-bass": {
       "gear_group": "va-license",
-      "gear": ["Non-offset, corrodible, non-stainless-steel circle hooks when fishing with bait (live or chunk)", "No gaffing striped bass", "Federal waters beyond 3 miles are closed to striped bass all year", "Potomac River tributaries follow PRFC rules"],
+      "gear": [
+        "Non-offset, corrodible, non-stainless-steel circle hooks when fishing with bait (live or chunk)",
+        "No gaffing striped bass",
+        "Federal waters beyond 3 miles are closed to striped bass all year",
+        "Potomac River tributaries follow PRFC rules"
+      ],
       "variants": [
         {
           "label": "Coastal waters (ocean, Virginia Beach, Eastern Shore seaside)",
-          "areas": ["VA:coastal"],
+          "areas": [
+            "VA:coastal"
+          ],
           "min_size": "Slot 28-31 in",
           "bag_limit": "1 per person",
           "season": "Open Jan 1 - Mar 31 and May 16 - Dec 31",
-          "closed_periods": [["04-01", "05-15"]]
+          "closed_periods": [
+            [
+              "04-01",
+              "05-15"
+            ]
+          ]
         },
         {
           "label": "Chesapeake Bay and its Virginia tributaries",
-          "areas": ["VA:chesapeake_bay"],
+          "areas": [
+            "VA:chesapeake_bay"
+          ],
           "min_size": "Slot 19-24 in",
           "bag_limit": "1 per person",
           "season": "Open May 16 - June 15 and Oct 4 - Dec 31",
-          "open_periods": [["05-16", "06-15"], ["10-04", "12-31"]]
+          "open_periods": [
+            [
+              "05-16",
+              "06-15"
+            ],
+            [
+              "10-04",
+              "12-31"
+            ]
+          ]
         }
       ]
     },
-    "alewife": {"season": "River herring moratorium: illegal to possess", "prohibited": true},
-    "blueback-herring": {"same_as": "alewife"},
-    "american-shad": {"season": "Illegal to possess", "prohibited": true},
-    "greater-amberjack": {"min_size": "32 in", "bag_limit": "2 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "american-eel": {"min_size": "9 in", "bag_limit": "25 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "black-drum": {"min_size": "16 in", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "va-license"},
+    "alewife": {
+      "season": "River herring moratorium: illegal to possess",
+      "prohibited": true
+    },
+    "blueback-herring": {
+      "same_as": "alewife"
+    },
+    "american-shad": {
+      "season": "Illegal to possess",
+      "prohibited": true
+    },
+    "greater-amberjack": {
+      "min_size": "32 in",
+      "bag_limit": "2 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "american-eel": {
+      "min_size": "9 in",
+      "bag_limit": "25 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "black-drum": {
+      "min_size": "16 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
     "black-sea-bass": {
       "min_size": "13 in",
       "bag_limit": "15 per person",
       "season": "Open May 11 - Dec 31 (federal waters may differ)",
-      "open_periods": [["05-11", "12-31"]],
+      "open_periods": [
+        [
+          "05-11",
+          "12-31"
+        ]
+      ],
       "gear_group": "va-license"
     },
-    "bluefish": {"min_size": "None", "bag_limit": "5 per person", "season": "Open year-round", "gear_group": "va-license"},
+    "bluefish": {
+      "min_size": "None",
+      "bag_limit": "5 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
     "cobia": {
       "min_size": "43 in total length",
       "bag_limit": "1 per person, 2 per vessel, whichever is more restrictive",
       "season": "Open June 15 - Sept 20",
-      "open_periods": [["06-15", "09-20"]],
+      "open_periods": [
+        [
+          "06-15",
+          "09-20"
+        ]
+      ],
       "gear_group": "va-license",
-      "gear": ["No gaffing cobia"]
+      "gear": [
+        "No gaffing cobia"
+      ]
     },
-    "atlantic-croaker": {"min_size": "None", "bag_limit": "50 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "spot": {"min_size": "None", "bag_limit": "50 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "weakfish-gray-trout": {"min_size": "12 in", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "king-mackerel": {"min_size": "27 in", "bag_limit": "3 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "spanish-mackerel": {"min_size": "14 in", "bag_limit": "15 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "red-drum": {"min_size": "Slot 18-26 in", "bag_limit": "3 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "scup-porgy": {"min_size": "9 in", "bag_limit": "30 per person (state waters)", "season": "Open year-round", "gear_group": "va-license"},
-    "sheepshead": {"min_size": "None", "bag_limit": "4 per person", "season": "Open year-round", "gear_group": "va-license"},
-    "atlantic-spadefish": {"min_size": "None", "bag_limit": "4 per person", "season": "Open year-round", "gear_group": "va-license"},
+    "atlantic-croaker": {
+      "min_size": "None",
+      "bag_limit": "50 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "spot": {
+      "min_size": "None",
+      "bag_limit": "50 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "weakfish-gray-trout": {
+      "min_size": "12 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "king-mackerel": {
+      "min_size": "27 in",
+      "bag_limit": "3 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "spanish-mackerel": {
+      "min_size": "14 in",
+      "bag_limit": "15 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "red-drum": {
+      "min_size": "Slot 18-26 in",
+      "bag_limit": "3 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "scup-porgy": {
+      "min_size": "9 in",
+      "bag_limit": "30 per person (state waters)",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "sheepshead": {
+      "min_size": "None",
+      "bag_limit": "4 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "atlantic-spadefish": {
+      "min_size": "None",
+      "bag_limit": "4 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
     "speckled-trout": {
       "min_size": "14 in",
       "bag_limit": "5 per person, only 1 over 24 in",
       "season": "2026: closed April 1 - June 30",
-      "closed_periods": [["04-01", "06-30"]],
+      "closed_periods": [
+        [
+          "04-01",
+          "06-30"
+        ]
+      ],
       "year": 2026,
       "gear_group": "va-license"
     },
@@ -80,51 +205,229 @@
       "gear_group": "va-license",
       "notes": "VMRC's summer flounder rule; applies to all flounder kept in Virginia tidal waters."
     },
-    "flounder": {"same_as": "southern-flounder"},
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
     "tautog": {
       "min_size": "16 in",
       "bag_limit": "4 per person",
       "season": "Closed May 16 - June 30",
-      "closed_periods": [["05-16", "06-30"]],
+      "closed_periods": [
+        [
+          "05-16",
+          "06-30"
+        ]
+      ],
       "gear_group": "va-license"
     },
     "blueline-tilefish": {
       "min_size": "None",
       "bag_limit": "3 per person on a recreational vessel (5 or 7 on for-hire vessels)",
       "season": "Open May 15 - Nov 15",
-      "open_periods": [["05-15", "11-15"]],
+      "open_periods": [
+        [
+          "05-15",
+          "11-15"
+        ]
+      ],
       "gear_group": "va-license"
     },
-    "golden-tilefish": {"min_size": "None", "bag_limit": "8 per person", "season": "Open year-round", "gear_group": "va-license"},
+    "golden-tilefish": {
+      "min_size": "None",
+      "bag_limit": "8 per person",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
     "blacktip-shark": {
       "min_size": "54 in fork length",
       "bag_limit": "1 shark per vessel (a shore angler gets a vessel limit)",
       "season": "Closed May 15 - July 15",
-      "closed_periods": [["05-15", "07-15"]],
+      "closed_periods": [
+        [
+          "05-15",
+          "07-15"
+        ]
+      ],
       "gear_group": "va-shark"
     },
-    "bull-shark": {"same_as": "blacktip-shark"},
-    "lemon-shark": {"same_as": "blacktip-shark"},
-    "nurse-shark": {"same_as": "blacktip-shark"},
-    "spinner-shark": {"same_as": "blacktip-shark"},
-    "tiger-shark": {"same_as": "blacktip-shark"},
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "lemon-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "spinner-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "tiger-shark": {
+      "same_as": "blacktip-shark"
+    },
     "great-hammerhead-shark": {
       "min_size": "78 in fork length",
       "bag_limit": "1 shark per vessel (a shore angler gets a vessel limit)",
       "season": "Closed May 15 - July 15",
-      "closed_periods": [["05-15", "07-15"]],
+      "closed_periods": [
+        [
+          "05-15",
+          "07-15"
+        ]
+      ],
       "gear_group": "va-shark"
     },
-    "scalloped-hammerhead-shark": {"same_as": "great-hammerhead-shark"},
-    "atlantic-sharpnose-shark": {"min_size": "None", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "va-shark"},
-    "bonnethead-shark": {"same_as": "atlantic-sharpnose-shark"},
-    "blacknose-shark": {"min_size": "None", "bag_limit": "1 shark per vessel", "season": "Open year-round", "gear_group": "va-shark"},
-    "finetooth-shark": {"same_as": "blacknose-shark"},
-    "smooth-dogfish": {"min_size": "None", "bag_limit": "None", "season": "Open year-round", "gear_group": "va-license"},
-    "spiny-dogfish": {"same_as": "smooth-dogfish"},
-    "sandbar-shark": {"season": "Recreationally prohibited: illegal to take or possess", "prohibited": true, "gear_group": "va-shark"},
-    "sand-tiger-shark": {"same_as": "sandbar-shark"},
-    "dusky-shark": {"same_as": "sandbar-shark"},
-    "atlantic-angel-shark": {"same_as": "sandbar-shark"}
+    "scalloped-hammerhead-shark": {
+      "same_as": "great-hammerhead-shark"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "va-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "blacknose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 shark per vessel",
+      "season": "Open year-round",
+      "gear_group": "va-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "blacknose-shark"
+    },
+    "smooth-dogfish": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "gear_group": "va-license"
+    },
+    "spiny-dogfish": {
+      "same_as": "smooth-dogfish"
+    },
+    "sandbar-shark": {
+      "season": "Recreationally prohibited: illegal to take or possess",
+      "prohibited": true,
+      "gear_group": "va-shark"
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "gag-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "black-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "red-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "scamp-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "snowy-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "yellowedge-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "misty-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "kitty-mitchell-yellowfin-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "yellowmouth-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "warsaw-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 grouper per person",
+      "season": "Open year-round in Virginia waters (federal rules apply offshore)",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "wahoo": {
+      "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "mahi-mahi-dolphinfish": {
+      "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "yellowfin-tuna": {
+      "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "bigeye-tuna": {
+      "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    },
+    "swordfish": {
+      "season": "Managed by federal rules: check NOAA Fisheries before keeping one",
+      "gear_group": "va-license",
+      "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php"
+    }
+  },
+  "unlisted": {
+    "source_url": "https://webapps.mrc.virginia.gov/public/reports/swrecfishingrules.php",
+    "min_size": "None listed",
+    "bag_limit": "No limit on VMRC's list",
+    "season": "Not on VMRC's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "VMRC doesn't list this fish, so no state size or bag limit applies to it."
   }
 }

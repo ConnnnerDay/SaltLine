@@ -204,6 +204,7 @@
    "same_as": "sandbar-shark"
   },
   "alewife": {
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
    "season": "Unlawful to possess (river herring)",
    "prohibited": true
   },
@@ -536,6 +537,107 @@
   },
   "sevengill-shark": {
    "same_as": "sandbar-shark"
+  },
+  "hickory-shad": {
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-8-2026%20Commercial%20and%20Rec%20Shad%20season_Draft%20(003).pdf",
+   "min_size": "None",
+   "bag_limit": "10 shad per person per day (American and hickory combined); in the Atlantic Ocean only hickory shad",
+   "season": "2026 rules (Proclamation FF-8-2026); hook and line only after April 14",
+   "gear": [
+    "Hook and line only after April 14, 2026"
+   ]
+  },
+  "american-shad": {
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-8-2026%20Commercial%20and%20Rec%20Shad%20season_Draft%20(003).pdf",
+   "min_size": "None",
+   "bag_limit": "Within 10 shad a day: up to 5 American shad on the Cape Fear, 1 elsewhere inside; none in the Atlantic Ocean",
+   "season": "2026 rules (Proclamation FF-8-2026)",
+   "gear": [
+    "Hook and line only after April 14, 2026"
+   ]
+  },
+  "wahoo": {
+   "min_size": "None",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "mahi-mahi-dolphinfish": {
+   "min_size": "None",
+   "bag_limit": "10 per person per day (vessel limits by proclamation)",
+   "season": "Open year-round",
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "yellowfin-tuna": {
+   "min_size": "27 in curved fork length",
+   "bag_limit": "3 per person per day",
+   "season": "Federal HMS rules apply",
+   "gear": [
+    "Federal HMS permit required"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "bigeye-tuna": {
+   "min_size": "27 in curved fork length",
+   "season": "Federal HMS rules apply",
+   "gear": [
+    "Federal HMS permit required"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "blue-marlin": {
+   "min_size": "99 in lower jaw fork length",
+   "bag_limit": "1 blue or white marlin per vessel per trip",
+   "season": "Open year-round",
+   "gear": [
+    "Federal HMS permit required; report at an NC HMS reporting station before removing from the vessel"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "white-marlin": {
+   "min_size": "66 in lower jaw fork length",
+   "bag_limit": "1 blue or white marlin per vessel per trip",
+   "season": "Open year-round",
+   "gear": [
+    "Federal HMS permit required; report at an NC HMS reporting station before removing from the vessel"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "sailfish": {
+   "min_size": "63 in lower jaw fork length",
+   "bag_limit": "1 per person per day",
+   "season": "Open year-round",
+   "gear": [
+    "Federal HMS permit required; report at an NC HMS reporting station before removing from the vessel"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "blue-crab-atlantic": {
+   "min_size": "5 in carapace width (hard crabs)",
+   "bag_limit": "50 crabs per person per day, no more than 100 per vessel",
+   "season": "Unlawful to possess Jan 1 - 31 north of the Highway 58 bridge and March 1 - 15 south of it",
+   "gear": [
+    "Coastal Recreational Fishing License"
+   ],
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits"
+  },
+  "blueback-herring": {
+   "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
+   "season": "Unlawful to possess (river herring)",
+   "prohibited": true
   }
+ },
+ "unlisted": {
+  "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
+  "min_size": "None listed",
+  "bag_limit": "No limit on NC DMF's list",
+  "season": "Not on NC DMF's recreational size and bag limit list; federal rules can apply in federal waters",
+  "open_periods": [
+   [
+    "01-01",
+    "12-31"
+   ]
+  ],
+  "notes": "NC DMF doesn't list this fish, so no state size or bag limit applies to it."
  }
 }

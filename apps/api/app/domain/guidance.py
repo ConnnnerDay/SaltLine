@@ -518,7 +518,8 @@ def _state_regions() -> dict[str, frozenset[str]]:
     """The conditions regions each state's curated spots fall in."""
     from app.providers.locations import load_curated_locations
 
-    regions: dict[str, set[str]] = {}
+    # Coastal states with no curated spot yet ("my location" points there).
+    regions: dict[str, set[str]] = {"NH": {"atlantic_north"}, "CT": {"atlantic_north"}}
     for location in load_curated_locations():
         regions.setdefault(location.state, set()).add(location.conditions_region)
     return {state: frozenset(found) for state, found in regions.items()}

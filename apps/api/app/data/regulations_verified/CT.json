@@ -216,5 +216,18 @@
   "measure": "TL",
   "measure_how": {
     "TL": "Total length: from the tip of the snout to the end of the tail."
+  },
+  "unlisted": {
+    "source_url": "https://portal.ct.gov/-/media/deep/fishing/saltwater/marine-recreational-fishing-regulation-sign.pdf",
+    "min_size": "None listed",
+    "bag_limit": "No limit on CT DEEP's list",
+    "season": "Not on CT DEEP's marine recreational fishing list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "CT DEEP doesn't list this fish, so no state size or bag limit applies to it."
   }
 }

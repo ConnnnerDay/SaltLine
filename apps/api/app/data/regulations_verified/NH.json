@@ -1,0 +1,250 @@
+{
+ "state": "NH",
+ "checked": "2026-11-30",
+ "agency": "New Hampshire Fish and Game Department",
+ "source_url": "https://www.eregulations.com/newhampshire/fishing/saltwater/recreational-commercial-regulations",
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Total length: the straight-line distance from the tip of the snout to the tip of the tail, with the tail squeezed to its longest and the fish lying on its side."
+ },
+ "gear_groups": {
+  "nh-license": [
+   {
+    "areas": [],
+    "gear": [
+     "New Hampshire recreational saltwater fishing license"
+    ]
+   }
+  ],
+  "nh-circle": [
+   {
+    "areas": [],
+    "gear": [
+     "New Hampshire recreational saltwater fishing license",
+     "Non-offset, corrodible circle hooks required when angling with bait"
+    ]
+   }
+  ],
+  "nh-ground": [
+   {
+    "areas": [],
+    "gear": [
+     "New Hampshire recreational saltwater fishing license",
+     "All groundfish filleted and skinned must keep at least 2 square inches of skin intact for identification"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "american-eel": {
+   "min_size": "9 in",
+   "bag_limit": "25 per day",
+   "season": "Open year-round (fishway closures apply Oct 2 - June 14)",
+   "gear_group": "nh-license"
+  },
+  "american-plaice": {
+   "min_size": "14 in",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  },
+  "american-shad": {
+   "season": "Closed year-round: release every shad immediately",
+   "prohibited": true,
+   "gear_group": "nh-license"
+  },
+  "atlantic-cod": {
+   "min_size": "23 in",
+   "bag_limit": "1 per day",
+   "season": "Open Sept 1 - Oct 31 (closed Nov 1 - Aug 31)",
+   "open_periods": [
+    [
+     "09-01",
+     "10-31"
+    ]
+   ],
+   "gear_group": "nh-ground",
+   "gear": [
+    "Head and tail intact unless the fillet is at least 14 in",
+    "See the Gulf of Maine Cod Spawning Protection Area"
+   ]
+  },
+  "atlantic-mackerel": {
+   "min_size": "None",
+   "bag_limit": "25 per day (50 on licensed for-hire vessels)",
+   "season": "Open year-round",
+   "gear_group": "nh-license"
+  },
+  "atlantic-menhaden-bunker": {
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "nh-license"
+  },
+  "atlantic-herring": {
+   "min_size": "None",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "notes": "Federal rules apply in federal waters.",
+   "gear_group": "nh-license"
+  },
+  "atlantic-wolffish": {
+   "season": "Closed year-round: possession prohibited",
+   "prohibited": true,
+   "gear_group": "nh-license"
+  },
+  "ocean-pout": {
+   "same_as": "atlantic-wolffish"
+  },
+  "windowpane-flounder": {
+   "same_as": "atlantic-wolffish"
+  },
+  "green-sturgeon": {
+   "same_as": "atlantic-wolffish"
+  },
+  "white-sturgeon-sport": {
+   "same_as": "atlantic-wolffish"
+  },
+  "black-sea-bass": {
+   "min_size": "16.5 in (not counting the tail filament)",
+   "bag_limit": "4 per day",
+   "season": "Open year-round",
+   "gear_group": "nh-license"
+  },
+  "bluefish": {
+   "min_size": "None",
+   "bag_limit": "5 per day (7 on licensed for-hire vessels)",
+   "season": "Open year-round",
+   "gear_group": "nh-circle"
+  },
+  "spiny-dogfish": {
+   "min_size": "None",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear": [
+    "No finning"
+   ],
+   "gear_group": "nh-license"
+  },
+  "haddock": {
+   "min_size": "17 in",
+   "bag_limit": "15 per day",
+   "season": "Closed March 1 - 31",
+   "closed_periods": [
+    [
+     "03-01",
+     "03-31"
+    ]
+   ],
+   "gear_group": "nh-ground",
+   "gear": [
+    "Head and tail intact unless the fillet is at least 10 in"
+   ]
+  },
+  "goosefish-monkfish": {
+   "min_size": "17 in",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-license"
+  },
+  "pollock": {
+   "min_size": "None in state waters (19 in if taken in federal waters)",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  },
+  "acadian-redfish-ocean-perch": {
+   "min_size": "9 in",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  },
+  "alewife": {
+   "min_size": "None",
+   "bag_limit": "See the Squamscott River special rules",
+   "season": "Closed sunrise Wednesday - sunrise Thursday; Cocheco, Oyster and Taylor rivers closed; no fishing around fishways",
+   "gear_group": "nh-license"
+  },
+  "blueback-herring": {
+   "same_as": "alewife"
+  },
+  "shortfin-mako-shark": {
+   "season": "Closed year-round: possession prohibited",
+   "prohibited": true,
+   "gear_group": "nh-license"
+  },
+  "blue-shark": {
+   "min_size": "None",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-circle",
+   "gear": [
+    "Land sharks with head, fins and tail attached",
+    "Federal rules apply in federal waters"
+   ]
+  },
+  "thresher-shark": {
+   "same_as": "blue-shark"
+  },
+  "porbeagle-shark": {
+   "same_as": "blue-shark"
+  },
+  "striped-bass": {
+   "min_size": "28 in to less than 31 in",
+   "bag_limit": "1 per day",
+   "season": "Open year-round",
+   "gear_group": "nh-circle",
+   "gear": [
+    "No gaffing or culling",
+    "Head and tail intact on or leaving the water or shore (up to 2 skin-on fillets with the 28-31 in rack kept)"
+   ]
+  },
+  "southern-flounder": {
+   "min_size": "15 in",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground",
+   "notes": "New Hampshire's summer flounder rule."
+  },
+  "flounder": {
+   "same_as": "southern-flounder"
+  },
+  "white-perch": {
+   "min_size": "None",
+   "bag_limit": "25 per day",
+   "season": "Open year-round",
+   "gear_group": "nh-license"
+  },
+  "white-hake": {
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  },
+  "winter-flounder": {
+   "min_size": "12 in",
+   "bag_limit": "8 per day",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  },
+  "witch-flounder": {
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground"
+  }
+ },
+ "unlisted": {
+  "source_url": "https://www.eregulations.com/newhampshire/fishing/saltwater/recreational-commercial-regulations",
+  "min_size": "None listed",
+  "bag_limit": "No limit on NH Fish and Game's list",
+  "season": "Not on NH Fish and Game's recreational rules list; federal rules can apply in federal waters",
+  "open_periods": [
+   [
+    "01-01",
+    "12-31"
+   ]
+  ],
+  "notes": "NH Fish and Game doesn't list this fish, so no state size or bag limit applies to it."
+ }
+}

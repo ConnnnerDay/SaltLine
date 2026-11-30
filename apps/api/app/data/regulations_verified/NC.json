@@ -1,95 +1,541 @@
 {
-  "state": "NC",
-  "checked": "2026-11-29",
-  "agency": "North Carolina Division of Marine Fisheries (DMF)",
-  "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
-  "gear_groups": {
-    "nc-report": [
-      {"areas": [], "gear": ["Report every flounder, red drum, spotted seatrout, striped bass and weakfish you keep to NC DMF (rule 15A NCAC 03I .0124)", "Coastal Recreational Fishing License required"]}
+ "state": "NC",
+ "checked": "2026-11-30",
+ "agency": "North Carolina Division of Marine Fisheries (DMF)",
+ "source_url": "https://www.deq.nc.gov/about/divisions/marine-fisheries/rules-proclamations-and-size-and-bag-limits/recreational-size-and-bag-limits",
+ "gear_groups": {
+  "nc-report": [
+   {
+    "areas": [],
+    "gear": [
+     "Report every flounder, red drum, spotted seatrout, striped bass and weakfish you keep to NC DMF (rule 15A NCAC 03I .0124)",
+     "Coastal Recreational Fishing License required"
     ]
+   }
+  ],
+  "nc-shark": [
+   {
+    "areas": [],
+    "gear": [
+     "Rod and reel or handline only",
+     "With natural bait: non-stainless-steel, non-offset circle hooks, whatever the tackle",
+     "Release sharks you don't keep in the way most likely to survive",
+     "Keep head, tail and fins on until landing; no filleting before the dock"
+    ]
+   }
+  ],
+  "nc-reef": [
+   {
+    "areas": [],
+    "gear": [
+     "Coastal Recreational Fishing License",
+     "Federal South Atlantic snapper-grouper rules apply in federal waters"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "southern-flounder": {
+   "source_url": "https://www.deq.nc.gov/marine-fisheries/fisheries-management-proclamations/2026/flounder-recreational-internal-coastal-and-joint-fishing-waters-and-atlantic-ocean-waters/open",
+   "min_size": "15 in total length",
+   "bag_limit": "1 per person per day",
+   "season": "2026: open Sept 1-14 only (Proclamation FF-27-2026); unlawful to possess the rest of the year",
+   "open_periods": [
+    [
+     "09-01",
+     "09-14"
+    ]
+   ],
+   "year": 2026,
+   "gear_group": "nc-report",
+   "gear": [
+    "No harvest with a Recreational Commercial Gear License"
+   ],
+   "notes": "Applies to all flounder species (southern, summer and Gulf) in coastal, joint and ocean waters."
   },
-  "species": {
-    "southern-flounder": {
-      "source_url": "https://www.deq.nc.gov/marine-fisheries/fisheries-management-proclamations/2026/flounder-recreational-internal-coastal-and-joint-fishing-waters-and-atlantic-ocean-waters/open",
-      "min_size": "15 in total length",
-      "bag_limit": "1 per person per day",
-      "season": "2026: open Sept 1-14 only (Proclamation FF-27-2026); unlawful to possess the rest of the year",
-      "open_periods": [["09-01", "09-14"]],
-      "year": 2026,
-      "gear_group": "nc-report",
-      "gear": ["No harvest with a Recreational Commercial Gear License"],
-      "notes": "Applies to all flounder species (southern, summer and Gulf) in coastal, joint and ocean waters."
-    },
-    "flounder": {"same_as": "southern-flounder"},
-    "gulf-flounder": {"same_as": "southern-flounder"},
-    "red-drum": {
-      "min_size": "Slot 18-27 in total length (unlawful to possess over 27 in)",
-      "bag_limit": "1 per person per day",
-      "season": "Open year-round",
-      "gear_group": "nc-report",
-      "gear": ["Unlawful to gig, spear or gaff red drum"]
-    },
-    "speckled-trout": {
-      "min_size": "Slot 14-20 in total length; one over 26 in allowed",
-      "bag_limit": "3 per person per day",
-      "season": "Open year-round",
-      "gear_group": "nc-report"
-    },
-    "weakfish-gray-trout": {
-      "min_size": "12 in total length",
-      "bag_limit": "1 per person per day",
-      "season": "Open year-round",
-      "gear_group": "nc-report"
-    },
-    "striped-bass": {
-      "min_size": "Atlantic Ocean: slot 28-31 in total length",
-      "bag_limit": "Atlantic Ocean: 1 per person per day. Unlawful to possess in the Albemarle Sound and Central Southern management areas (sounds and rivers).",
-      "season": "Atlantic Ocean: open year-round; Albemarle Sound and Central Southern areas: closed",
-      "gear_group": "nc-report",
-      "gear": ["Unlawful to gig, spear or gaff striped bass"]
-    },
-    "sheepshead": {"min_size": "14 in total length", "bag_limit": "5 per person per day", "season": "Open year-round"},
-    "black-drum": {
-      "min_size": "Slot 14-25 in total length; one over 25 in per person per day",
-      "bag_limit": "10 per person per day",
-      "season": "Open year-round"
-    },
-    "bluefish": {
-      "min_size": "None",
-      "bag_limit": "5 per person per day (7 on a for-hire vessel)",
-      "season": "Open year-round"
-    },
-    "king-mackerel": {"min_size": "24 in fork length", "bag_limit": "3 per person per day", "season": "Open year-round"},
-    "spanish-mackerel": {"min_size": "12 in fork length", "bag_limit": "15 per person per day", "season": "Open year-round"},
-    "spot": {"min_size": "None", "bag_limit": "50 per person per day", "season": "Open year-round"},
-    "atlantic-croaker": {"same_as": "spot"},
-    "spiny-dogfish": {"min_size": "None", "bag_limit": "None", "season": "Open year-round"},
-    "american-eel": {
-      "min_size": "9 in total length",
-      "bag_limit": "25 per person per day",
-      "season": "Open Jan 1 - Aug 31 (year-round with baited pots)",
-      "closed_periods": [["09-01", "12-31"]]
-    },
-    "scup-porgy": {
-      "min_size": "9 in total length",
-      "bag_limit": "30 per person per day (north of Cape Hatteras only)",
-      "season": "Open year-round"
-    },
-    "black-sea-bass": {
-      "min_size": "13 in total length",
-      "variants": [
-        {"label": "North of Cape Hatteras", "areas": ["NC:north_of_hatteras"], "bag_limit": "15 per person per day", "season": "Open May 1 - Dec 31", "closed_periods": [["01-01", "04-30"]]},
-        {"label": "South of Cape Hatteras", "areas": ["NC:south_of_hatteras"], "bag_limit": "7 per person per day", "season": "Open year-round"}
+  "flounder": {
+   "same_as": "southern-flounder"
+  },
+  "gulf-flounder": {
+   "same_as": "southern-flounder"
+  },
+  "red-drum": {
+   "min_size": "Slot 18-27 in total length (unlawful to possess over 27 in)",
+   "bag_limit": "1 per person per day",
+   "season": "Open year-round",
+   "gear_group": "nc-report",
+   "gear": [
+    "Unlawful to gig, spear or gaff red drum"
+   ]
+  },
+  "speckled-trout": {
+   "min_size": "Slot 14-20 in total length; one over 26 in allowed",
+   "bag_limit": "3 per person per day",
+   "season": "Open year-round",
+   "gear_group": "nc-report"
+  },
+  "weakfish-gray-trout": {
+   "min_size": "12 in total length",
+   "bag_limit": "1 per person per day",
+   "season": "Open year-round",
+   "gear_group": "nc-report"
+  },
+  "striped-bass": {
+   "min_size": "Atlantic Ocean: slot 28-31 in total length",
+   "bag_limit": "Atlantic Ocean: 1 per person per day. Unlawful to possess in the Albemarle Sound and Central Southern management areas (sounds and rivers).",
+   "season": "Atlantic Ocean: open year-round; Albemarle Sound and Central Southern areas: closed",
+   "gear_group": "nc-report",
+   "gear": [
+    "Unlawful to gig, spear or gaff striped bass"
+   ]
+  },
+  "sheepshead": {
+   "min_size": "14 in total length",
+   "bag_limit": "5 per person per day",
+   "season": "Open year-round"
+  },
+  "black-drum": {
+   "min_size": "Slot 14-25 in total length; one over 25 in per person per day",
+   "bag_limit": "10 per person per day",
+   "season": "Open year-round"
+  },
+  "bluefish": {
+   "min_size": "None",
+   "bag_limit": "5 per person per day (7 on a for-hire vessel)",
+   "season": "Open year-round"
+  },
+  "king-mackerel": {
+   "min_size": "24 in fork length",
+   "bag_limit": "3 per person per day",
+   "season": "Open year-round"
+  },
+  "spanish-mackerel": {
+   "min_size": "12 in fork length",
+   "bag_limit": "15 per person per day",
+   "season": "Open year-round"
+  },
+  "spot": {
+   "min_size": "None",
+   "bag_limit": "50 per person per day",
+   "season": "Open year-round"
+  },
+  "atlantic-croaker": {
+   "same_as": "spot"
+  },
+  "spiny-dogfish": {
+   "same_as": "smooth-dogfish"
+  },
+  "american-eel": {
+   "min_size": "9 in total length",
+   "bag_limit": "25 per person per day",
+   "season": "Open Jan 1 - Aug 31 (year-round with baited pots)",
+   "closed_periods": [
+    [
+     "09-01",
+     "12-31"
+    ]
+   ]
+  },
+  "scup-porgy": {
+   "min_size": "9 in total length",
+   "bag_limit": "30 per person per day (north of Cape Hatteras only)",
+   "season": "Open year-round"
+  },
+  "black-sea-bass": {
+   "min_size": "13 in total length",
+   "variants": [
+    {
+     "label": "North of Cape Hatteras",
+     "areas": [
+      "NC:north_of_hatteras"
+     ],
+     "bag_limit": "15 per person per day",
+     "season": "2026 season: May 1 - Dec 31 (Proclamation FF-24-2026)",
+     "open_periods": [
+      [
+       "05-01",
+       "12-31"
       ]
+     ],
+     "year": 2026
     },
-    "striped-mullet": {"min_size": "None", "bag_limit": "100 per person per day, striped and white mullet combined (400 per vessel)", "season": "Open year-round"},
-    "tarpon": {"season": "Unlawful to possess", "prohibited": true},
-    "red-snapper": {"season": "Prohibited in North Carolina coastal and joint waters", "prohibited": true},
-    "sandbar-shark": {"season": "Prohibited", "prohibited": true},
-    "sand-tiger-shark": {"same_as": "sandbar-shark"},
-    "dusky-shark": {"same_as": "sandbar-shark"},
-    "shortfin-mako-shark": {"same_as": "sandbar-shark"},
-    "atlantic-angel-shark": {"same_as": "sandbar-shark"},
-    "alewife": {"season": "Unlawful to possess (river herring)", "prohibited": true}
+    {
+     "label": "South of Cape Hatteras",
+     "areas": [
+      "NC:south_of_hatteras"
+     ],
+     "bag_limit": "7 per person per day",
+     "season": "Open year-round (Proclamation FF-45-2026)"
+    }
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-04/FF-24-2026%20BSB%20Rec%20-%20April%20final.pdf"
+  },
+  "striped-mullet": {
+   "min_size": "None",
+   "bag_limit": "100 per person per day, striped and white mullet combined (400 per vessel)",
+   "season": "Open year-round"
+  },
+  "tarpon": {
+   "season": "Unlawful to possess",
+   "prohibited": true
+  },
+  "red-snapper": {
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "season": "Unlawful to possess (the only 2026 opening was Oct 9-11)",
+   "prohibited": true,
+   "gear_group": "nc-reef"
+  },
+  "sandbar-shark": {
+   "season": "Unlawful to possess",
+   "prohibited": true,
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
+   "gear_group": "nc-shark"
+  },
+  "sand-tiger-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "dusky-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "shortfin-mako-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "atlantic-angel-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "alewife": {
+   "season": "Unlawful to possess (river herring)",
+   "prohibited": true
+  },
+  "cobia": {
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-4-2026_Cobia_Open.pdf",
+   "min_size": "36 in fork length",
+   "bag_limit": "1 per person per day; private boats: 2 per vessel May 1 - June 30 (1 if alone), 1 per vessel July 1 - Dec 31",
+   "season": "2026 season: May 1 - Dec 31; unlawful to possess outside it",
+   "open_periods": [
+    [
+     "05-01",
+     "12-31"
+    ]
+   ],
+   "year": 2026
+  },
+  "gag-grouper": {
+   "min_size": "24 in total length",
+   "bag_limit": "Within the 3-fish grouper/tilefish aggregate; only 1 gag or black grouper (not both) per person and 2 per vessel",
+   "season": "2026 season was May 1 - Aug 1 only",
+   "open_periods": [
+    [
+     "05-01",
+     "08-01"
+    ]
+   ],
+   "year": 2026,
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "black-grouper": {
+   "min_size": "24 in total length",
+   "bag_limit": "Within the 3-fish grouper/tilefish aggregate; only 1 gag or black grouper (not both) per person and 2 per vessel",
+   "season": "Open May 1 - Dec 31",
+   "open_periods": [
+    [
+     "05-01",
+     "12-31"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "red-grouper": {
+   "min_size": "20 in total length",
+   "bag_limit": "Within the 3-fish grouper/tilefish aggregate",
+   "season": "Open June 1 - Dec 31",
+   "open_periods": [
+    [
+     "06-01",
+     "12-31"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "scamp-grouper": {
+   "min_size": "20 in total length",
+   "bag_limit": "1 scamp or yellowmouth, within the 3-fish grouper aggregate",
+   "season": "Open May 1 - Dec 31",
+   "open_periods": [
+    [
+     "05-01",
+     "12-31"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "nassau-grouper": {
+   "season": "Unlawful to possess",
+   "prohibited": true,
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "greater-amberjack": {
+   "min_size": "28 in fork length",
+   "bag_limit": "1 per person per day",
+   "season": "Closed April 1 - 30",
+   "closed_periods": [
+    [
+     "04-01",
+     "04-30"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "almaco-jack": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "lesser-amberjack": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "amberjack-juvenile-banded": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "bar-jack": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "white-grunt": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "margate": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "knobbed-porgy": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "jolthead-porgy": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "whitebone-porgy": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "saucereye-porgy": {
+   "min_size": "None",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "gray-triggerfish": {
+   "min_size": "12 in fork length",
+   "bag_limit": "Within the 20-fish aggregate (no more than 10 of one species)",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "vermilion-snapper-beeliner": {
+   "min_size": "12 in total length",
+   "bag_limit": "5 per person per day",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "hogfish": {
+   "min_size": "17 in fork length",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "mangrove-snapper": {
+   "min_size": "12 in total length",
+   "bag_limit": "Within the 10-snapper aggregate",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "yellowtail-snapper": {
+   "min_size": "12 in total length",
+   "bag_limit": "Within the 10-snapper aggregate",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "cubera-snapper": {
+   "min_size": "12 in total length",
+   "bag_limit": "Within the 10-snapper aggregate",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "mutton-snapper": {
+   "min_size": "18 in total length",
+   "bag_limit": "No more than 5, within the 10-snapper aggregate",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "lane-snapper": {
+   "min_size": "8 in total length",
+   "bag_limit": "Within the 10-snapper aggregate",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "red-porgy": {
+   "min_size": "14 in total length",
+   "bag_limit": "1 per person per day",
+   "season": "Open May 1 - June 30",
+   "open_periods": [
+    [
+     "05-01",
+     "06-30"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "golden-tilefish": {
+   "season": "Closed; reopens Jan 1, 2027",
+   "closed_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "year": 2026,
+   "min_size": "None",
+   "bag_limit": "1, within the 3-fish grouper/tilefish aggregate",
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "blueline-tilefish": {
+   "min_size": "None",
+   "bag_limit": "2, within the 3-fish grouper/tilefish aggregate",
+   "season": "Open May 1 - Aug 31",
+   "open_periods": [
+    [
+     "05-01",
+     "08-31"
+    ]
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2026-10/FF-45-2026%20Snapper-Grouper%20Recreational_GagBlackGrouperAggVesselLimit-RegAmend36_Final.pdf",
+   "gear_group": "nc-reef"
+  },
+  "atlantic-sharpnose-shark": {
+   "min_size": "None",
+   "bag_limit": "1 per person per day (plus the 1-shark limit)",
+   "season": "Open Jan 1 - Dec 31 while the federal quota lasts",
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
+   "gear_group": "nc-shark"
+  },
+  "bonnethead-shark": {
+   "same_as": "atlantic-sharpnose-shark"
+  },
+  "blacktip-shark": {
+   "min_size": "54 in fork length",
+   "bag_limit": "1 shark from the permitted list per shore angler per day, or 1 per vessel from a boat (plus 1 Atlantic sharpnose and 1 bonnethead per person)",
+   "season": "Open Jan 1 - Dec 31 while the federal quota lasts",
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
+   "gear_group": "nc-shark"
+  },
+  "bull-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "lemon-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "nurse-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "spinner-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "tiger-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "blue-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "porbeagle-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "thresher-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "blacknose-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "finetooth-shark": {
+   "same_as": "blacktip-shark"
+  },
+  "great-hammerhead-shark": {
+   "min_size": "78 in fork length",
+   "bag_limit": "1 shark from the permitted list per shore angler per day, or 1 per vessel from a boat (plus 1 Atlantic sharpnose and 1 bonnethead per person)",
+   "season": "Open Jan 1 - Dec 31 while the federal quota lasts",
+   "gear": [
+    "Can't be kept while you have tunas, billfish or swordfish aboard"
+   ],
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
+   "gear_group": "nc-shark"
+  },
+  "scalloped-hammerhead-shark": {
+   "same_as": "great-hammerhead-shark"
+  },
+  "smooth-dogfish": {
+   "min_size": "None",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
+   "gear_group": "nc-shark"
+  },
+  "smoothhound-shark": {
+   "same_as": "smooth-dogfish"
+  },
+  "caribbean-reef-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "sixgill-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "sevengill-shark": {
+   "same_as": "sandbar-shark"
   }
+ }
 }

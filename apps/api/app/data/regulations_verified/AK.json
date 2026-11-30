@@ -12,9 +12,10 @@
    "AK:se_south_inside",
    "AK:cook_inlet",
    "AK:north_gulf",
-   "AK:pws"
+   "AK:pws",
+   "AK:kodiak"
   ],
-  "label": "Southeast, Cook Inlet, Resurrection Bay and Prince William Sound salt waters"
+  "label": "Southeast, Cook Inlet, Resurrection Bay, Prince William Sound and Kodiak salt waters"
  },
  "measure": "TL",
  "gear_groups": {
@@ -89,6 +90,22 @@
      "min_size": "None",
      "bag_limit": "1 per day Apr 1 - Sept 15 (2026 emergency order); 2 per day Sept 16 - Mar 31; 2 per day in the Whittier, Valdez, Cordova and Chenega terminal harvest areas",
      "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "1 per day Apr 1 - Sept 15 (2026 emergency order); otherwise 2 per day",
+     "season": "Open year-round (west-side Kodiak closed May 1 - June 30 in 2026)",
      "open_periods": [
       [
        "01-01",
@@ -171,6 +188,22 @@
        "12-31"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "Kodiak road zone: 5 salmon a day combined, no more than 2 sockeye and 2 coho (1 coho after Sept 15); remote zones: 5 a day",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
     }
    ],
    "gear_group": "ak-sport"
@@ -207,6 +240,22 @@
      "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southcentral/2026sc_sfregs_cookinlet_kachemakbay_saltwater.pdf",
      "min_size": "None",
      "bag_limit": "6 salmon per day, chum, coho, pink and sockeye combined",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "Kodiak road zone: 5 salmon a day combined, no more than 2 sockeye; remote zones: 5 a day",
      "season": "Open year-round",
      "open_periods": [
       [
@@ -279,6 +328,22 @@
        "04-14"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "2 per day, only 1 of 20 in or longer; 2 a year 20 in or longer with a harvest record",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
     }
    ],
    "gear_group": "ak-sport"
@@ -337,6 +402,22 @@
        "12-31"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "10 per day",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
     }
    ],
    "gear_group": "ak-sport"
@@ -358,6 +439,25 @@
      ],
      "min_size": "None",
      "bag_limit": "Alaska residents 6 per day; nonresidents 4 per day, 8 a year with a harvest record",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Southcentral and Kodiak salt waters",
+     "areas": [
+      "AK:cook_inlet",
+      "AK:north_gulf",
+      "AK:pws",
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southcentral/2026sc_sfregs_cookinlet_kachemakbay_saltwater.pdf",
+     "min_size": "None",
+     "bag_limit": "No limit (other finfish)",
      "season": "Open year-round",
      "open_periods": [
       [
@@ -515,6 +615,22 @@
        "12-31"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None (35 in north of Tonki Cape and Black Cape: Afognak and Shuyak)",
+     "bag_limit": "2 per day, 4 in possession (1 a day around Afognak and Shuyak)",
+     "season": "Open July 1 - Dec 31",
+     "open_periods": [
+      [
+       "07-01",
+       "12-31"
+      ]
+     ]
     }
    ],
    "gear": [
@@ -608,6 +724,22 @@
        "12-31"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "5 rockfish per day, no more than 2 of one species and only 1 black rockfish (2026 emergency order, north of Cape Ikolik and Dangerous Cape)",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
     }
    ]
   },
@@ -662,6 +794,22 @@
      "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southcentral/2026sc_sfregs_prince_william_sound.pdf",
      "min_size": "None",
      "bag_limit": "No more than 1 nonpelagic rockfish within 3 rockfish a day",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "5 rockfish per day, no more than 2 of one species (2 nonpelagic elsewhere on Kodiak)",
      "season": "Open year-round",
      "open_periods": [
       [
@@ -733,6 +881,22 @@
        "06-30"
       ]
      ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "Only 1 yelloweye per day within 5 rockfish",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
     }
    ]
   },
@@ -784,6 +948,22 @@
      "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southcentral/2026sc_sfregs_prince_william_sound.pdf",
      "min_size": "None",
      "bag_limit": "No more than 1 nonpelagic rockfish within 3 a day",
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kodiak Island salt waters",
+     "areas": [
+      "AK:kodiak"
+     ],
+     "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/Southwest/2026sw_sfregs_kodiak_akpen_aleutian_salt.pdf",
+     "min_size": "None",
+     "bag_limit": "5 rockfish per day, no more than 2 of one species",
      "season": "Open year-round",
      "open_periods": [
       [

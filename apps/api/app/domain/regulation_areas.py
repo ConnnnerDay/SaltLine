@@ -195,6 +195,8 @@ def _alaska(lat: float, lng: float) -> str | None:
         return "north_gulf"
     if 58.85 < lat < 60.9 and -154.5 < lng <= -150.95:
         return "cook_inlet"
+    if 56.5 < lat < 58.75 and -155.0 < lng < -151.5:
+        return "kodiak"
     return None
 
 

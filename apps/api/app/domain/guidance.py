@@ -184,6 +184,78 @@ class SpeciesPick(BaseModel):
     targets: list[str] = []
     """The original profile's target groups this species belongs to
     (bottom, pelagic, structure, gamefish, inshore_slam)."""
+    tackle_notes: list[str] = []
+    """How the rig, hook and lure advice was changed to follow this
+    spot's gear rules ("Wire leaders are illegal from shore here: use
+    heavy fluorocarbon")."""
+
+
+_WIRE_BAN = re.compile(r"no wire or metal (?:lines or )?leaders", re.I)
+_CIRCLE_RULE = re.compile(r"circle hooks?", re.I)
+_BARBLESS_RULE = re.compile(r"barbless", re.I)
+_TREBLE_BAN = re.compile(
+    r"treble hooks? (?:are )?prohibited|no treble|treble hook or any other multiple hook",
+    re.I,
+)
+_WIRE = re.compile(r"\b(?:wire|steel|metal)(?: or heavy fluorocarbon)? leader\b", re.I)
+_NON_CIRCLE = re.compile(r"\b(?:J-?hook|octopus hook|kahle hook|treble)\b", re.I)
+
+
+def fit_tackle(
+    species: dict[str, Any], regulation: Regulation | None
+) -> dict[str, Any]:
+    """*species*' bait, rig, hook and lure advice, changed where the spot's
+    gear rules forbid it (a wire leader where metal leaders are illegal, a
+    J-hook with bait where circle hooks are required, barbs where hooks
+    must be barbless), with a note saying what changed and why."""
+    rig = str(species["rig"])
+    hook = str(species["hook_size"])
+    lures = str(species["lures"])
+    notes: list[str] = []
+    gear = " ".join(regulation.gear) if regulation else ""
+    where = f"in {regulation.state}" if regulation else "here"
+    if _WIRE_BAN.search(gear) and _WIRE.search(rig):
+        rig = _WIRE.sub("heavy fluorocarbon or mono leader", rig)
+        notes.append(
+            f"Wire and metal leaders are illegal from shore and near shore {where}: "
+            "use heavy fluorocarbon or mono, and hooks no wider than 1.5 in (gap)."
+        )
+    if _CIRCLE_RULE.search(gear) and re.search(r"bait|circle hook", gear, re.I):
+        stainless = re.search(r"non-stainless|corrodible", gear, re.I)
+        kind = (
+            "non-offset, non-stainless circle hook"
+            if stainless
+            else "non-offset circle hook"
+        )
+        if _NON_CIRCLE.search(hook) and not re.search(r"circle", hook, re.I):
+            hook = _NON_CIRCLE.sub(kind, hook, count=1)
+            hook = re.sub(r"\s+with stinger", "", hook)
+            notes.append(
+                f"Circle hooks are required with bait for this fish {where}: no J-hooks or trebles on bait."
+            )
+        elif re.search(r"circle", hook, re.I) and stainless and "stainless" not in hook:
+            hook = re.sub(r"circle hook", kind, hook, count=1, flags=re.I)
+            notes.append(
+                f"Use non-stainless circle hooks {where}, so a lost hook rusts out."
+            )
+        if re.search(r"treble|stinger", rig, re.I):
+            notes.append(
+                "Stinger and treble rigs are for lures only here; don't fish them with natural bait."
+            )
+    if _TREBLE_BAN.search(gear) and re.search(r"treble", f"{rig} {hook}", re.I):
+        notes.append(f"Treble hooks are prohibited with bait for this fish {where}.")
+    if _BARBLESS_RULE.search(gear) and "barbless" not in hook.lower():
+        hook = f"{hook}, barbless (or pinch the barbs flat)"
+        notes.append(
+            f"Barbless hooks are required {where}: pinch down barbs or buy barbless."
+        )
+    return {
+        "bait": species["bait"],
+        "rig": rig,
+        "hook_size": hook,
+        "lures": lures,
+        "tackle_notes": notes,
+    }
 
 
 class GuidanceBasis(BaseModel):
@@ -1304,11 +1376,8 @@ def build_fishing_guidance(
                         *condition_reasons,
                     ],
                     explanation=explanation,
-                    bait=species["bait"],
-                    rig=species["rig"],
-                    hook_size=species["hook_size"],
+                    **(tackle := fit_tackle(species, regulation)),
                     sinker=species["sinker"],
-                    lures=species["lures"],
                     targets=species.get("targets", []),
                     regulation=regulation,
                 ),

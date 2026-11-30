@@ -1381,3 +1381,24 @@ def test_each_verified_size_says_how_it_is_measured() -> None:
                     state,
                     species_id,
                 )
+
+
+def test_tackle_advice_follows_local_gear_rules() -> None:
+    from app.domain.guidance import fit_tackle
+    from app.domain.regulation_areas import regulation_areas
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    today = date(2026, 11, 30)
+    san_diego = regulation_areas("CA", 32.75, -117.25)
+    sf = regulation_areas("CA", 37.76, -122.51)
+    shark = catalogue["leopard-shark"]
+    south = fit_tackle(shark, regulation_for("leopard-shark", "CA", today, san_diego))
+    assert "wire" not in south["rig"].lower() and south["tackle_notes"]
+    north = fit_tackle(shark, regulation_for("leopard-shark", "CA", today, sf))
+    assert north["rig"] == shark["rig"] and not north["tackle_notes"]
+    seattle = regulation_areas("WA", 47.6023, -122.3391)
+    sculpin = fit_tackle(
+        catalogue["pacific-staghorn-sculpin"],
+        regulation_for("pacific-staghorn-sculpin", "WA", today, seattle),
+    )
+    assert "barbless" in sculpin["hook_size"]

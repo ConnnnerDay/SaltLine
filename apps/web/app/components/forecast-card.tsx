@@ -123,6 +123,8 @@ export type SpeciesPick = {
   lures: string
   regulation?: Regulation | null
   targets?: string[]
+  /** How the rig advice was changed to follow this spot's gear rules. */
+  tackle_notes?: string[]
   matches_profile?: boolean
 }
 
@@ -1179,6 +1181,13 @@ function RigsAndTips({
                           Setup: {pick.rig}
                           {pick.lures && !NOT_A_LURE.test(pick.lures) && ` · Lures: ${pick.lures}`}
                         </span>
+                        {(pick.tackle_notes?.length ?? 0) > 0 && (
+                          <ul className="flex flex-col gap-0.5 text-xs font-semibold text-marginal-text">
+                            {pick.tackle_notes!.map((note) => (
+                              <li key={note}>Local rule: {note}</li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
                     ))}
                   </ul>

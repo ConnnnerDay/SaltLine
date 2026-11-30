@@ -108,6 +108,10 @@ def regulation_areas(
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
         return frozenset({"SC:south_of_jeremy" if south else "SC:north_of_jeremy"})
+    if state == "HI":
+        # Maui has its own rules (HAR 13-95.1) for goatfish and large uhu.
+        maui = 20.5 < lat < 21.05 and -156.72 < lng < -155.95
+        return frozenset({"HI:maui" if maui else "HI:statewide"})
     if state == "WA":
         return frozenset({f"WA:{_washington(lat, lng)}"})
     if state == "CA":

@@ -1,0 +1,334 @@
+{
+ "state": "HI",
+ "checked": "2026-11-30",
+ "agency": "Hawaii DLNR Division of Aquatic Resources (DAR)",
+ "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/",
+ "gear_groups": {
+  "hi-general": [
+   {
+    "areas": [],
+    "gear": [
+     "Check DAR's regulated areas (MLCDs, FMAs, harbors) for local closures and gear limits before fishing"
+    ]
+   }
+  ],
+  "hi-bottomfish": [
+   {
+    "areas": [],
+    "gear": [
+     "Non-commercial Deep 7 bag limit: 5 total of all Deep 7 species per person per day",
+     "Check DAR's bottomfish rules (HAR 13-94) and Bottomfish Restricted Fishing Areas"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "aholehole": {
+   "min_size": "5 in",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "amaama-mullet": {
+   "min_size": "11 in",
+   "bag_limit": "None",
+   "season": "Closed December - March",
+   "closed_periods": [
+    [
+     "12-01",
+     "03-31"
+    ]
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "awa-milkfish": {
+   "min_size": "9 in",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "moi": {
+   "min_size": "11 in",
+   "bag_limit": "15 per person",
+   "season": "Closed June - August",
+   "closed_periods": [
+    [
+     "06-01",
+     "08-31"
+    ]
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "oio-bonefish": {
+   "min_size": "14 in",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "uhu-parrotfish": {
+   "min_size": "10 in (14 in for uhu 'ele'ele, uliuli, palukaluka and 'ahu'ula)",
+   "bag_limit": "2 uhu total, all species",
+   "variants": [
+    {
+     "label": "Maui",
+     "areas": [
+      "HI:maui"
+     ],
+     "season": "Open year-round; no take of uhu 'ele'ele or uhu uliuli on Maui"
+    },
+    {
+     "label": "Statewide (outside Maui)",
+     "areas": [
+      "HI:statewide"
+     ],
+     "season": "Open year-round"
+    }
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "ulua-giant-trevally": {
+   "min_size": "10 in (16 in to sell)",
+   "bag_limit": "20 ulua and papio total (non-commercial)",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "papio": {
+   "same_as": "ulua-giant-trevally"
+  },
+  "omilu-bluefin-trevally": {
+   "same_as": "ulua-giant-trevally"
+  },
+  "kumu-whitesaddle-goatfish": {
+   "season": "Open year-round",
+   "variants": [
+    {
+     "label": "Maui",
+     "areas": [
+      "HI:maui"
+     ],
+     "min_size": "12 in",
+     "bag_limit": "1 per person"
+    },
+    {
+     "label": "Statewide (outside Maui)",
+     "areas": [
+      "HI:statewide"
+     ],
+     "min_size": "10 in",
+     "bag_limit": "None"
+    }
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "moano-goatfish": {
+   "season": "Open year-round",
+   "variants": [
+    {
+     "label": "Maui",
+     "areas": [
+      "HI:maui"
+     ],
+     "min_size": "8 in",
+     "bag_limit": "None"
+    },
+    {
+     "label": "Statewide (outside Maui)",
+     "areas": [
+      "HI:statewide"
+     ],
+     "min_size": "7 in",
+     "bag_limit": "None"
+    }
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "weke-goatfish": {
+   "season": "Open year-round",
+   "variants": [
+    {
+     "label": "Maui",
+     "areas": [
+      "HI:maui"
+     ],
+     "min_size": "8 in (weke nono 12 in)",
+     "bag_limit": "50 'oama (weke under 8 in); 'oama by hook and line only"
+    },
+    {
+     "label": "Statewide (outside Maui)",
+     "areas": [
+      "HI:statewide"
+     ],
+     "min_size": "7 in to sell",
+     "bag_limit": "50 'oama (weke under 7 in)"
+    }
+   ],
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "weke-ula-goatfish": {
+   "same_as": "weke-goatfish"
+  },
+  "kala": {
+   "min_size": "14 in",
+   "bag_limit": "4 per person",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "kole-surgeonfish": {
+   "min_size": "5 in",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "manini": {
+   "min_size": "6 in",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "onaga-long-tail-red-snapper": {
+   "min_size": "1 lb to sell",
+   "bag_limit": "5 Deep 7 bottomfish total (non-commercial)",
+   "season": "Open year-round",
+   "gear_group": "hi-bottomfish",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "opakapaka-pink-snapper": {
+   "same_as": "onaga-long-tail-red-snapper"
+  },
+  "ehu-squirrelfish-snapper": {
+   "min_size": "None",
+   "bag_limit": "5 Deep 7 bottomfish total (non-commercial)",
+   "season": "Open year-round",
+   "gear_group": "hi-bottomfish",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "kalekale-sunset-snapper-hawaii": {
+   "same_as": "ehu-squirrelfish-snapper"
+  },
+  "lehi-amberjack-silvermouth-jack": {
+   "same_as": "ehu-squirrelfish-snapper"
+  },
+  "gindai-pink-snapper-hawaii": {
+   "same_as": "ehu-squirrelfish-snapper"
+  },
+  "hapuupuu-hawaiian-grouper": {
+   "same_as": "ehu-squirrelfish-snapper"
+  },
+  "uku": {
+   "min_size": "1 lb when speared or sold",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "akule": {
+   "min_size": "None by hook and line; no akule under 8.5 in by net July - October",
+   "bag_limit": "No more than 200 lb of akule under 8.5 in per day July - October",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "opelu": {
+   "min_size": "None",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "notes": "South Kona (Kiilae-Keokea to Kapua-Kaulanamauna): animal bait only with hook and line.",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "yellowfin-tuna": {
+   "min_size": "3 lb to sell ('ahi)",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "bigeye-tuna": {
+   "same_as": "yellowfin-tuna"
+  },
+  "kaku-barracuda": {
+   "min_size": "None",
+   "bag_limit": "None",
+   "season": "Open year-round",
+   "notes": "Not on Hawaii's list of regulated marine fishes: no state size or bag limit.",
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "taape": {
+   "same_as": "kaku-barracuda"
+  },
+  "toau": {
+   "same_as": "kaku-barracuda"
+  },
+  "roi": {
+   "same_as": "kaku-barracuda"
+  },
+  "nenue": {
+   "same_as": "kaku-barracuda"
+  },
+  "menpachi": {
+   "same_as": "kaku-barracuda"
+  },
+  "mu": {
+   "same_as": "kaku-barracuda"
+  },
+  "mahi-mahi-dolphinfish": {
+   "same_as": "kaku-barracuda"
+  },
+  "wahoo": {
+   "same_as": "kaku-barracuda"
+  },
+  "blue-marlin": {
+   "same_as": "kaku-barracuda"
+  },
+  "black-marlin": {
+   "same_as": "kaku-barracuda"
+  },
+  "kawakawa-mackerel-tuna": {
+   "same_as": "kaku-barracuda"
+  },
+  "tiger-shark": {
+   "season": "Unlawful to intentionally capture, entangle or kill any shark or ray in Hawaii state marine waters (HRS 188-39.5, 188-40.8)",
+   "prohibited": true,
+   "gear_group": "hi-general",
+   "source_url": "https://dlnr.hawaii.gov/dar/fishing/fishing-regulations/marine-fishes-and-vertebrates/"
+  },
+  "sandbar-shark": {
+   "same_as": "tiger-shark"
+  },
+  "blacktip-shark": {
+   "same_as": "tiger-shark"
+  },
+  "scalloped-hammerhead-shark": {
+   "same_as": "tiger-shark"
+  },
+  "great-hammerhead-shark": {
+   "same_as": "tiger-shark"
+  },
+  "shortfin-mako-shark": {
+   "same_as": "tiger-shark"
+  },
+  "blue-shark": {
+   "same_as": "tiger-shark"
+  },
+  "thresher-shark": {
+   "same_as": "tiger-shark"
+  },
+  "eagle-ray-spotted": {
+   "same_as": "tiger-shark"
+  }
+ }
+}

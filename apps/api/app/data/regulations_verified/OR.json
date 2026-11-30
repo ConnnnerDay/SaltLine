@@ -504,6 +504,46 @@
    "min_size": "20 in",
    "season": "Set with ocean salmon seasons: check ODFW's ocean salmon page before keeping one",
    "gear_group": "or-salmon"
+  },
+  "dungeness-crab-shore": {
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone",
+   "min_size": "5 3/4 in across the back (males only)",
+   "bag_limit": "12 males per day",
+   "season": "Bays, beaches, piers and jetties: open year-round. Ocean waters: closed Oct 16 - Nov 30",
+   "gear": [
+    "Shellfish license",
+    "No more than 3 rings, lines or pots per person",
+    "Health advisories can close crabbing at any time: check ODA's shellfish hotline"
+   ]
+  },
+  "rock-crab-pacific": {
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone",
+   "min_size": "None",
+   "bag_limit": "24 red rock crab of any size or sex",
+   "season": "Open year-round",
+   "gear": [
+    "Shellfish license"
+   ]
+  },
+  "market-squid-pacific": {
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear": [
+    "Angling (squid and herring jigs), dip net, cast net or by hand"
+   ]
+  },
+  "humboldt-squid": {
+   "same_as": "market-squid-pacific"
   }
+ },
+ "unlisted": {
+  "source_url": "https://myodfw.com/sport-bottomfish-seasons",
+  "min_size": "None",
+  "bag_limit": "Within the 4-fish general marine species daily limit",
+  "season": "Open year-round",
+  "gear_group": "or-bottomfish",
+  "notes": "ODFW's general marine species group includes any marine fish not listed separately."
  }
 }

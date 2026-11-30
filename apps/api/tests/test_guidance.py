@@ -1334,3 +1334,23 @@ def test_florida_default_and_marine_life_rules() -> None:
     # The catch-all never reaches crabs, or a fish page for a Pacific fish.
     assert regulation_for("market-squid-pacific", "FL", today) is None
     assert regulation_for("black-rockfish", "FL", today, catch_all=False) is None
+
+
+def test_state_catch_alls_follow_the_agency() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    seattle = regulation_areas("WA", 47.6023, -122.3391)
+    # Washington closes "unclassified marine fish" outright...
+    croaker = regulation_for("white-croaker", "WA", today, seattle)
+    assert croaker is not None and croaker.season_status == "prohibited"
+    # ...but greenlings are bottomfish, within the 15-fish limit in the Sound.
+    greenling = regulation_for("kelp-greenling", "WA", today, seattle)
+    assert greenling is not None and greenling.season_status == "open"
+    # Texas sets no limit on fish its guide doesn't list.
+    jack = regulation_for("jack-crevalle", "TX", today)
+    assert jack is not None and jack.verified and jack.bag_limit == "None"
+    # A freshwater fish in brackish water is left to the freshwater rules.
+    assert regulation_for("largemouth-bass", "FL", today) is None or not (
+        regulation_for("largemouth-bass", "FL", today).verified  # type: ignore[union-attr]
+    )

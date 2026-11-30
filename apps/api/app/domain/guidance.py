@@ -394,6 +394,34 @@ _SHELLFISH_WORDS = (
 )
 
 
+# Freshwater fish that turn up in brackish water: states manage them under
+# their freshwater rules, so a saltwater catch-all says nothing about them.
+_FRESHWATER_IDS = frozenset(
+    {
+        "largemouth-bass",
+        "bluegill",
+        "redear-sunfish-shellcracker",
+        "warmouth",
+        "yellow-perch",
+        "channel-catfish",
+        "blue-catfish",
+        "flathead-catfish",
+        "alligator-gar",
+        "longnose-gar",
+        "spotted-gar",
+        "shortnose-gar",
+        "florida-gar",
+        "bowfin",
+        "freshwater-drum",
+        "gizzard-shad",
+        "tilapia-invasive-florida",
+        "dolly-varden",
+        "arctic-char-sea-run",
+        "white-perch",
+    }
+)
+
+
 def _is_shellfish(species_id: str) -> bool:
     """Crabs, squid and other invertebrates: a state's finfish catch-all
     doesn't cover them."""
@@ -453,6 +481,7 @@ def _verified_regulation(
         and catch_all
         and state.get("unlisted")
         and not _is_shellfish(species_id)
+        and species_id not in _FRESHWATER_IDS
     ):
         # The agency's own catch-all for fish it doesn't list by name
         # (Florida's "2 fish or 100 lb", Texas's "no limit", Washington's

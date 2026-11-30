@@ -1,6 +1,6 @@
 {
   "state": "TX",
-  "checked": "2026-11-29",
+  "checked": "2026-11-30",
   "agency": "Texas Parks and Wildlife Department (TPWD)",
   "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits",
   "gear_groups": {
@@ -330,5 +330,13 @@
     "almaco-jack": {
       "same_as": "mangrove-snapper"
     }
+  },
+  "unlisted": {
+    "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits",
+    "min_size": "None",
+    "bag_limit": "None",
+    "season": "Open year-round",
+    "gear_group": "tx-license",
+    "notes": "TPWD: there are no bag, possession or length limits on fish not listed in its guide. Federal rules can still apply beyond 9 nautical miles."
   }
 }

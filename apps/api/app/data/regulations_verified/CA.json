@@ -935,6 +935,84 @@
   },
   "shortspine-thornyhead": {
    "same_as": "pacific-cod"
+  },
+  "dungeness-crab-shore": {
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+   "min_size": "5 3/4 in across the shell (in front of the lateral spines)",
+   "bag_limit": "10 crabs",
+   "variants": [
+    {
+     "label": "San Francisco and San Pablo bays (Golden Gate to Carquinez Bridge)",
+     "areas": [
+      "CA:sf_bay"
+     ],
+     "season": "Closed to Dungeness crab",
+     "prohibited": true
+    },
+    {
+     "label": "Open coast",
+     "areas": [
+      "CA:ocean"
+     ],
+     "season": "2026-27 season: Nov 7, 2026 - June 30, 2027 (to July 30 in Del Norte, Humboldt and Mendocino). CDFW can delay or close areas for whale entanglement or health risk: check its Whale Safe Fisheries page before crabbing",
+     "open_periods": [
+      [
+       "11-07",
+       "12-31"
+      ],
+      [
+       "01-01",
+       "06-30"
+      ]
+     ]
+    }
+   ],
+   "gear": [
+    "Crab traps may be restricted when whales are present: check CDFW's Whale Safe Fisheries page",
+    "Measure crabs immediately; release undersize crabs at once"
+   ]
+  },
+  "rock-crab-pacific": {
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+   "min_size": "4 in across the shell",
+   "bag_limit": "35 crabs (no limit in districts 8 and 9)",
+   "season": "Open year-round"
+  },
+  "spiny-lobster-pacific": {
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+   "min_size": "3 1/4 in body (rear of eye socket to rear edge of the body shell)",
+   "bag_limit": "7 per person",
+   "season": "From 6 p.m. on the Friday before the first Wednesday in October to the first Wednesday after March 15",
+   "closed_periods": [
+    [
+     "03-16",
+     "10-06"
+    ]
+   ],
+   "gear": [
+    "Spiny Lobster Report Card required; record each catch",
+    "Hoop nets or by hand only"
+   ]
+  },
+  "market-squid-pacific": {
+   "source_url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear": [
+    "Hand-held dip nets allowed"
+   ]
+  },
+  "humboldt-squid": {
+   "same_as": "market-squid-pacific"
   }
+ },
+ "unlisted": {
+  "source_url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/General-Ocean-Fishing-Regs",
+  "min_size": "None",
+  "bag_limit": "No more than 10 of this species, within California's general limit of 20 finfish a day",
+  "season": "Open year-round",
+  "gear_group": "ca-general",
+  "notes": "No species-specific rule: California's general ocean limit applies (CCR T14 27.56, 27.60)."
  }
 }

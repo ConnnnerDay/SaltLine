@@ -692,6 +692,365 @@
   },
   "sockeye-salmon-red-salmon": {
    "same_as": "chinook-salmon"
+  },
+  "kelp-greenling": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish daily limit",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish daily limit",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 15-bottomfish daily limit",
+     "season": "Open year-round; no bottomfishing deeper than 120 ft (Areas 7-13)"
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing",
+     "prohibited": true
+    }
+   ],
+   "notes": "Bottomfish under WDFW's definition.",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "rock-greenling": {
+   "same_as": "kelp-greenling"
+  },
+  "painted-greenling": {
+   "same_as": "kelp-greenling"
+  },
+  "pacific-staghorn-sculpin": {
+   "same_as": "kelp-greenling"
+  },
+  "buffalo-sculpin": {
+   "same_as": "kelp-greenling"
+  },
+  "pacific-tomcod": {
+   "same_as": "kelp-greenling"
+  },
+  "plainfin-midshipman": {
+   "same_as": "kelp-greenling"
+  },
+  "big-skate": {
+   "same_as": "kelp-greenling"
+  },
+  "longnose-skate": {
+   "same_as": "kelp-greenling"
+  },
+  "california-skate": {
+   "same_as": "kelp-greenling"
+  },
+  "pacific-spiny-dogfish": {
+   "same_as": "kelp-greenling"
+  },
+  "tope-shark-soupfin": {
+   "same_as": "kelp-greenling"
+  },
+  "smoothhound-shark": {
+   "same_as": "kelp-greenling"
+  },
+  "brown-smoothhound": {
+   "same_as": "kelp-greenling"
+  },
+  "gray-smoothhound": {
+   "same_as": "kelp-greenling"
+  },
+  "swellshark": {
+   "same_as": "kelp-greenling"
+  },
+  "horn-shark": {
+   "same_as": "kelp-greenling"
+  },
+  "leopard-shark": {
+   "same_as": "kelp-greenling"
+  },
+  "sablefish-black-cod": {
+   "same_as": "kelp-greenling"
+  },
+  "pacific-grenadier": {
+   "same_as": "kelp-greenling"
+  },
+  "longspine-thornyhead": {
+   "same_as": "kelp-greenling"
+  },
+  "shortspine-thornyhead": {
+   "same_as": "kelp-greenling"
+  },
+  "pacific-electric-ray": {
+   "same_as": "kelp-greenling"
+  },
+  "thornback-ray": {
+   "same_as": "kelp-greenling"
+  },
+  "bat-ray": {
+   "same_as": "kelp-greenling"
+  },
+  "blue-shark": {
+   "same_as": "kelp-greenling"
+  },
+  "shortfin-mako-shark": {
+   "same_as": "kelp-greenling"
+  },
+  "starry-flounder": {
+   "gear_group": "wa-bottomfish",
+   "variants": [
+    {
+     "label": "Outer coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "None",
+     "bag_limit": "5 flatfish in addition to the 9-bottomfish limit",
+     "season": "Open the second Saturday in March through the third Saturday in October (dates vary by a few days each year)",
+     "closed_periods": [
+      [
+       "10-15",
+       "03-14"
+      ]
+     ]
+    },
+    {
+     "label": "Area 4 east of Bonilla-Tatoosh (Neah Bay)",
+     "areas": [
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 9-bottomfish daily limit",
+     "season": "Open year-round (inside the Bottomfish Closure line)"
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "None",
+     "bag_limit": "Within the 15-bottomfish daily limit",
+     "season": "Open year-round; no bottomfishing deeper than 120 ft (Areas 7-13)"
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "min_size": "None",
+     "bag_limit": "15 flounder, sole and sanddabs",
+     "season": "Open only north of Turner Creek - Toandos Peninsula, shallower than 120 ft"
+    }
+   ],
+   "notes": "Flatfish (dabs, sole, flounder) under WDFW's definition.",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "english-sole": {
+   "same_as": "starry-flounder"
+  },
+  "rock-sole": {
+   "same_as": "starry-flounder"
+  },
+  "sand-sole": {
+   "same_as": "starry-flounder"
+  },
+  "butter-sole": {
+   "same_as": "starry-flounder"
+  },
+  "c-o-sole": {
+   "same_as": "starry-flounder"
+  },
+  "dover-sole": {
+   "same_as": "starry-flounder"
+  },
+  "rex-sole": {
+   "same_as": "starry-flounder"
+  },
+  "flathead-sole": {
+   "same_as": "starry-flounder"
+  },
+  "petrale-sole": {
+   "same_as": "starry-flounder"
+  },
+  "arrowtooth-flounder": {
+   "same_as": "starry-flounder"
+  },
+  "pacific-sanddab": {
+   "same_as": "starry-flounder"
+  },
+  "speckled-sand-dab": {
+   "same_as": "starry-flounder"
+  },
+  "longfin-sanddab": {
+   "same_as": "starry-flounder"
+  },
+  "yellowfin-sole": {
+   "same_as": "starry-flounder"
+  },
+  "olive-flounder": {
+   "same_as": "starry-flounder"
+  },
+  "california-halibut": {
+   "same_as": "starry-flounder"
+  },
+  "pacific-herring": {
+   "variants": [
+    {
+     "label": "Outer coast and Area 4",
+     "areas": [
+      "WA:coast",
+      "WA:area4_east"
+     ],
+     "min_size": "None",
+     "bag_limit": "Herring, sand lance and smelt: 10 lb combined; anchovy and sardine: 25 lb combined (cast net allowed)",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Areas 5-11 and 13",
+     "areas": [
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "None",
+     "bag_limit": "10 lb of herring, anchovy, sardine, sand lance and smelt combined",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to fishing for, keeping or possessing",
+     "prohibited": true
+    }
+   ],
+   "gear": [
+    "Forage fish jig or dip net (cast net only for anchovy and sardine in Areas 1-4)",
+    "All smelt caught must be kept and count toward the limit"
+   ],
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "surf-smelt-pacific": {
+   "same_as": "pacific-herring"
+  },
+  "night-smelt": {
+   "same_as": "pacific-herring"
+  },
+  "northern-anchovy": {
+   "same_as": "pacific-herring"
+  },
+  "pacific-anchovy": {
+   "same_as": "pacific-herring"
+  },
+  "pacific-sardine": {
+   "same_as": "pacific-herring"
+  },
+  "dolly-varden": {
+   "season": "Game fish: check WDFW's statewide freshwater and marine area rules for char before keeping one",
+   "gear_group": "wa-marine",
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+  },
+  "arctic-char-sea-run": {
+   "same_as": "dolly-varden"
+  },
+  "dungeness-crab-shore": {
+   "source_url": "https://www.eregulations.com/washington/fishing/crab-rules",
+   "gear": [
+    "Release soft-shell crabs; gear may not puncture the shell",
+    "Puget Sound: catch record card and crab endorsement; record each crab in ink"
+   ],
+   "variants": [
+    {
+     "label": "Pacific Ocean, Grays Harbor, Willapa Bay (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "min_size": "6 in, males only, hard shell",
+     "bag_limit": "6 crabs",
+     "season": "Pots: Dec 1 - Sept 15 (Willapa Bay from Nov 15); other gear year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Puget Sound and the Strait (Areas 4 east - 11, 12 north of Ayock Point)",
+     "areas": [
+      "WA:area4_east",
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound"
+     ],
+     "min_size": "6 1/4 in, males only, hard shell",
+     "bag_limit": "5 crabs",
+     "season": "Seasons are set each spring by marine area: check WDFW's crab season page before crabbing"
+    },
+    {
+     "label": "Hood Canal south of Ayock Point and Area 13",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed to crab harvest in 2026 (Area 12 north of Ayock Point follows Puget Sound seasons)",
+     "prohibited": true
+    }
+   ]
+  },
+  "rock-crab-pacific": {
+   "source_url": "https://www.eregulations.com/washington/fishing/crab-rules",
+   "min_size": "5 in, either sex, hard shell",
+   "bag_limit": "6 crabs",
+   "season": "Coast: open with Dungeness rules; Puget Sound: seasons set each spring, check WDFW"
+  },
+  "market-squid-pacific": {
+   "source_url": "https://www.eregulations.com/washington/fishing/shellfish-seaweed-species-rules",
+   "min_size": "None",
+   "bag_limit": "5 quarts or 10 lb",
+   "season": "Open year-round",
+   "gear": [
+    "New for 2026: one line per harvester; forage fish jig, up to 4 squid lures, or dip net"
+   ]
+  },
+  "humboldt-squid": {
+   "source_url": "https://www.eregulations.com/washington/fishing/shellfish-seaweed-species-rules",
+   "min_size": "None",
+   "bag_limit": "1 per day (reduced from 5 in 2026)",
+   "season": "Open year-round"
   }
+ },
+ "unlisted": {
+  "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+  "season": "Unclassified marine fish: closed to fishing for, keeping or possessing",
+  "prohibited": true
  }
 }

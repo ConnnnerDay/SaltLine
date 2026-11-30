@@ -156,6 +156,19 @@
         ]
       ],
       "notes": "RI DEM doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/rhodeisland/fishing/freshwater/seasons-creel-limits-minimum-size-limits",
+      "min_size": "None",
+      "bag_limit": "No creel limit",
+      "season": "No closed season",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Rhode Island's freshwater rules: \"All Other Freshwater Fish\" have no creel or size limit. Designated trout waters close to all fishing from March 1 until trout season opens on the second Saturday in April. A RI freshwater license is needed in fresh water."
     }
   },
   "unlisted": {

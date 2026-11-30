@@ -428,6 +428,19 @@
         ]
       ],
       "notes": "VMRC doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/virginia/fishing/creel-length-limits",
+      "min_size": "No statewide length limit",
+      "bag_limit": "No statewide daily limit (Lake Moomaw: 10 perch per day)",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Virginia DWR's freshwater creel and length limits for perch (yellow and white)."
     }
   },
   "unlisted": {

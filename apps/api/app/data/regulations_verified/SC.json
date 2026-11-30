@@ -631,6 +631,19 @@
         ]
       ],
       "notes": "SCDNR doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/southcarolina/fishing/freshwater-game-fishing-regulations",
+      "min_size": "None",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "A freshwater nongame fish in South Carolina (not on SCDNR's game fish list), so no size or bag limit applies. Not listed in SCDNR's saltwater finfish limits either."
     }
   },
   "unlisted": {

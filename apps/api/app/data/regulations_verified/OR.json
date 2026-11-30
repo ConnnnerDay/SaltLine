@@ -1,0 +1,509 @@
+{
+ "state": "OR",
+ "checked": "2026-11-30",
+ "agency": "Oregon Department of Fish and Wildlife (ODFW)",
+ "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone",
+ "gear_groups": {
+  "or-marine": [
+   {
+    "areas": [],
+    "gear": [
+     "Oregon angling license plus an Ocean Endorsement (new Jan 1, 2026) to fish the ocean from beaches, jetties or boats"
+    ]
+   }
+  ],
+  "or-bottomfish": [
+   {
+    "areas": [],
+    "gear": [
+     "Oregon angling license plus an Ocean Endorsement",
+     "Boats fishing for or holding bottomfish, flatfish or halibut must carry a working descending device and use it on rockfish released seaward of the 30-fathom line",
+     "Once a salmon is aboard: no more than 2 single-point barbless hooks"
+    ]
+   }
+  ],
+  "or-salmon": [
+   {
+    "areas": [],
+    "gear": [
+     "Salmon tag (harvest card)",
+     "No more than 2 single-point barbless hooks per line and one line per angler; the same applies to other fishing once a salmon is aboard",
+     "Columbia River Control Zone: no salmon angling from a floating device"
+    ]
+   }
+  ],
+  "or-sturgeon": [
+   {
+    "areas": [],
+    "gear": [
+     "One single-point barbless hook only"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "black-rockfish": {
+   "min_size": "None",
+   "bag_limit": "4 general marine species per person per day (rockfish, greenlings, cabezon, skates, dogfish, leopard and soupfin sharks, Pacific cod and others combined)",
+   "season": "Open year-round, all depths",
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "blue-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "china-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "copper-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "vermilion-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "brown-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "gopher-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "grass-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "kelp-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "olive-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "black-and-yellow-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "tiger-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "yellowtail-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "widow-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "bocaccio": {
+   "same_as": "black-rockfish"
+  },
+  "chilipepper-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "greenstriped-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "rosy-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "greenspotted-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "darkblotched-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "redbanded-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "rougheye-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "sharpchin-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "splitnose-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-ocean-perch": {
+   "same_as": "black-rockfish"
+  },
+  "dusky-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "speckled-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "starry-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "squarespot-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "stripetail-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "halfbanded-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "shortbelly-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "honeycomb-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "pygmy-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "swordspine-rockfish": {
+   "same_as": "black-rockfish"
+  },
+  "treefish": {
+   "same_as": "black-rockfish"
+  },
+  "kelp-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "rock-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "painted-greenling": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-cod": {
+   "same_as": "black-rockfish"
+  },
+  "big-skate": {
+   "same_as": "black-rockfish"
+  },
+  "longnose-skate": {
+   "same_as": "black-rockfish"
+  },
+  "california-skate": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-spiny-dogfish": {
+   "same_as": "black-rockfish"
+  },
+  "leopard-shark": {
+   "same_as": "black-rockfish"
+  },
+  "tope-shark-soupfin": {
+   "same_as": "black-rockfish"
+  },
+  "wolf-eel": {
+   "same_as": "black-rockfish"
+  },
+  "buffalo-sculpin": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-staghorn-sculpin": {
+   "same_as": "black-rockfish"
+  },
+  "plainfin-midshipman": {
+   "same_as": "black-rockfish"
+  },
+  "monkeyface-prickleback": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-tomcod": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-whiting-hake": {
+   "same_as": "black-rockfish"
+  },
+  "walleye-pollock": {
+   "same_as": "black-rockfish"
+  },
+  "pacific-grenadier": {
+   "same_as": "black-rockfish"
+  },
+  "canary-rockfish": {
+   "min_size": "None",
+   "bag_limit": "No more than 2, within the 4-fish general marine limit",
+   "season": "Open year-round, all depths",
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "cabezon": {
+   "min_size": "16 in",
+   "bag_limit": "No more than 1, within the 4-fish general marine limit",
+   "season": "Open July 1 - Dec 31 (no retention Jan 1 - June 30)",
+   "open_periods": [
+    [
+     "07-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "lingcod": {
+   "min_size": "22 in",
+   "bag_limit": "3 per person per day (not part of the general marine limit)",
+   "season": "Open year-round, all depths",
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "sablefish-black-cod": {
+   "min_size": "None",
+   "bag_limit": "10 per person per day",
+   "season": "Open year-round, all depths",
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "yelloweye-rockfish": {
+   "season": "Retention prohibited at all times and in all waters",
+   "prohibited": true,
+   "gear_group": "or-bottomfish",
+   "source_url": "https://myodfw.com/sport-bottomfish-seasons"
+  },
+  "quillback-rockfish": {
+   "same_as": "yelloweye-rockfish"
+  },
+  "starry-flounder": {
+   "min_size": "None",
+   "bag_limit": "25 flatfish combined per person per day (not Pacific halibut)",
+   "season": "Open year-round, all depths",
+   "gear_group": "or-bottomfish",
+   "gear": [
+    "Legal bottomfish gear (up to 3 hooks) or herring jigs"
+   ],
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "petrale-sole": {
+   "same_as": "starry-flounder"
+  },
+  "pacific-sanddab": {
+   "same_as": "starry-flounder"
+  },
+  "speckled-sand-dab": {
+   "same_as": "starry-flounder"
+  },
+  "longfin-sanddab": {
+   "same_as": "starry-flounder"
+  },
+  "english-sole": {
+   "same_as": "starry-flounder"
+  },
+  "rock-sole": {
+   "same_as": "starry-flounder"
+  },
+  "sand-sole": {
+   "same_as": "starry-flounder"
+  },
+  "butter-sole": {
+   "same_as": "starry-flounder"
+  },
+  "c-o-sole": {
+   "same_as": "starry-flounder"
+  },
+  "dover-sole": {
+   "same_as": "starry-flounder"
+  },
+  "rex-sole": {
+   "same_as": "starry-flounder"
+  },
+  "flathead-sole": {
+   "same_as": "starry-flounder"
+  },
+  "arrowtooth-flounder": {
+   "same_as": "starry-flounder"
+  },
+  "california-halibut": {
+   "same_as": "starry-flounder"
+  },
+  "yellowfin-sole": {
+   "same_as": "starry-flounder"
+  },
+  "redtail-surfperch": {
+   "min_size": "None",
+   "bag_limit": "15 surfperch combined per person per day",
+   "season": "Open year-round, 24 hours a day",
+   "gear_group": "or-marine",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "striped-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "pile-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "shiner-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "walleye-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "silver-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "white-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "rainbow-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "calico-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "barred-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "black-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "rubberlip-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "spotfin-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "sharpnose-surfperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "pink-seaperch": {
+   "same_as": "redtail-surfperch"
+  },
+  "dwarf-perch": {
+   "same_as": "redtail-surfperch"
+  },
+  "pacific-herring": {
+   "min_size": "None",
+   "bag_limit": "25 lb combined",
+   "season": "Open year-round",
+   "gear_group": "or-marine",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "northern-anchovy": {
+   "same_as": "pacific-herring"
+  },
+  "pacific-anchovy": {
+   "same_as": "pacific-herring"
+  },
+  "pacific-sardine": {
+   "same_as": "pacific-herring"
+  },
+  "topsmelt": {
+   "same_as": "pacific-herring"
+  },
+  "jacksmelt": {
+   "same_as": "pacific-herring"
+  },
+  "surf-smelt-pacific": {
+   "same_as": "pacific-herring"
+  },
+  "night-smelt": {
+   "same_as": "pacific-herring"
+  },
+  "eulachon-smelt": {
+   "season": "Taking eulachon in bays, estuaries, rivers and streams is prohibited unless opened by emergency rule",
+   "prohibited": true,
+   "gear_group": "or-marine",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "albacore-tuna": {
+   "min_size": "None",
+   "bag_limit": "25 offshore pelagic fish combined (tunas, mackerels, jacks, dorado, billfish and sharks other than leopard, dogfish and soupfin)",
+   "season": "Open year-round",
+   "gear": [
+    "Shark fins and tail must stay attached"
+   ],
+   "gear_group": "or-marine",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "pacific-bluefin-tuna": {
+   "same_as": "albacore-tuna"
+  },
+  "yellowfin-tuna": {
+   "same_as": "albacore-tuna"
+  },
+  "pacific-mackerel": {
+   "same_as": "albacore-tuna"
+  },
+  "jack-mackerel": {
+   "same_as": "albacore-tuna"
+  },
+  "mahi-mahi-dolphinfish": {
+   "same_as": "albacore-tuna"
+  },
+  "opah-moonfish": {
+   "same_as": "albacore-tuna"
+  },
+  "striped-marlin": {
+   "same_as": "albacore-tuna"
+  },
+  "swordfish": {
+   "same_as": "albacore-tuna"
+  },
+  "blue-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "shortfin-mako-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "thresher-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "sixgill-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "sevengill-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "smoothhound-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "brown-smoothhound": {
+   "same_as": "albacore-tuna"
+  },
+  "gray-smoothhound": {
+   "same_as": "albacore-tuna"
+  },
+  "swellshark": {
+   "same_as": "albacore-tuna"
+  },
+  "horn-shark": {
+   "same_as": "albacore-tuna"
+  },
+  "striped-bass-west-coast": {
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "or-marine",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "striped-bass": {
+   "same_as": "striped-bass-west-coast"
+  },
+  "white-sturgeon-sport": {
+   "season": "Catch and release only: closed to retention of white and green sturgeon",
+   "release_only": true,
+   "gear_group": "or-sturgeon",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "green-sturgeon": {
+   "season": "Closed to retention: release it",
+   "prohibited": true,
+   "gear_group": "or-sturgeon",
+   "source_url": "https://www.eregulations.com/oregon/fishing/marine-zone"
+  },
+  "chinook-salmon": {
+   "source_url": "https://myodfw.com/oregon-ocean-salmon-sport-regulations",
+   "min_size": "Chinook: 22 in north of Cape Falcon, 24 in south of it; coho: 16 in; no minimum for pink, chum or sockeye",
+   "season": "Ocean seasons are set each April for the salmon year starting May 16 and change in-season: check ODFW's ocean salmon page or the hotline (800) 662-9825",
+   "gear_group": "or-salmon"
+  },
+  "coho-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "pink-salmon-humpy": {
+   "same_as": "chinook-salmon"
+  },
+  "chum-salmon-dog-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "sockeye-salmon-red-salmon": {
+   "same_as": "chinook-salmon"
+  },
+  "steelhead-trout-sea-run-rainbow": {
+   "source_url": "https://myodfw.com/oregon-ocean-salmon-sport-regulations",
+   "min_size": "20 in",
+   "season": "Set with ocean salmon seasons: check ODFW's ocean salmon page before keeping one",
+   "gear_group": "or-salmon"
+  }
+ }
+}

@@ -290,5 +290,9 @@
       ]
     ],
     "notes": "Massachusetts DMF doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the greatest straight-line length (not over the curve of the body), mouth closed, from the tip of the jaw or snout to the farthest end of the tail."
   }
 }

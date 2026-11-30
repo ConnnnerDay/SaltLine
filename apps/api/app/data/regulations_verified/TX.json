@@ -338,5 +338,9 @@
     "season": "Open year-round",
     "gear_group": "tx-license",
     "notes": "TPWD: there are no bag, possession or length limits on fish not listed in its guide. Federal rules can still apply beyond 9 nautical miles."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Lay the fish on its side with the jaw closed, squeeze the tail fin together (turn a hard tail for its longest length) and measure straight from the tip of the snout to the tip of the tail."
   }
 }

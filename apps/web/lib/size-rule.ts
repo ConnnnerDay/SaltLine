@@ -1,39 +1,136 @@
 /**
- * Reading a state's size limit (apps/api's regulation snapshot, written as
- * text like "18 in TL", "14–30 in TL (slot limit)", "No minimum", "N/A —
- * prohibited species") into numbers, so "Can I keep it?" can check a
- * measured fish. Anything we can't read with confidence comes back as
+ * Reading a state's size limit (apps/api's regulations, written as text
+ * like "18 in TL", "Slot 18-27 in total length; one over 27 in allowed",
+ * "28 in to less than 31 in", "9.5 in from shore; 11 in from a vessel",
+ * "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)", "No minimum",
+ * "N/A — prohibited species") into numbers, so "Can I keep it?" can check
+ * a measured fish. Anything we can't read with confidence comes back as
  * `unknown`, and the checker says to look at the state's rules instead of
  * guessing.
  */
 
+export type Measure = 'TL' | 'FL' | 'LJFL' | 'CFL' | 'CL' | 'CW' | 'mantle' | 'other'
+
+export type SizeLimit = {
+  kind: 'size'
+  min: number
+  max: number | null
+  /** "28 in to less than 31 in": a 31-inch fish is already over. */
+  maxExclusive: boolean
+  measure: Measure
+  /** Different numbers by area or method: worth a "check your area" line. */
+  varies: boolean
+  /** "One over 27 in allowed": a fish past the slot may still be the
+   * angler's one (or `count`) allowed over this size. */
+  over: { size: number; count: number } | null
+  /** Which dated period this size is for ("June 1 - Dec 31"), when the
+   * rule changes by date. */
+  period: string | null
+}
+
 export type SizeRule =
-  | { kind: 'size'; min: number; max: number | null; measure: Measure; varies: boolean }
+  | SizeLimit
+  /** Different sizes from shore and from a boat. */
+  | { kind: 'choice'; options: { label: string; access: 'shore' | 'boat'; rule: SizeLimit }[] }
   | { kind: 'none' }
   | { kind: 'prohibited' }
   | { kind: 'unknown' }
 
-export type Measure = 'TL' | 'FL' | 'LJFL' | 'CFL' | 'CL' | 'CW' | 'mantle' | 'other'
-
-type RuleText = { min_size: string | null; bag_limit?: string | null; notes?: string | null }
+type RuleText = {
+  min_size: string | null
+  bag_limit?: string | null
+  notes?: string | null
+  /** apps/api's read of how this rule is measured (the agency's own
+   * definition), when it has one. */
+  measure?: string | null
+}
 
 const NUM = String.raw`(\d+(?:\.\d+)?)`
+const MONTHS: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+}
+const DATE = String.raw`(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`
+const PERIOD = new RegExp(String.raw`${DATE}\s*[–-]\s*${DATE}`, 'i')
 
 function measureOf(text: string): Measure {
   if (/lower jaw fork|LJFL/i.test(text)) return 'LJFL'
   if (/curved fork/i.test(text)) return 'CFL'
   if (/\bFL\b|fork/i.test(text)) return 'FL'
-  if (/\bCL\b|carapace length/i.test(text)) return 'CL'
-  if (/\bCW\b|carapace width/i.test(text)) return 'CW'
+  if (/\bCW\b|carapace width|across the (?:shell|back)|spike to spike/i.test(text)) return 'CW'
+  if (/\bCL\b|carapace length|eye socket/i.test(text)) return 'CL'
   if (/mantle/i.test(text)) return 'mantle'
   if (/\bTL\b|total length/i.test(text) || /^\s*$/.test(text)) return 'TL'
   if (/^\s*\(/.test(text)) return 'TL'
   return 'other'
 }
 
-export function parseSizeRule(rule: RuleText): SizeRule {
-  const text = (rule.min_size ?? '').trim()
+const KNOWN: Measure[] = ['TL', 'FL', 'LJFL', 'CFL', 'CL', 'CW', 'mantle', 'other']
+
+/** "5 3/4 in" -> "5.75 in"; dashes made plain. */
+function normalize(text: string): string {
+  return text
+    .replace(/(\d+)\s+(\d)\/(\d)/g, (_, whole, top, bottom) => String(Number(whole) + Number(top) / Number(bottom)))
+    .replace(/[–—]/g, '-')
+    .trim()
+}
+
+function dayOfYear(month: number, day: number): number {
+  return month * 100 + day
+}
+
+/** Whether *today* falls in the "Jan 1 - May 31" period in *text*. */
+function inPeriod(text: string, today: Date): boolean | null {
+  const found = text.match(PERIOD)
+  if (!found) return null
+  const start = dayOfYear(MONTHS[found[1].toLowerCase().slice(0, 3)], Number(found[2]))
+  const end = dayOfYear(MONTHS[found[3].toLowerCase().slice(0, 3)], Number(found[4]))
+  const now = dayOfYear(today.getMonth() + 1, today.getDate())
+  return start <= end ? now >= start && now <= end : now >= start || now <= end
+}
+
+/** One size: "Slot 18-27 in total length; one over 27 in allowed". */
+function parseOne(raw: string, measure: Measure | null): SizeLimit | null {
+  const text = raw.replace(/^slot\s+/i, '').replace(/^(?:minimum|min\.?)\s+/i, '')
+  const match = text.match(
+    new RegExp(String.raw`^${NUM}(?:\s*-\s*${NUM})?\s*in\b(?:\s+to\s+less\s+than\s+${NUM}\s*in\b)?(.*)$`, 'i'),
+  )
+  if (!match) return null
+  const [, low, high, below, rest] = match
+  const max = below ? Number(below) : high ? Number(high) : null
+  let over: SizeLimit['over'] = null
+  const oneOver = rest.match(new RegExp(String.raw`\b(one|1|two|2)\s+(?:fish\s+|trophy\s+)?over\s+${NUM}\s*in\b`, 'i'))
+  const noMoreThan = rest.match(new RegExp(String.raw`no more than (\d+) over ${NUM}\s*in`, 'i'))
+  if (max !== null && oneOver && !/\bnone over\b/i.test(rest)) {
+    over = { size: Number(oneOver[2]), count: /two|2/i.test(oneOver[1]) ? 2 : 1 }
+  } else if (max !== null && noMoreThan) {
+    over = { size: Number(noMoreThan[2]), count: Number(noMoreThan[1]) }
+  }
+  // Any other length in the text (another area's size, a fillet length)
+  // means this number isn't the whole story.
+  const otherSizes = (rest.match(/\d+(?:\.\d+)?\s*in\b/gi) ?? []).filter((size) => {
+    const value = Number.parseFloat(size)
+    // The slot's own top ("none over 27 in") and a one-over allowance
+    // ("only one fish over 21 in") restate the rule; they aren't another.
+    return value !== max && value !== Number(oneOver?.[2]) && value !== Number(noMoreThan?.[2])
+  })
+  return {
+    kind: 'size',
+    min: Number(low),
+    max,
+    maxExclusive: Boolean(below),
+    measure: measure ?? measureOf(rest),
+    varies:
+      otherSizes.length > 0 ||
+      /varies|\bmost areas\b|\bin (?:Atlantic|Gulf)\b|north of|\bslot limits? may\b|federal|state waters/i.test(rest),
+    over,
+    period: null,
+  }
+}
+
+export function parseSizeRule(rule: RuleText, today: Date = new Date()): SizeRule {
+  const text = normalize(rule.min_size ?? '')
   const bag = (rule.bag_limit ?? '').trim()
+  const measure = rule.measure && (KNOWN as string[]).includes(rule.measure) ? (rule.measure as Measure) : null
   // A tag lets you keep one ("0 (tag required to harvest)"), so that's not
   // a "can't keep it"; send the angler to the rules instead.
   if (/tag required/i.test(bag)) return { kind: 'unknown' }
@@ -43,25 +140,47 @@ export function parseSizeRule(rule: RuleText): SizeRule {
     return { kind: 'unknown' }
   }
   if (/^(none|no minimum)/i.test(text)) {
+    // "None; no fish over 27 in may be kept": a maximum only.
+    const cap = text.match(new RegExp(String.raw`^none[^;]*;\s*(?:no fish over|none over|none)\s+${NUM}\s*in\b(\s+or longer)?`, 'i'))
+    if (cap) {
+      return {
+        kind: 'size', min: 0, max: Number(cap[1]), maxExclusive: Boolean(cap[2]),
+        measure: measure ?? 'TL', varies: false, over: null, period: null,
+      }
+    }
     // "None for mahi; varies for billfish" and friends aren't a clean "no limit".
-    return /varies|;/i.test(text) ? { kind: 'unknown' } : { kind: 'none' }
+    return /varies|;|\d/i.test(text.replace(/^none\s*\(group \d shark\)/i, 'none')) ? { kind: 'unknown' } : { kind: 'none' }
   }
-  const match = text.match(new RegExp(String.raw`^${NUM}(?:\s*[–-]\s*${NUM})?\s*in\b(.*)$`, 'i'))
-  if (!match) return { kind: 'unknown' }
-  const [, low, high, rest] = match
-  let max = high ? Number(high) : null
+  const parts = text.split(/;\s*/)
+  // Sizes by date: "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)".
+  if (parts.length > 1 && parts.filter((part) => PERIOD.test(part)).length >= 2) {
+    const current = parts.find((part) => PERIOD.test(part) && inPeriod(part, today))
+    const parsed = current ? parseOne(current.replace(/\([^)]*\)/, '').trim(), measure) : null
+    if (!parsed) return { kind: 'unknown' }
+    const period = current!.match(PERIOD)?.[0] ?? null
+    // A leftover part ("17 in at Enhanced Opportunity sites") is an exception.
+    return { ...parsed, period, varies: parsed.varies || parts.some((part) => !PERIOD.test(part)) }
+  }
+  // Shore and boat sizes: "9.5 in from shore; 11 in from a vessel".
+  if (parts.length === 2 && parts.some((part) => /from shore/i.test(part)) && parts.some((part) => /from an? (?:boat|vessel|private)/i.test(part))) {
+    const options = parts.map((part) => ({
+      label: /from shore/i.test(part) ? 'From shore' : 'From a boat',
+      access: (/from shore/i.test(part) ? 'shore' : 'boat') as 'shore' | 'boat',
+      rule: parseOne(part.replace(/\bfrom (?:shore|an? [^;]*)/i, '').trim(), measure),
+    }))
+    if (options.every((option) => option.rule)) {
+      return { kind: 'choice', options: options.map((option) => ({ ...option, rule: option.rule! })) }
+    }
+    return { kind: 'unknown' }
+  }
+  const parsed = parseOne(text, measure)
+  if (!parsed) return { kind: 'unknown' }
   // A slot stated in the notes: "Slot limit: 18–27 in TL." (only when the
   // note leads with it, so "a slot limit may apply" doesn't count).
-  const slot = (rule.notes ?? '').match(new RegExp(String.raw`^Slot limit:\s*${NUM}\s*[–-]\s*${NUM}\s*in`, 'i'))
-  if (max === null && slot && Number(slot[1]) === Number(low)) max = Number(slot[2])
-  return {
-    kind: 'size',
-    min: Number(low),
-    max,
-    measure: measureOf(rest),
-    // Different numbers by area: worth a "check your area" line.
-    varies: /varies|;|\bmost areas\b|\bin (?:Atlantic|Gulf)\b|north of|\bslot limits? may\b/i.test(`${rest} ${rule.notes ?? ''}`),
-  }
+  const slot = normalize(rule.notes ?? '').match(new RegExp(String.raw`^Slot limit:\s*${NUM}\s*-\s*${NUM}\s*in`, 'i'))
+  if (parsed.max === null && slot && Number(slot[1]) === parsed.min) parsed.max = Number(slot[2])
+  if (/varies|;|\bmost areas\b/i.test(rule.notes ?? '')) parsed.varies = true
+  return parsed
 }
 
 /** How to measure for each kind of length, in a phrase. */
@@ -82,7 +201,7 @@ export const MEASURE_HOW: Record<Measure, string> = {
 export function sizeText(rule: RuleText): string | null {
   const parsed = parseSizeRule(rule)
   const text = rule.min_size
-  if (parsed.kind !== 'size' || parsed.max === null || !text || /[–-]/.test(text)) return text
+  if (parsed.kind !== 'size' || parsed.max === null || !text || /[–-]|less than/i.test(text)) return text
   const measure = text.match(/\bin\b\s*(.*)$/i)?.[1]?.trim() ?? ''
   return `${parsed.min}–${parsed.max} in ${measure} slot`.replace(/\s+/g, ' ')
 }

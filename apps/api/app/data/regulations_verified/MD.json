@@ -360,5 +360,9 @@
     "min_size": "None listed",
     "bag_limit": "None listed",
     "season": "Not on Maryland DNR's summary of limits, which doesn't cover every regulated species: check before keeping one"
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the maximum length with the mouth closed and the tail pinched together, from the snout to the tip of the tail. Sharks are measured by fork length."
   }
 }

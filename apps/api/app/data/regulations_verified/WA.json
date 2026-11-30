@@ -1024,13 +1024,15 @@
      "season": "Closed to crab harvest in 2026 (Area 12 north of Ayock Point follows Puget Sound seasons)",
      "prohibited": true
     }
-   ]
+   ],
+   "measure": "CW"
   },
   "rock-crab-pacific": {
    "source_url": "https://www.eregulations.com/washington/fishing/crab-rules",
    "min_size": "5 in, either sex, hard shell",
    "bag_limit": "6 crabs",
-   "season": "Coast: open with Dungeness rules; Puget Sound: seasons set each spring, check WDFW"
+   "season": "Coast: open with Dungeness rules; Puget Sound: seasons set each spring, check WDFW",
+   "measure": "CW"
   },
   "market-squid-pacific": {
    "source_url": "https://www.eregulations.com/washington/fishing/shellfish-seaweed-species-rules",
@@ -1052,5 +1054,9 @@
   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
   "season": "Unclassified marine fish: closed to fishing for, keeping or possessing",
   "prohibited": true
+ },
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Lay the fish flat in a normal position (don't pinch the tail) and measure the shortest distance from the tip of the snout or jaw, whichever sticks out farther, to the tip of the tail."
  }
 }

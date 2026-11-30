@@ -41,6 +41,8 @@ export type FishRegulation = {
   gear?: string[]
   area?: string | null
   variants?: { label: string; min_size: string | null; bag_limit: string | null; season: string | null }[]
+  measure?: string | null
+  measure_how?: string | null
 }
 
 export type FishDetail = FishSummary & {

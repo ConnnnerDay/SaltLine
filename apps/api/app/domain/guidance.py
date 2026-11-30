@@ -149,6 +149,13 @@ class Regulation(BaseModel):
     variants: list[RegulationVariant] = []
     """Every area's limits, when they vary and no single area applies (the
     Fish guide, which isn't about one spot)."""
+    measure: str | None = None
+    """How the size limit is measured: "TL" (total length), "FL" (fork
+    length), "LJFL", "CFL", "CW" (crab width), "CL" (carapace length) --
+    from the rule itself, else the state agency's own default."""
+    measure_how: str | None = None
+    """The agency's own words for measuring, when it gives them ("tail in
+    its natural position, not pinched")."""
 
 
 def _in_period(today: date, start: str, end: str) -> bool:
@@ -468,6 +475,38 @@ def _with_changes_in_effect(entry: dict[str, Any], today: date) -> dict[str, Any
     return merged
 
 
+_MEASURE_WORDS = (
+    ("LJFL", re.compile(r"lower jaw fork|\bLJFL\b", re.I)),
+    ("CFL", re.compile(r"curved fork|\bCFL\b", re.I)),
+    ("FL", re.compile(r"fork length|\bFL\b", re.I)),
+    (
+        "CW",
+        re.compile(
+            r"carapace width|across the (?:shell|back)|spike to spike|\bCW\b", re.I
+        ),
+    ),
+    ("CL", re.compile(r"carapace length|eye socket|\bCL\b", re.I)),
+    ("TL", re.compile(r"total length|\bTL\b", re.I)),
+)
+
+
+def _measure_of(fields: dict[str, Any], state: dict[str, Any]) -> str | None:
+    """How *fields*' size limit is measured: the entry's own `measure`, the
+    kind named in its text, else the state's default (`measure`, from the
+    agency's own definition). None when the rule has no length."""
+    text = str(fields.get("min_size") or "")
+    if not re.search(r"\d", text):
+        return None
+    if fields.get("measure"):
+        return str(fields["measure"])
+    for measure, pattern in _MEASURE_WORDS:
+        if pattern.search(text):
+            return measure
+    if re.search(r"\blb\b|pound", text):
+        return None
+    return state.get("measure")
+
+
 def _period_status(fields: dict[str, Any], today: date) -> tuple[str, str | None]:
     """open/closed from exact dates: `closed_periods`, or `open_periods`
     (closed outside them). A season set for one `year` says nothing about
@@ -560,6 +599,10 @@ def _verified_regulation(
         season_note=note,
         verified=True,
         checked=state["checked"],
+        measure=(measure := _measure_of(fields, state)),
+        measure_how=(state.get("measure_how") or {}).get(measure or "")
+        if fields.get("min_size")
+        else None,
         gear=gear,
         area=matched["label"] if matched else (covers or {}).get("label"),
         variants=(

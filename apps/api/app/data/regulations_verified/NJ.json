@@ -366,5 +366,9 @@
       ]
     ],
     "notes": "NJ Fish & Wildlife doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length (sharks are measured by fork length): Pinch the tail lobes together and measure in a straight line (not over the curve of the body) from the tip of the snout, mouth closed, to the farthest tip of the tail."
   }
 }

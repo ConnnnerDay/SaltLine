@@ -1803,6 +1803,28 @@
             "title": "Gear",
             "type": "array"
           },
+          "measure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure"
+          },
+          "measure_how": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure How"
+          },
           "min_size": {
             "anyOf": [
               {

@@ -330,5 +330,9 @@
   "eagle-ray-spotted": {
    "same_as": "tiger-shark"
   }
+ },
+ "measure": "FL",
+ "measure_how": {
+  "FL": "Fork length: the straight-line distance from the tip of the snout to the middle of the trailing edge of the tail."
  }
 }

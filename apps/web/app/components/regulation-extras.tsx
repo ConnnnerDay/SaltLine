@@ -1,3 +1,6 @@
+import type { Preferences } from '@/app/api/preferences/route'
+import { splitGear } from '@/lib/regulation-fit'
+import { MEASURE_HOW, type Measure } from '@/lib/size-rule'
 import { localizeText, type Units } from '@/lib/units'
 
 /** The parts of apps/api's `Regulation` beyond size, bag and season. */
@@ -10,6 +13,11 @@ export type RegulationDetail = {
   gear?: string[]
   area?: string | null
   variants?: { label: string; min_size: string | null; bag_limit: string | null; season: string | null }[]
+  /** How the size limit is measured ("TL", "FL"...), from the agency's
+   * own definition. */
+  measure?: string | null
+  /** The agency's own words for measuring, when it gives them. */
+  measure_how?: string | null
 }
 
 const AGENCY: Record<string, string> = {
@@ -32,9 +40,21 @@ function checkedOn(iso: string): string {
  * was checked against the state's official page or comes from the older
  * snapshot.
  */
-export function RegulationExtras({ regulation, units }: { regulation: RegulationDetail; units: Units }) {
+export function RegulationExtras({
+  regulation,
+  units,
+  profile,
+}: {
+  regulation: RegulationDetail
+  units: Units
+  /** The signed-in angler's profile: their rules come first. */
+  profile?: Preferences | null
+}) {
   const say = (text: string) => localizeText(text, units)
   const agency = AGENCY[regulation.state] ?? `${regulation.state} official`
+  const { yours, others } = splitGear(regulation.gear ?? [], profile)
+  const measure = regulation.measure as Measure | null | undefined
+  const howToMeasure = regulation.measure_how ?? (measure && measure in MEASURE_HOW ? MEASURE_HOW[measure] : null)
   return (
     <div className="flex flex-col gap-1.5 text-sm">
       {regulation.area && <span className="text-xs font-semibold text-text-muted">For the {regulation.area}</span>}
@@ -49,15 +69,38 @@ export function RegulationExtras({ regulation, units }: { regulation: Regulation
           ))}
         </ul>
       )}
-      {(regulation.gear?.length ?? 0) > 0 && (
+      {howToMeasure && (
+        <span className="text-xs text-text-muted">
+          <span className="font-semibold text-text">How {agency} measures: </span>
+          {howToMeasure}
+        </span>
+      )}
+      {yours.length > 0 && (
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">Required gear and rules</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+            {profile && others.length > 0 ? 'Required gear and rules for how you fish' : 'Required gear and rules'}
+          </span>
           <ul className="list-disc pl-5 text-text">
-            {regulation.gear!.map((rule) => (
+            {yours.map((rule) => (
               <li key={rule}>{say(rule)}</li>
             ))}
           </ul>
         </div>
+      )}
+      {others.length > 0 && (
+        <details className="text-xs text-text-muted">
+          <summary className="cursor-pointer font-semibold">
+            {others.length === 1 ? '1 rule' : `${others.length} rules`} for other ways of fishing
+          </summary>
+          <ul className="mt-1 list-disc pl-5">
+            {others.map(({ rule, reason }) => (
+              <li key={rule}>
+                <span className="font-semibold">{reason}: </span>
+                {say(rule)}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       <span className="text-xs text-text-muted">
         {regulation.verified && regulation.checked

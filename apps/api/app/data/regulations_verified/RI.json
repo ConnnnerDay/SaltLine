@@ -157,5 +157,9 @@
       ]
     ],
     "notes": "RI DEM doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: from the tip of the snout to the tip of the tail."
   }
 }

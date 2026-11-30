@@ -69,10 +69,12 @@ function LimitsTable({
   rows,
   homeState,
   say,
+  profile = null,
 }: {
   rows: FishDetail['regulations']
   homeState: string | null
   say: (text: string) => string
+  profile?: Preferences | null
 }) {
   if (rows.length === 0) return null
   return (
@@ -115,7 +117,7 @@ function LimitsTable({
             </tr>
             <tr className={cx(rule.state === homeState && 'bg-primary-tint')}>
               <td colSpan={5} className="pb-3 pr-3">
-                <RegulationExtras regulation={rule} units={requestUnits()} />
+                <RegulationExtras regulation={rule} units={requestUnits()} profile={profile} />
               </td>
             </tr>
             </Fragment>
@@ -420,6 +422,7 @@ export default async function FishDetailPage({ params }: Props) {
                 units={units}
                 asOf={formatAsOf(regulations[0].as_of)}
                 options={regulations.map((rule) => ({ ...rule, key: rule.state, label: rule.state }))}
+                profile={prefs}
               />
             )}
             {regulations.length === 0 ? (
@@ -428,14 +431,14 @@ export default async function FishDetailPage({ params }: Props) {
               </p>
             ) : (
               <>
-                <LimitsTable rows={shownRules} homeState={homeState} say={say} />
+                <LimitsTable rows={shownRules} homeState={homeState} say={say} profile={prefs} />
                 {otherRules.length > 0 && (
                   <details className="group">
                     <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">
                       Other states ({otherRules.length})
                     </summary>
                     <div className="mt-2">
-                      <LimitsTable rows={otherRules} homeState={homeState} say={say} />
+                      <LimitsTable rows={otherRules} homeState={homeState} say={say} profile={prefs} />
                     </div>
                   </details>
                 )}

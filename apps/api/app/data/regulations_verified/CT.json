@@ -5,7 +5,13 @@
   "source_url": "https://portal.ct.gov/-/media/deep/fishing/saltwater/marine-recreational-fishing-regulation-sign.pdf",
   "gear_groups": {
     "ct-license": [
-      {"areas": [], "gear": ["Connecticut Marine Waters fishing license", "Spearfishing follows all sport fishing limits"]}
+      {
+        "areas": [],
+        "gear": [
+          "Connecticut Marine Waters fishing license",
+          "Spearfishing follows all sport fishing limits"
+        ]
+      }
     ]
   },
   "species": {
@@ -14,42 +20,101 @@
       "bag_limit": "1 per person",
       "season": "Open year-round",
       "gear_group": "ct-license",
-      "gear": ["Inline circle hooks required when fishing with bait (not with artificial lures)", "No spearing striped bass"]
+      "gear": [
+        "Inline circle hooks required when fishing with bait (not with artificial lures)",
+        "No spearing striped bass"
+      ]
     },
-    "bluefish": {"min_size": "None", "bag_limit": "5 per person, snapper bluefish included", "season": "Open year-round", "gear_group": "ct-license"},
+    "bluefish": {
+      "min_size": "None",
+      "bag_limit": "5 per person, snapper bluefish included",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
     "tautog": {
       "min_size": "16 in",
       "bag_limit": "2 (April; July 1 - Aug 31); 3 (Oct 10 - Nov 28)",
       "season": "Open April 1 - 30, July 1 - Aug 31 and Oct 10 - Nov 28",
-      "open_periods": [["04-01", "04-30"], ["07-01", "08-31"], ["10-10", "11-28"]],
+      "open_periods": [
+        [
+          "04-01",
+          "04-30"
+        ],
+        [
+          "07-01",
+          "08-31"
+        ],
+        [
+          "10-10",
+          "11-28"
+        ]
+      ],
       "gear_group": "ct-license"
     },
     "scup-porgy": {
       "min_size": "11 in from a boat; 9.5 in from shore",
       "bag_limit": "30 per person",
       "season": "Open May 1 - Dec 31",
-      "open_periods": [["05-01", "12-31"]],
+      "open_periods": [
+        [
+          "05-01",
+          "12-31"
+        ]
+      ],
       "gear_group": "ct-license"
     },
     "southern-flounder": {
       "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15); 17 in at Enhanced Opportunity Shore Fishing sites",
       "bag_limit": "3 per person",
       "season": "Open May 4 - Oct 15",
-      "open_periods": [["05-04", "10-15"]],
+      "open_periods": [
+        [
+          "05-04",
+          "10-15"
+        ]
+      ],
       "gear_group": "ct-license",
       "notes": "Connecticut's summer flounder (fluke) rule."
     },
-    "flounder": {"same_as": "southern-flounder"},
-    "winter-flounder": {"min_size": "12 in", "bag_limit": "2 per person", "season": "Open April 1 - Dec 31", "open_periods": [["04-01", "12-31"]], "gear_group": "ct-license"},
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "winter-flounder": {
+      "min_size": "12 in",
+      "bag_limit": "2 per person",
+      "season": "Open April 1 - Dec 31",
+      "open_periods": [
+        [
+          "04-01",
+          "12-31"
+        ]
+      ],
+      "gear_group": "ct-license"
+    },
     "black-sea-bass": {
       "min_size": "15.5 in (not counting the tail filament)",
       "bag_limit": "4 per person",
       "season": "Open May 16 - Nov 25",
-      "open_periods": [["05-16", "11-25"]],
+      "open_periods": [
+        [
+          "05-16",
+          "11-25"
+        ]
+      ],
       "gear_group": "ct-license"
     },
-    "weakfish-gray-trout": {"min_size": "16 in", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "ct-license"},
-    "hickory-shad": {"min_size": "None", "bag_limit": "6 per person (American and hickory shad combined)", "season": "Open year-round", "gear_group": "ct-license"},
+    "weakfish-gray-trout": {
+      "min_size": "16 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
+    "hickory-shad": {
+      "min_size": "None",
+      "bag_limit": "6 per person (American and hickory shad combined)",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
     "american-shad": {
       "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
       "min_size": "None",
@@ -57,36 +122,99 @@
       "season": "Closed in all state waters except the Connecticut River system",
       "gear_group": "ct-license"
     },
-    "white-perch": {"min_size": "7 in", "bag_limit": "30 per person", "season": "Open year-round", "gear_group": "ct-license"},
-    "atlantic-menhaden-bunker": {"min_size": "None", "bag_limit": "50 fish or 5 gallons, whichever is more", "season": "Open year-round", "gear_group": "ct-license"},
+    "white-perch": {
+      "min_size": "7 in",
+      "bag_limit": "30 per person",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
+    "atlantic-menhaden-bunker": {
+      "min_size": "None",
+      "bag_limit": "50 fish or 5 gallons, whichever is more",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
     "alewife": {
       "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
       "season": "Taking alewife and blueback herring is prohibited in all Connecticut waters, Long Island Sound included",
       "prohibited": true
     },
-    "blueback-herring": {"same_as": "alewife"},
-    "american-eel": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "min_size": "9 in", "bag_limit": "25 per person", "season": "Open year-round", "gear_group": "ct-license"},
-    "red-drum": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "min_size": "None; none 27 in or longer", "bag_limit": "1 per person", "season": "Open year-round", "gear_group": "ct-license"},
-    "smooth-dogfish": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "min_size": "None", "bag_limit": "None", "season": "Open year-round", "gear_group": "ct-license"},
-    "spiny-dogfish": {"same_as": "smooth-dogfish"},
+    "blueback-herring": {
+      "same_as": "alewife"
+    },
+    "american-eel": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "min_size": "9 in",
+      "bag_limit": "25 per person",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
+    "red-drum": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "min_size": "None; none 27 in or longer",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
+    "smooth-dogfish": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "gear_group": "ct-license"
+    },
+    "spiny-dogfish": {
+      "same_as": "smooth-dogfish"
+    },
     "blue-crab-atlantic": {
       "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
       "min_size": "5 in hard shell; 3.5 in soft shell (spike to spike)",
       "bag_limit": "None; no egg-bearing females",
       "season": "Open May 1 - Nov 30",
-      "open_periods": [["05-01", "11-30"]]
+      "open_periods": [
+        [
+          "05-01",
+          "11-30"
+        ]
+      ]
     },
-    "jonah-crab": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "min_size": "None", "bag_limit": "50 per day; no egg-bearing females", "season": "Open year-round"},
+    "jonah-crab": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "min_size": "None",
+      "bag_limit": "50 per day; no egg-bearing females",
+      "season": "Open year-round"
+    },
     "blacktip-shark": {
       "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
       "season": "Federal Atlantic HMS permit required to take or keep any shark other than smooth or spiny dogfish; federal HMS limits apply"
     },
-    "sandbar-shark": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "season": "Prohibited federal species: release it", "prohibited": true},
-    "sand-tiger-shark": {"same_as": "sandbar-shark"},
-    "dusky-shark": {"same_as": "sandbar-shark"},
-    "shortfin-mako-shark": {"same_as": "sandbar-shark"},
-    "atlantic-cod": {"source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations", "season": "Follows federal rules: check NOAA Fisheries before keeping one"},
-    "haddock": {"same_as": "atlantic-cod"},
-    "pollock": {"same_as": "atlantic-cod"}
+    "sandbar-shark": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "season": "Prohibited federal species: release it",
+      "prohibited": true
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "shortfin-mako-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-cod": {
+      "source_url": "https://www.eregulations.com/connecticut/fishing/marine-recreational-fishing-regulations",
+      "season": "Follows federal rules: check NOAA Fisheries before keeping one"
+    },
+    "haddock": {
+      "same_as": "atlantic-cod"
+    },
+    "pollock": {
+      "same_as": "atlantic-cod"
+    }
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: from the tip of the snout to the end of the tail."
   }
 }

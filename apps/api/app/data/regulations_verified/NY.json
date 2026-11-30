@@ -391,5 +391,9 @@
       ]
     ],
     "notes": "NYSDEC doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the longest straight line from the tip of the snout, mouth closed, to the end of the longest tail lobe, lobes squeezed together, with the fish laid flat."
   }
 }

@@ -545,5 +545,9 @@
   "season": "Open year-round",
   "gear_group": "or-bottomfish",
   "notes": "ODFW's general marine species group includes any marine fish not listed separately."
+ },
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Lay the fish on its side on a flat surface with its tail in its normal position (don't pinch it) and measure the shortest straight line from the tip of the snout to the tip of the tail."
  }
 }

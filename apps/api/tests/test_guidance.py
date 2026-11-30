@@ -1354,3 +1354,30 @@ def test_state_catch_alls_follow_the_agency() -> None:
     assert regulation_for("largemouth-bass", "FL", today) is None or not (
         regulation_for("largemouth-bass", "FL", today).verified  # type: ignore[union-attr]
     )
+
+
+def test_each_verified_size_says_how_it_is_measured() -> None:
+    import re
+
+    from app.domain.guidance import load_verified_regulations
+
+    today = date(2026, 11, 30)
+    # Hawaii measures fish by fork length; Oregon by total length with the
+    # tail in its natural position.
+    ulua = regulation_for("ulua-giant-trevally", "HI", today)
+    assert ulua is not None and ulua.measure == "FL"
+    lingcod = regulation_for("lingcod", "OR", today)
+    assert lingcod is not None and lingcod.measure == "TL"
+    assert (
+        lingcod.measure_how is not None
+        and "not pinch" in lingcod.measure_how.replace("don't pinch", "not pinch")
+    )
+    # Every verified rule with a length names a measure (claws aside).
+    for state, data in load_verified_regulations().items():
+        for species_id in data["species"]:
+            reg = regulation_for(species_id, state, today)
+            if reg and reg.min_size and re.search(r"\d+\s*in\b", reg.min_size):
+                assert reg.measure or "claw" in reg.min_size.lower(), (
+                    state,
+                    species_id,
+                )

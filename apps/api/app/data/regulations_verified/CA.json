@@ -36,7 +36,7 @@
     "areas": [],
     "gear": [
      "California sport fishing license (not needed on public piers)",
-     "With rockfish, lingcod, cabezon, greenlings or scorpionfish aboard: one line, no more than two hooks",
+     "With rockfish, lingcod, cabezon, greenlings or scorpionfish in your possession (shore or boat): one line, no more than two hooks",
      "From a boat: carry a descending device ready to release rockfish at depth"
     ]
    },
@@ -1014,5 +1014,9 @@
   "season": "Open year-round",
   "gear_group": "ca-general",
   "notes": "No species-specific rule: California's general ocean limit applies (CCR T14 27.56, 27.60)."
+ },
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Total length: the longest straight-line measurement from the tip of the head, mouth closed, to the end of the longest lobe of the tail."
  }
 }

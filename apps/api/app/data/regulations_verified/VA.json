@@ -429,5 +429,9 @@
       ]
     ],
     "notes": "VMRC doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: from the front of the snout, mouth closed, to the tip of the longer tail lobe, with the tail compressed along the midline, measured straight, not over the curve of the body."
   }
 }

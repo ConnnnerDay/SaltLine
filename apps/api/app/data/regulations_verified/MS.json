@@ -472,7 +472,8 @@
       "min_size": "5 in (hard shell)",
       "bag_limit": "No limit (soft shell: no limit)",
       "season": "Open year-round",
-      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/",
+      "measure": "CW"
     }
   },
   "unlisted": {

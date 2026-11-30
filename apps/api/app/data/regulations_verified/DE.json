@@ -37,7 +37,7 @@
           "areas": [
             "DE:delaware_bay"
           ],
-          "min_size": "Slot 28-31 in; July 1 - Aug 31 only 20-24 in",
+          "min_size": "Slot 28-31 in (Sept 1 - June 30); slot 20-24 in (July 1 - Aug 31)",
           "season": "Open year-round (catch and release on spawning grounds April 1 - May 31)"
         }
       ]
@@ -313,5 +313,9 @@
       ]
     ],
     "notes": "DNREC doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the greatest straight-line length from the tip of the jaw or snout (mouth closed) to the farthest end of the tail, with the tail lobes squeezed together."
   }
 }

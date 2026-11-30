@@ -450,7 +450,8 @@
       "gear": [
         "Hook and line only (no nets or spearing)",
         "No multiple hooks with live or dead natural bait; no snatching"
-      ]
+      ],
+      "measure": "TL"
     },
     "great-barracuda": {
       "source_url": "https://myfwc.com/fishing/saltwater/recreational/barracuda/",

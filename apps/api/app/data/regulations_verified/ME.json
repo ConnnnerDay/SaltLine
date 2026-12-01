@@ -1,0 +1,134 @@
+{
+ "state": "ME",
+ "checked": "2026-12-01",
+ "agency": "Maine Department of Marine Resources",
+ "source_url": "https://www.maine.gov/dmr/fisheries/recreational/fishing-regulations-tips",
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Total length (never fork length): a straight-line measurement from the lower jaw to the tip of the tail with the tail pinched together."
+ },
+ "gear_groups": {
+  "me-registry": [
+   {
+    "areas": [],
+    "gear": [
+     "Register with the Maine Saltwater Recreational Fishing Registry when Maine law requires it",
+     "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species",
+     "Selling fish caught recreationally is prohibited"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "striped-bass": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_striped_bass_regs%20-%20ADA%20compliant.pdf",
+   "min_size": "Slot 28-31 in (inclusive)",
+   "bag_limit": "1 per person per day",
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line only; no gaffing striped bass",
+    "Only non-offset circle hooks when using bait (exception: rubber or latex tube lures at least 8 in long with a single hook at the end)",
+    "No bait with treble hooks; no more than two treble hooks (barbed or barbless) on any lure or fly",
+    "Striped bass caught on an unapproved hook must be released right away",
+    "Fish must stay whole and intact; personal use only",
+    "Closed in federal waters (more than 3 miles from shore)",
+    "Saco River: no fishing upstream of the Route 9/Main Street bridge (Factory Island, Saco - Mechanics Park, Biddeford) to the Cataract Dam"
+   ],
+   "variants": [
+    {
+     "label": "Maine coastal waters outside the Kennebec watershed",
+     "areas": [
+      "ME:coastal"
+     ],
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kennebec watershed (Kennebec, Sheepscot and Androscoggin rivers, bays and tributaries, inside Cape Small - Salter Island - Cape Newagen)",
+     "areas": [
+      "ME:kennebec"
+     ],
+     "season": "Open July 1 - Nov 30; catch and release only May 1 - June 30 (single-hook artificial lures only, no marine bait); closed Dec 1 - April 30",
+     "open_periods": [
+      [
+       "07-01",
+       "11-30"
+      ]
+     ]
+    }
+   ]
+  },
+  "american-shad": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line only"
+   ]
+  },
+  "alewife": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "25 river herring (alewife and blueback combined) per person per day, personal use only",
+   "season": "Open year-round; any brook, river or stream not under municipal lease is closed 6 AM Thursday - 6 AM Sunday (leased runs: ask the town)",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line or dip net only"
+   ]
+  },
+  "blueback-herring": {
+   "same_as": "alewife"
+  },
+  "american-eel": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "9 in",
+   "bag_limit": "25 per person per day, personal use only",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Speargun, harpoon, trap or hook and line only"
+   ]
+  },
+  "atlantic-menhaden-bunker": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "25 per person per day, personal use only",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Speargun, harpoon, minnow trap, hand dip net, or hook and line only"
+   ]
+  }
+ }
+}

@@ -172,7 +172,22 @@ def regulation_areas(
         return frozenset(
             {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
         )
+    if state == "ME":
+        return frozenset({"ME:kennebec" if _in_kennebec(lat, lng) else "ME:coastal"})
     return frozenset()
+
+
+def _in_kennebec(lat: float, lng: float) -> bool:
+    """Maine DMR's Kennebec watershed for striped bass: inside the line from
+    Cape Small (Phippsburg) to Salter Island to Cape Newagen (Southport), and
+    the Kennebec, Sheepscot and Androscoggin rivers with their bays and
+    tributaries up to head of tide (Augusta; Brunswick falls). Boothbay
+    Harbor, east of Cape Newagen, is outside it."""
+    if 43.71 <= lat < 43.88:  # the mouths: Popham, Reid State Park, Georgetown
+        return -69.87 <= lng <= -69.655
+    if 43.88 <= lat <= 44.33:  # Merrymeeting Bay and the rivers upstream
+        return -70.0 <= lng <= -69.6
+    return False
 
 
 def _alaska(lat: float, lng: float) -> str | None:

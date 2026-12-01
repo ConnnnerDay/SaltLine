@@ -1444,3 +1444,19 @@ def test_residents_and_nonresidents_get_their_own_limits() -> None:
     assert back["species"][0]["regulation"]["residency"] == "resident"
     hawaii = {"species": [{**pick, "regulation": {"state": "HI"}}]}
     assert apply_residency(hawaii, home_state="NC", today=july) is hawaii
+
+
+def test_maine_striped_bass_follows_the_kennebec_line() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    december = date(2026, 12, 1)
+    portland = regulation_areas("ME", 43.6591, -70.2568)
+    bath = regulation_areas("ME", 43.91, -69.82)
+    popham = regulation_areas("ME", 43.736, -69.80)
+    assert portland == {"ME:coastal"} and bath == popham == {"ME:kennebec"}
+    coast = regulation_for("striped-bass", "ME", december, portland)
+    river = regulation_for("striped-bass", "ME", december, bath)
+    assert coast is not None and coast.verified and coast.season_status == "open"
+    assert river is not None and river.season_status == "closed"
+    assert coast.measure == "TL" and "lower jaw" in (coast.measure_how or "")
+    assert any("circle hook" in g for g in coast.gear)

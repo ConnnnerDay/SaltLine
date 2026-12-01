@@ -16,7 +16,9 @@ import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { RIGS, rigsFor } from '@/lib/rigs'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
-import { setRequestUnits } from '@/lib/request-units'
+import { requestUnits, setRequestUnits } from '@/lib/request-units'
+import { RegulationExtras } from '@/app/components/regulation-extras'
+import { Fragment } from 'react'
 import { BestSpots } from './best-spots'
 import { Identify } from './identify'
 import { HookIt } from '@/app/components/hook-it'
@@ -67,10 +69,12 @@ function LimitsTable({
   rows,
   homeState,
   say,
+  profile = null,
 }: {
   rows: FishDetail['regulations']
   homeState: string | null
   say: (text: string) => string
+  profile?: Preferences | null
 }) {
   if (rows.length === 0) return null
   return (
@@ -87,7 +91,8 @@ function LimitsTable({
         </thead>
         <tbody>
           {rows.map((rule) => (
-            <tr key={rule.state} className={cx('border-t border-border', rule.state === homeState && 'bg-primary-tint')}>
+            <Fragment key={rule.state}>
+            <tr className={cx('border-t border-border', rule.state === homeState && 'bg-primary-tint')}>
               <th scope="row" className="py-2 pr-3 font-bold text-text">
                 {rule.state}
                 {rule.state === homeState && <span className="ml-1.5 text-xs font-semibold text-primary">your state</span>}
@@ -110,6 +115,12 @@ function LimitsTable({
                 )}
               </td>
             </tr>
+            <tr className={cx(rule.state === homeState && 'bg-primary-tint')}>
+              <td colSpan={5} className="pb-3 pr-3">
+                <RegulationExtras regulation={rule} units={requestUnits()} profile={profile} />
+              </td>
+            </tr>
+            </Fragment>
           ))}
         </tbody>
       </table>
@@ -148,7 +159,15 @@ export default async function FishDetailPage({ params }: Props) {
   const rigIds = rigsFor(`${fish.rig} ${fish.sinker}`).slice(0, 2)
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
-  const homeState = home?.state ?? null
+  // The home spot's state is taken as where the angler lives: resident
+  // limits there, nonresident limits in every other state.
+  const homeState =
+    home?.state ?? saved.find((spot) => spot.location_id === prefs?.default_location_id)?.state ?? null
+  if (homeState) {
+    fish = await internalApiFetch<FishDetail>(
+      `/v1/species/${encodeURIComponent(speciesId)}?home=${encodeURIComponent(homeState)}`,
+    ).catch(() => fish)
+  }
   // The season calendar follows the home spot's local area, else its
   // region, when this fish's timing there differs from the catalogue's
   // (regional_seasons.json).
@@ -411,6 +430,7 @@ export default async function FishDetailPage({ params }: Props) {
                 units={units}
                 asOf={formatAsOf(regulations[0].as_of)}
                 options={regulations.map((rule) => ({ ...rule, key: rule.state, label: rule.state }))}
+                profile={prefs}
               />
             )}
             {regulations.length === 0 ? (
@@ -419,14 +439,14 @@ export default async function FishDetailPage({ params }: Props) {
               </p>
             ) : (
               <>
-                <LimitsTable rows={shownRules} homeState={homeState} say={say} />
+                <LimitsTable rows={shownRules} homeState={homeState} say={say} profile={prefs} />
                 {otherRules.length > 0 && (
                   <details className="group">
                     <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">
                       Other states ({otherRules.length})
                     </summary>
                     <div className="mt-2">
-                      <LimitsTable rows={otherRules} homeState={homeState} say={say} />
+                      <LimitsTable rows={otherRules} homeState={homeState} say={say} profile={prefs} />
                     </div>
                   </details>
                 )}

@@ -1,0 +1,425 @@
+{
+  "state": "NY",
+  "checked": "2026-11-29",
+  "agency": "New York State DEC Division of Marine Resources",
+  "source_url": "https://dec.ny.gov/things-to-do/saltwater-fishing/recreational-fishing-regulations",
+  "gear_groups": {
+    "ny-registry": [
+      {
+        "areas": [],
+        "gear": [
+          "Enroll in New York's free Recreational Marine Fishing Registry (anglers 16 and older)"
+        ]
+      }
+    ],
+    "ny-shark": [
+      {
+        "areas": [],
+        "gear": [
+          "Enroll in the Recreational Marine Fishing Registry; a federal HMS permit is also needed to fish for sharks",
+          "Non-stainless-steel, non-offset circle hooks for any baited shark fishing (spiny dogfish excepted)",
+          "Don't fish for or target prohibited sharks; release any caught in the water",
+          "Land sharks with head, tail and fins attached"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "winter-flounder": {
+      "min_size": "12 in",
+      "bag_limit": "2 per person",
+      "season": "Open April 1 - May 30",
+      "open_periods": [
+        [
+          "04-01",
+          "05-30"
+        ]
+      ],
+      "gear_group": "ny-registry"
+    },
+    "striped-bass": {
+      "bag_limit": "1 per person",
+      "gear_group": "ny-registry",
+      "gear": [
+        "Non-offset (inline) circle hooks when fishing for striped bass with any natural bait (not required with artificial lures, even tipped with bait)"
+      ],
+      "variants": [
+        {
+          "label": "Marine waters (Hudson River south of the George Washington Bridge and beyond) and Delaware River",
+          "areas": [
+            "NY:marine"
+          ],
+          "min_size": "Slot 28-31 in",
+          "season": "Open April 15 - Dec 15",
+          "open_periods": [
+            [
+              "04-15",
+              "12-15"
+            ]
+          ]
+        },
+        {
+          "label": "Hudson River north of the George Washington Bridge",
+          "areas": [
+            "NY:hudson"
+          ],
+          "min_size": "Slot 23-28 in",
+          "season": "Open April 1 - Nov 30",
+          "open_periods": [
+            [
+              "04-01",
+              "11-30"
+            ]
+          ]
+        }
+      ]
+    },
+    "scup-porgy": {
+      "min_size": "9.5 in from shore; 11 in from a vessel",
+      "bag_limit": "30 per person (party/charter: 40 Sept 1 - Oct 31)",
+      "season": "Open May 1 - Dec 31",
+      "open_periods": [
+        [
+          "05-01",
+          "12-31"
+        ]
+      ],
+      "gear_group": "ny-registry"
+    },
+    "southern-flounder": {
+      "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15)",
+      "bag_limit": "3 per person",
+      "season": "Open May 4 - Oct 15",
+      "open_periods": [
+        [
+          "05-04",
+          "10-15"
+        ]
+      ],
+      "gear_group": "ny-registry",
+      "gear": [
+        "Don't clean, cut or fillet fluke before reaching shore (the white-side fillet may be used as bait if the dark-side carcass is kept)"
+      ],
+      "notes": "New York's summer flounder (fluke) rule."
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "black-sea-bass": {
+      "min_size": "16 in (not counting the tail filament)",
+      "bag_limit": "3 per person (May 16 - Aug 31); 6 per person (Sept 1 - Dec 31)",
+      "season": "Open May 16 - Dec 31",
+      "open_periods": [
+        [
+          "05-16",
+          "12-31"
+        ]
+      ],
+      "gear_group": "ny-registry"
+    },
+    "oyster-toadfish": {
+      "min_size": "10 in",
+      "bag_limit": "3 per person",
+      "season": "Open July 16 - May 14",
+      "closed_periods": [
+        [
+          "05-15",
+          "07-15"
+        ]
+      ],
+      "gear_group": "ny-registry"
+    },
+    "tautog": {
+      "min_size": "16 in",
+      "gear_group": "ny-registry",
+      "variants": [
+        {
+          "label": "Long Island Sound region (east of Throgs Neck Bridge, west of Orient Point - Watch Hill)",
+          "areas": [
+            "NY:long_island_sound"
+          ],
+          "bag_limit": "2 per person in April; 3 per person Oct 11 - Dec 9",
+          "season": "Open April 1 - 30 and Oct 11 - Dec 9",
+          "open_periods": [
+            [
+              "04-01",
+              "04-30"
+            ],
+            [
+              "10-11",
+              "12-09"
+            ]
+          ]
+        },
+        {
+          "label": "New York Bight region (all other marine waters)",
+          "areas": [
+            "NY:ny_bight"
+          ],
+          "bag_limit": "2 per person in April; 4 per person Oct 15 - Dec 22",
+          "season": "Open April 1 - 30 and Oct 15 - Dec 22",
+          "open_periods": [
+            [
+              "04-01",
+              "04-30"
+            ],
+            [
+              "10-15",
+              "12-22"
+            ]
+          ]
+        }
+      ]
+    },
+    "american-eel": {
+      "min_size": "9 in",
+      "bag_limit": "25 per person (50 on licensed party/charter boats); Harlem, East and Hudson rivers: 9-14 in for bait only",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "atlantic-cod": {
+      "min_size": "23 in",
+      "bag_limit": "5 per person",
+      "season": "Open Sept 1 - May 31",
+      "closed_periods": [
+        [
+          "06-01",
+          "08-31"
+        ]
+      ],
+      "gear_group": "ny-registry"
+    },
+    "atlantic-menhaden-bunker": {
+      "min_size": "None",
+      "bag_limit": "100 per person",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "bluefish": {
+      "min_size": "None",
+      "bag_limit": "5 per person (7 on licensed party/charter boats), snappers included",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "cobia": {
+      "min_size": "43 in",
+      "bag_limit": "1 per angler (from a vessel, no more than 2 per vessel)",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "haddock": {
+      "min_size": "18 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "hickory-shad": {
+      "min_size": "None",
+      "bag_limit": "5 per person",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "king-mackerel": {
+      "min_size": "23 in",
+      "bag_limit": "3 per person",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "goosefish-monkfish": {
+      "min_size": "17 in (or 11 in tail length)",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "pollock": {
+      "min_size": "19 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "red-drum": {
+      "min_size": "None; no fish over 27 in may be kept",
+      "bag_limit": "No limit under 27 in",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "spanish-mackerel": {
+      "min_size": "14 in",
+      "bag_limit": "15 per person",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "weakfish-gray-trout": {
+      "min_size": "16 in (10 in filleted, 12 in dressed)",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "alewife": {
+      "variants": [
+        {
+          "label": "South of the George Washington Bridge",
+          "areas": [
+            "NY:marine"
+          ],
+          "season": "No possession allowed",
+          "prohibited": true
+        },
+        {
+          "label": "Hudson River north of the George Washington Bridge",
+          "areas": [
+            "NY:hudson"
+          ],
+          "min_size": "None",
+          "bag_limit": "10 per angler or 50 per boat",
+          "season": "Open March 15 - June 15",
+          "open_periods": [
+            [
+              "03-15",
+              "06-15"
+            ]
+          ]
+        }
+      ]
+    },
+    "blueback-herring": {
+      "same_as": "alewife"
+    },
+    "american-shad": {
+      "season": "No possession allowed",
+      "prohibited": true
+    },
+    "blacktip-shark": {
+      "min_size": "54 in fork length",
+      "bag_limit": "1 shark per vessel per trip (plus 1 Atlantic sharpnose and 1 bonnethead per angler)",
+      "season": "Open year-round",
+      "gear_group": "ny-shark"
+    },
+    "tiger-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "lemon-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "spinner-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "blue-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "porbeagle-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "thresher-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "great-hammerhead-shark": {
+      "min_size": "78 in fork length",
+      "bag_limit": "1 shark per vessel per trip",
+      "season": "Open year-round",
+      "gear_group": "ny-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "great-hammerhead-shark"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "None",
+      "bag_limit": "1 extra Atlantic sharpnose and 1 extra bonnethead per angler per trip (finetooth within the 1-per-vessel limit)",
+      "season": "Open year-round",
+      "gear_group": "ny-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "smooth-dogfish": {
+      "min_size": "None",
+      "bag_limit": "Any number",
+      "season": "Open year-round",
+      "gear_group": "ny-registry"
+    },
+    "spiny-dogfish": {
+      "same_as": "smooth-dogfish"
+    },
+    "sandbar-shark": {
+      "season": "Prohibited: don't target it; release it in the water",
+      "prohibited": true,
+      "gear_group": "ny-shark"
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "shortfin-mako-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sevengill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://dec.ny.gov/things-to-do/saltwater-fishing/recreational-fishing-regulations",
+      "min_size": "None listed",
+      "bag_limit": "No limit on NYSDEC's list",
+      "season": "Not on NYSDEC's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "NYSDEC doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/newyork/fishing/statewide-seasons-catch-limits",
+      "min_size": "None",
+      "bag_limit": "Any number",
+      "season": "Open year-round",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Not given its own limit in New York's statewide rules: \"all other species, any number\"."
+    }
+  },
+  "unlisted": {
+    "source_url": "https://dec.ny.gov/things-to-do/saltwater-fishing/recreational-fishing-regulations",
+    "min_size": "None listed",
+    "bag_limit": "No limit on NYSDEC's list",
+    "season": "Not on NYSDEC's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "NYSDEC doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the longest straight line from the tip of the snout, mouth closed, to the end of the longest tail lobe, lobes squeezed together, with the fish laid flat."
+  }
+}

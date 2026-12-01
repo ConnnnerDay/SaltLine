@@ -109,6 +109,13 @@ class GuidanceTier(str, Enum):
     FAIR = "fair"
 
 
+class RegulationVariant(BaseModel):
+    label: str
+    min_size: str | None = None
+    bag_limit: str | None = None
+    season: str | None = None
+
+
 class Regulation(BaseModel):
     """Recreational limits for one species in one state, from the legacy
     snapshot (provisional -- always shown with its age and official link)."""
@@ -128,6 +135,31 @@ class Regulation(BaseModel):
     season_note: str | None = None
     """Plain words for a status that matters: "No harvest: release it",
     "Closed now: opens in July"."""
+    verified: bool = False
+    """Checked against the state agency's official page on `checked`
+    (`app/data/regulations_verified/`); False for the older snapshot."""
+    checked: str | None = None
+    """When it was checked, "YYYY-MM-DD"."""
+    gear: list[str] = []
+    """Required gear and methods: circle hooks, barbless hooks, permits,
+    what's prohibited."""
+    area: str | None = None
+    """The part of the state these limits are for, when they vary
+    ("Indian River Lagoon region")."""
+    variants: list[RegulationVariant] = []
+    """Every area's limits, when they vary and no single area applies (the
+    Fish guide, which isn't about one spot)."""
+    residency: str | None = None
+    """"resident" or "nonresident" when these are the limits for that kind
+    of angler (their home spot's state decides); None when one rule fits
+    everyone or we don't know where they live."""
+    measure: str | None = None
+    """How the size limit is measured: "TL" (total length), "FL" (fork
+    length), "LJFL", "CFL", "CW" (crab width), "CL" (carapace length) --
+    from the rule itself, else the state agency's own default."""
+    measure_how: str | None = None
+    """The agency's own words for measuring, when it gives them ("tail in
+    its natural position, not pinched")."""
 
 
 def _in_period(today: date, start: str, end: str) -> bool:
@@ -156,6 +188,90 @@ class SpeciesPick(BaseModel):
     targets: list[str] = []
     """The original profile's target groups this species belongs to
     (bottom, pelagic, structure, gamefish, inshore_slam)."""
+    tackle_notes: list[str] = []
+    """How the rig, hook and lure advice was changed to follow this
+    spot's gear rules ("Wire leaders are illegal from shore here: use
+    heavy fluorocarbon")."""
+
+
+_WIRE_BAN = re.compile(r"no wire or metal (?:lines or )?leaders", re.IGNORECASE)
+_CIRCLE_RULE = re.compile(r"circle hooks?", re.IGNORECASE)
+_BARBLESS_RULE = re.compile(r"barbless", re.IGNORECASE)
+_TREBLE_BAN = re.compile(
+    r"treble hooks? (?:are )?prohibited|no treble|treble hook or any other multiple hook",
+    re.IGNORECASE,
+)
+_WIRE = re.compile(
+    r"\b(?:wire|steel|metal)(?: or heavy fluorocarbon)? leader\b", re.IGNORECASE
+)
+_NON_CIRCLE = re.compile(
+    r"\b(?:J-?hook|octopus hook|kahle hook|treble)\b", re.IGNORECASE
+)
+
+
+def fit_tackle(
+    species: dict[str, Any], regulation: Regulation | None
+) -> dict[str, Any]:
+    """*species*' bait, rig, hook and lure advice, changed where the spot's
+    gear rules forbid it (a wire leader where metal leaders are illegal, a
+    J-hook with bait where circle hooks are required, barbs where hooks
+    must be barbless), with a note saying what changed and why."""
+    rig = str(species["rig"])
+    hook = str(species["hook_size"])
+    lures = str(species["lures"])
+    notes: list[str] = []
+    gear = " ".join(regulation.gear) if regulation else ""
+    where = f"in {regulation.state}" if regulation else "here"
+    if _WIRE_BAN.search(gear) and _WIRE.search(rig):
+        rig = _WIRE.sub("heavy fluorocarbon or mono leader", rig)
+        notes.append(
+            f"Wire and metal leaders are illegal from shore and near shore {where}: "
+            "use heavy fluorocarbon or mono, and hooks no wider than 1.5 in (gap)."
+        )
+    if _CIRCLE_RULE.search(gear) and re.search(
+        r"bait|circle hook", gear, re.IGNORECASE
+    ):
+        stainless = re.search(r"non-stainless|corrodible", gear, re.IGNORECASE)
+        kind = (
+            "non-offset, non-stainless circle hook"
+            if stainless
+            else "non-offset circle hook"
+        )
+        if _NON_CIRCLE.search(hook) and not re.search(r"circle", hook, re.IGNORECASE):
+            hook = _NON_CIRCLE.sub(kind, hook, count=1)
+            hook = re.sub(r"\s+with stinger", "", hook)
+            notes.append(
+                f"Circle hooks are required with bait for this fish {where}: no J-hooks or trebles on bait."
+            )
+        elif (
+            re.search(r"circle", hook, re.IGNORECASE)
+            and stainless
+            and "stainless" not in hook
+        ):
+            hook = re.sub(r"circle hook", kind, hook, count=1, flags=re.IGNORECASE)
+            notes.append(
+                f"Use non-stainless circle hooks {where}, so a lost hook rusts out."
+            )
+        if re.search(r"treble|stinger", rig, re.IGNORECASE):
+            notes.append(
+                "Stinger and treble rigs are for lures only here; don't fish them with natural bait."
+            )
+    if _TREBLE_BAN.search(gear) and re.search(
+        r"treble", f"{rig} {hook}", re.IGNORECASE
+    ):
+        notes.append(f"Treble hooks are prohibited with bait for this fish {where}.")
+    if _BARBLESS_RULE.search(gear) and "barbless" not in hook.lower():
+        hook = f"{hook}, barbless (or pinch the barbs flat)"
+        notes.append(
+            f"Barbless hooks are required {where}: pinch down barbs or buy barbless."
+        )
+    return {
+        "bait": species["bait"],
+        "rig": rig,
+        "hook_size": hook,
+        "lures": lures,
+        "tackle_notes": notes,
+    }
 
 
 class GuidanceBasis(BaseModel):
@@ -165,6 +281,9 @@ class GuidanceBasis(BaseModel):
     region: str
     season_zone: str = ""
     """The local fishing area whose seasons were used ("" = the region's)."""
+    reg_areas: list[str] = []
+    """The state's regulation areas the spot is in
+    (`app.domain.regulation_areas`), whose limits the picks carry."""
 
 
 class CalendarLevel(str, Enum):
@@ -330,9 +449,323 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
     return None, None
 
 
-def regulation_for(species_id: str, state: str, today: date) -> Regulation | None:
-    """*species_id*'s limits in *state*, or `None` when the snapshot has no
-    entry (never a guess borrowed from another state)."""
+_VERIFIED_DIR = _DATA_DIR / "regulations_verified"
+
+
+@lru_cache(maxsize=1)
+def load_verified_regulations() -> dict[str, dict[str, Any]]:
+    """app/data/regulations_verified/<STATE>.json: limits, seasons and gear
+    rules checked against each state agency's official pages, by state."""
+    states: dict[str, dict[str, Any]] = {}
+    for path in sorted(_VERIFIED_DIR.glob("*.json")):
+        data = json.loads(path.read_text())
+        states[data["state"]] = data
+    return states
+
+
+def _verified_entry(state: dict[str, Any], species_id: str) -> dict[str, Any] | None:
+    entry = state["species"].get(species_id)
+    seen = {species_id}
+    while entry is not None and "same_as" in entry:
+        target = entry["same_as"]
+        if target in seen:
+            raise ValueError(f"same_as loop at {species_id}")
+        seen.add(target)
+        entry = state["species"].get(target)
+    return entry
+
+
+_SHELLFISH_WORDS = (
+    "crab",
+    "squid",
+    "lobster",
+    "shrimp",
+    "prawn",
+    "clam",
+    "oyster",
+    "scallop",
+    "octopus",
+    "mussel",
+)
+
+
+# Freshwater fish that turn up in brackish water: states manage them under
+# their freshwater rules, so a saltwater catch-all says nothing about them.
+_FRESHWATER_IDS = frozenset(
+    {
+        "largemouth-bass",
+        "bluegill",
+        "redear-sunfish-shellcracker",
+        "warmouth",
+        "yellow-perch",
+        "channel-catfish",
+        "blue-catfish",
+        "flathead-catfish",
+        "alligator-gar",
+        "longnose-gar",
+        "spotted-gar",
+        "shortnose-gar",
+        "florida-gar",
+        "bowfin",
+        "freshwater-drum",
+        "gizzard-shad",
+        "tilapia-invasive-florida",
+        "dolly-varden",
+        "arctic-char-sea-run",
+        "white-perch",
+    }
+)
+
+
+@lru_cache(maxsize=1)
+def _state_regions() -> dict[str, frozenset[str]]:
+    """The conditions regions each state's curated spots fall in."""
+    from app.providers.locations import load_curated_locations
+
+    # Coastal states with no curated spot yet ("my location" points there).
+    regions: dict[str, set[str]] = {"NH": {"atlantic_north"}, "CT": {"atlantic_north"}}
+    for location in load_curated_locations():
+        regions.setdefault(location.state, set()).add(location.conditions_region)
+    return {state: frozenset(found) for state, found in regions.items()}
+
+
+@lru_cache(maxsize=1)
+def _home_regions() -> dict[str, frozenset[str]]:
+    return {s["id"]: frozenset(s["regions"]) for s in load_catalogue()}
+
+
+def _lives_off(species_id: str, state: str) -> bool:
+    """Whether the fish is found off *state* at all: a state's catch-all
+    rule says nothing about a fish from another coast."""
+    return bool(
+        _home_regions().get(species_id, frozenset())
+        & _state_regions().get(state, frozenset())
+    )
+
+
+def _is_shellfish(species_id: str) -> bool:
+    """Crabs, squid and other invertebrates: a state's finfish catch-all
+    doesn't cover them."""
+    return any(word in species_id for word in _SHELLFISH_WORDS)
+
+
+def _with_changes_in_effect(entry: dict[str, Any], today: date) -> dict[str, Any]:
+    """Apply an entry's scheduled rule changes that have taken effect.
+
+    `changes` lists {"from": "YYYY-MM-DD", ...fields}, oldest first: a new
+    limit announced ahead of time switches over on its own date."""
+    changes = entry.get("changes")
+    if not changes:
+        return entry
+    merged = {k: v for k, v in entry.items() if k != "changes"}
+    for change in changes:
+        if today >= date.fromisoformat(change["from"]):
+            merged.update({k: v for k, v in change.items() if k != "from"})
+    return merged
+
+
+_MEASURE_WORDS = (
+    ("LJFL", re.compile(r"lower jaw fork|\bLJFL\b", re.IGNORECASE)),
+    ("CFL", re.compile(r"curved fork|\bCFL\b", re.IGNORECASE)),
+    ("FL", re.compile(r"fork length|\bFL\b", re.IGNORECASE)),
+    (
+        "CW",
+        re.compile(
+            r"carapace width|across the (?:shell|back)|spike to spike|\bCW\b",
+            re.IGNORECASE,
+        ),
+    ),
+    ("CL", re.compile(r"carapace length|eye socket|\bCL\b", re.IGNORECASE)),
+    ("TL", re.compile(r"total length|\bTL\b", re.IGNORECASE)),
+)
+
+
+def _measure_of(fields: dict[str, Any], state: dict[str, Any]) -> str | None:
+    """How *fields*' size limit is measured: the entry's own `measure`, the
+    kind named in its text, else the state's default (`measure`, from the
+    agency's own definition). None when the rule has no length."""
+    text = str(fields.get("min_size") or "")
+    if not re.search(r"\d", text):
+        return None
+    if fields.get("measure"):
+        return str(fields["measure"])
+    for measure, pattern in _MEASURE_WORDS:
+        if pattern.search(text):
+            return measure
+    if re.search(r"\blb\b|pound", text):
+        return None
+    return state.get("measure")
+
+
+def _period_status(fields: dict[str, Any], today: date) -> tuple[str, str | None]:
+    """open/closed from exact dates: `closed_periods`, or `open_periods`
+    (closed outside them). A season set for one `year` says nothing about
+    another: "check" then."""
+    year = fields.get("year")
+    if year is not None and today.year != year:
+        return "check", f"The {year} season is over: check this year's dates"
+    opens = fields.get("open_periods")
+    if opens is not None:
+        if any(_in_period(today, start, end) for start, end in opens):
+            return "open", None
+        return "closed", "Closed season now: catch and release only"
+    if any(_in_period(today, s, e) for s, e in fields.get("closed_periods") or []):
+        return "closed", "Closed season now: catch and release only"
+    return "open", None
+
+
+def _verified_regulation(
+    state_code: str,
+    species_id: str,
+    today: date,
+    areas: frozenset[str],
+    catch_all: bool = True,
+    resident: bool | None = None,
+) -> Regulation | None:
+    state = load_verified_regulations().get(state_code)
+    if state is None:
+        return None
+    covers = state.get("covers")
+    if covers and areas and not set(covers["areas"]) & areas:
+        # The checked rules are for another part of the state (Maryland's
+        # ocean side, not its Chesapeake Bay): not these.
+        return None
+    entry = _verified_entry(state, species_id)
+    if (
+        entry is None
+        and catch_all
+        and state.get("unlisted")
+        and not _is_shellfish(species_id)
+        and species_id not in _FRESHWATER_IDS
+        and _lives_off(species_id, state_code)
+    ):
+        # The agency's own catch-all for fish it doesn't list by name
+        # (Florida's "2 fish or 100 lb", Texas's "no limit", Washington's
+        # "unclassified marine fish: closed").
+        entry = state["unlisted"]
+    if entry is None:
+        return None
+    entry = _with_changes_in_effect(entry, today)
+    variants = entry.get("variants") or []
+    matched = next((v for v in variants if set(v["areas"]) & areas), None)
+    fields = {k: v for k, v in entry.items() if k != "variants"}
+    if matched is not None:
+        fields.update({k: v for k, v in matched.items() if k not in ("areas", "label")})
+    # Residents and nonresidents: when we know which the angler is (their
+    # home spot's state), their own limits replace the text that gives both.
+    kind = None if resident is None else ("resident" if resident else "nonresident")
+    residency = kind
+    if residency and isinstance(fields.get(residency), dict):
+        fields.update(fields[residency])
+    else:
+        residency = None
+    fields.pop("resident", None)
+    fields.pop("nonresident", None)
+
+    gear = list(fields.get("gear") or [])
+    for group in state.get("gear_groups", {}).get(fields.get("gear_group", ""), []):
+        who = group.get("who")
+        if (
+            who
+            and resident is not None
+            and who != ("resident" if resident else "nonresident")
+        ):
+            continue
+        if who and resident is not None:
+            residency = residency or str(who)
+        prefix = (
+            f"{'Residents' if who == 'resident' else 'Nonresidents'}: "
+            if who and resident is None
+            else ""
+        )
+        if not group["areas"] or set(group["areas"]) & areas:
+            gear.extend(prefix + g for g in group["gear"])
+        elif not areas:  # no spot: every area's rule, said for where
+            gear.extend(
+                f"{group.get('label', 'Some areas')}: {prefix}{g}"
+                for g in group["gear"]
+            )
+
+    status: str | None
+    note: str | None
+    if fields.get("prohibited"):
+        status, note = "prohibited", "No harvest: release it"
+    elif fields.get("release_only"):
+        status, note = "release_only", "Catch-and-release only"
+    elif variants and matched is None:
+        status, note = "check", "Varies by area in this state: see each area below"
+    elif (
+        fields.get("open_periods") or fields.get("closed_periods") or fields.get("year")
+    ):
+        status, note = _period_status(fields, today)
+    else:
+        status, note = season_status(fields.get("season"), today.month)
+    return Regulation(
+        state=state_code,
+        min_size=fields.get("min_size"),
+        bag_limit=fields.get("bag_limit"),
+        season=fields.get("season"),
+        notes=fields.get("notes"),
+        source_url=fields.get("source_url") or state.get("source_url"),
+        as_of=state["checked"][:7],
+        # Rules change: a check this old is due another.
+        possibly_outdated=(_months_between(state["checked"][:7], today) or 0)
+        > _REGULATIONS_STALE_MONTHS,
+        season_status=status,
+        season_note=note,
+        verified=True,
+        checked=state["checked"],
+        residency=residency
+        or (
+            kind
+            if matched is None
+            and any(isinstance(v.get(kind or ""), dict) for v in variants)
+            else None
+        ),
+        measure=(measure := _measure_of(fields, state)),
+        measure_how=(state.get("measure_how") or {}).get(measure or "")
+        if fields.get("min_size")
+        else None,
+        gear=gear,
+        area=matched["label"] if matched else (covers or {}).get("label"),
+        variants=(
+            [
+                RegulationVariant(
+                    label=v["label"],
+                    min_size=v.get("min_size", entry.get("min_size")),
+                    bag_limit=v.get("bag_limit", entry.get("bag_limit")),
+                    season=v.get("season", entry.get("season")),
+                )
+                for v in (
+                    # Each area's limits for this angler, when known.
+                    {**v, **(v.get(kind) or {})}
+                    for v in variants
+                )
+            ]
+            if matched is None
+            else []
+        ),
+    )
+
+
+def regulation_for(
+    species_id: str,
+    state: str,
+    today: date,
+    areas: frozenset[str] = frozenset(),
+    catch_all: bool = True,
+    resident: bool | None = None,
+) -> Regulation | None:
+    """*species_id*'s limits in *state* (in its regulation *areas*, when
+    the state splits them; `app.domain.regulation_areas`): the verified
+    rules when the state's official pages have been checked for this fish,
+    else the older snapshot, else `None` (never a guess borrowed from
+    another state)."""
+    verified = _verified_regulation(
+        state, species_id, today, areas, catch_all, resident
+    )
+    if verified is not None:
+        return verified
     data = load_regulations()
     entry = data["states"].get(state, {}).get(species_id)
     if entry is None:
@@ -911,10 +1344,98 @@ def build_species_calendar(
 _RELEASE_ONLY = {"closed", "release_only"}
 
 
+@lru_cache(maxsize=64)
+def has_residency_rules(state_code: str) -> bool:
+    """Whether *state_code*'s checked rules differ for residents and
+    nonresidents anywhere (limits, seasons or required gear)."""
+    state = load_verified_regulations().get(state_code)
+    if state is None:
+        return False
+
+    def differs(entry: dict[str, Any]) -> bool:
+        return any(
+            "resident" in part or "nonresident" in part
+            for part in [entry, *(entry.get("variants") or [])]
+        )
+
+    entries = [*state.get("species", {}).values(), state.get("unlisted") or {}]
+    groups = [g for gs in state.get("gear_groups", {}).values() for g in gs]
+    return any(differs(e) for e in entries) or any(g.get("who") for g in groups)
+
+
+_PICK_LISTS = {
+    "shore": "species",
+    "boat": "boat_species",
+    "tidal": "tidal_species",
+}
+
+
+def apply_residency(
+    recommendations: dict[str, Any],
+    *,
+    home_state: str,
+    today: date,
+) -> dict[str, Any]:
+    """*recommendations* (a forecast's picks, as JSON) with each fish's
+    limits for this angler: resident limits in their home state, nonresident
+    limits anywhere else. A fish that becomes release-only for them moves to
+    the release list (and back), and one they can't keep at all is dropped.
+    States whose rules are the same for everyone are left untouched."""
+    lists = ("species", "boat_species", "tidal_species", "release_species")
+    picks = [pick for key in lists for pick in recommendations.get(key) or []]
+    states = {
+        (pick.get("regulation") or {}).get("state")
+        for pick in picks
+        if pick.get("regulation")
+    }
+    if not any(state and has_residency_rules(state) for state in states):
+        return recommendations
+    basis = recommendations.get("basis") or {}
+    region = str(basis.get("region") or "")
+    zone = str(basis.get("season_zone") or "")
+    areas = frozenset(basis.get("reg_areas") or [])
+    catalogue = {species["id"]: species for species in load_catalogue()}
+    pools: dict[str, list[dict[str, Any]]] = {key: [] for key in lists}
+    for key in lists:
+        for pick in recommendations.get(key) or []:
+            state = (pick.get("regulation") or {}).get("state")
+            species = catalogue.get(pick["id"])
+            if not state or not has_residency_rules(state) or species is None:
+                pools[key].append(pick)
+                continue
+            regulation = regulation_for(
+                pick["id"], state, today, areas, resident=state == home_state
+            )
+            status = regulation.season_status if regulation else None
+            if status == "prohibited":
+                continue
+            species = for_region(species, region, zone) if region else species
+            updated = {
+                **pick,
+                **fit_tackle(species, regulation),
+                "regulation": regulation.model_dump(mode="json")
+                if regulation
+                else None,
+            }
+            if status in _RELEASE_ONLY:
+                target = "release_species"
+            elif key == "release_species":
+                target = _PICK_LISTS.get(species.get("access", "shore"), "species")
+            else:
+                target = key
+            pools[target].append(updated)
+    out = dict(recommendations)
+    for key in lists:
+        if key in recommendations or pools[key]:
+            out[key] = sorted(pools[key], key=lambda pick: pick["score"], reverse=True)
+    return out
+
+
 def build_fishing_guidance(
     *,
     region: str,
     zone: str = "",
+    reg_areas: frozenset[str] = frozenset(),
     water_temp_f: float,
     water_temp_is_fallback: bool,
     month: int,
@@ -927,6 +1448,7 @@ def build_fishing_guidance(
     wind_range_kt: tuple[float, float] | None = None,
     hour: int | None = None,
     max_picks: int = MAX_PICKS,
+    resident: bool | None = None,
 ) -> FishingGuidance:
     picks: dict[str, list[tuple[float, SpeciesPick]]] = {
         "shore": [],
@@ -971,7 +1493,13 @@ def build_fishing_guidance(
             else species["explanation_warm"]
         )
         regulation = (
-            regulation_for(species["id"], state, today or date.today())
+            regulation_for(
+                species["id"],
+                state,
+                today or date.today(),
+                reg_areas,
+                resident=resident,
+            )
             if state
             else None
         )
@@ -1000,11 +1528,8 @@ def build_fishing_guidance(
                         *condition_reasons,
                     ],
                     explanation=explanation,
-                    bait=species["bait"],
-                    rig=species["rig"],
-                    hook_size=species["hook_size"],
+                    **fit_tackle(species, regulation),
                     sinker=species["sinker"],
-                    lures=species["lures"],
                     targets=species.get("targets", []),
                     regulation=regulation,
                 ),
@@ -1023,6 +1548,7 @@ def build_fishing_guidance(
             month=month,
             region=region,
             season_zone=zone,
+            reg_areas=sorted(reg_areas),
         ),
         species=top_picks,
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],

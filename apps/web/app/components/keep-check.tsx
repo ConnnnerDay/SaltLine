@@ -4,7 +4,9 @@ import { useId, useState } from 'react'
 import { cx } from './ui/cx'
 import type { SeasonStatus } from '@/lib/regulations'
 import { MeasureArt } from './how-art'
-import { MEASURE_HOW, parseSizeRule } from '@/lib/size-rule'
+import type { Preferences } from '@/app/api/preferences/route'
+import { accessesFor, type Access } from '@/lib/regulation-fit'
+import { MEASURE_HOW, parseSizeRule, type SizeLimit } from '@/lib/size-rule'
 import { length as showLength, localizeText, unitLabel, type Units } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 
@@ -21,6 +23,10 @@ export type KeepOption = {
   /** apps/api's read of `season` for this month. */
   season_status?: SeasonStatus | null
   season_note?: string | null
+  /** How the size is measured, from the agency's own definition. */
+  measure?: string | null
+  measure_how?: string | null
+  verified?: boolean
 }
 
 const TONE = {
@@ -43,19 +49,29 @@ export function KeepCheck({
   initialKey,
   units,
   asOf,
+  profile,
 }: {
   options: KeepOption[]
   initialKey?: string
   units: Units
   asOf?: string
+  /** The angler's profile: picks shore or boat sizes when a state sets both. */
+  profile?: Preferences | null
 }) {
   const [key, setKey] = useState(initialKey ?? options[0]?.key)
   const [inches, setInches] = useState<number | null>(null)
+  const accesses = accessesFor(profile)
+  const [access, setAccess] = useState<Access>(accesses[0] ?? 'shore')
   const input = useUnitInput(inches, 'length', units, setInches)
   const ids = useId()
   const option = options.find((entry) => entry.key === key) ?? options[0]
   if (!option) return null
-  const rule = parseSizeRule(option)
+  const parsed = parseSizeRule(option)
+  // Shore and boat sizes: the angler's own, with a switch when they fish both.
+  const choice = parsed.kind === 'choice' ? parsed : null
+  const rule: Exclude<typeof parsed, { kind: 'choice' }> =
+    parsed.kind === 'choice' ? (parsed.options.find((entry) => entry.access === access) ?? parsed.options[0]).rule : parsed
+  const how = option.measure_how ?? (rule.kind === 'size' ? MEASURE_HOW[rule.measure] : null)
   const say = (text: string) => localizeText(text, units)
   const size = (value: number) => showLength(value, units)
   // "18–27 in" / "46–69 cm": one unit for the pair.
@@ -76,17 +92,25 @@ export function KeepCheck({
       detail: option.bag_limit ? `Bag limit: ${say(option.bag_limit)}` : undefined,
     }
   } else if (inches !== null && inches > 0) {
-    const slot = rule.max !== null ? span(rule.min, rule.max) : null
-    const close = Math.abs(inches - rule.min) < 0.5 || (rule.max !== null && Math.abs(inches - rule.max) < 0.5)
-    if (inches < rule.min) {
-      verdict = { tone: 'short', title: 'Too short, release it', detail: `${option.state} needs ${size(rule.min)}${slot ? ` (slot ${slot})` : ''}. Yours is ${size(inches)}.` }
-    } else if (rule.max !== null && inches > rule.max) {
+    const limit: SizeLimit = rule
+    const slot = limit.max !== null ? `${span(limit.min, limit.max)}${limit.maxExclusive ? ' (under the top size)' : ''}` : null
+    const close = Math.abs(inches - limit.min) < 0.5 || (limit.max !== null && Math.abs(inches - limit.max) < 0.5)
+    const over = limit.max !== null && (limit.maxExclusive ? inches >= limit.max : inches > limit.max)
+    if (inches < limit.min) {
+      verdict = { tone: 'short', title: 'Too short, release it', detail: `${option.state} needs ${size(limit.min)}${slot ? ` (slot ${slot})` : ''}. Yours is ${size(inches)}.` }
+    } else if (over && limit.over && inches > limit.over.size) {
+      verdict = {
+        tone: 'check',
+        title: limit.over.count === 1 ? 'Only as your one fish over the slot' : `Only as one of your ${limit.over.count} fish over ${size(limit.over.size)}`,
+        detail: `${option.state} allows ${limit.over.count === 1 ? 'one fish' : `${limit.over.count} fish`} over ${size(limit.over.size)} within the bag (${say(option.min_size ?? '')}). Otherwise release it.`,
+      }
+    } else if (over) {
       verdict = { tone: 'long', title: 'Over the slot, release it', detail: `${option.state}’s slot is ${slot}. Yours is ${size(inches)}.` }
     } else {
       verdict = {
         tone: 'keep',
         title: slot ? 'In the slot' : 'Legal size',
-        detail: `${size(inches)} ${slot ? `is inside ${option.state}’s ${slot} slot` : `meets ${option.state}’s ${size(rule.min)} minimum`}.${option.bag_limit ? ` Bag limit: ${say(option.bag_limit)}.` : ''}`,
+        detail: `${size(inches)} ${slot ? `is inside ${option.state}’s ${slot} slot` : `meets ${option.state}’s ${size(limit.min)} minimum`}${limit.period ? ` (${limit.period})` : ''}.${option.bag_limit ? ` Bag limit: ${say(option.bag_limit)}.` : ''}`,
       }
     }
     if (close) verdict.detail = `${verdict.detail} That’s within half ${units === 'metric' ? 'a centimetre or so' : 'an inch'} of the limit, so measure again.`
@@ -154,6 +178,25 @@ export function KeepCheck({
         )}
       </div>
 
+      {choice && (
+        <div className="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="Where you fish from">
+          <span className="font-semibold text-text-muted">{option.state} sets different sizes:</span>
+          {choice.options.map((entry) => (
+            <button
+              key={entry.access}
+              type="button"
+              aria-pressed={access === entry.access}
+              onClick={() => setAccess(entry.access)}
+              className={cx(
+                'min-h-8 rounded-md border px-2.5 font-semibold',
+                access === entry.access ? 'border-primary bg-primary-tint text-text' : 'border-border text-text-muted',
+              )}
+            >
+              {entry.label} ({size(entry.rule.min)})
+            </button>
+          ))}
+        </div>
+      )}
       {rule.kind === 'size' && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <div className="w-full max-w-56 shrink-0 empty:hidden">
@@ -161,9 +204,10 @@ export function KeepCheck({
           </div>
           <p className="text-xs leading-relaxed text-text-muted">
             <span className="font-semibold text-text">
-              {option.state}: {rule.max !== null ? `${span(rule.min, rule.max)} slot` : `${size(rule.min)} minimum`}.
+              {option.state}: {rule.max !== null ? `${span(rule.min, rule.max)} slot${rule.maxExclusive ? ' (under the top size)' : ''}` : rule.min > 0 ? `${size(rule.min)} minimum` : 'no minimum'}
+              {rule.period ? ` (${rule.period})` : ''}.
             </span>{' '}
-            {MEASURE_HOW[rule.measure]}
+            {how}
           </p>
         </div>
       )}
@@ -185,7 +229,7 @@ export function KeepCheck({
         </p>
       )}
       <p className="text-[0.6875rem] text-text-muted">
-        {asOf ? `From the ${asOf} regulations snapshot. ` : ''}A guide, not legal advice.
+        {option.verified ? 'Checked against the official rules. ' : asOf ? `From the ${asOf} regulations snapshot. ` : ''}A guide, not legal advice.
         {option.source_url && (
           <>
             {' '}

@@ -1,0 +1,490 @@
+{
+ "state": "ME",
+ "checked": "2026-12-01",
+ "agency": "Maine Department of Marine Resources",
+ "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+ "measure": "TL",
+ "measure_how": {
+  "TL": "Total length (never fork length): a straight-line measurement from the lower jaw to the tip of the tail with the tail pinched together."
+ },
+ "gear_groups": {
+  "me-registry": [
+   {
+    "areas": [],
+    "gear": [
+     "Register with the Maine Saltwater Recreational Fishing Registry when Maine law requires it",
+     "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species",
+     "Selling fish caught recreationally is prohibited",
+     "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)"
+    ]
+   }
+  ],
+  "me-general": [
+   {
+    "areas": [],
+    "gear": [
+     "Register with the Maine Saltwater Recreational Fishing Registry when Maine law requires it",
+     "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species",
+     "Selling fish caught recreationally is prohibited",
+     "Speargun, harpoon, minnow trap, hand dip net or hook and line only, for personal use",
+     "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)"
+    ]
+   }
+  ]
+ },
+ "species": {
+  "striped-bass": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_striped_bass_regs%20-%20ADA%20compliant.pdf",
+   "min_size": "Slot 28-31 in (inclusive)",
+   "bag_limit": "1 per person per day",
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line only; no gaffing striped bass",
+    "Only non-offset circle hooks when using bait (exception: rubber or latex tube lures at least 8 in long with a single hook at the end)",
+    "No bait with treble hooks; no more than two treble hooks (barbed or barbless) on any lure or fly",
+    "Striped bass caught on an unapproved hook must be released right away",
+    "Fish must stay whole and intact; personal use only",
+    "Closed in federal waters (more than 3 miles from shore)",
+    "Saco River: no fishing upstream of the Route 9/Main Street bridge (Factory Island, Saco - Mechanics Park, Biddeford) to the Cataract Dam"
+   ],
+   "variants": [
+    {
+     "label": "Maine coastal waters outside the Kennebec watershed",
+     "areas": [
+      "ME:coastal"
+     ],
+     "season": "Open year-round",
+     "open_periods": [
+      [
+       "01-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "label": "Kennebec watershed (Kennebec, Sheepscot and Androscoggin rivers, bays and tributaries, inside Cape Small - Salter Island - Cape Newagen)",
+     "areas": [
+      "ME:kennebec"
+     ],
+     "season": "Open July 1 - Nov 30; catch and release only May 1 - June 30 (single-hook artificial lures only, no marine bait); closed Dec 1 - April 30",
+     "open_periods": [
+      [
+       "07-01",
+       "11-30"
+      ]
+     ]
+    }
+   ]
+  },
+  "american-shad": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line only"
+   ]
+  },
+  "alewife": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "25 river herring (alewife and blueback combined) per person per day, personal use only",
+   "season": "Open year-round; any brook, river or stream not under municipal lease is closed 6 AM Thursday - 6 AM Sunday (leased runs: ask the town)",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Hook and line or dip net only"
+   ]
+  },
+  "blueback-herring": {
+   "same_as": "alewife"
+  },
+  "american-eel": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "9 in",
+   "bag_limit": "25 per person per day, personal use only",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Speargun, harpoon, trap or hook and line only"
+   ]
+  },
+  "atlantic-menhaden-bunker": {
+   "source_url": "https://www.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_searun_regs.pdf",
+   "min_size": "None",
+   "bag_limit": "25 per person per day, personal use only",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-registry",
+   "gear": [
+    "Speargun, harpoon, minnow trap, hand dip net, or hook and line only"
+   ]
+  },
+  "atlantic-cod": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "23 in",
+   "bag_limit": "1 per person per day",
+   "season": "Open Sept 1 - Oct 31",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "09-01",
+     "10-31"
+    ]
+   ]
+  },
+  "haddock": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "17 in",
+   "bag_limit": "15 per person per day",
+   "season": "Open except March 1 - 31 (no possession)",
+   "gear_group": "me-general",
+   "closed_periods": [
+    [
+     "03-01",
+     "03-31"
+    ]
+   ]
+  },
+  "pollock": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "No size or bag limit in Maine territorial waters; in federal waters (beyond 3 miles) the minimum is 19 in, no bag limit."
+  },
+  "winter-flounder": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "12 in",
+   "bag_limit": "8 per person per day",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "southern-flounder": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "20 in",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "Maine's summer flounder (fluke) rule."
+  },
+  "flounder": {
+   "same_as": "southern-flounder"
+  },
+  "atlantic-mackerel": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "25 per person per day",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "bluefish": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "5 per person per day",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear": [
+    "No bait with treble hooks; no more than two treble hooks per lure",
+    "Only circle hooks when using bait"
+   ]
+  },
+  "black-sea-bass": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "13 in",
+   "bag_limit": "10 per person per day",
+   "season": "Open May 19 - Sept 21 and Oct 18 - Dec 31",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "05-19",
+     "09-21"
+    ],
+    [
+     "10-18",
+     "12-31"
+    ]
+   ],
+   "gear": [
+    "Hook and line only"
+   ]
+  },
+  "atlantic-wolffish": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "season": "Possession prohibited",
+   "gear_group": "me-general",
+   "prohibited": true
+  },
+  "cusk": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "tautog": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "cunner-bergall": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "goosefish-monkfish": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "17 in",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "silver-hake-whiting": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "red-hake-ling": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "white-hake": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "acadian-redfish-ocean-perch": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "9 in",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ]
+  },
+  "atlantic-bluefin-tuna": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "season": "Federal Highly Migratory Species permit required; federal limits apply (hmspermits.noaa.gov)"
+  },
+  "shortfin-mako-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "blue-shark": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "season": "Federal Highly Migratory Species permit required to fish for blue, porbeagle and common thresher sharks in federal waters; federal limits apply"
+  },
+  "porbeagle-shark": {
+   "same_as": "blue-shark"
+  },
+  "thresher-shark": {
+   "same_as": "blue-shark"
+  },
+  "american-plaice": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/CURRENT_Chapter%2034_Groundfish%20Regulations_Ame.docx",
+   "min_size": "14 in",
+   "bag_limit": "No limit",
+   "season": "Open year-round",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-general"
+  },
+  "witch-flounder": {
+   "same_as": "american-plaice"
+  },
+  "windowpane-flounder": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/CURRENT_Chapter%2034_Groundfish%20Regulations_Ame.docx",
+   "season": "Recreational anglers may not keep, kill or land windowpane flounder",
+   "prohibited": true
+  },
+  "ocean-pout": {
+   "same_as": "windowpane-flounder"
+  },
+  "spiny-dogfish": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/CURRENT_Chapter%2050_Spiny%20Dogfish%20and%20Coastal%20Sharks_Amended08162022.docx",
+   "min_size": "None",
+   "bag_limit": "1 per person per day, personal use only",
+   "season": "Open year-round, unless the ASMFC quota for Maine waters is reached (announced by public notice)",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "gear_group": "me-general"
+  },
+  "sandbar-shark": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/CURRENT_Chapter%2050_Spiny%20Dogfish%20and%20Coastal%20Sharks_Amended08162022.docx",
+   "season": "Prohibited: taking coastal sharks (sandbar, dusky, sand tiger, shortfin mako, white, basking, Atlantic angel, sixgill and others) in Maine's territorial waters is prohibited",
+   "prohibited": true
+  },
+  "dusky-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "sand-tiger-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "sixgill-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "atlantic-angel-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "caribbean-reef-shark": {
+   "same_as": "sandbar-shark"
+  },
+  "white-perch": {
+   "source_url": "https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf",
+   "min_size": "None",
+   "bag_limit": "No statewide limit (some lakes and ponds: 25 per day)",
+   "season": "Open year-round in tidal waters",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "Not on Maine DMR's saltwater list, and Maine IF&W's general inland laws set no white perch bag or length limit. Above head of tide, inland seasons apply (rivers and streams close Oct 1 - Mar 31) and a freshwater license is needed. Selling white perch is prohibited."
+  },
+  "longfin-inshore-squid": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "None listed",
+   "bag_limit": "No limit on Maine DMR's list",
+   "season": "Not on Maine DMR's recreational list: may be taken by speargun, harpoon, minnow trap, hand dip net or hook and line, for personal use only; federal rules can apply in federal waters",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "Not on Maine DMR's recreational list, so no state size or bag limit applies."
+  }
+ },
+ "unlisted": {
+  "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+  "min_size": "None listed",
+  "bag_limit": "No limit on Maine DMR's list",
+  "season": "Not on Maine DMR's recreational list: may be taken by speargun, harpoon, minnow trap, hand dip net or hook and line, for personal use only; federal rules can apply in federal waters",
+  "open_periods": [
+   [
+    "01-01",
+    "12-31"
+   ]
+  ],
+  "notes": "Maine DMR doesn't list this fish, so no state size or bag limit applies to it."
+ }
+}

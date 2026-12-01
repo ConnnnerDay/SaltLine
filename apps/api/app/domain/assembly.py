@@ -199,6 +199,7 @@ from app.domain.regional import (
     wants_mpas,
     wants_red_tide,
 )
+from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import (
     STYLE_PROFILES,
     ForecastScore,
@@ -1001,6 +1002,13 @@ async def assemble_forecast(
         guidance = build_fishing_guidance(
             region=location.conditions_region,
             zone=location.season_zone,
+            reg_areas=regulation_areas(
+                location.state,
+                location.lat,
+                location.lng,
+                location.conditions_region,
+                location.season_zone,
+            ),
             water_temp_f=water_temperature.value,
             water_temp_is_fallback=water_temperature.is_fallback,
             month=local_month(now, location.timezone),

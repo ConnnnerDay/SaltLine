@@ -1758,6 +1758,17 @@
       "Regulation": {
         "description": "Recreational limits for one species in one state, from the legacy\nsnapshot (provisional -- always shown with its age and official link).",
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "as_of": {
             "title": "As Of",
             "type": "string"
@@ -1772,6 +1783,47 @@
               }
             ],
             "title": "Bag Limit"
+          },
+          "checked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          },
+          "gear": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Gear",
+            "type": "array"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure"
+          },
+          "measure_how": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure How"
           },
           "min_size": {
             "anyOf": [
@@ -1798,6 +1850,17 @@
           "possibly_outdated": {
             "title": "Possibly Outdated",
             "type": "boolean"
+          },
+          "residency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residency"
           },
           "season": {
             "anyOf": [
@@ -1846,6 +1909,19 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "variants": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RegulationVariant"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "verified": {
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1854,6 +1930,52 @@
           "possibly_outdated"
         ],
         "title": "Regulation",
+        "type": "object"
+      },
+      "RegulationVariant": {
+        "properties": {
+          "bag_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bag Limit"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "min_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Size"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "RegulationVariant",
         "type": "object"
       },
       "ReportKind": {
@@ -3871,6 +3993,7 @@
     },
     "/v1/species/{species_id}": {
       "get": {
+        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both.",
         "operationId": "get_species_v1_species__species_id__get",
         "parameters": [
           {
@@ -3880,6 +4003,23 @@
             "schema": {
               "title": "Species Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home"
             }
           }
         ],

@@ -1,0 +1,492 @@
+{
+  "state": "MS",
+  "checked": "2026-11-30",
+  "agency": "Mississippi Department of Marine Resources (MDMR)",
+  "source_url": "https://dmr.ms.gov/recreational-catch-limits/",
+  "gear_groups": {
+    "ms-reef": [
+      {
+        "areas": [],
+        "gear": [
+          "Non-stainless-steel circle hooks when using natural bait for reef fish (snappers, triggerfish, groupers, amberjacks)",
+          "Carry a venting tool or descending device ready to use (federal DESCEND Act)",
+          "Mississippi Recreational Offshore Landing Permit (MS-ROLP) for each licensed angler landing reef fish"
+        ]
+      }
+    ],
+    "ms-rolp": [
+      {
+        "areas": [],
+        "gear": [
+          "Mississippi Recreational Offshore Landing Permit (MS-ROLP) for each licensed angler landing cobia"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "speckled-trout": {
+      "min_size": "15 in total length",
+      "bag_limit": "15 per person (bag and possession)",
+      "season": "Open year-round"
+    },
+    "red-drum": {
+      "min_size": "Slot 18-30 in total length; one over 30 in may be kept",
+      "bag_limit": "3 per person (bag and possession)",
+      "season": "Open year-round"
+    },
+    "southern-flounder": {
+      "min_size": "12 in total length",
+      "bag_limit": "10 per person (bag and possession)",
+      "season": "Open year-round"
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "gulf-flounder": {
+      "same_as": "southern-flounder"
+    },
+    "sheepshead": {
+      "min_size": "14 in total length",
+      "bag_limit": "15 per person",
+      "season": "Open year-round"
+    },
+    "mangrove-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "10 per person, within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "tarpon": {
+      "min_size": "75 in fork length",
+      "bag_limit": "1 per vessel",
+      "season": "Open year-round",
+      "gear": [
+        "Don't take a tarpon over 40 in out of the water unless you are keeping it within the limit"
+      ]
+    },
+    "tripletail": {
+      "min_size": "18 in total length",
+      "bag_limit": "3 per person",
+      "season": "Open year-round"
+    },
+    "cobia": {
+      "min_size": "36 in fork length",
+      "bag_limit": "2 per person",
+      "season": "Open year-round",
+      "gear_group": "ms-rolp"
+    },
+    "spanish-mackerel": {
+      "min_size": "12 in fork length",
+      "bag_limit": "15 per person",
+      "season": "Open year-round (federal openings and closings apply: gulfcouncil.org)"
+    },
+    "king-mackerel": {
+      "min_size": "24 in fork length",
+      "bag_limit": "3 per person",
+      "season": "Open year-round (federal openings and closings apply: gulfcouncil.org)"
+    },
+    "black-drum": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "notes": "Mississippi sets no size or bag limit for black drum."
+    },
+    "sand-seatrout-white-trout": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round"
+    },
+    "whiting-sea-mullet": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round",
+      "notes": "Kingfish (ground mullet): no Mississippi limit."
+    },
+    "pompano": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round"
+    },
+    "striped-mullet": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round"
+    },
+    "red-snapper": {
+      "source_url": "https://dmr.ms.gov/snapper/",
+      "min_size": "16 in total length",
+      "bag_limit": "2 per person per day",
+      "season": "2026 private-angler season: May 22 - July 5 only",
+      "open_periods": [
+        [
+          "05-22",
+          "07-05"
+        ]
+      ],
+      "year": 2026,
+      "gear_group": "ms-reef",
+      "gear": [
+        "Report every red snapper trip through Tails n' Scales (one angler per vessel)"
+      ]
+    },
+    "greater-amberjack": {
+      "min_size": "34 in fork length",
+      "bag_limit": "1 per person",
+      "season": "Federally managed: check gulfcouncil.org for this year's openings before keeping one",
+      "gear_group": "ms-reef"
+    },
+    "gray-triggerfish": {
+      "min_size": "15 in fork length",
+      "bag_limit": "1 per person, within the 20-fish reef fish aggregate",
+      "season": "Federally managed: check gulfcouncil.org for this year's openings before keeping one",
+      "gear_group": "ms-reef"
+    },
+    "gag-grouper": {
+      "min_size": "24 in total length",
+      "bag_limit": "2 per person, within the 4-grouper aggregate",
+      "season": "Federally managed: check gulfcouncil.org for this year's openings before keeping one",
+      "gear_group": "ms-reef"
+    },
+    "red-grouper": {
+      "min_size": "20 in total length",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Federally managed: check gulfcouncil.org for this year's openings before keeping one",
+      "gear_group": "ms-reef"
+    },
+    "black-grouper": {
+      "min_size": "24 in total length",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "scamp-grouper": {
+      "min_size": "16 in total length",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "vermilion-snapper-beeliner": {
+      "min_size": "10 in total length",
+      "bag_limit": "10 per person, within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "lane-snapper": {
+      "min_size": "8 in total length",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "almaco-jack": {
+      "min_size": "None",
+      "bag_limit": "Within the 20-fish reef fish aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "lesser-amberjack": {
+      "min_size": "Slot 14-22 in fork length",
+      "bag_limit": "5 per person, lesser amberjack and banded rudderfish combined",
+      "season": "Open year-round",
+      "gear_group": "ms-reef"
+    },
+    "amberjack-juvenile-banded": {
+      "same_as": "lesser-amberjack"
+    },
+    "nassau-grouper": {
+      "season": "No take",
+      "prohibited": true
+    },
+    "yellowfin-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "3 per person",
+      "season": "Open year-round"
+    },
+    "bigeye-tuna": {
+      "min_size": "27 in curved fork length",
+      "bag_limit": "No limit",
+      "season": "Open year-round"
+    },
+    "mahi-mahi-dolphinfish": {
+      "min_size": "None",
+      "bag_limit": "None",
+      "season": "Open year-round"
+    },
+    "blacktip-shark": {
+      "min_size": "37 in total length",
+      "bag_limit": "1 per person, no more than 3 per vessel (large coastal and pelagic sharks)",
+      "season": "Open year-round (federal HMS openings apply)"
+    },
+    "spinner-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "tiger-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "lemon-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "great-hammerhead-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "shortfin-mako-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "thresher-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "25 in total length",
+      "bag_limit": "4 per person (small coastal sharks)",
+      "season": "Open year-round"
+    },
+    "finetooth-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "sandbar-shark": {
+      "season": "Prohibited shark: no harvest",
+      "prohibited": true
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sevengill-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "banded-rudderfish": {
+      "same_as": "lesser-amberjack"
+    },
+    "hogfish": {
+      "min_size": "14 in fork length",
+      "bag_limit": "5 per person",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "mutton-snapper": {
+      "min_size": "18 in total length",
+      "bag_limit": "5 per person, within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "yellowtail-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "cubera-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "schoolmaster-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "dog-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "mahogany-snapper": {
+      "min_size": "12 in total length",
+      "bag_limit": "Within the 10-snapper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "queen-snapper": {
+      "min_size": "None",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "silk-snapper": {
+      "min_size": "None",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "wenchman-snapper": {
+      "min_size": "None",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "blueline-tilefish": {
+      "min_size": "None",
+      "bag_limit": "No limit listed (federal 20-reef-fish aggregate may apply)",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "goldface-tilefish": {
+      "min_size": "None",
+      "bag_limit": "No limit listed (federal 20-reef-fish aggregate may apply)",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "blackline-tilefish": {
+      "min_size": "None",
+      "bag_limit": "No limit listed (federal 20-reef-fish aggregate may apply)",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "golden-tilefish": {
+      "min_size": "None",
+      "bag_limit": "No limit listed (federal 20-reef-fish aggregate may apply)",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "gray-tilefish": {
+      "min_size": "None",
+      "bag_limit": "No limit listed (federal 20-reef-fish aggregate may apply)",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "red-hind": {
+      "min_size": "None",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "rock-hind": {
+      "same_as": "red-hind"
+    },
+    "yellowedge-grouper": {
+      "min_size": "None",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "misty-grouper": {
+      "min_size": "None",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "snowy-grouper": {
+      "min_size": "None",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "yellowmouth-grouper": {
+      "min_size": "None",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "warsaw-grouper": {
+      "min_size": "None",
+      "bag_limit": "1 per vessel, within the 4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "kitty-mitchell-yellowfin-grouper": {
+      "min_size": "20 in total length",
+      "bag_limit": "4-grouper aggregate",
+      "season": "Open year-round",
+      "gear_group": "ms-reef",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "blue-marlin": {
+      "min_size": "99 in lower jaw fork length",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round (federal HMS rules apply)",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "white-marlin": {
+      "min_size": "66 in lower jaw fork length",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round (federal HMS rules apply)",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "sailfish": {
+      "min_size": "63 in lower jaw fork length",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round (federal HMS rules apply)",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "swordfish": {
+      "min_size": "47 in lower jaw fork length",
+      "bag_limit": "No limit listed",
+      "season": "Open year-round (federal HMS rules apply)",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "longbill-spearfish": {
+      "season": "No take",
+      "prohibited": true,
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/"
+    },
+    "blue-crab-atlantic": {
+      "min_size": "5 in (hard shell)",
+      "bag_limit": "No limit (soft shell: no limit)",
+      "season": "Open year-round",
+      "source_url": "https://dmr.ms.gov/recreational-catch-limits/",
+      "measure": "CW"
+    }
+  },
+  "unlisted": {
+    "source_url": "https://dmr.ms.gov/recreational-catch-limits/",
+    "min_size": "None listed",
+    "bag_limit": "No limit on MDMR's list",
+    "season": "Not on MDMR's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "MDMR doesn't list this fish, so no state size or bag limit applies to it."
+  }
+}

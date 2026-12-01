@@ -25,17 +25,19 @@ from pydantic import BaseModel
 
 from app.api.deps import AppState, get_app_state, resolve_location_id
 from app.api.internal_auth import require_internal_signature
-from app.api.v1.forecasts import load_preferences, personalized_with
+from app.api.v1.forecasts import home_state_of, load_preferences, personalized_with
 from app.domain.forecast_cache import get_or_assemble_forecast
 from app.domain.guidance import (
     Regulation,
     build_fishing_guidance,
     load_catalogue,
     load_regulations,
+    load_verified_regulations,
     regulation_for,
     tier_for_day,
 )
 from app.domain.preferences import PreferencesOut
+from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import wind_orientation_for
 from app.infra.timezones import safe_zone
 from app.providers.locations import load_water_temp_profiles
@@ -108,15 +110,31 @@ async def list_species() -> list[SpeciesSummary]:
 
 
 @router.get("/{species_id}")
-async def get_species(species_id: str) -> SpeciesDetail:
+async def get_species(
+    species_id: str,
+    home: str | None = Query(default=None, pattern=r"^[A-Z]{2}$"),
+) -> SpeciesDetail:
+    """*species_id* and its limits in every state. With *home* (the state of
+    the angler's home spot) each state's limits are the ones for them:
+    resident limits at home, nonresident limits everywhere else; without
+    it, rules that differ say so for both."""
     species = next((s for s in load_catalogue() if s["id"] == species_id), None)
     if species is None:
         raise HTTPException(status_code=404, detail="unknown species")
     today = datetime.now(UTC).date()
+    states = set(load_regulations()["states"]) | set(load_verified_regulations())
     regulations = [
         regulation
-        for state in sorted(load_regulations()["states"])
-        if (regulation := regulation_for(species_id, state, today)) is not None
+        for state in sorted(states)
+        if (
+            regulation := regulation_for(
+                species_id,
+                state,
+                today,
+                resident=None if home is None else state == home,
+            )
+        )
+        is not None
     ]
     return SpeciesDetail.model_validate(
         {**_summary(species), "regulations": regulations}
@@ -152,6 +170,7 @@ async def _spot_for(
     state: AppState,
     now: datetime,
     prefs: PreferencesOut | None = None,
+    home_state: str | None = None,
 ) -> SpotForSpecies | None:
     try:
         location = await resolve_location_id(location_id, state)
@@ -166,7 +185,7 @@ async def _spot_for(
         return None
     # The day as the signed-in angler sees it on the forecast page (their
     # main style, their comfort limits).
-    envelope = personalized_with(envelope, prefs)
+    envelope = personalized_with(envelope, prefs, home_state)
     conditions = envelope.conditions or {}
     basis = (envelope.recommendations or {}).get("basis") or {}
     water = (conditions.get("water_temperature") or {}).get("value")
@@ -183,6 +202,14 @@ async def _spot_for(
     every = build_fishing_guidance(
         region=location.conditions_region,
         zone=location.season_zone,
+        reg_areas=regulation_areas(
+            location.state,
+            location.lat,
+            location.lng,
+            location.conditions_region,
+            location.season_zone,
+        ),
+        state=location.state,
         water_temp_f=float(water),
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(
@@ -228,8 +255,9 @@ async def spots_for_species(
     now = datetime.now(UTC)
     unique = list(dict.fromkeys(ids))[:MAX_SPOTS]
     prefs = await load_preferences(user_id, state)
+    home_state = await home_state_of(prefs, state)
     found = await asyncio.gather(
-        *(_spot_for(species_id, i, state, now, prefs) for i in unique)
+        *(_spot_for(species_id, i, state, now, prefs, home_state) for i in unique)
     )
     spots = [spot for spot in found if spot is not None]
     # Best for this fish first; on a tie, the spot with the better day overall

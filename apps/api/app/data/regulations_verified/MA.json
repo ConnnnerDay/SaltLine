@@ -1,0 +1,311 @@
+{
+  "state": "MA",
+  "checked": "2026-11-29",
+  "agency": "Massachusetts Division of Marine Fisheries (DMF)",
+  "source_url": "https://www.eregulations.com/massachusetts/fishing/saltwater/recreational-saltwater-fishing-regulations",
+  "gear_groups": {
+    "ma-permit": [
+      {
+        "areas": [],
+        "gear": [
+          "Massachusetts recreational saltwater fishing permit"
+        ]
+      }
+    ],
+    "ma-groundfish": [
+      {
+        "areas": [],
+        "gear": [
+          "Massachusetts recreational saltwater fishing permit",
+          "No hook-and-line fishing in the Winter Cod Conservation Closure Nov 15 - Jan 31; no cod from the Spring Cod Conservation Closure Apr 16 - July 21 (maps in 322 CMR 8.07)",
+          "Federal rules apply beyond state waters"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "american-eel": {
+      "min_size": "9 in",
+      "bag_limit": "25 per person",
+      "season": "Open year-round (check municipal rules too)",
+      "gear_group": "ma-permit"
+    },
+    "american-shad": {
+      "min_size": "None",
+      "bag_limit": "3 per person in the Merrimack and Connecticut rivers only",
+      "season": "Catch and release only in all other waters",
+      "gear_group": "ma-permit"
+    },
+    "atlantic-bonito": {
+      "min_size": "16 in curved fork length",
+      "bag_limit": "5 per person, Atlantic bonito and false albacore combined",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "false-albacore": {
+      "same_as": "atlantic-bonito"
+    },
+    "black-sea-bass": {
+      "min_size": "16 in (not counting the tail filament)",
+      "bag_limit": "4 per person (May 16 - Aug 31); 2 per person (Sept 1 - Oct 14)",
+      "season": "Open May 16 - Oct 14",
+      "open_periods": [
+        [
+          "05-16",
+          "10-14"
+        ]
+      ],
+      "gear_group": "ma-permit",
+      "gear": [
+        "May be filleted but not skinned at sea; no more than two fillets per fish"
+      ]
+    },
+    "bluefish": {
+      "min_size": "None",
+      "bag_limit": "5 per person from shore or a private vessel (7 on a for-hire vessel)",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "atlantic-cod": {
+      "gear_group": "ma-groundfish",
+      "variants": [
+        {
+          "label": "Gulf of Maine (north of Cape Cod, Cape Cod Bay, and east of the Cape above 42 N)",
+          "areas": [
+            "MA:gulf_of_maine"
+          ],
+          "min_size": "23 in",
+          "bag_limit": "1 per person",
+          "season": "Open Sept 1 - Oct 31 only",
+          "open_periods": [
+            [
+              "09-01",
+              "10-31"
+            ]
+          ]
+        },
+        {
+          "label": "Southern New England (south and west of Cape Cod, the Sounds, Buzzards Bay)",
+          "areas": [
+            "MA:southern_new_england"
+          ],
+          "season": "Prohibited",
+          "prohibited": true
+        }
+      ]
+    },
+    "american-plaice": {
+      "min_size": "14 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-groundfish"
+    },
+    "witch-flounder": {
+      "min_size": "14 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-groundfish",
+      "notes": "Grey sole."
+    },
+    "haddock": {
+      "gear_group": "ma-groundfish",
+      "variants": [
+        {
+          "label": "Gulf of Maine",
+          "areas": [
+            "MA:gulf_of_maine"
+          ],
+          "min_size": "17 in",
+          "bag_limit": "15 per person",
+          "season": "Open April 1 - Feb 28",
+          "closed_periods": [
+            [
+              "03-01",
+              "03-31"
+            ]
+          ]
+        },
+        {
+          "label": "Southern New England",
+          "areas": [
+            "MA:southern_new_england"
+          ],
+          "min_size": "18 in",
+          "bag_limit": "No limit",
+          "season": "Open year-round"
+        }
+      ]
+    },
+    "atlantic-mackerel": {
+      "min_size": "None",
+      "bag_limit": "25 per person (50 on a for-hire trip)",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "goosefish-monkfish": {
+      "min_size": "None",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-groundfish"
+    },
+    "ocean-pout": {
+      "season": "Closed: possession prohibited",
+      "prohibited": true
+    },
+    "atlantic-wolffish": {
+      "same_as": "ocean-pout"
+    },
+    "windowpane-flounder": {
+      "same_as": "ocean-pout"
+    },
+    "alewife": {
+      "season": "River herring: closed, possession prohibited",
+      "prohibited": true
+    },
+    "blueback-herring": {
+      "same_as": "alewife"
+    },
+    "pollock": {
+      "min_size": "None",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-groundfish"
+    },
+    "acadian-redfish-ocean-perch": {
+      "min_size": "None",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-groundfish"
+    },
+    "scup-porgy": {
+      "min_size": "9.5 in from shore; 11 in from a vessel",
+      "bag_limit": "30 per person (150 per private vessel; for-hire 40 May 1 - June 30)",
+      "season": "Open May 1 - Dec 31",
+      "open_periods": [
+        [
+          "05-01",
+          "12-31"
+        ]
+      ],
+      "gear_group": "ma-permit",
+      "gear": [
+        "May be filleted but not skinned at sea; no more than two fillets per fish"
+      ]
+    },
+    "southern-flounder": {
+      "min_size": "16.5 in from shore; 17.5 in from a private or for-hire vessel",
+      "bag_limit": "5 per person",
+      "season": "Open May 24 - Sept 23",
+      "open_periods": [
+        [
+          "05-24",
+          "09-23"
+        ]
+      ],
+      "gear_group": "ma-permit",
+      "notes": "Massachusetts's summer flounder (fluke) rule."
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "spiny-dogfish": {
+      "min_size": "None",
+      "bag_limit": "No limit",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "striped-bass": {
+      "min_size": "28 in to less than 31 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "ma-permit",
+      "gear": [
+        "Inline circle hooks when fishing with whole or cut natural bait (not when the bait is on an artificial lure, like a tube and worm)",
+        "No gaffing or invasive handling when landing a striped bass",
+        "No high-grading; striped bass caught any other way must be released"
+      ]
+    },
+    "tautog": {
+      "min_size": "16 in; one trophy over 21 in per day",
+      "bag_limit": "3 (Apr 1 - May 31); 1 (June 1 - July 31); 3 (Aug 1 - Oct 14); 5 (Oct 15 - Dec 31); 10 per private vessel",
+      "season": "Open April 1 - Dec 31",
+      "open_periods": [
+        [
+          "04-01",
+          "12-31"
+        ]
+      ],
+      "gear_group": "ma-permit"
+    },
+    "weakfish-gray-trout": {
+      "min_size": "16 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "white-perch": {
+      "min_size": "8 in",
+      "bag_limit": "25 per person",
+      "season": "Open year-round",
+      "gear_group": "ma-permit"
+    },
+    "winter-flounder": {
+      "min_size": "12 in",
+      "gear_group": "ma-groundfish",
+      "variants": [
+        {
+          "label": "Gulf of Maine",
+          "areas": [
+            "MA:gulf_of_maine"
+          ],
+          "bag_limit": "8 per person",
+          "season": "Open year-round"
+        },
+        {
+          "label": "Southern New England",
+          "areas": [
+            "MA:southern_new_england"
+          ],
+          "bag_limit": "2 per person",
+          "season": "Open March 1 - Dec 31",
+          "open_periods": [
+            [
+              "03-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://www.eregulations.com/massachusetts/fishing/saltwater/recreational-saltwater-fishing-regulations",
+      "min_size": "None listed",
+      "bag_limit": "No limit on Massachusetts DMF's list",
+      "season": "Not on Massachusetts DMF's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Massachusetts DMF doesn't list this fish, so no state size or bag limit applies to it."
+    }
+  },
+  "unlisted": {
+    "source_url": "https://www.eregulations.com/massachusetts/fishing/saltwater/recreational-saltwater-fishing-regulations",
+    "min_size": "None listed",
+    "bag_limit": "No limit on Massachusetts DMF's list",
+    "season": "Not on Massachusetts DMF's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "Massachusetts DMF doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: the greatest straight-line length (not over the curve of the body), mouth closed, from the tip of the jaw or snout to the farthest end of the tail."
+  }
+}

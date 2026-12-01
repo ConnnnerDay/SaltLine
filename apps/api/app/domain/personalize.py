@@ -37,6 +37,7 @@ from app.domain.guidance import (
     PRIME_SCORE,
     GuidanceTier,
     SpeciesPick,
+    apply_residency,
     build_fishing_guidance,
     build_pack_for_today,
     rate_picks_for_day,
@@ -324,6 +325,7 @@ def _favorite_picks(
     conditions: dict[str, Any] | None,
     favorite_ids: list[str],
     today: date | None = None,
+    home_state: str | None = None,
 ) -> list[dict[str, Any]]:
     """The user's starred fish ("My fish") that are biting here today,
     scored exactly as "What's biting" scores everything (any list: shore,
@@ -345,6 +347,7 @@ def _favorite_picks(
     every = build_fishing_guidance(
         region=str(basis["region"]),
         zone=str(basis.get("season_zone") or ""),
+        reg_areas=frozenset(basis.get("reg_areas") or []),
         water_temp_f=float(basis.get("water_temp_f", 65.0)),
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(basis.get("month", 1)),
@@ -354,6 +357,7 @@ def _favorite_picks(
         state=state,
         today=today,
         max_picks=10_000,
+        resident=None if home_state is None or state is None else home_state == state,
     )
     # Freshwater and brackish river fish (`tidal_species`) never join a
     # saltwater spot's picks, even starred.
@@ -397,13 +401,30 @@ def _rebuilt_pack(
 
 
 def personalize(
-    envelope: ForecastEnvelope, prefs: PreferencesOut, now: datetime | None = None
+    envelope: ForecastEnvelope,
+    prefs: PreferencesOut,
+    now: datetime | None = None,
+    home_state: str | None = None,
 ) -> ForecastEnvelope:
-    """A personalized copy of *envelope*; the input is never mutated."""
+    """A personalized copy of *envelope*; the input is never mutated.
+
+    *home_state* is the state of the angler's home spot (their saved
+    default): they're taken to live there, so they get resident limits in
+    that state and nonresident limits everywhere else."""
     conditions = dict(envelope.conditions) if envelope.conditions else None
     recommendations = (
         dict(envelope.recommendations) if envelope.recommendations else None
     )
+    local_today = _local_date(envelope.generated_at, envelope.location.timezone)
+    if recommendations and home_state:
+        before = recommendations
+        recommendations = apply_residency(
+            recommendations, home_state=home_state, today=local_today
+        )
+        if recommendations is not before and recommendations.get("species"):
+            recommendations["pack"] = _rebuilt_pack(
+                recommendations, conditions, envelope
+            )
     warnings = list(envelope.warnings)
 
     if conditions is not None:
@@ -498,7 +519,8 @@ def personalize(
             conditions,
             prefs.favorite_species,
             # The spot's own date: regulation closures are by local day.
-            today=_local_date(envelope.generated_at, envelope.location.timezone),
+            today=local_today,
+            home_state=home_state,
         )
         if favorites:
             chosen = {pick["id"] for pick in favorites}

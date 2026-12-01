@@ -1,0 +1,191 @@
+{
+  "state": "RI",
+  "checked": "2026-11-29",
+  "agency": "Rhode Island DEM Division of Marine Fisheries",
+  "source_url": "https://dem.ri.gov/natural-resources-bureau/marine-fisheries/marine-fisheries-minimum-sizes-possession-limits",
+  "gear_groups": {},
+  "species": {
+    "american-eel": {
+      "min_size": "9 in",
+      "bag_limit": "25 per person (50 per vessel on licensed party/charter boats)",
+      "season": "Open year-round"
+    },
+    "american-plaice": {
+      "min_size": "14 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round"
+    },
+    "black-sea-bass": {
+      "min_size": "16 in",
+      "bag_limit": "3 per person (party/charter: 4 May 16 - Aug 31, 6 Sept 1 - Dec 31)",
+      "season": "Open May 16 - Dec 31",
+      "open_periods": [
+        [
+          "05-16",
+          "12-31"
+        ]
+      ]
+    },
+    "bluefish": {
+      "min_size": "None",
+      "bag_limit": "5 per person (7 on party/charter boats)",
+      "season": "Open year-round"
+    },
+    "atlantic-cod": {
+      "season": "Recreational possession prohibited",
+      "prohibited": true
+    },
+    "southern-flounder": {
+      "min_size": "19 in (shore anglers at India Point Park, Conimicut Park, Rocky Point, Stone Bridge, the Harbor of Refuge walls, Fort Wetherill and Fort Adams may keep 2 at 17 in)",
+      "bag_limit": "6 per person",
+      "season": "Open April 1 - Dec 31",
+      "open_periods": [
+        [
+          "04-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Rhode Island's summer flounder (fluke) rule."
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "goosefish-monkfish": {
+      "min_size": "17 in whole or 11 in tail",
+      "bag_limit": "50 lb of tails or 166 lb whole per day",
+      "season": "Open year-round"
+    },
+    "haddock": {
+      "min_size": "18 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round"
+    },
+    "pollock": {
+      "min_size": "19 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round"
+    },
+    "scup-porgy": {
+      "min_size": "9.5 in from shore; 11 in from a private, rental or party/charter boat",
+      "bag_limit": "30 per person (party/charter: 40 Sept 1 - Oct 31)",
+      "season": "Open May 1 - Dec 31",
+      "open_periods": [
+        [
+          "05-01",
+          "12-31"
+        ]
+      ]
+    },
+    "little-skate": {
+      "min_size": "None",
+      "bag_limit": "10 per person",
+      "season": "Open year-round"
+    },
+    "winter-skate": {
+      "same_as": "little-skate"
+    },
+    "striped-bass": {
+      "min_size": "28 in to less than 31 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round",
+      "gear": [
+        "Circle hooks required when fishing for striped bass with bait"
+      ]
+    },
+    "tautog": {
+      "min_size": "16 in; only one fish over 21 in",
+      "bag_limit": "3 per person (Apr 1 - May 31 and Aug 1 - Oct 14); 5 per person (Oct 15 - Dec 31); no more than 10 per vessel",
+      "season": "Open April 1 - May 31 and Aug 1 - Dec 31",
+      "open_periods": [
+        [
+          "04-01",
+          "05-31"
+        ],
+        [
+          "08-01",
+          "12-31"
+        ]
+      ]
+    },
+    "weakfish-gray-trout": {
+      "min_size": "16 in",
+      "bag_limit": "1 per person",
+      "season": "Open year-round"
+    },
+    "winter-flounder": {
+      "min_size": "12 in",
+      "bag_limit": "2 per person",
+      "variants": [
+        {
+          "label": "Narragansett Bay north of the COLREGS line, Potter Pond, Point Judith Pond and the Harbor of Refuge",
+          "areas": [
+            "RI:no_winter_flounder"
+          ],
+          "season": "Harvest and possession prohibited",
+          "prohibited": true
+        },
+        {
+          "label": "All other Rhode Island waters",
+          "areas": [
+            "RI:open_waters"
+          ],
+          "season": "Open March 1 - Dec 31",
+          "open_periods": [
+            [
+              "03-01",
+              "12-31"
+            ]
+          ]
+        }
+      ]
+    },
+    "witch-flounder": {
+      "min_size": "14 in",
+      "bag_limit": "No limit",
+      "season": "Open year-round"
+    },
+    "longfin-inshore-squid": {
+      "source_url": "https://dem.ri.gov/natural-resources-bureau/marine-fisheries/marine-fisheries-minimum-sizes-possession-limits",
+      "min_size": "None listed",
+      "bag_limit": "No limit on RI DEM's list",
+      "season": "Not on RI DEM's recreational size and bag limit list; federal rules can apply in federal waters",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "RI DEM doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "white-perch": {
+      "source_url": "https://www.eregulations.com/rhodeisland/fishing/freshwater/seasons-creel-limits-minimum-size-limits",
+      "min_size": "None",
+      "bag_limit": "No creel limit",
+      "season": "No closed season",
+      "open_periods": [
+        [
+          "01-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Rhode Island's freshwater rules: \"All Other Freshwater Fish\" have no creel or size limit. Designated trout waters close to all fishing from March 1 until trout season opens on the second Saturday in April. A RI freshwater license is needed in fresh water."
+    }
+  },
+  "unlisted": {
+    "source_url": "https://dem.ri.gov/natural-resources-bureau/marine-fisheries/marine-fisheries-minimum-sizes-possession-limits",
+    "min_size": "None listed",
+    "bag_limit": "No limit on RI DEM's list",
+    "season": "Not on RI DEM's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "RI DEM doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "measure": "TL",
+  "measure_how": {
+    "TL": "Total length: from the tip of the snout to the tip of the tail."
+  }
+}

@@ -21,6 +21,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
 import { FishCounts } from './fish-counts'
+import { RegulationExtras, type RegulationDetail } from './regulation-extras'
 import { FisheryNotices, fisheryNoticesOf } from './fishery-notices'
 import { SunAndMoon, WeatherAlerts, type SkyConditions } from './sky'
 import { NextDays } from './next-days'
@@ -106,7 +107,7 @@ export type Regulation = {
   /** This month, read from `season` by apps/api. */
   season_status?: SeasonStatus | null
   season_note?: string | null
-}
+} & Omit<RegulationDetail, 'state' | 'source_url' | 'as_of'>
 
 export type SpeciesPick = {
   id: string
@@ -122,6 +123,8 @@ export type SpeciesPick = {
   lures: string
   regulation?: Regulation | null
   targets?: string[]
+  /** How the rig advice was changed to follow this spot's gear rules. */
+  tackle_notes?: string[]
   matches_profile?: boolean
 }
 
@@ -1178,6 +1181,13 @@ function RigsAndTips({
                           Setup: {pick.rig}
                           {pick.lures && !NOT_A_LURE.test(pick.lures) && ` · Lures: ${pick.lures}`}
                         </span>
+                        {(pick.tackle_notes?.length ?? 0) > 0 && (
+                          <ul className="flex flex-col gap-0.5 text-xs font-semibold text-marginal-text">
+                            {pick.tackle_notes!.map((note) => (
+                              <li key={note}>Local rule: {note}</li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -1261,7 +1271,7 @@ function RunsAndMigrations({ guidance, linkFish }: { guidance: FishingGuidance; 
 
 /** "Size & bag limits": the state rules for today's picks, each with its
  * snapshot date and a link to the official source. */
-function SizeAndBagLimits({ guidance }: { guidance: FishingGuidance }) {
+function SizeAndBagLimits({ guidance, profile = null }: { guidance: FishingGuidance; profile?: Preferences | null }) {
   const picks = guidance.species.filter((pick) => pick.regulation)
   return (
     <div className="flex flex-col gap-4">
@@ -1272,6 +1282,7 @@ function SizeAndBagLimits({ guidance }: { guidance: FishingGuidance }) {
       units={requestUnits()}
       asOf={formatAsOf(picks[0].regulation!.as_of)}
       options={picks.map((pick) => ({ key: pick.id, label: pick.name, ...pick.regulation! }))}
+      profile={profile}
     />
     <ul className="flex flex-col divide-y divide-border">
       {picks.map((pick) => {
@@ -1293,22 +1304,7 @@ function SizeAndBagLimits({ guidance }: { guidance: FishingGuidance }) {
             </span>
             <SeasonBadge status={regulation.season_status} note={regulation.season_note} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
-            <span className="text-xs text-text-muted">
-              As of {formatAsOf(regulation.as_of)}
-              {regulation.source_url && (
-                <>
-                  {' · '}
-                  <a
-                    href={regulation.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary underline-offset-2 hover:underline"
-                  >
-                    Official {regulation.state} rules
-                  </a>
-                </>
-              )}
-            </span>
+            <RegulationExtras regulation={regulation} units={requestUnits()} profile={profile} />
           </li>
         )
       })}
@@ -1810,7 +1806,7 @@ export function ForecastCard({
                 {forecast.recommendations?.species.some((pick) => pick.regulation) && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection title="Size & bag limits">
-                      <SizeAndBagLimits guidance={forecast.recommendations} />
+                      <SizeAndBagLimits guidance={forecast.recommendations} profile={profile} />
                     </CollapsibleSection>
                   </Card>
                 )}

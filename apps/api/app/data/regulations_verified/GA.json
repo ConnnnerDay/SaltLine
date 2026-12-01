@@ -1,0 +1,285 @@
+{
+  "state": "GA",
+  "checked": "2026-11-29",
+  "agency": "Georgia DNR Coastal Resources Division",
+  "source_url": "https://coastalgadnr.org/Limits",
+  "gear_groups": {
+    "ga-license": [
+      {
+        "areas": [],
+        "gear": [
+          "Georgia fishing license and a free Saltwater Information Program (SIP) permit, renewed every year"
+        ]
+      }
+    ],
+    "ga-reef-migratory": [
+      {
+        "areas": [],
+        "gear": [
+          "Georgia fishing license and a free Saltwater Information Program (SIP) permit, renewed every year",
+          "From Jan 1, 2027: a Reef & Migratory Fish Endorsement is required to land this fish in Georgia",
+          "Federal rules apply 3-200 nautical miles out (safmc.net)"
+        ]
+      }
+    ],
+    "ga-shark": [
+      {
+        "areas": [],
+        "gear": [
+          "Georgia fishing license and a free Saltwater Information Program (SIP) permit, renewed every year",
+          "Federal highly migratory species rules apply in federal waters"
+        ]
+      }
+    ]
+  },
+  "species": {
+    "red-drum": {
+      "min_size": "Slot 14-23 in total length",
+      "bag_limit": "5 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license",
+      "gear": [
+        "Gamefish: pole and line (rod and reel) only"
+      ],
+      "notes": "From Jan 1, 2027 the limit drops to 3 a day and the slot moves to 15-24 in.",
+      "changes": [
+        {
+          "from": "2027-01-01",
+          "min_size": "Slot 15-24 in total length",
+          "bag_limit": "3 per person per day",
+          "notes": "New limits since Jan 1, 2027 (was 5 a day, 14-23 in)."
+        }
+      ]
+    },
+    "speckled-trout": {
+      "min_size": "14 in total length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "southern-flounder": {
+      "min_size": "12 in total length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "flounder": {
+      "same_as": "southern-flounder"
+    },
+    "gulf-flounder": {
+      "same_as": "southern-flounder"
+    },
+    "black-drum": {
+      "min_size": "14 in total length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "bluefish": {
+      "min_size": "12 in fork length",
+      "bag_limit": "15 per person per day",
+      "season": "Open May 1 - Feb 28; closed March and April",
+      "closed_periods": [
+        [
+          "03-01",
+          "04-30"
+        ]
+      ],
+      "gear_group": "ga-license"
+    },
+    "cobia": {
+      "min_size": "36 in fork length",
+      "bag_limit": "1 per angler, no more than 6 per boat",
+      "season": "Open Mar 1 - Oct 31",
+      "open_periods": [
+        [
+          "03-01",
+          "10-31"
+        ]
+      ],
+      "gear_group": "ga-reef-migratory"
+    },
+    "sheepshead": {
+      "min_size": "10 in fork length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "spot": {
+      "min_size": "None",
+      "bag_limit": "25 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "atlantic-croaker": {
+      "same_as": "spot"
+    },
+    "striped-bass": {
+      "min_size": "22 in total length (27 in on the Savannah River)",
+      "bag_limit": "2 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "tarpon": {
+      "min_size": "68 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "tripletail": {
+      "min_size": "18 in total length",
+      "bag_limit": "2 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "weakfish-gray-trout": {
+      "min_size": "13 in total length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "american-eel": {
+      "min_size": "9 in total length",
+      "bag_limit": "25 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-license"
+    },
+    "greater-amberjack": {
+      "min_size": "28 in fork length",
+      "bag_limit": "1 per person per day",
+      "season": "Open year-round in state waters",
+      "gear_group": "ga-reef-migratory"
+    },
+    "black-sea-bass": {
+      "min_size": "12 in total length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round in state waters",
+      "gear_group": "ga-reef-migratory"
+    },
+    "mahi-mahi-dolphinfish": {
+      "min_size": "20 in fork length",
+      "bag_limit": "10 per person, no more than 54 per boat (headboats 10 per paying customer)",
+      "season": "Open year-round",
+      "gear_group": "ga-reef-migratory"
+    },
+    "gag-grouper": {
+      "min_size": "25 in total length",
+      "bag_limit": "2 per person per day",
+      "season": "Open year-round in state waters (0-3 nautical miles)",
+      "gear_group": "ga-reef-migratory"
+    },
+    "king-mackerel": {
+      "min_size": "24 in fork length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-reef-migratory"
+    },
+    "spanish-mackerel": {
+      "min_size": "12 in fork length",
+      "bag_limit": "15 per person per day",
+      "season": "Open year-round",
+      "gear_group": "ga-reef-migratory"
+    },
+    "red-porgy": {
+      "min_size": "14 in total length",
+      "bag_limit": "3 per person per day",
+      "season": "Open year-round in state waters",
+      "gear_group": "ga-reef-migratory"
+    },
+    "red-snapper": {
+      "min_size": "20 in total length",
+      "bag_limit": "2 per person per day",
+      "season": "Open year-round in state waters (0-3 nautical miles); federal waters follow federal seasons",
+      "gear_group": "ga-reef-migratory"
+    },
+    "atlantic-sharpnose-shark": {
+      "min_size": "30 in fork length",
+      "bag_limit": "1 per angler (small shark composite: Atlantic sharpnose, bonnethead, spiny dogfish)",
+      "season": "Open year-round",
+      "gear_group": "ga-shark"
+    },
+    "bonnethead-shark": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "spiny-dogfish": {
+      "same_as": "atlantic-sharpnose-shark"
+    },
+    "blacktip-shark": {
+      "min_size": "54 in fork length",
+      "bag_limit": "1 per angler or per boat, whichever is fewer",
+      "season": "Open year-round",
+      "gear_group": "ga-shark"
+    },
+    "bull-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "spinner-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "lemon-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "tiger-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "nurse-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "finetooth-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "blacknose-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "thresher-shark": {
+      "same_as": "blacktip-shark"
+    },
+    "great-hammerhead-shark": {
+      "min_size": "78 in fork length",
+      "season": "Open year-round",
+      "gear_group": "ga-shark"
+    },
+    "scalloped-hammerhead-shark": {
+      "same_as": "great-hammerhead-shark"
+    },
+    "shortfin-mako-shark": {
+      "min_size": "83 in fork length",
+      "bag_limit": "1 per angler or per boat, whichever is fewer",
+      "season": "Only when the federal quota is available: check NOAA Fisheries before keeping one",
+      "gear_group": "ga-shark"
+    },
+    "sandbar-shark": {
+      "season": "Prohibited shark: no harvest",
+      "prohibited": true,
+      "gear_group": "ga-shark"
+    },
+    "sand-tiger-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "dusky-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "atlantic-angel-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "caribbean-reef-shark": {
+      "same_as": "sandbar-shark"
+    },
+    "sixgill-shark": {
+      "same_as": "sandbar-shark"
+    }
+  },
+  "unlisted": {
+    "source_url": "https://coastalgadnr.org/Limits",
+    "min_size": "None listed",
+    "bag_limit": "No limit on Georgia DNR's list",
+    "season": "Not on Georgia DNR's recreational size and bag limit list; federal rules can apply in federal waters",
+    "open_periods": [
+      [
+        "01-01",
+        "12-31"
+      ]
+    ],
+    "notes": "Georgia DNR doesn't list this fish, so no state size or bag limit applies to it."
+  }
+}

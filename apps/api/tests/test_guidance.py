@@ -8,6 +8,7 @@ contract.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -286,8 +287,16 @@ def test_regulation_is_flagged_outdated_after_six_months() -> None:
 
     year, month = (int(p) for p in load_regulations()["as_of"].split("-"))
     later = date(year + 1, month, 1)
-    reg = regulation_for("red-drum", "NC", later)
-    assert reg is not None and reg.possibly_outdated is True
+    # A fish still from the older snapshot: Kodiak isn't one of the Alaska
+    # areas checked so far.
+    reg = regulation_for("lingcod", "AK", later, frozenset({"AK:other"}))
+    assert reg is not None and not reg.verified and reg.possibly_outdated is True
+    # Verified rules age too: a check from November 2026 is due again by
+    # mid-2027.
+    fresh = regulation_for("red-drum", "NC", date(2026, 12, 1))
+    stale = regulation_for("red-drum", "NC", date(2027, 7, 1))
+    assert fresh is not None and fresh.verified and not fresh.possibly_outdated
+    assert stale is not None and stale.possibly_outdated
 
 
 def test_no_regulation_is_invented_for_a_missing_state() -> None:
@@ -931,18 +940,22 @@ def test_exact_closure_dates_set_the_season_status() -> None:
         assert reg is not None
         return reg.season_status
 
-    # TX flounder closes Oct 15 - Nov 30 (closed_periods).
+    # TX flounder closes Nov 1 - Dec 14 (TPWD 2026-27; the old snapshot's
+    # Oct 15 - Nov 30 was out of date).
     assert status("southern-flounder", "TX", date(2026, 6, 1)) == "open"
     assert status("southern-flounder", "TX", date(2026, 11, 25)) == "closed"
-    # The month-level reading alone would call all of October closed.
-    assert status("southern-flounder", "TX", date(2026, 10, 10)) == "open"
-    assert status("southern-flounder", "TX", date(2026, 10, 15)) == "closed"
+    assert status("southern-flounder", "TX", date(2026, 10, 20)) == "open"
+    assert status("southern-flounder", "TX", date(2026, 12, 14)) == "closed"
+    assert status("southern-flounder", "TX", date(2026, 12, 15)) == "open"
     fl = regulation_for("gulf-flounder", "FL", date(2026, 11, 1))
     assert (
-        fl is not None and fl.season_status == "closed" and fl.bag_limit == "5 per day"
+        fl is not None
+        and fl.season_status == "closed"
+        and fl.bag_limit == "5 per person"
+        and fl.verified
     )
     tx = regulation_for("southern-flounder", "TX", date(2026, 11, 25))
-    assert tx is not None and tx.min_size == "15 in TL"
+    assert tx is not None and tx.min_size == "15 in" and tx.verified
 
 
 # --- season status (this month, read from the snapshot's season text) -------
@@ -1134,3 +1147,331 @@ def test_fish_a_state_forbids_keeping_are_not_suggested_at_all() -> None:
     }
     assert "great-hammerhead-shark" not in every
     assert "scalloped-hammerhead-shark" not in every
+
+
+def _fl(species: str, day: date, *areas: str):  # type: ignore[no-untyped-def]
+    reg = regulation_for(species, "FL", day, frozenset(f"FL:{a}" for a in areas))
+    assert reg is not None
+    return reg
+
+
+def test_florida_rules_follow_fwc_regions() -> None:
+    nov = date(2026, 11, 29)
+    # Indian River Lagoon redfish are catch-and-release only; Tampa Bay's
+    # are 1 per person, 2 per vessel.
+    irl = _fl("red-drum", nov, "atlantic_coast", "indian_river_lagoon")
+    assert irl.season_status == "release_only" and irl.verified
+    assert irl.area == "Indian River Lagoon region"
+    tampa = _fl("red-drum", nov, "gulf_coast", "tampa_bay")
+    assert tampa.season_status == "open"
+    assert tampa.bag_limit == "1 per person per day; 2 per vessel"
+    # IRL seatrout close Nov 1 - Dec 31; Panhandle seatrout close in February.
+    assert _fl("speckled-trout", nov, "indian_river_lagoon").season_status == "closed"
+    assert (
+        _fl("speckled-trout", date(2027, 1, 5), "indian_river_lagoon").season_status
+        == "open"
+    )
+    assert (
+        _fl("speckled-trout", date(2027, 2, 10), "panhandle").season_status == "closed"
+    )
+    # Snook: Gulf closes Dec 1; the Atlantic side not until Dec 15.
+    assert _fl("snook", date(2026, 12, 5), "charlotte_harbor").season_status == "closed"
+    assert _fl("snook", date(2026, 12, 5), "southeast").season_status == "open"
+    # Bluefish: 3 on the Atlantic coast, 10 on the Gulf and in the Keys.
+    assert _fl("bluefish", nov, "atlantic_coast").bag_limit == "3 per person"
+    assert _fl("bluefish", nov, "monroe").bag_limit == "10 per person"
+
+
+def test_seasons_set_for_one_year_dont_carry_over() -> None:
+    # Gulf gag was open only Sept 1-30, 2026.
+    assert _fl("gag-grouper", date(2026, 9, 15), "gulf_coast").season_status == "open"
+    assert (
+        _fl("gag-grouper", date(2026, 11, 29), "gulf_coast").season_status == "closed"
+    )
+    next_year = _fl("gag-grouper", date(2027, 9, 15), "gulf_coast")
+    assert next_year.season_status == "check"
+    assert "2026" in (next_year.season_note or "")
+
+
+def test_without_a_spot_every_area_is_listed() -> None:
+    reg = regulation_for("red-drum", "FL", date(2026, 11, 29))
+    assert reg is not None and reg.season_status == "check"
+    assert {v.label for v in reg.variants} >= {"Indian River Lagoon region"}
+
+
+def test_gear_rules_come_with_the_limits() -> None:
+    gulf = _fl("gag-grouper", date(2026, 9, 15), "gulf_coast")
+    assert any("non-offset circle hooks" in g for g in gulf.gear)
+    assert any("descending device" in g for g in gulf.gear)
+    shark = _fl("blacktip-shark", date(2026, 11, 29), "southeast")
+    assert any("Shore-based Shark Fishing permit" in g for g in shark.gear)
+    assert _fl("lemon-shark", date(2026, 11, 29)).season_status == "prohibited"
+    snook = _fl("snook", date(2026, 10, 15), "southeast")
+    assert any("Snook permit" in g for g in snook.gear)
+
+
+def test_verified_files_name_real_species_areas_and_dates() -> None:
+    from app.domain.guidance import _verified_entry, load_verified_regulations
+
+    catalogue = {s["id"] for s in load_catalogue()}
+    for state, data in load_verified_regulations().items():
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", data["checked"]), state
+        for species_id in data["species"]:
+            assert species_id in catalogue, (state, species_id)
+            resolved = _verified_entry(data, species_id)
+            assert resolved is not None, (state, species_id)
+            assert resolved.get("source_url") or data.get("source_url")
+            if "gear_group" in resolved:
+                assert resolved["gear_group"] in data["gear_groups"]
+            for variant in resolved.get("variants", []):
+                assert variant["label"] and variant["areas"], (state, species_id)
+                assert all(a.startswith(f"{state}:") for a in variant["areas"])
+            for key in ("closed_periods", "open_periods"):
+                for start, end in resolved.get(key) or []:
+                    for value in (start, end):
+                        assert re.fullmatch(r"\d{2}-\d{2}", value), (state, species_id)
+            froms = [c["from"] for c in resolved.get("changes", [])]
+            assert froms == sorted(froms), (state, species_id)
+            for value in froms:
+                date.fromisoformat(value)
+
+
+def test_announced_rule_changes_switch_over_on_their_date() -> None:
+    # Georgia red drum: 5 a day, 14-23 in, until Jan 1, 2027; then 3, 15-24.
+    before = regulation_for("red-drum", "GA", date(2026, 12, 31))
+    after = regulation_for("red-drum", "GA", date(2027, 1, 1))
+    assert before is not None and after is not None
+    assert before.bag_limit is not None and "5" in before.bag_limit
+    assert after.bag_limit is not None and "3" in after.bag_limit
+    assert after.min_size is not None and "15-24" in after.min_size
+
+
+def test_south_florida_snooks_arent_suggested_on_the_northern_gulf() -> None:
+    from app.domain.guidance import lives_in
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    for species_id in ("fat-snook", "swordspine-snook"):
+        fish = catalogue[species_id]
+        for zone in ("panhandle_alabama", "louisiana_mississippi", "upper_texas"):
+            assert not lives_in(fish, "gulf", zone), (species_id, zone)
+        assert lives_in(fish, "gulf", "southwest_florida")
+        assert lives_in(fish, "atlantic_south", "southeast_florida")
+
+
+def test_virginia_striped_bass_splits_bay_and_coast() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    bay = regulation_areas("VA", 37.033, -76.0836)  # CBBT
+    coast = regulation_areas("VA", 36.8529, -75.978)  # Virginia Beach
+    assert bay == {"VA:chesapeake_bay"} and coast == {"VA:coastal"}
+    # Mid-April: the coast is closed (Apr 1 - May 15), the bay too.
+    april = date(2026, 4, 20)
+    reg = regulation_for("striped-bass", "VA", april, coast)
+    assert reg is not None and reg.season_status == "closed"
+    # Late October: the bay's fall season is open with its 19-24 in slot.
+    reg = regulation_for("striped-bass", "VA", date(2026, 10, 20), bay)
+    assert reg is not None and reg.season_status == "open"
+    assert reg.min_size == "Slot 19-24 in"
+    assert any("circle hooks" in g for g in reg.gear)
+
+
+def test_rules_checked_for_one_coast_dont_apply_on_the_other() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    ocean_city = regulation_areas("MD", 38.3365, -75.0849)
+    annapolis = regulation_areas("MD", 38.98, -76.49)
+    today = date(2026, 11, 29)
+    ocean = regulation_for("red-drum", "MD", today, ocean_city)
+    assert ocean is not None and ocean.verified
+    assert ocean.area == "Atlantic Ocean, coastal bays and their tributaries"
+    bay = regulation_for("red-drum", "MD", today, annapolis)
+    assert bay is None or not bay.verified
+
+
+def test_california_shore_gear_and_areas() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    san_diego = regulation_areas("CA", 32.75, -117.25)
+    eureka = regulation_areas("CA", 40.8, -124.2)
+    halibut = regulation_for("california-halibut", "CA", today, san_diego)
+    assert halibut is not None and halibut.bag_limit == "5 per person"
+    # South of Pigeon Point: no wire leaders from shore or piers.
+    assert any("no wire or metal" in g for g in halibut.gear)
+    north = regulation_for("california-halibut", "CA", today, eureka)
+    assert north is not None and north.bag_limit == "2 per person"
+    assert not any("no wire or metal" in g for g in north.gear)
+    # Salmon need barbless hooks north of Point Conception.
+    salmon = regulation_for("chinook-salmon", "CA", today, eureka)
+    assert salmon is not None and any("barbless" in g for g in salmon.gear)
+    # White sturgeon is catch-and-release only; quillback can't be kept.
+    sturgeon = regulation_for("white-sturgeon-sport", "CA", today, san_diego)
+    assert sturgeon is not None and sturgeon.season_status == "release_only"
+    quillback = regulation_for("quillback-rockfish", "CA", today, eureka)
+    assert quillback is not None and quillback.season_status == "prohibited"
+
+
+def test_florida_default_and_marine_life_rules() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    cocoa = regulation_areas(
+        "FL", 28.32, -80.6, "atlantic_south", "space_treasure_coast"
+    )
+    naples = regulation_areas("FL", 26.14, -81.8, "gulf", "southwest_florida")
+    # An unlisted fish gets FWC's statutory default, not "no limit".
+    kingfish = regulation_for("gulf-kingfish", "FL", today, naples)
+    assert kingfish is not None and kingfish.verified
+    assert kingfish.bag_limit is not None and "100 lb" in kingfish.bag_limit
+    # Puffers can't be taken in Volusia - Martin; elsewhere only kept alive.
+    puffer = regulation_for("southern-puffer", "FL", today, cocoa)
+    assert puffer is not None and puffer.season_status == "prohibited"
+    elsewhere = regulation_for("southern-puffer", "FL", today, naples)
+    assert elsewhere is not None and elsewhere.season_status == "release_only"
+    # Atlantic hogfish closes Nov 1; Gulf stays open.
+    assert regulation_for("hogfish", "FL", today, cocoa).season_status == "closed"  # type: ignore[union-attr]
+    assert regulation_for("hogfish", "FL", today, naples).season_status == "open"  # type: ignore[union-attr]
+    # The catch-all never reaches crabs, or a fish page for a Pacific fish.
+    assert regulation_for("market-squid-pacific", "FL", today) is None
+    assert regulation_for("black-rockfish", "FL", today, catch_all=False) is None
+
+
+def test_state_catch_alls_follow_the_agency() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 11, 30)
+    seattle = regulation_areas("WA", 47.6023, -122.3391)
+    # Washington closes "unclassified marine fish" outright...
+    croaker = regulation_for("white-croaker", "WA", today, seattle)
+    assert croaker is not None and croaker.season_status == "prohibited"
+    # ...but greenlings are bottomfish, within the 15-fish limit in the Sound.
+    greenling = regulation_for("kelp-greenling", "WA", today, seattle)
+    assert greenling is not None and greenling.season_status == "open"
+    # Texas sets no limit on fish its guide doesn't list.
+    jack = regulation_for("jack-crevalle", "TX", today)
+    assert jack is not None and jack.verified and jack.bag_limit == "None"
+    # A freshwater fish in brackish water is left to the freshwater rules.
+    assert regulation_for("largemouth-bass", "FL", today) is None or not (
+        regulation_for("largemouth-bass", "FL", today).verified  # type: ignore[union-attr]
+    )
+
+
+def test_each_verified_size_says_how_it_is_measured() -> None:
+    import re
+
+    from app.domain.guidance import load_verified_regulations
+
+    today = date(2026, 11, 30)
+    # Hawaii measures fish by fork length; Oregon by total length with the
+    # tail in its natural position.
+    ulua = regulation_for("ulua-giant-trevally", "HI", today)
+    assert ulua is not None and ulua.measure == "FL"
+    lingcod = regulation_for("lingcod", "OR", today)
+    assert lingcod is not None and lingcod.measure == "TL"
+    assert (
+        lingcod.measure_how is not None
+        and "not pinch" in lingcod.measure_how.replace("don't pinch", "not pinch")
+    )
+    # Every verified rule with a length names a measure (claws aside).
+    for state, data in load_verified_regulations().items():
+        for species_id in data["species"]:
+            reg = regulation_for(species_id, state, today)
+            if reg and reg.min_size and re.search(r"\d+\s*in\b", reg.min_size):
+                assert reg.measure or "claw" in reg.min_size.lower(), (
+                    state,
+                    species_id,
+                )
+
+
+def test_tackle_advice_follows_local_gear_rules() -> None:
+    from app.domain.guidance import fit_tackle
+    from app.domain.regulation_areas import regulation_areas
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    today = date(2026, 11, 30)
+    san_diego = regulation_areas("CA", 32.75, -117.25)
+    sf = regulation_areas("CA", 37.76, -122.51)
+    shark = catalogue["leopard-shark"]
+    south = fit_tackle(shark, regulation_for("leopard-shark", "CA", today, san_diego))
+    assert "wire" not in south["rig"].lower() and south["tackle_notes"]
+    north = fit_tackle(shark, regulation_for("leopard-shark", "CA", today, sf))
+    assert north["rig"] == shark["rig"] and not north["tackle_notes"]
+    seattle = regulation_areas("WA", 47.6023, -122.3391)
+    sculpin = fit_tackle(
+        catalogue["pacific-staghorn-sculpin"],
+        regulation_for("pacific-staghorn-sculpin", "WA", today, seattle),
+    )
+    assert "barbless" in sculpin["hook_size"]
+
+
+def test_residents_and_nonresidents_get_their_own_limits() -> None:
+    from app.domain.guidance import apply_residency, has_residency_rules
+
+    juneau = frozenset({"AK:se_north"})
+    july = date(2027, 7, 10)
+    both = regulation_for("lingcod", "AK", july, juneau)
+    assert both is not None and both.residency is None
+    assert "Nonresidents" in (both.bag_limit or "")
+    local = regulation_for("lingcod", "AK", july, juneau, resident=True)
+    visitor = regulation_for("lingcod", "AK", july, juneau, resident=False)
+    assert local is not None and visitor is not None
+    assert (local.residency, local.season_status) == ("resident", "open")
+    assert (visitor.residency, visitor.season_status) == ("nonresident", "closed")
+    # States whose rules are the same for everyone are left alone.
+    assert has_residency_rules("AK")
+    assert not has_residency_rules("HI")
+
+    pick = {
+        "id": "lingcod",
+        "name": "Lingcod",
+        "score": 70,
+        "regulation": local.model_dump(mode="json"),
+    }
+    recs = {
+        "basis": {"region": "pacific_alaska", "reg_areas": sorted(juneau)},
+        "species": [],
+        "boat_species": [pick],
+        "release_species": [],
+    }
+    as_visitor = apply_residency(recs, home_state="NC", today=july)
+    assert as_visitor["boat_species"] == []
+    assert as_visitor["release_species"][0]["regulation"]["residency"] == (
+        "nonresident"
+    )
+    back = apply_residency(as_visitor, home_state="AK", today=july)
+    assert back["release_species"] == []
+    # Back to its own list (lingcod is a shore pick in the catalogue).
+    assert back["species"][0]["regulation"]["residency"] == "resident"
+    hawaii = {"species": [{**pick, "regulation": {"state": "HI"}}]}
+    assert apply_residency(hawaii, home_state="NC", today=july) is hawaii
+
+
+def test_maine_striped_bass_follows_the_kennebec_line() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    december = date(2026, 12, 1)
+    portland = regulation_areas("ME", 43.6591, -70.2568)
+    bath = regulation_areas("ME", 43.91, -69.82)
+    popham = regulation_areas("ME", 43.736, -69.80)
+    assert portland == {"ME:coastal"} and bath == popham == {"ME:kennebec"}
+    coast = regulation_for("striped-bass", "ME", december, portland)
+    river = regulation_for("striped-bass", "ME", december, bath)
+    assert coast is not None and coast.verified and coast.season_status == "open"
+    assert river is not None and river.season_status == "closed"
+    assert coast.measure == "TL" and "lower jaw" in (coast.measure_how or "")
+    assert any("circle hook" in g for g in coast.gear)
+
+
+def test_maine_groundfish_follow_dmr_chapter_34() -> None:
+    coast = frozenset({"ME:coastal"})
+    december = date(2026, 12, 1)
+    haddock = regulation_for("haddock", "ME", december, coast)
+    cod = regulation_for("atlantic-cod", "ME", december, coast)
+    window = regulation_for("windowpane-flounder", "ME", december, coast)
+    raven = regulation_for("sea-raven", "ME", december, coast)
+    assert haddock is not None and haddock.min_size == "17 in"
+    assert cod is not None and cod.season_status == "closed"
+    assert window is not None and window.season_status == "prohibited"
+    assert (
+        raven is not None and raven.verified and "personal use" in (raven.season or "")
+    )

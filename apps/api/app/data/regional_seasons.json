@@ -233,6 +233,36 @@
       "upper_texas": {"peak": [7, 8, 9], "good": [6, 10]},
       "south_texas": {"peak": [7, 8, 9], "good": [6, 10]}
     },
+    "fat-snook": {
+      "south_carolina": {"absent": true},
+      "georgia_coast": {"absent": true},
+      "northeast_florida": {"absent": true},
+      "big_bend": {"absent": true},
+      "panhandle_alabama": {"absent": true},
+      "louisiana_mississippi": {"absent": true},
+      "upper_texas": {"absent": true},
+      "south_texas": {"absent": true},
+      "space_treasure_coast": {"peak": [9, 10, 11], "good": [3, 4, 5, 6, 7, 8, 12]},
+      "southeast_florida": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},
+      "florida_keys": {"peak": [], "good": [5, 6, 7, 8, 9, 10]},
+      "southwest_florida": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]},
+      "tampa_bay": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]}
+    },
+    "swordspine-snook": {
+      "south_carolina": {"absent": true},
+      "georgia_coast": {"absent": true},
+      "northeast_florida": {"absent": true},
+      "big_bend": {"absent": true},
+      "panhandle_alabama": {"absent": true},
+      "louisiana_mississippi": {"absent": true},
+      "upper_texas": {"absent": true},
+      "south_texas": {"absent": true},
+      "space_treasure_coast": {"peak": [9, 10, 11], "good": [3, 4, 5, 6, 7, 8, 12]},
+      "southeast_florida": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},
+      "florida_keys": {"peak": [], "good": [5, 6, 7, 8, 9, 10]},
+      "southwest_florida": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]},
+      "tampa_bay": {"peak": [5, 6, 7, 8, 9], "good": [3, 4, 10, 11]}
+    },
     "snook": {
       "atlantic_south": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},
       "gulf": {"peak": [5, 6, 7, 8, 9, 10], "good": [3, 4, 11]},

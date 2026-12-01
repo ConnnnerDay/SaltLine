@@ -1475,3 +1475,26 @@ def test_maine_groundfish_follow_dmr_chapter_34() -> None:
     assert (
         raven is not None and raven.verified and "personal use" in (raven.season or "")
     )
+
+
+def test_summer_flounder_rules_are_filed_under_summer_flounder() -> None:
+    """Northern states' fluke rules belong to summer flounder, not to
+    southern flounder (a different fish, rare north of Virginia)."""
+    today = date(2026, 12, 1)
+    for state in ("NJ", "NY", "CT", "RI", "MA", "NH", "ME", "DE", "MD", "VA"):
+        fluke = regulation_for("flounder", state, today)
+        assert fluke is not None and fluke.verified, state
+        assert "summer flounder" in (fluke.notes or "").lower(), state
+    for state in ("NJ", "NY", "MA"):
+        assert regulation_for("southern-flounder", state, today) is None
+
+
+def test_rules_are_not_borrowed_by_a_same_name_fish_from_another_coast() -> None:
+    today = date(2026, 12, 1)
+    # Atlantic states' sevengill ban is for sharpnose sevengill, not the
+    # Pacific broadnose sevengill in the catalogue; NH's sturgeon ban isn't
+    # about Pacific sturgeon; WA has no Arctic char.
+    for state in ("NC", "NJ", "NY", "TX"):
+        assert regulation_for("sevengill-shark", state, today, catch_all=False) is None
+    assert regulation_for("white-sturgeon-sport", "NH", today, catch_all=False) is None
+    assert regulation_for("arctic-char-sea-run", "WA", today, catch_all=False) is None

@@ -192,22 +192,6 @@
         "May be filleted but not skinned at sea; no more than two fillets per fish"
       ]
     },
-    "southern-flounder": {
-      "min_size": "16.5 in from shore; 17.5 in from a private or for-hire vessel",
-      "bag_limit": "5 per person",
-      "season": "Open May 24 - Sept 23",
-      "open_periods": [
-        [
-          "05-24",
-          "09-23"
-        ]
-      ],
-      "gear_group": "ma-permit",
-      "notes": "Massachusetts's summer flounder (fluke) rule."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "spiny-dogfish": {
       "min_size": "None",
       "bag_limit": "No limit",
@@ -289,6 +273,19 @@
         ]
       ],
       "notes": "Massachusetts DMF doesn't list this fish, so no state size or bag limit applies to it."
+    },
+    "flounder": {
+      "min_size": "16.5 in from shore; 17.5 in from a private or for-hire vessel",
+      "bag_limit": "5 per person",
+      "season": "Open May 24 - Sept 23",
+      "open_periods": [
+        [
+          "05-24",
+          "09-23"
+        ]
+      ],
+      "gear_group": "ma-permit",
+      "notes": "Massachusetts's summer flounder (fluke) rule."
     }
   },
   "unlisted": {

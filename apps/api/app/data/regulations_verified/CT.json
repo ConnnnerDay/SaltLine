@@ -63,22 +63,6 @@
       ],
       "gear_group": "ct-license"
     },
-    "southern-flounder": {
-      "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15); 17 in at Enhanced Opportunity Shore Fishing sites",
-      "bag_limit": "3 per person",
-      "season": "Open May 4 - Oct 15",
-      "open_periods": [
-        [
-          "05-04",
-          "10-15"
-        ]
-      ],
-      "gear_group": "ct-license",
-      "notes": "Connecticut's summer flounder (fluke) rule."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "winter-flounder": {
       "min_size": "12 in",
       "bag_limit": "2 per person",
@@ -224,6 +208,19 @@
         ]
       ],
       "notes": "CT DEEP: no license required for squid; no size or creel limit is set."
+    },
+    "flounder": {
+      "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15); 17 in at Enhanced Opportunity Shore Fishing sites",
+      "bag_limit": "3 per person",
+      "season": "Open May 4 - Oct 15",
+      "open_periods": [
+        [
+          "05-04",
+          "10-15"
+        ]
+      ],
+      "gear_group": "ct-license",
+      "notes": "Connecticut's summer flounder (fluke) rule."
     }
   },
   "measure": "TL",

@@ -298,9 +298,6 @@
     "sixgill-shark": {
       "same_as": "sandbar-shark"
     },
-    "sevengill-shark": {
-      "same_as": "sandbar-shark"
-    },
     "atlantic-croaker": {
       "min_size": "None",
       "bag_limit": "None",

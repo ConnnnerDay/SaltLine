@@ -422,7 +422,7 @@
     },
     {
       "id": "flounder",
-      "name": "Flounder",
+      "name": "Summer flounder",
       "legacy_name": "Flounder (summer flounder)",
       "regions": [
         "atlantic_north",
@@ -12874,7 +12874,8 @@
       "name": "Sablefish (black cod)",
       "legacy_name": "Sablefish (black cod)",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 38,
       "temp_max": 58,
@@ -13803,7 +13804,8 @@
       "name": "Widow rockfish",
       "legacy_name": "Widow rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 46,
       "temp_max": 62,
@@ -15036,7 +15038,8 @@
       "name": "Greenstriped rockfish",
       "legacy_name": "Greenstriped rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 46,
       "temp_max": 62,
@@ -17547,7 +17550,8 @@
       "name": "Yellowtail rockfish",
       "legacy_name": "Yellowtail rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 46,
       "temp_max": 62,
@@ -17652,7 +17656,8 @@
       "name": "Sharpchin rockfish",
       "legacy_name": "Sharpchin rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 44,
       "temp_max": 60,
@@ -17686,7 +17691,8 @@
       "name": "Redbanded rockfish",
       "legacy_name": "Redbanded rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 42,
       "temp_max": 58,
@@ -17922,7 +17928,8 @@
       "name": "Darkblotched rockfish",
       "legacy_name": "Darkblotched rockfish",
       "regions": [
-        "pacific"
+        "pacific",
+        "alaska"
       ],
       "temp_min": 44,
       "temp_max": 60,
@@ -20860,7 +20867,7 @@
       "name": "Arctic char (sea-run)",
       "legacy_name": "Arctic char (sea-run)",
       "regions": [
-        "pacific"
+        "alaska"
       ],
       "temp_min": 36,
       "temp_max": 52,

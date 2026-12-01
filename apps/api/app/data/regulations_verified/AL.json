@@ -326,9 +326,6 @@
     "sixgill-shark": {
       "same_as": "sand-tiger-shark"
     },
-    "sevengill-shark": {
-      "same_as": "sand-tiger-shark"
-    },
     "nassau-grouper": {
       "season": "Prohibited species: no harvest",
       "prohibited": true

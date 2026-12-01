@@ -21,7 +21,7 @@ app always tells anglers to carry the license or tag itself.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import Date, DateTime, Integer, String, UniqueConstraint
@@ -75,7 +75,7 @@ class PermitIn(BaseModel):
     @field_validator("expires_on")
     @classmethod
     def _current(cls, value: date) -> date:
-        today = date.today()  # noqa: DTZ011 -- a calendar date, not an instant
+        today = datetime.now(UTC).date()
         if value < today:
             raise ValueError("this one has already expired")
         if value > today + timedelta(days=366 * MAX_PERMIT_YEARS):

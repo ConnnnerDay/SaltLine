@@ -24,7 +24,7 @@ account.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -37,6 +37,7 @@ from app.api.internal_auth import require_internal_signature
 from app.domain.alerts import AlertRule
 from app.domain.analytics import AnalyticsEvent
 from app.domain.catches import CatchEntry
+from app.domain.permits import UserPermit
 from app.domain.preferences import PreferencesOut, UserPreferences
 from app.domain.saved_locations import SavedLocation
 from app.domain.spot_reports import SpotReport, SpotReportVote
@@ -80,6 +81,13 @@ class ExportedSpotReport(BaseModel):
     expires_at: datetime
 
 
+class ExportedPermit(BaseModel):
+    permit_id: str
+    number: str
+    expires_on: date
+    added_at: datetime
+
+
 class AccountExport(BaseModel):
     preferences: PreferencesOut | None
     """Every preference the profile stores (fishing types, gear, target
@@ -91,6 +99,8 @@ class AccountExport(BaseModel):
     spot_reports: list[ExportedSpotReport] = []
     """Reports this account filed at spots (votes on others' aren't
     exported: they're only a tally)."""
+    permits: list[ExportedPermit] = []
+    """Permits, tags and licenses on file, with their numbers."""
 
 
 @router.get("/export")
@@ -141,6 +151,18 @@ async def export_account_data(
         .all()
     )
 
+    permit_rows = (
+        (
+            await session.execute(
+                select(UserPermit)
+                .where(UserPermit.user_id == user_id)
+                .order_by(UserPermit.added_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+
     return AccountExport(
         preferences=(
             PreferencesOut.model_validate(prefs, from_attributes=True)
@@ -184,6 +206,15 @@ async def export_account_data(
             )
             for row in report_rows
         ],
+        permits=[
+            ExportedPermit(
+                permit_id=row.permit_id,
+                number=row.number,
+                expires_on=row.expires_on,
+                added_at=row.added_at,
+            )
+            for row in permit_rows
+        ],
     )
 
 
@@ -193,6 +224,7 @@ async def delete_account_data(
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> None:
     await session.execute(delete(AlertRule).where(AlertRule.user_id == user_id))
+    await session.execute(delete(UserPermit).where(UserPermit.user_id == user_id))
     # The account's reports (and every vote on them), and its votes on
     # other anglers' reports.
     own_reports = select(SpotReport.id).where(SpotReport.user_id == user_id)

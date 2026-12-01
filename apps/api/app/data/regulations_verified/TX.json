@@ -39,7 +39,10 @@
       "bag_limit": "3 per person per day",
       "season": "Open year-round",
       "gear_group": "tx-license",
-      "notes": "One red drum over 28 in a license year with a Red Drum Tag, and one more with a Bonus Red Drum Tag (in addition to the bag)."
+      "with_permit": {
+        "tx-red-drum-tag": "Keep one red drum over 28 in per license year, in addition to the daily bag; tag it right away.",
+        "tx-bonus-red-drum-tag": "Keep one more red drum over 28 in per license year with the bonus tag; tag it right away."
+      }
     },
     "black-drum": {
       "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/drum-bag-length-limits",
@@ -54,7 +57,10 @@
       "bag_limit": "3 per person per day",
       "season": "Open year-round",
       "gear_group": "tx-license",
-      "notes": "One spotted seatrout over 28 in a license year with a Spotted Seatrout Tag, and one more with a Bonus tag."
+      "with_permit": {
+        "tx-seatrout-tag": "Keep one spotted seatrout over 28 in per license year, in addition to the daily bag; tag it right away.",
+        "tx-bonus-seatrout-tag": "Keep one more spotted seatrout over 28 in per license year with the bonus tag."
+      }
     },
     "southern-flounder": {
       "source_url": "https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/bag-length-limits/flounder-bag-length-limits",

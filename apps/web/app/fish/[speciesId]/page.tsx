@@ -29,6 +29,7 @@ import { KeepCheck } from '@/app/components/keep-check'
 import { Suspense, cache } from 'react'
 import type { Metadata } from 'next'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
+import type { UserPermit } from '@/app/api/permits/route'
 
 export const dynamic = 'force-dynamic'
 
@@ -143,11 +144,12 @@ export default async function FishDetailPage({ params }: Props) {
     if (err instanceof InternalApiError && err.status === 404) notFound()
     throw err
   }
-  const [prefs, locations, saved, catalogue] = await Promise.all([
+  const [prefs, locations, saved, catalogue, myPermits] = await Promise.all([
     internalApiFetch<Preferences>('/v1/me/preferences', { userId }).catch(() => null),
     internalApiFetch<{ id: string; state: string; conditions_region: string; season_zone?: string; timezone?: string }[]>('/v1/locations').catch(() => []),
     internalApiFetch<SavedLocation[]>('/v1/me/locations', { userId }).catch(() => [] as SavedLocation[]),
     internalApiFetch<{ id: string; name: string }[]>('/v1/species').catch(() => []),
+    internalApiFetch<UserPermit[]>('/v1/me/permits', { userId }).catch(() => null),
   ])
   const names = new Map(catalogue.map((entry) => [entry.id, entry.name]))
   const spotIds = [
@@ -163,9 +165,16 @@ export default async function FishDetailPage({ params }: Props) {
   // limits there, nonresident limits in every other state.
   const homeState =
     home?.state ?? saved.find((spot) => spot.location_id === prefs?.default_location_id)?.state ?? null
-  if (homeState) {
+  // Each state's rules for this angler: resident or nonresident limits,
+  // and which permits they hold (ids only: numbers never leave their own
+  // permits list).
+  const held = myPermits?.filter((permit) => !permit.expired).map((permit) => permit.permit_id)
+  const query = new URLSearchParams()
+  if (homeState) query.set('home', homeState)
+  if (held) query.set('permits', held.join(','))
+  if (query.size > 0) {
     fish = await internalApiFetch<FishDetail>(
-      `/v1/species/${encodeURIComponent(speciesId)}?home=${encodeURIComponent(homeState)}`,
+      `/v1/species/${encodeURIComponent(speciesId)}?${query}`,
     ).catch(() => fish)
   }
   // The season calendar follows the home spot's local area, else its

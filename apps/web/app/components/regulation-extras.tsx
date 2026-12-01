@@ -21,6 +21,67 @@ export type RegulationDetail = {
   /** "resident" / "nonresident": these limits are for that kind of angler
    * (their home spot's state decides); absent when one rule fits everyone. */
   residency?: string | null
+  /** Permits this rule requires ("needed") and ones that allow more
+   * ("unlocks"), each marked held (on file, unexpired) when signed in. */
+  permits?: PermitCheck[]
+}
+
+export type PermitCheck = {
+  id: string
+  name: string
+  issuer: string
+  url: string
+  kind: 'needed' | 'unlocks' | string
+  text?: string | null
+  held?: boolean | null
+}
+
+/** Permits this rule involves: what a held one allows, and whether the
+ * required ones are on file. */
+function PermitLines({ permits, say }: { permits: PermitCheck[]; say: (text: string) => string }) {
+  const unlocks = permits.filter((permit) => permit.kind === 'unlocks')
+  const needed = permits.filter((permit) => permit.kind === 'needed')
+  if (unlocks.length === 0 && needed.length === 0) return null
+  return (
+    <div className="flex flex-col gap-1">
+      {unlocks.map((permit) =>
+        permit.held ? (
+          <span key={permit.id} className="rounded-md border border-go-border bg-go-bg px-3 py-2 text-text">
+            <span className="font-semibold">With your {permit.name} (on file): </span>
+            {say(permit.text ?? '')}
+          </span>
+        ) : (
+          <span key={permit.id} className="text-xs text-text-muted">
+            <span className="font-semibold text-text">With a {permit.name}: </span>
+            {say(permit.text ?? '')}{' '}
+            <a href="/preferences#permits" className="font-semibold text-primary underline-offset-2 hover:underline">
+              {permit.held === false ? 'Have one? Add it' : 'Sign in to add yours'}
+            </a>
+          </span>
+        ),
+      )}
+      {needed.length > 0 && (
+        <ul className="flex flex-col gap-0.5 text-xs">
+          {needed.map((permit) => (
+            <li key={permit.id} className={permit.held ? 'text-go-text' : 'text-text-muted'}>
+              {permit.held ? '✓ ' : permit.held === false ? '○ ' : ''}
+              <span className="font-semibold">{permit.name}</span>
+              {permit.held
+                ? ': on file'
+                : permit.held === false
+                  ? ': required here, not on file. '
+                  : ': required here. '}
+              {!permit.held && (
+                <a href={permit.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  Get it from {permit.issuer}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 const AGENCY: Record<string, string> = {
@@ -79,6 +140,7 @@ export function RegulationExtras({
           ))}
         </ul>
       )}
+      {(regulation.permits?.length ?? 0) > 0 && <PermitLines permits={regulation.permits!} say={say} />}
       {howToMeasure && (
         <span className="text-xs text-text-muted">
           <span className="font-semibold text-text">How {agency} measures: </span>

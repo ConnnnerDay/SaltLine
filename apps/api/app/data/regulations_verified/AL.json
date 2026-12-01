@@ -130,7 +130,10 @@
       "min_size": "60 in total length",
       "bag_limit": "Only with a tarpon tag ($67 each) to possess, kill or harvest a tarpon",
       "season": "Open year-round",
-      "gear_group": "al-license"
+      "gear_group": "al-license",
+      "with_permit": {
+        "al-tarpon-tag": "Your tag lets you possess, kill or harvest one tarpon (60 in total length or longer); attach the tag to the fish."
+      }
     },
     "striped-mullet": {
       "min_size": "None",

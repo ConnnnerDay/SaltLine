@@ -133,7 +133,6 @@
         "Angling only (no nets); no gaffing striped bass",
         "Federal waters (3-200 nautical miles) closed"
       ],
-      "notes": "Striped Bass Bonus Program permit holders may keep one more at 24 to less than 28 in from May 15 - Dec 31.",
       "variants": [
         {
           "label": "Atlantic Ocean (0-3 nautical miles)",
@@ -159,7 +158,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "with_permit": {
+        "nj-striped-bass-bonus": "Keep one more striped bass, 24 to less than 28 in, from May 15 - Dec 31 (report it as the program requires)."
+      }
     },
     "southern-flounder": {
       "bag_limit": "3 per person",

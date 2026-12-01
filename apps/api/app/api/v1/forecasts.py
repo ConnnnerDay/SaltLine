@@ -43,6 +43,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import AppState, get_app_state, resolve_location_id
 from app.api.internal_auth import require_internal_signature
+from app.api.v1.permits import load_held_permits
 from app.domain.analytics import AnalyticsEventIn, AnalyticsEventType, try_record_event
 from app.domain.forecast_cache import (
     get_or_assemble_forecast,
@@ -109,6 +110,7 @@ def personalized_with(
     envelope: ForecastEnvelope,
     prefs: PreferencesOut | None,
     home_state: str | None = None,
+    permits: frozenset[str] | None = None,
 ) -> ForecastEnvelope:
     """*envelope* with the profile applied (app.domain.personalize); the
     shared envelope unchanged without one, or on any failure --
@@ -116,7 +118,7 @@ def personalized_with(
     if prefs is None:
         return envelope
     try:
-        return personalize(envelope, prefs, home_state=home_state)
+        return personalize(envelope, prefs, home_state=home_state, permits=permits)
     except Exception:
         _logger.warning("could not personalize forecast", exc_info=True)
         return envelope
@@ -127,7 +129,12 @@ async def _personalized(
 ) -> ForecastEnvelope:
     """Apply the signed-in user's fishing profile (app.domain.personalize)."""
     prefs = await load_preferences(user_id, state)
-    return personalized_with(envelope, prefs, await home_state_of(prefs, state))
+    return personalized_with(
+        envelope,
+        prefs,
+        await home_state_of(prefs, state),
+        await load_held_permits(user_id, state),
+    )
 
 
 @router.get("/{location_id}")

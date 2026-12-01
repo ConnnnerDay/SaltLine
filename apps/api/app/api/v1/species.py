@@ -26,11 +26,13 @@ from pydantic import BaseModel
 from app.api.deps import AppState, get_app_state, resolve_location_id
 from app.api.internal_auth import require_internal_signature
 from app.api.v1.forecasts import home_state_of, load_preferences, personalized_with
+from app.api.v1.permits import load_held_permits
 from app.domain.forecast_cache import get_or_assemble_forecast
 from app.domain.guidance import (
     Regulation,
     build_fishing_guidance,
     load_catalogue,
+    load_permit_catalog,
     load_regulations,
     load_verified_regulations,
     regulation_for,
@@ -113,15 +115,23 @@ async def list_species() -> list[SpeciesSummary]:
 async def get_species(
     species_id: str,
     home: str | None = Query(default=None, pattern=r"^[A-Z]{2}$"),
+    permits: str | None = Query(default=None, max_length=2000),
 ) -> SpeciesDetail:
     """*species_id* and its limits in every state. With *home* (the state of
     the angler's home spot) each state's limits are the ones for them:
     resident limits at home, nonresident limits everywhere else; without
-    it, rules that differ say so for both."""
+    it, rules that differ say so for both. *permits* (comma-separated
+    permit ids the angler holds; empty for none) marks each rule's permits
+    as on file or not; without it, nothing is assumed either way."""
     species = next((s for s in load_catalogue() if s["id"] == species_id), None)
     if species is None:
         raise HTTPException(status_code=404, detail="unknown species")
     today = datetime.now(UTC).date()
+    held = (
+        None
+        if permits is None
+        else frozenset(p for p in permits.split(",") if p in load_permit_catalog())
+    )
     states = set(load_regulations()["states"]) | set(load_verified_regulations())
     regulations = [
         regulation
@@ -132,6 +142,7 @@ async def get_species(
                 state,
                 today,
                 resident=None if home is None else state == home,
+                permits=held,
             )
         )
         is not None
@@ -171,6 +182,7 @@ async def _spot_for(
     now: datetime,
     prefs: PreferencesOut | None = None,
     home_state: str | None = None,
+    permits: frozenset[str] | None = None,
 ) -> SpotForSpecies | None:
     try:
         location = await resolve_location_id(location_id, state)
@@ -185,7 +197,7 @@ async def _spot_for(
         return None
     # The day as the signed-in angler sees it on the forecast page (their
     # main style, their comfort limits).
-    envelope = personalized_with(envelope, prefs, home_state)
+    envelope = personalized_with(envelope, prefs, home_state, permits)
     conditions = envelope.conditions or {}
     basis = (envelope.recommendations or {}).get("basis") or {}
     water = (conditions.get("water_temperature") or {}).get("value")
@@ -256,8 +268,9 @@ async def spots_for_species(
     unique = list(dict.fromkeys(ids))[:MAX_SPOTS]
     prefs = await load_preferences(user_id, state)
     home_state = await home_state_of(prefs, state)
+    held = await load_held_permits(user_id, state)
     found = await asyncio.gather(
-        *(_spot_for(species_id, i, state, now, prefs, home_state) for i in unique)
+        *(_spot_for(species_id, i, state, now, prefs, home_state, held) for i in unique)
     )
     spots = [spot for spot in found if spot is not None]
     # Best for this fish first; on a tie, the spot with the better day overall

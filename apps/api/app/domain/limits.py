@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 MAX_SAVED_LOCATIONS = 200
 MAX_CATCHES = 10_000
 MAX_ALERT_RULES = 20
+MAX_PERMITS = 60
 
 
 async def ensure_under_cap(

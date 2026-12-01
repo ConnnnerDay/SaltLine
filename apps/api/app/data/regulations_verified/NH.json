@@ -99,12 +99,6 @@
   "windowpane-flounder": {
    "same_as": "atlantic-wolffish"
   },
-  "green-sturgeon": {
-   "same_as": "atlantic-wolffish"
-  },
-  "white-sturgeon-sport": {
-   "same_as": "atlantic-wolffish"
-  },
   "black-sea-bass": {
    "min_size": "16.5 in (not counting the tail filament)",
    "bag_limit": "4 per day",
@@ -199,16 +193,6 @@
     "Head and tail intact on or leaving the water or shore (up to 2 skin-on fillets with the 28-31 in rack kept)"
    ]
   },
-  "southern-flounder": {
-   "min_size": "15 in",
-   "bag_limit": "No bag limit",
-   "season": "Open year-round",
-   "gear_group": "nh-ground",
-   "notes": "New Hampshire's summer flounder rule."
-  },
-  "flounder": {
-   "same_as": "southern-flounder"
-  },
   "white-perch": {
    "min_size": "None",
    "bag_limit": "25 per day",
@@ -245,6 +229,13 @@
     ]
    ],
    "notes": "NH Fish and Game doesn't list this fish, so no state size or bag limit applies to it."
+  },
+  "flounder": {
+   "min_size": "15 in",
+   "bag_limit": "No bag limit",
+   "season": "Open year-round",
+   "gear_group": "nh-ground",
+   "notes": "New Hampshire's summer flounder rule."
   }
  },
  "unlisted": {

@@ -198,16 +198,6 @@
       "year": 2026,
       "gear_group": "va-license"
     },
-    "southern-flounder": {
-      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
-      "bag_limit": "4 per person",
-      "season": "Open year-round (Potomac tributaries follow PRFC rules)",
-      "gear_group": "va-license",
-      "notes": "VMRC's summer flounder rule; applies to all flounder kept in Virginia tidal waters."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "tautog": {
       "min_size": "16 in",
       "bag_limit": "4 per person",
@@ -441,6 +431,16 @@
         ]
       ],
       "notes": "Virginia DWR's freshwater creel and length limits for perch (yellow and white)."
+    },
+    "flounder": {
+      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
+      "bag_limit": "4 per person",
+      "season": "Open year-round (Potomac tributaries follow PRFC rules)",
+      "gear_group": "va-license",
+      "notes": "VMRC's summer flounder rule; applies to all flounder kept in Virginia tidal waters."
+    },
+    "southern-flounder": {
+      "same_as": "flounder"
     }
   },
   "unlisted": {

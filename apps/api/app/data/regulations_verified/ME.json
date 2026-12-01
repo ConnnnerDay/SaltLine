@@ -196,23 +196,6 @@
     ]
    ]
   },
-  "southern-flounder": {
-   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
-   "min_size": "20 in",
-   "bag_limit": "2 per person per day",
-   "season": "Open year-round",
-   "gear_group": "me-general",
-   "open_periods": [
-    [
-     "01-01",
-     "12-31"
-    ]
-   ],
-   "notes": "Maine's summer flounder (fluke) rule."
-  },
-  "flounder": {
-   "same_as": "southern-flounder"
-  },
   "atlantic-mackerel": {
    "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
    "min_size": "None",
@@ -472,6 +455,20 @@
     ]
    ],
    "notes": "Not on Maine DMR's recreational list, so no state size or bag limit applies."
+  },
+  "flounder": {
+   "source_url": "https://www1.maine.gov/dmr/sites/maine.gov.dmr/files/inline-files/2026_sportfish_regs_Gabrielle%20Page_0.pdf",
+   "min_size": "20 in",
+   "bag_limit": "2 per person per day",
+   "season": "Open year-round",
+   "gear_group": "me-general",
+   "open_periods": [
+    [
+     "01-01",
+     "12-31"
+    ]
+   ],
+   "notes": "Maine's summer flounder (fluke) rule."
   }
  },
  "unlisted": {

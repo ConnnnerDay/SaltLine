@@ -86,25 +86,6 @@
       ],
       "gear_group": "ny-registry"
     },
-    "southern-flounder": {
-      "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15)",
-      "bag_limit": "3 per person",
-      "season": "Open May 4 - Oct 15",
-      "open_periods": [
-        [
-          "05-04",
-          "10-15"
-        ]
-      ],
-      "gear_group": "ny-registry",
-      "gear": [
-        "Don't clean, cut or fillet fluke before reaching shore (the white-side fillet may be used as bait if the dark-side carcass is kept)"
-      ],
-      "notes": "New York's summer flounder (fluke) rule."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "black-sea-bass": {
       "min_size": "16 in (not counting the tail filament)",
       "bag_limit": "3 per person (May 16 - Aug 31); 6 per person (Sept 1 - Dec 31)",
@@ -375,9 +356,6 @@
     "sixgill-shark": {
       "same_as": "sandbar-shark"
     },
-    "sevengill-shark": {
-      "same_as": "sandbar-shark"
-    },
     "longfin-inshore-squid": {
       "source_url": "https://dec.ny.gov/things-to-do/saltwater-fishing/recreational-fishing-regulations",
       "min_size": "None listed",
@@ -403,6 +381,22 @@
         ]
       ],
       "notes": "Not given its own limit in New York's statewide rules: \"all other species, any number\"."
+    },
+    "flounder": {
+      "min_size": "19 in (May 4 - Aug 1); 19.5 in (Aug 2 - Oct 15)",
+      "bag_limit": "3 per person",
+      "season": "Open May 4 - Oct 15",
+      "open_periods": [
+        [
+          "05-04",
+          "10-15"
+        ]
+      ],
+      "gear_group": "ny-registry",
+      "gear": [
+        "Don't clean, cut or fillet fluke before reaching shore (the white-side fillet may be used as bait if the dark-side carcass is kept)"
+      ],
+      "notes": "New York's summer flounder (fluke) rule."
     }
   },
   "unlisted": {

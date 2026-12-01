@@ -133,7 +133,6 @@
         "Angling only (no nets); no gaffing striped bass",
         "Federal waters (3-200 nautical miles) closed"
       ],
-      "notes": "Striped Bass Bonus Program permit holders may keep one more at 24 to less than 28 in from May 15 - Dec 31.",
       "variants": [
         {
           "label": "Atlantic Ocean (0-3 nautical miles)",
@@ -159,49 +158,10 @@
             ]
           ]
         }
-      ]
-    },
-    "southern-flounder": {
-      "bag_limit": "3 per person",
-      "season": "Open May 4 - Sept 25 (federal waters may differ)",
-      "open_periods": [
-        [
-          "05-04",
-          "09-25"
-        ]
       ],
-      "gear_group": "nj-size",
-      "gear": [
-        "One legal fluke may be filleted for bait if the rack is kept intact for measuring"
-      ],
-      "notes": "New Jersey's summer flounder (fluke) rule.",
-      "variants": [
-        {
-          "label": "Island Beach State Park, shore fishing",
-          "areas": [
-            "NJ:island_beach"
-          ],
-          "min_size": "16 in",
-          "bag_limit": "2 per person"
-        },
-        {
-          "label": "Delaware Bay and tributaries",
-          "areas": [
-            "NJ:delaware_bay"
-          ],
-          "min_size": "17 in"
-        },
-        {
-          "label": "All other New Jersey waters",
-          "areas": [
-            "NJ:ocean"
-          ],
-          "min_size": "18 in"
-        }
-      ]
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
+      "with_permit": {
+        "nj-striped-bass-bonus": "Keep one more striped bass, 24 to less than 28 in, from May 15 - Dec 31 (report it as the program requires)."
+      }
     },
     "tautog": {
       "min_size": "15 in",
@@ -314,14 +274,12 @@
     "thresher-shark": {
       "same_as": "blue-shark"
     },
-    "smoothhound-shark": {
+    "smooth-dogfish": {
       "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
       "min_size": "None",
       "bag_limit": "No limit",
-      "season": "Open year-round"
-    },
-    "smooth-dogfish": {
-      "same_as": "smoothhound-shark"
+      "season": "Open year-round",
+      "notes": "New Jersey's smoothhound shark (smooth dogfish) rule."
     },
     "shortfin-mako-shark": {
       "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/sharks",
@@ -350,9 +308,6 @@
     "sixgill-shark": {
       "same_as": "sandbar-shark"
     },
-    "sevengill-shark": {
-      "same_as": "sandbar-shark"
-    },
     "longfin-inshore-squid": {
       "source_url": "https://www.eregulations.com/newjersey/fishing/saltwater/state-size-possession-limits",
       "min_size": "None listed",
@@ -378,6 +333,45 @@
         ]
       ],
       "notes": "Managed under New Jersey's freshwater rules."
+    },
+    "flounder": {
+      "bag_limit": "3 per person",
+      "season": "Open May 4 - Sept 25 (federal waters may differ)",
+      "open_periods": [
+        [
+          "05-04",
+          "09-25"
+        ]
+      ],
+      "gear_group": "nj-size",
+      "gear": [
+        "One legal fluke may be filleted for bait if the rack is kept intact for measuring"
+      ],
+      "notes": "New Jersey's summer flounder (fluke) rule.",
+      "variants": [
+        {
+          "label": "Island Beach State Park, shore fishing",
+          "areas": [
+            "NJ:island_beach"
+          ],
+          "min_size": "16 in",
+          "bag_limit": "2 per person"
+        },
+        {
+          "label": "Delaware Bay and tributaries",
+          "areas": [
+            "NJ:delaware_bay"
+          ],
+          "min_size": "17 in"
+        },
+        {
+          "label": "All other New Jersey waters",
+          "areas": [
+            "NJ:ocean"
+          ],
+          "min_size": "18 in"
+        }
+      ]
     }
   },
   "unlisted": {

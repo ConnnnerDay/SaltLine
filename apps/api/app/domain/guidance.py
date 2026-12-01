@@ -116,6 +116,23 @@ class RegulationVariant(BaseModel):
     season: str | None = None
 
 
+class PermitCheck(BaseModel):
+    """A permit, tag, stamp or license this rule involves: one it requires
+    (`kind` "needed") or one that allows more (`kind` "unlocks", with what
+    it allows in `text`)."""
+
+    id: str
+    name: str
+    issuer: str
+    url: str
+    kind: str
+    """"needed" or "unlocks"."""
+    text: str | None = None
+    held: bool | None = None
+    """Whether the angler has it on file and unexpired; None when we don't
+    know (signed out)."""
+
+
 class Regulation(BaseModel):
     """Recreational limits for one species in one state, from the legacy
     snapshot (provisional -- always shown with its age and official link)."""
@@ -160,6 +177,9 @@ class Regulation(BaseModel):
     measure_how: str | None = None
     """The agency's own words for measuring, when it gives them ("tail in
     its natural position, not pinched")."""
+    permits: list[PermitCheck] = []
+    """Permits this rule requires and permits that allow more, each marked
+    held or not for a signed-in angler."""
 
 
 def _in_period(today: date, start: str, end: str) -> bool:
@@ -463,6 +483,55 @@ def load_verified_regulations() -> dict[str, dict[str, Any]]:
     return states
 
 
+_PERMITS_PATH = _DATA_DIR / "permits.json"
+
+
+@lru_cache(maxsize=1)
+def load_permit_catalog() -> dict[str, dict[str, Any]]:
+    """app/data/permits.json by id: every permit, tag, stamp and license
+    an angler can add to their profile."""
+    data = json.loads(_PERMITS_PATH.read_text())
+    return {permit["id"]: permit for permit in data["permits"]}
+
+
+def _permit_checks(
+    state_code: str,
+    texts: list[str],
+    unlocks: dict[str, str],
+    held: frozenset[str] | None,
+) -> list[PermitCheck]:
+    """The permits a rule's *texts* (gear, season, bag) require in
+    *state_code*, then the ones its `with_permit` *unlocks* name."""
+    catalog = load_permit_catalog()
+    joined = " ".join(texts)
+    checks: list[PermitCheck] = []
+    for permit in catalog.values():
+        if permit["id"] in unlocks:
+            continue
+        if "US" not in permit["states"] and state_code not in permit["states"]:
+            continue
+        if any(re.search(p, joined, re.IGNORECASE) for p in permit["patterns"]):
+            checks.append(_check(permit, "needed", None, held))
+    for permit_id, text in unlocks.items():
+        if permit_id in catalog:
+            checks.append(_check(catalog[permit_id], "unlocks", text, held))
+    return checks
+
+
+def _check(
+    permit: dict[str, Any], kind: str, text: str | None, held: frozenset[str] | None
+) -> PermitCheck:
+    return PermitCheck(
+        id=permit["id"],
+        name=permit["name"],
+        issuer=permit["issuer"],
+        url=permit["url"],
+        kind=kind,
+        text=text,
+        held=None if held is None else permit["id"] in held,
+    )
+
+
 def _verified_entry(state: dict[str, Any], species_id: str) -> dict[str, Any] | None:
     entry = state["species"].get(species_id)
     seen = {species_id}
@@ -621,6 +690,7 @@ def _verified_regulation(
     areas: frozenset[str],
     catch_all: bool = True,
     resident: bool | None = None,
+    permits: frozenset[str] | None = None,
 ) -> Regulation | None:
     state = load_verified_regulations().get(state_code)
     if state is None:
@@ -661,6 +731,7 @@ def _verified_regulation(
         residency = None
     fields.pop("resident", None)
     fields.pop("nonresident", None)
+    unlocks: dict[str, str] = dict(fields.pop("with_permit", None) or {})
 
     gear = list(fields.get("gear") or [])
     for group in state.get("gear_groups", {}).get(fields.get("gear_group", ""), []):
@@ -715,6 +786,16 @@ def _verified_regulation(
         season_note=note,
         verified=True,
         checked=state["checked"],
+        permits=_permit_checks(
+            state_code,
+            [
+                *gear,
+                str(fields.get("season") or ""),
+                str(fields.get("bag_limit") or ""),
+            ],
+            unlocks,
+            permits,
+        ),
         residency=residency
         or (
             kind
@@ -755,6 +836,7 @@ def regulation_for(
     areas: frozenset[str] = frozenset(),
     catch_all: bool = True,
     resident: bool | None = None,
+    permits: frozenset[str] | None = None,
 ) -> Regulation | None:
     """*species_id*'s limits in *state* (in its regulation *areas*, when
     the state splits them; `app.domain.regulation_areas`): the verified
@@ -762,7 +844,7 @@ def regulation_for(
     else the older snapshot, else `None` (never a guess borrowed from
     another state)."""
     verified = _verified_regulation(
-        state, species_id, today, areas, catch_all, resident
+        state, species_id, today, areas, catch_all, resident, permits
     )
     if verified is not None:
         return verified
@@ -1373,14 +1455,17 @@ _PICK_LISTS = {
 def apply_residency(
     recommendations: dict[str, Any],
     *,
-    home_state: str,
+    home_state: str | None,
     today: date,
+    permits: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """*recommendations* (a forecast's picks, as JSON) with each fish's
     limits for this angler: resident limits in their home state, nonresident
     limits anywhere else. A fish that becomes release-only for them moves to
     the release list (and back), and one they can't keep at all is dropped.
-    States whose rules are the same for everyone are left untouched."""
+    States whose rules are the same for everyone are left untouched, unless
+    *permits* (the permit ids the angler holds) are given: then every
+    fish's rules say which permits they have on file."""
     lists = ("species", "boat_species", "tidal_species", "release_species")
     picks = [pick for key in lists for pick in recommendations.get(key) or []]
     states = {
@@ -1388,7 +1473,15 @@ def apply_residency(
         for pick in picks
         if pick.get("regulation")
     }
-    if not any(state and has_residency_rules(state) for state in states):
+
+    def affected(state: str | None) -> bool:
+        if not state:
+            return False
+        return permits is not None or (
+            home_state is not None and has_residency_rules(state)
+        )
+
+    if not any(affected(state) for state in states):
         return recommendations
     basis = recommendations.get("basis") or {}
     region = str(basis.get("region") or "")
@@ -1400,11 +1493,16 @@ def apply_residency(
         for pick in recommendations.get(key) or []:
             state = (pick.get("regulation") or {}).get("state")
             species = catalogue.get(pick["id"])
-            if not state or not has_residency_rules(state) or species is None:
+            if not state or not affected(state) or species is None:
                 pools[key].append(pick)
                 continue
             regulation = regulation_for(
-                pick["id"], state, today, areas, resident=state == home_state
+                pick["id"],
+                state,
+                today,
+                areas,
+                resident=None if home_state is None else state == home_state,
+                permits=permits,
             )
             status = regulation.season_status if regulation else None
             if status == "prohibited":
@@ -1449,6 +1547,7 @@ def build_fishing_guidance(
     hour: int | None = None,
     max_picks: int = MAX_PICKS,
     resident: bool | None = None,
+    permits: frozenset[str] | None = None,
 ) -> FishingGuidance:
     picks: dict[str, list[tuple[float, SpeciesPick]]] = {
         "shore": [],
@@ -1499,6 +1598,7 @@ def build_fishing_guidance(
                 today or date.today(),
                 reg_areas,
                 resident=resident,
+                permits=permits,
             )
             if state
             else None

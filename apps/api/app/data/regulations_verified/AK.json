@@ -483,9 +483,6 @@
    "season": "Open year-round",
    "gear_group": "ak-sport"
   },
-  "spiny-dogfish": {
-   "same_as": "pacific-spiny-dogfish"
-  },
   "blue-shark": {
    "source_url": "https://www.adfg.alaska.gov/static/regulations/fishregulations/PDFs/southeast/2026se_sfregs_general_freshwater_saltwater.pdf",
    "min_size": "None",

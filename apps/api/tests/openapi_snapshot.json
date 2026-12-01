@@ -19,6 +19,14 @@
             "title": "Catches",
             "type": "array"
           },
+          "permits": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExportedPermit"
+            },
+            "title": "Permits",
+            "type": "array"
+          },
           "preferences": {
             "anyOf": [
               {
@@ -236,6 +244,42 @@
         ],
         "title": "AnalyticsEventType",
         "type": "string"
+      },
+      "CatalogPermit": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "issuer",
+          "url",
+          "states"
+        ],
+        "title": "CatalogPermit",
+        "type": "object"
       },
       "CatchConditions": {
         "description": "What the forecast said at the spot when the catch was logged.",
@@ -819,6 +863,36 @@
         "title": "ExportedCatch",
         "type": "object"
       },
+      "ExportedPermit": {
+        "properties": {
+          "added_at": {
+            "format": "date-time",
+            "title": "Added At",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "permit_id": {
+            "title": "Permit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permit_id",
+          "number",
+          "expires_on",
+          "added_at"
+        ],
+        "title": "ExportedPermit",
+        "type": "object"
+      },
       "ExportedSavedLocation": {
         "properties": {
           "location_id": {
@@ -1312,6 +1386,153 @@
           "distance_miles"
         ],
         "title": "NearbySpot",
+        "type": "object"
+      },
+      "PermitCheck": {
+        "description": "A permit, tag, stamp or license this rule involves: one it requires\n(`kind` \"needed\") or one that allows more (`kind` \"unlocks\", with what\nit allows in `text`).",
+        "properties": {
+          "held": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "issuer",
+          "url",
+          "kind"
+        ],
+        "title": "PermitCheck",
+        "type": "object"
+      },
+      "PermitIn": {
+        "properties": {
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 30,
+            "minLength": 3,
+            "title": "Number",
+            "type": "string"
+          },
+          "permit_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Permit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permit_id",
+          "number",
+          "expires_on"
+        ],
+        "title": "PermitIn",
+        "type": "object"
+      },
+      "PermitOut": {
+        "properties": {
+          "added_at": {
+            "format": "date-time",
+            "title": "Added At",
+            "type": "string"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "permit_id": {
+            "title": "Permit Id",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "permit_id",
+          "name",
+          "issuer",
+          "url",
+          "states",
+          "number",
+          "expires_on",
+          "expired",
+          "added_at"
+        ],
+        "title": "PermitOut",
         "type": "object"
       },
       "PreferencesOut": {
@@ -1846,6 +2067,14 @@
               }
             ],
             "title": "Notes"
+          },
+          "permits": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PermitCheck"
+            },
+            "title": "Permits",
+            "type": "array"
           },
           "possibly_outdated": {
             "title": "Possibly Outdated",
@@ -3818,6 +4047,105 @@
         ]
       }
     },
+    "/v1/me/permits": {
+      "get": {
+        "operationId": "list_my_permits_v1_me_permits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PermitOut"
+                  },
+                  "title": "Response List My Permits V1 Me Permits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List My Permits",
+        "tags": [
+          "permits"
+        ]
+      },
+      "post": {
+        "operationId": "add_permit_v1_me_permits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Permit",
+        "tags": [
+          "permits"
+        ]
+      }
+    },
+    "/v1/me/permits/{permit_row_id}": {
+      "delete": {
+        "operationId": "delete_permit_v1_me_permits__permit_row_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "permit_row_id",
+            "required": true,
+            "schema": {
+              "title": "Permit Row Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Permit",
+        "tags": [
+          "permits"
+        ]
+      }
+    },
     "/v1/me/preferences": {
       "get": {
         "operationId": "get_preferences_v1_me_preferences_get",
@@ -3875,6 +4203,31 @@
         "summary": "Update Preferences",
         "tags": [
           "preferences"
+        ]
+      }
+    },
+    "/v1/permits": {
+      "get": {
+        "operationId": "list_permit_catalog_v1_permits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogPermit"
+                  },
+                  "title": "Response List Permit Catalog V1 Permits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Permit Catalog",
+        "tags": [
+          "permits"
         ]
       }
     },
@@ -3993,7 +4346,7 @@
     },
     "/v1/species/{species_id}": {
       "get": {
-        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both.",
+        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both. *permits* (comma-separated\npermit ids the angler holds; empty for none) marks each rule's permits\nas on file or not; without it, nothing is assumed either way.",
         "operationId": "get_species_v1_species__species_id__get",
         "parameters": [
           {
@@ -4020,6 +4373,23 @@
                 }
               ],
               "title": "Home"
+            }
+          },
+          {
+            "in": "query",
+            "name": "permits",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Permits"
             }
           }
         ],

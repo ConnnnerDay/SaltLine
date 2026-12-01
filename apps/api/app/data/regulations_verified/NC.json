@@ -526,16 +526,10 @@
    "source_url": "https://files.nc.gov/deq/documents/2025-12/FF-3-2026_Comm_Rec_Shark_Open.pdf",
    "gear_group": "nc-shark"
   },
-  "smoothhound-shark": {
-   "same_as": "smooth-dogfish"
-  },
   "caribbean-reef-shark": {
    "same_as": "sandbar-shark"
   },
   "sixgill-shark": {
-   "same_as": "sandbar-shark"
-  },
-  "sevengill-shark": {
    "same_as": "sandbar-shark"
   },
   "hickory-shad": {

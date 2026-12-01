@@ -326,6 +326,7 @@ def _favorite_picks(
     favorite_ids: list[str],
     today: date | None = None,
     home_state: str | None = None,
+    permits: frozenset[str] | None = None,
 ) -> list[dict[str, Any]]:
     """The user's starred fish ("My fish") that are biting here today,
     scored exactly as "What's biting" scores everything (any list: shore,
@@ -358,6 +359,7 @@ def _favorite_picks(
         today=today,
         max_picks=10_000,
         resident=None if home_state is None or state is None else home_state == state,
+        permits=permits,
     )
     # Freshwater and brackish river fish (`tidal_species`) never join a
     # saltwater spot's picks, even starred.
@@ -405,6 +407,7 @@ def personalize(
     prefs: PreferencesOut,
     now: datetime | None = None,
     home_state: str | None = None,
+    permits: frozenset[str] | None = None,
 ) -> ForecastEnvelope:
     """A personalized copy of *envelope*; the input is never mutated.
 
@@ -416,10 +419,10 @@ def personalize(
         dict(envelope.recommendations) if envelope.recommendations else None
     )
     local_today = _local_date(envelope.generated_at, envelope.location.timezone)
-    if recommendations and home_state:
+    if recommendations and (home_state or permits is not None):
         before = recommendations
         recommendations = apply_residency(
-            recommendations, home_state=home_state, today=local_today
+            recommendations, home_state=home_state, today=local_today, permits=permits
         )
         if recommendations is not before and recommendations.get("species"):
             recommendations["pack"] = _rebuilt_pack(
@@ -521,6 +524,7 @@ def personalize(
             # The spot's own date: regulation closures are by local day.
             today=local_today,
             home_state=home_state,
+            permits=permits,
         )
         if favorites:
             chosen = {pick["id"] for pick in favorites}

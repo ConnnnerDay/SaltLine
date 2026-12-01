@@ -5,6 +5,8 @@ import { Container } from '@/app/components/ui'
 import { auth } from '@/lib/auth'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import { PreferencesForm } from './preferences-form'
+import { PermitsSection } from './permits-section'
+import type { CatalogPermit, UserPermit } from '@/app/api/permits/route'
 
 export const metadata: Metadata = { title: 'Preferences' }
 
@@ -23,9 +25,12 @@ export default async function PreferencesPage() {
   if (!session) {
     redirect('/login')
   }
-  const locations = await internalApiFetch<{ id: string; name: string; state: string }[]>(
-    '/v1/locations',
-  ).catch(() => [])
+  const userId = session.user.id
+  const [locations, catalog, permits] = await Promise.all([
+    internalApiFetch<{ id: string; name: string; state: string }[]>('/v1/locations').catch(() => []),
+    internalApiFetch<CatalogPermit[]>('/v1/permits').catch(() => [] as CatalogPermit[]),
+    internalApiFetch<UserPermit[]>('/v1/me/permits', { userId }).catch(() => null),
+  ])
   const locationNames = Object.fromEntries(
     locations.map((location) => [location.id, `${location.name}, ${location.state}`]),
   )
@@ -44,6 +49,7 @@ export default async function PreferencesPage() {
             </p>
           </header>
           <PreferencesForm locationNames={locationNames} />
+          <PermitsSection catalog={catalog} initialPermits={permits} />
         </div>
       </Container>
     </main>

@@ -119,15 +119,6 @@
       "bag_limit": "4 per person per day",
       "season": "Open year-round"
     },
-    "southern-flounder": {
-      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
-      "bag_limit": "4 per person per day",
-      "season": "Open year-round",
-      "notes": "Maryland's summer flounder (fluke) rule."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "tautog": {
       "min_size": "16 in",
       "bag_limit": "4 a day Jan 1 - May 15; 2 a day July 1 - Oct 31; 4 a day Nov 1 - Dec 31",
@@ -372,6 +363,17 @@
         ]
       ],
       "notes": "Maryland's Chesapeake Bay and freshwater tables set no white perch limit for hook and line."
+    },
+    "flounder": {
+      "min_size": "16 in (Jan 1 - May 31); 17.5 in (June 1 - Dec 31)",
+      "bag_limit": "4 per person per day",
+      "season": "Open year-round",
+      "notes": "Maryland's summer flounder (fluke) rule."
+    },
+    "southern-flounder": {
+      "source_url": "https://www.eregulations.com/maryland/fishing/atlantic-seasons-sizes-limits",
+      "season": "Not named on Maryland DNR's list: its flounder rule is for summer flounder (fluke). Check the eyespots before you keep one",
+      "notes": "Maryland DNR sets limits for summer flounder only; southern flounder are uncommon this far north and are easy to mistake for fluke."
     }
   },
   "unlisted": {

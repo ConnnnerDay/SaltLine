@@ -35,21 +35,6 @@
       "season": "Recreational possession prohibited",
       "prohibited": true
     },
-    "southern-flounder": {
-      "min_size": "19 in (shore anglers at India Point Park, Conimicut Park, Rocky Point, Stone Bridge, the Harbor of Refuge walls, Fort Wetherill and Fort Adams may keep 2 at 17 in)",
-      "bag_limit": "6 per person",
-      "season": "Open April 1 - Dec 31",
-      "open_periods": [
-        [
-          "04-01",
-          "12-31"
-        ]
-      ],
-      "notes": "Rhode Island's summer flounder (fluke) rule."
-    },
-    "flounder": {
-      "same_as": "southern-flounder"
-    },
     "goosefish-monkfish": {
       "min_size": "17 in whole or 11 in tail",
       "bag_limit": "50 lb of tails or 166 lb whole per day",
@@ -169,6 +154,18 @@
         ]
       ],
       "notes": "Rhode Island's freshwater rules: \"All Other Freshwater Fish\" have no creel or size limit. Designated trout waters close to all fishing from March 1 until trout season opens on the second Saturday in April. A RI freshwater license is needed in fresh water."
+    },
+    "flounder": {
+      "min_size": "19 in (shore anglers at India Point Park, Conimicut Park, Rocky Point, Stone Bridge, the Harbor of Refuge walls, Fort Wetherill and Fort Adams may keep 2 at 17 in)",
+      "bag_limit": "6 per person",
+      "season": "Open April 1 - Dec 31",
+      "open_periods": [
+        [
+          "04-01",
+          "12-31"
+        ]
+      ],
+      "notes": "Rhode Island's summer flounder (fluke) rule."
     }
   },
   "unlisted": {

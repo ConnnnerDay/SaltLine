@@ -76,6 +76,7 @@ from app.api.v1.analytics import router as analytics_router
 from app.api.v1.catches import router as catches_router
 from app.api.v1.forecasts import router as forecasts_router
 from app.api.v1.locations import router as locations_router
+from app.api.v1.permits import router as permits_router
 from app.api.v1.preferences import router as preferences_router
 from app.api.v1.saved_locations import router as saved_locations_router
 from app.api.v1.species import router as species_router
@@ -203,6 +204,7 @@ app.include_router(alerts_router)
 app.include_router(account_router)
 app.include_router(analytics_router)
 app.include_router(species_router)
+app.include_router(permits_router)
 
 
 @app.get("/health/live")

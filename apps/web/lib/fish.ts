@@ -44,6 +44,7 @@ export type FishRegulation = {
   measure?: string | null
   measure_how?: string | null
   residency?: string | null
+  permits?: import('@/app/components/regulation-extras').PermitCheck[]
 }
 
 export type FishDetail = FishSummary & {

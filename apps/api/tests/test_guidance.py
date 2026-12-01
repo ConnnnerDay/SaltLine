@@ -1460,3 +1460,18 @@ def test_maine_striped_bass_follows_the_kennebec_line() -> None:
     assert river is not None and river.season_status == "closed"
     assert coast.measure == "TL" and "lower jaw" in (coast.measure_how or "")
     assert any("circle hook" in g for g in coast.gear)
+
+
+def test_maine_groundfish_follow_dmr_chapter_34() -> None:
+    coast = frozenset({"ME:coastal"})
+    december = date(2026, 12, 1)
+    haddock = regulation_for("haddock", "ME", december, coast)
+    cod = regulation_for("atlantic-cod", "ME", december, coast)
+    window = regulation_for("windowpane-flounder", "ME", december, coast)
+    raven = regulation_for("sea-raven", "ME", december, coast)
+    assert haddock is not None and haddock.min_size == "17 in"
+    assert cod is not None and cod.season_status == "closed"
+    assert window is not None and window.season_status == "prohibited"
+    assert (
+        raven is not None and raven.verified and "personal use" in (raven.season or "")
+    )

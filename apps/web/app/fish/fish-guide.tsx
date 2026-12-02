@@ -24,6 +24,18 @@ const CHIP =
 const chip = (on: boolean) =>
   cx(CHIP, on ? 'border-primary bg-primary text-primary-contrast' : 'border-border text-text-muted hover:border-primary hover:text-text')
 
+/** Today's season for keeping each fish at the home spot (apps/api
+ * `/v1/species/legal-now`). */
+export type LegalNow = Record<string, { status: string | null; boat_status?: string | null; state: string }>
+
+const CANT_KEEP: Record<string, string> = {
+  closed: 'Closed season',
+  release_only: 'Catch & release only',
+  prohibited: 'No harvest',
+  no_fishing: 'Closed to fishing',
+  check: 'Check the rules',
+}
+
 /** The Fish guide's searchable, filterable list (see ./page.tsx). */
 export function FishGuide({
   species,
@@ -32,7 +44,11 @@ export function FishGuide({
   month,
   units,
   favorites = [],
+  legal = null,
 }: {
+  /** Whether each fish may be kept at the home spot today: a fish that
+   * bites now but can't be kept isn't "in season" for the angler. */
+  legal?: LegalNow | null
   favorites?: string[]
   species: GuideFish[]
   initialRegion: string | null
@@ -54,6 +70,18 @@ export function FishGuide({
   // Seasons differ by coast; with a region picked, use that region's months.
   const regionKey = region === 'all' ? null : region
   const zoneKey = homeZone && region === initialRegion ? homeZone : null
+  // The home spot's rules apply while its region is picked (or My fish).
+  const rulesApply = Boolean(legal) && (mineOnly || region === initialRegion)
+  const cantKeep = (fish: GuideFish): string | null => {
+    if (!rulesApply || !legal) return null
+    const rule = legal[fish.id]
+    if (!rule) return null
+    if (rule.status === 'open') {
+      return fish.access === 'boat' && rule.boat_status === 'closed' ? 'Closed from a boat now' : null
+    }
+    return rule.status ? (CANT_KEEP[rule.status] ?? 'Check the rules') : 'No confirmed season'
+  }
+  const seasonNow = (fish: GuideFish) => (cantKeep(fish) ? 'off' : seasonOf(fish, month, regionKey, zoneKey))
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     return species
@@ -62,18 +90,16 @@ export function FishGuide({
       .filter((fish) => kinds.includes(fish.access))
       .filter((fish) => !q || fish.name.toLowerCase().includes(q))
       .filter((fish) => {
-        const now = seasonOf(fish, month, regionKey, zoneKey)
+        // A fish you can't keep here today is never "in season" or "peak".
+        const now = seasonNow(fish)
         if (season === 'spawn') return spawningIn(fish, month)
         return season === 'all' || (season === 'peak' ? now === 'peak' : now !== 'off')
       })
-      // In season first; within that, catalogue order (the commonly
-      // targeted shore fish lead), not the alphabet.
-      .sort(
-        (a, b) =>
-          SEASON_RANK[seasonOf(a, month, regionKey, zoneKey)] - SEASON_RANK[seasonOf(b, month, regionKey, zoneKey)] ||
-          order.get(a.id)! - order.get(b.id)!,
-      )
-  }, [species, order, query, region, season, kinds, month, mineOnly, mine, zoneKey])
+      // In season (and keepable) first; within that, catalogue order (the
+      // commonly targeted shore fish lead), not the alphabet.
+      .sort((a, b) => SEASON_RANK[seasonNow(a)] - SEASON_RANK[seasonNow(b)] || order.get(a.id)! - order.get(b.id)!)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [species, order, query, region, season, kinds, month, mineOnly, mine, zoneKey, legal, rulesApply])
 
   function toggleKind(kind: FishSummary['access']) {
     setKinds((current) => (current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind]))
@@ -181,6 +207,7 @@ export function FishGuide({
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.slice(0, shown).map((fish) => {
             const now = seasonOf(fish, month, regionKey, zoneKey)
+            const blocked = cantKeep(fish)
             return (
               <li key={fish.id}>
                 <Link
@@ -207,16 +234,22 @@ export function FishGuide({
                       )}
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span
-                        className={cx(
-                          'rounded-full px-2 py-0.5 font-bold',
-                          now === 'peak' && 'bg-accent-tint text-accent',
-                          now === 'good' && 'bg-primary-tint text-primary',
-                          now === 'off' && 'bg-border text-text-muted',
-                        )}
-                      >
-                        {now === 'peak' ? 'Peak now' : now === 'good' ? 'In season' : 'Off season'}
-                      </span>
+                      {blocked ? (
+                        <span className="rounded-full border border-nogo-border bg-nogo-bg px-2 py-0.5 font-bold text-nogo-text">
+                          {blocked} in {legal?.[fish.id]?.state}
+                        </span>
+                      ) : (
+                        <span
+                          className={cx(
+                            'rounded-full px-2 py-0.5 font-bold',
+                            now === 'peak' && 'bg-accent-tint text-accent',
+                            now === 'good' && 'bg-primary-tint text-primary',
+                            now === 'off' && 'bg-border text-text-muted',
+                          )}
+                        >
+                          {now === 'peak' ? 'Peak now' : now === 'good' ? 'In season' : 'Off season'}
+                        </span>
+                      )}
                       {spawningIn(fish, month) && (
                         <span className="rounded-full bg-marginal-bg px-2 py-0.5 font-bold text-marginal-text">Spawning</span>
                       )}

@@ -4,6 +4,7 @@ import { cx } from './ui/cx'
 
 const TONE: Record<Exclude<SeasonStatus, 'open'>, string> = {
   prohibited: 'border-nogo-border bg-nogo-bg text-nogo-text',
+  no_fishing: 'border-nogo-border bg-nogo-bg text-nogo-text',
   closed: 'border-nogo-border bg-nogo-bg text-nogo-text',
   release_only: 'border-marginal-border bg-marginal-bg text-marginal-text',
   check: 'border-border bg-surface text-text-muted',

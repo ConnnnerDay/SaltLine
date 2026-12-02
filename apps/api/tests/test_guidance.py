@@ -1457,7 +1457,7 @@ def test_maine_striped_bass_follows_the_kennebec_line() -> None:
     coast = regulation_for("striped-bass", "ME", december, portland)
     river = regulation_for("striped-bass", "ME", december, bath)
     assert coast is not None and coast.verified and coast.season_status == "open"
-    assert river is not None and river.season_status == "closed"
+    assert river is not None and river.season_status == "no_fishing"
     assert coast.measure == "TL" and "lower jaw" in (coast.measure_how or "")
     assert any("circle hook" in g for g in coast.gear)
 
@@ -1556,3 +1556,53 @@ def test_california_boat_seasons_close_rockfish_from_a_boat() -> None:
     boat = {pick.id for pick in guide.boat_species}
     released = {pick.id for pick in guide.release_species}
     assert "kelp-rockfish" not in boat | released
+
+
+def test_closed_to_fishing_is_not_catch_and_release() -> None:
+    """Some closures ban fishing for the fish, not just keeping it: those
+    are never shown as catch-and-release."""
+    from app.domain.regulation_areas import regulation_areas
+
+    december = date(2026, 12, 2)
+    kennebec = regulation_areas("ME", 43.91, -69.82)
+    winter = regulation_for("striped-bass", "ME", december, kennebec)
+    spring = regulation_for("striped-bass", "ME", date(2027, 5, 15), kennebec)
+    assert winter is not None and winter.season_status == "no_fishing"
+    assert spring is not None and spring.season_status == "closed"
+    coast = regulation_areas("WA", 46.9, -124.1)
+    lingcod = regulation_for("lingcod", "WA", december, coast)
+    assert lingcod is not None and lingcod.season_status == "no_fishing"
+    guide = build_fishing_guidance(
+        region="pacific",
+        reg_areas=coast,
+        water_temp_f=50.0,
+        water_temp_is_fallback=True,
+        month=12,
+        state="WA",
+        today=december,
+        max_picks=10_000,
+    )
+    assert "lingcod" not in {pick.id for pick in guide.release_species}
+    assert guide.legal_now["lingcod"] == "no_fishing"
+
+
+def test_runs_and_calendar_know_what_can_be_kept() -> None:
+    """Virginia's spring cobia run is on in May, but cobia can't be kept
+    there until June 15: the forecast says so for runs and the calendar."""
+    from app.domain.regulation_areas import regulation_areas
+
+    va = regulation_areas("VA", 36.85, -75.98)
+    guide = build_fishing_guidance(
+        region="atlantic_mid",
+        reg_areas=va,
+        water_temp_f=65.0,
+        water_temp_is_fallback=True,
+        month=5,
+        state="VA",
+        today=date(2027, 5, 10),
+    )
+    assert guide.legal_now["cobia"] == "closed"
+    rows = {row.id: row for row in guide.calendar}
+    if "cobia" in rows:
+        assert rows["cobia"].legal[4] == "closed"
+        assert rows["cobia"].legal[6] == "open"

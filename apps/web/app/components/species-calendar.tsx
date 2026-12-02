@@ -4,7 +4,29 @@ import { useEffect, useRef, useState } from 'react'
 import { cx } from './ui/cx'
 
 /** One row of `FishingGuidance.calendar` (apps/api): 12 levels, Jan first. */
-export type CalendarRow = { id: string; name: string; months: ('peak' | 'good' | '')[] }
+export type CalendarRow = {
+  id: string
+  name: string
+  months: ('peak' | 'good' | '')[]
+  /** The spot's season for keeping one each month ("open", "closed",
+   * "release_only", "check" or null for no rule); empty when unknown. */
+  legal?: (string | null)[]
+}
+
+/** Whether a fish may be kept here in month *index* (0-based); with no
+ * legal data at all (older cached forecasts), the biology calendar only. */
+function keepable(row: CalendarRow, index: number): boolean {
+  if (!row.legal || row.legal.length !== 12) return true
+  return row.legal[index] === 'open'
+}
+
+const LEGAL_LABEL: Record<string, string> = {
+  closed: 'closed season',
+  release_only: 'catch and release only',
+  prohibited: 'no harvest',
+  no_fishing: 'closed to fishing for it',
+  check: 'season varies: check the rules',
+}
 
 const _MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 const _MONTH_NAMES = [
@@ -46,8 +68,16 @@ export function SpeciesCalendar({
   if (!opened) return <div ref={ref} />
   // In season now first (peak, then good, then off), catalogue order
   // within each; the first CALENDAR_ROWS show, the rest on request.
+  // A fish that can't be kept this month sorts with the off-season ones:
+  // the top of the calendar is what you can go fish for and keep now.
   const rank = (row: (typeof rows)[number]) =>
-    row.months[currentMonth - 1] === 'peak' ? 0 : row.months[currentMonth - 1] === 'good' ? 1 : 2
+    !keepable(row, currentMonth - 1)
+      ? 2
+      : row.months[currentMonth - 1] === 'peak'
+        ? 0
+        : row.months[currentMonth - 1] === 'good'
+          ? 1
+          : 2
   const sorted = rows
     .map((row, index) => ({ row, index }))
     .sort((a, b) => rank(a.row) - rank(b.row) || a.index - b.index)
@@ -93,23 +123,40 @@ export function SpeciesCalendar({
                   ) : (
                     row.name
                   )}
-                </th>
-                {row.months.map((level, index) => (
-                  <td key={index} className="px-0.5 py-0.5">
-                    <span
-                      className={cx(
-                        'block h-5 rounded-sm',
-                        level === 'peak' && 'bg-tier-prime',
-                        level === 'good' && 'bg-tier-high',
-                        level === '' && 'bg-tier-low',
-                        index + 1 === currentMonth && 'ring-2 ring-text',
-                      )}
-                    />
-                    <span className="sr-only">
-                      {_MONTH_NAMES[index]}: {level === 'peak' ? 'peak' : level === 'good' ? 'good' : 'off'}
+                  {!keepable(row, currentMonth - 1) && (
+                    <span className="ml-2 rounded-full border border-nogo-border bg-nogo-bg px-1.5 py-0.5 text-[10px] font-bold uppercase text-nogo-text">
+                      {row.legal?.[currentMonth - 1] === 'release_only'
+                        ? 'Release only now'
+                        : row.legal?.[currentMonth - 1] === 'check' || row.legal?.[currentMonth - 1] == null
+                          ? 'Check rules'
+                          : 'Closed now'}
                     </span>
-                  </td>
-                ))}
+                  )}
+                </th>
+                {row.months.map((level, index) => {
+                  const closed = !keepable(row, index)
+                  return (
+                    <td key={index} className="px-0.5 py-0.5">
+                      <span
+                        className={cx(
+                          'flex h-5 items-center justify-center rounded-sm text-[10px] font-bold',
+                          closed && 'border border-nogo-border bg-nogo-bg text-nogo-text',
+                          !closed && level === 'peak' && 'bg-tier-prime',
+                          !closed && level === 'good' && 'bg-tier-high',
+                          !closed && level === '' && 'bg-tier-low',
+                          index + 1 === currentMonth && 'ring-2 ring-text',
+                        )}
+                        aria-hidden="true"
+                      >
+                        {closed ? '✕' : ''}
+                      </span>
+                      <span className="sr-only">
+                        {_MONTH_NAMES[index]}: {level === 'peak' ? 'peak' : level === 'good' ? 'good' : 'off'}
+                        {closed && `, ${LEGAL_LABEL[row.legal?.[index] ?? ''] ?? 'no rule to keep one'}`}
+                      </span>
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -133,6 +180,14 @@ export function SpeciesCalendar({
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-tier-low" /> Off season
         </span>
+        {rows.some((row) => row.legal && row.legal.length === 12) && (
+          <span className="flex items-center gap-1.5">
+            <span className="flex h-3 w-3 items-center justify-center rounded-sm border border-nogo-border bg-nogo-bg text-[8px] font-bold text-nogo-text">
+              ✕
+            </span>{' '}
+            Can’t keep one here (closed, release only or no confirmed season)
+          </span>
+        )}
       </div>
     </div>
   )

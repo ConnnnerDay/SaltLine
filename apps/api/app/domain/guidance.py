@@ -148,7 +148,8 @@ class Regulation(BaseModel):
     possibly_outdated: bool
     season_status: str | None = None
     """This month, read from `season`: "open", "closed", "release_only",
-    "prohibited" or "check" (it varies; verify); None when unknown."""
+    "prohibited", "no_fishing" (closed to fishing for it, not just keeping
+    it) or "check" (it varies; verify); None when unknown."""
     season_note: str | None = None
     boat_season_status: str | None = None
     """From a boat (kayaks included), when it differs by how you fish:
@@ -320,6 +321,10 @@ class CalendarRow(BaseModel):
     name: str
     months: list[CalendarLevel]
     """12 entries, January first."""
+    legal: list[str | None] = []
+    """12 entries, January first: the spot's season status for keeping one
+    mid-month ("open", "closed", "release_only", "check"; None without a
+    rule). Empty when the state isn't known."""
 
 
 class PackRow(BaseModel):
@@ -352,6 +357,11 @@ class FishingGuidance(BaseModel):
     """Fish biting here that this state closes to harvest right now (a
     closed season, or catch-and-release only): never mixed into the picks
     above, shown on their own as catch-and-release targets."""
+    legal_now: dict[str, str | None] = {}
+    """Today's season for keeping each fish that lives here (every kind:
+    shore, boat, river), by id: "open", "closed", "release_only",
+    "prohibited", "check", or None without a rule. Empty when the state
+    isn't known. Anything that names a fish (runs, calendars) checks it."""
     calendar: list[CalendarRow] = []
     """Every catalogue species offered in the region, month by month --
     the legacy "Species Calendar" (`build_species_calendar`)."""
@@ -774,6 +784,17 @@ def _verified_regulation(
         status, note = _period_status(fields, today)
     else:
         status, note = season_status(fields.get("season"), today.month)
+    # Some closures ban fishing for the fish, not just keeping it: then it's
+    # not catch-and-release either (Washington's closed seasons; Maine's
+    # Kennebec striped bass in winter).
+    if status in ("closed", "release_only") and (
+        (status == "closed" and state.get("closed_means_no_fishing"))
+        or any(
+            _in_period(today, start, end)
+            for start, end in fields.get("no_fishing_periods") or []
+        )
+    ):
+        status, note = "no_fishing", "Closed to fishing for it now: don't target it"
     # California's groundfish: open year-round from shore, piers and jetties
     # but closed from a boat part of the year (and nearshore species longer).
     boat_periods = fields.get("boat_open_periods")
@@ -1409,8 +1430,36 @@ def build_pack_for_today(
 _CALENDAR_TEMP_SLACK_F = 5.0
 
 
+def _legal_now(
+    region: str,
+    zone: str,
+    state: str | None,
+    today: date | None,
+    reg_areas: frozenset[str],
+) -> dict[str, str | None]:
+    if not state:
+        return {}
+    day = today or date.today()  # noqa: DTZ011
+    out: dict[str, str | None] = {}
+    for species in load_catalogue():
+        if not lives_in(species, region, zone):
+            continue
+        access = str(for_region(species, region, zone).get("access", "shore"))
+        rule = regulation_for(species["id"], state, day, reg_areas)
+        out[species["id"]] = (
+            "closed" if _boat_closed_only(rule, access) else _status_for(rule, access)
+        )
+    return out
+
+
 def build_species_calendar(
-    region: str, monthly_temps: dict[int, float] | None = None, zone: str = ""
+    region: str,
+    monthly_temps: dict[int, float] | None = None,
+    zone: str = "",
+    *,
+    state: str | None = None,
+    today: date | None = None,
+    reg_areas: frozenset[str] = frozenset(),
 ) -> list[CalendarRow]:
     """Port of legacy `build_species_calendar` over this catalogue: each
     region species' peak/good months, blanked for any month whose regional
@@ -1437,7 +1486,22 @@ def build_species_calendar(
                 months.append(CalendarLevel.GOOD)
             else:
                 months.append(CalendarLevel.NONE)
-        rows.append(CalendarRow(id=species["id"], name=species["name"], months=months))
+        legal: list[str | None] = []
+        if state:
+            year = (today or date.today()).year  # noqa: DTZ011
+            for month in range(1, 13):
+                rule = regulation_for(
+                    species["id"], state, date(year, month, 15), reg_areas
+                )
+                legal.append(rule.season_status if rule else None)
+            # Never keepable here: not on the calendar at all.
+            if all(status == "prohibited" for status in legal):
+                continue
+        rows.append(
+            CalendarRow(
+                id=species["id"], name=species["name"], months=months, legal=legal
+            )
+        )
     return rows
 
 
@@ -1653,7 +1717,9 @@ def build_fishing_guidance(
         # state forbids keeping, keep the closed and release-only ones out of
         # the picks you'd plan a trip around, and never suggest one whose
         # season we can't confirm is open today.
-        if status == "prohibited" or _boat_closed_only(regulation, access):
+        if status in ("prohibited", "no_fishing") or _boat_closed_only(
+            regulation, access
+        ):
             continue
         if status in _RELEASE_ONLY:
             pool = picks["release"]
@@ -1713,7 +1779,15 @@ def build_fishing_guidance(
             wave_range_ft=wave_range_ft,
             hour=hour,
         ),
-        calendar=build_species_calendar(region, monthly_temps, zone),
+        legal_now=_legal_now(region, zone, state, today, reg_areas),
+        calendar=build_species_calendar(
+            region,
+            monthly_temps,
+            zone,
+            state=state,
+            today=today,
+            reg_areas=reg_areas,
+        ),
     )
 
 

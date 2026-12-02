@@ -1,7 +1,7 @@
 /** Shared helpers for the regulations snapshot (apps/api's `Regulation`). */
 
 /** apps/api's read of a regulation's season for this month. */
-export type SeasonStatus = 'open' | 'closed' | 'release_only' | 'prohibited' | 'check'
+export type SeasonStatus = 'open' | 'closed' | 'release_only' | 'prohibited' | 'no_fishing' | 'check'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

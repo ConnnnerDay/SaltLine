@@ -7,7 +7,7 @@ import { auth } from '@/lib/auth'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
 import { toGuideFish, type FishSummary } from '@/lib/fish'
-import { FishGuide } from './fish-guide'
+import { FishGuide, type LegalNow } from './fish-guide'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
 
 export const metadata: Metadata = { title: 'Fish guide' }
@@ -31,6 +31,12 @@ export default async function FishPage() {
     internalApiFetch<{ id: string; conditions_region: string; season_zone?: string; timezone?: string }[]>('/v1/locations').catch(() => []),
   ])
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
+  // Today's season for keeping each fish at the home spot (curated or a
+  // dropped pin), so the guide never calls a closed fish "in season".
+  const homeSpot = prefs?.default_location_id
+  const legal = homeSpot
+    ? await internalApiFetch<LegalNow>(`/v1/species/legal-now?spot=${encodeURIComponent(homeSpot)}`).catch(() => null)
+    : null
   // The month where the angler is, not on the (UTC) server.
   const month = monthIn(home?.timezone)
 
@@ -51,6 +57,7 @@ export default async function FishPage() {
             homeZone={home?.season_zone || null}
             month={month}
             favorites={prefs?.favorite_species ?? []}
+            legal={legal}
             units={prefs?.units ?? 'imperial'}
           />
         </div>

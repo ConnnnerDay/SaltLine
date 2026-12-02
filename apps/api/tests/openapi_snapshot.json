@@ -1219,6 +1219,42 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "LegalNow": {
+        "properties": {
+          "boat_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boat Status"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "status",
+          "state"
+        ],
+        "title": "LegalNow",
+        "type": "object"
+      },
       "Location": {
         "description": "A resolved location. Coordinates are rounded before storage/transit\nper docs/CANONICAL_ROADMAP.md's data-minimization requirement \u2014 rounding\nitself happens at resolution time (sprint 18/19), not here.",
         "properties": {
@@ -4350,6 +4386,72 @@
           }
         },
         "summary": "List Species",
+        "tags": [
+          "species"
+        ]
+      }
+    },
+    "/v1/species/legal-now": {
+      "get": {
+        "description": "Whether each fish may be kept at *spot* today (its local date), for\nthe Fish guide's \"in season\" lists: a fish that bites now but is closed\nto keeping is never shown as in season. *home* is the angler's home\nstate (resident or nonresident limits).",
+        "operationId": "legal_now_v1_species_legal_now_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "spot",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Spot",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/LegalNow"
+                  },
+                  "title": "Response Legal Now V1 Species Legal Now Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Legal Now",
         "tags": [
           "species"
         ]

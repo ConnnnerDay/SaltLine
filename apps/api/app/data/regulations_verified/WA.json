@@ -1055,5 +1055,7 @@
  "measure": "TL",
  "measure_how": {
   "TL": "Lay the fish flat in a normal position (don't pinch the tail) and measure the shortest distance from the tip of the snout or jaw, whichever sticks out farther, to the tip of the tail."
- }
+ },
+ "closed_means_no_fishing": true,
+ "closed_means_no_fishing_note": "WDFW: a closed season is closed to fishing for, keeping or possessing that fish."
 }

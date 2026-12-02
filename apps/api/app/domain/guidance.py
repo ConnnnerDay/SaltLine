@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
@@ -1439,7 +1439,7 @@ def _legal_now(
 ) -> dict[str, str | None]:
     if not state:
         return {}
-    day = today or date.today()  # noqa: DTZ011
+    day = today or datetime.now(UTC).date()
     out: dict[str, str | None] = {}
     for species in load_catalogue():
         if not lives_in(species, region, zone):
@@ -1488,7 +1488,7 @@ def build_species_calendar(
                 months.append(CalendarLevel.NONE)
         legal: list[str | None] = []
         if state:
-            year = (today or date.today()).year  # noqa: DTZ011
+            year = (today or datetime.now(UTC).date()).year
             for month in range(1, 13):
                 rule = regulation_for(
                     species["id"], state, date(year, month, 15), reg_areas

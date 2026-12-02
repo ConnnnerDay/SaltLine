@@ -482,7 +482,8 @@ def personalize(
     }
     shore_kinds = {"surf", "pier", "jetty", "bridge", "wade"}
     if recommendations and fishing_kinds and not fishing_kinds & shore_kinds:
-        keep, closed = [], []
+        keep: list[dict[str, Any]] = []
+        closed: list[dict[str, Any]] = []
         for pick in recommendations.get("species") or []:
             boat = (pick.get("regulation") or {}).get("boat_season_status")
             (closed if boat == "closed" else keep).append(pick)

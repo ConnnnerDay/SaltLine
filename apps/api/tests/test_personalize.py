@@ -12,7 +12,7 @@ from app.domain.models import (
     Location,
 )
 from app.domain.personalize import comfort_breaches, personalize
-from app.domain.preferences import GearUse, PreferencesOut
+from app.domain.preferences import FishingType, GearUse, PreferencesOut
 
 
 def _envelope(
@@ -607,10 +607,12 @@ def test_boat_only_anglers_follow_boat_seasons() -> None:
             "recommendations": {"species": [pick], "release_species": []},
         }
     )
-    kayak = personalize(envelope, PreferencesOut(fishing_types=["kayak"]))
+    kayak = personalize(envelope, PreferencesOut(fishing_types=[FishingType.KAYAK]))
     assert kayak.recommendations is not None
     assert kayak.recommendations["species"] == []
     assert [p["id"] for p in kayak.recommendations["release_species"]] == ["cabezon"]
-    shore = personalize(envelope, PreferencesOut(fishing_types=["pier", "kayak"]))
+    shore = personalize(
+        envelope, PreferencesOut(fishing_types=[FishingType.PIER, FishingType.KAYAK])
+    )
     assert shore.recommendations is not None
     assert [p["id"] for p in shore.recommendations["species"]] == ["cabezon"]

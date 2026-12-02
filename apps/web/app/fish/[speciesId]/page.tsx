@@ -102,9 +102,9 @@ function LimitsTable({
               <td className="py-2 pr-3 text-text">{rule.bag_limit ? say(rule.bag_limit) : '—'}</td>
               <td className="py-2 pr-3 text-text-muted">
                 {rule.season ? say(rule.season) : 'Open'}
-                {rule.season_status && rule.season_status !== 'open' && (
+                {rule.season_status && (rule.season_status !== 'open' || rule.boat_season_status === 'closed') && (
                   <span className="mt-1 block">
-                    <SeasonBadge status={rule.season_status} note={rule.season_note} />
+                    <SeasonBadge status={rule.season_status} note={rule.season_note} boatStatus={rule.boat_season_status} />
                   </span>
                 )}
               </td>

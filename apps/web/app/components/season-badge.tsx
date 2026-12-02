@@ -20,13 +20,29 @@ export function SeasonBadge({
   note,
   quiet = false,
   className,
+  boatStatus,
 }: {
   status?: SeasonStatus | null
   note?: string | null
+  /** "closed" when it's open from shore but closed from a boat today. */
+  boatStatus?: string | null
   /** Skip "check" (vague) notes where space is tight. */
   quiet?: boolean
   className?: string
 }) {
+  if (status === 'open' && boatStatus === 'closed' && note) {
+    return (
+      <span
+        className={cx(
+          'inline-block w-fit rounded-full border px-2 py-0.5 text-xs font-bold leading-snug',
+          TONE.release_only,
+          className,
+        )}
+      >
+        ⚠ {note}
+      </span>
+    )
+  }
   if (!status || status === 'open' || !note) return null
   if (quiet && status === 'check') return null
   return (

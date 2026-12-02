@@ -107,6 +107,7 @@ export type Regulation = {
   /** This month, read from `season` by apps/api. */
   season_status?: SeasonStatus | null
   season_note?: string | null
+  boat_season_status?: string | null
 } & Omit<RegulationDetail, 'state' | 'source_url' | 'as_of'>
 
 export type SpeciesPick = {
@@ -883,7 +884,7 @@ function WhatsBiting({
                   </p>
                 )}
                 {pick.regulation && (
-                  <SeasonBadge status={pick.regulation.season_status} note={pick.regulation.season_note} quiet />
+                  <SeasonBadge status={pick.regulation.season_status} note={pick.regulation.season_note} boatStatus={pick.regulation.boat_season_status} quiet />
                 )}
                 {pick.reasons.some((reason) => !shared.includes(reason)) && (
                 <ul className="mt-0.5 flex flex-col gap-1 border-t border-border pt-2.5 text-xs leading-relaxed text-text-muted">
@@ -1302,7 +1303,7 @@ function SizeAndBagLimits({ guidance, profile = null }: { guidance: FishingGuida
                 .filter(Boolean)
                 .join(' · ') || 'See state rules'}
             </span>
-            <SeasonBadge status={regulation.season_status} note={regulation.season_note} />
+            <SeasonBadge status={regulation.season_status} note={regulation.season_note} boatStatus={regulation.boat_season_status} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
             <RegulationExtras regulation={regulation} units={requestUnits()} profile={profile} />
           </li>

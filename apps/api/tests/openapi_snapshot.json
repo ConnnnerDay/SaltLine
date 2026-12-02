@@ -2005,6 +2005,17 @@
             ],
             "title": "Bag Limit"
           },
+          "boat_season_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boat Season Status"
+          },
           "checked": {
             "anyOf": [
               {

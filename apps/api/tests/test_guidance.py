@@ -1498,3 +1498,61 @@ def test_rules_are_not_borrowed_by_a_same_name_fish_from_another_coast() -> None
         assert regulation_for("sevengill-shark", state, today, catch_all=False) is None
     assert regulation_for("white-sturgeon-sport", "NH", today, catch_all=False) is None
     assert regulation_for("arctic-char-sea-run", "WA", today, catch_all=False) is None
+
+
+def test_never_suggests_a_fish_whose_season_cannot_be_confirmed_open() -> None:
+    """Every pick has a rule that says it's open today; a "check"/unknown
+    season (salmon set by emergency rule, fish no rule covers) is never a
+    pick."""
+    from app.domain.regulation_areas import regulation_areas
+    from app.providers.locations import load_curated_locations
+
+    today = date(2026, 12, 2)
+    for loc in load_curated_locations():
+        areas = regulation_areas(loc.state, loc.lat, loc.lng, loc.conditions_region)
+        guide = build_fishing_guidance(
+            region=loc.conditions_region,
+            reg_areas=areas,
+            water_temp_f=60.0,
+            water_temp_is_fallback=True,
+            month=today.month,
+            state=loc.state,
+            today=today,
+            max_picks=10_000,
+        )
+        for pick in [*guide.species, *guide.boat_species, *guide.tidal_species]:
+            assert pick.regulation is not None, (loc.id, pick.id)
+            assert pick.regulation.season_status == "open", (loc.id, pick.id)
+            if pick in guide.boat_species:
+                assert pick.regulation.boat_season_status in (None, "open"), (
+                    loc.id,
+                    pick.id,
+                )
+
+
+def test_california_boat_seasons_close_rockfish_from_a_boat() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    san_diego = regulation_areas("CA", 32.7, -117.25)
+    december = date(2026, 12, 2)
+    kelp = regulation_for("kelp-rockfish", "CA", december, san_diego)
+    vermilion = regulation_for("vermilion-rockfish", "CA", december, san_diego)
+    assert kelp is not None and vermilion is not None
+    # Nearshore rockfish: open from shore, closed from a boat Oct - Dec.
+    assert (kelp.season_status, kelp.boat_season_status) == ("open", "closed")
+    assert vermilion.boat_season_status == "open"
+    winter = regulation_for("vermilion-rockfish", "CA", date(2027, 2, 15), san_diego)
+    assert winter is not None and winter.boat_season_status == "closed"
+    guide = build_fishing_guidance(
+        region="pacific_south",
+        reg_areas=san_diego,
+        water_temp_f=58.0,
+        water_temp_is_fallback=True,
+        month=12,
+        state="CA",
+        today=december,
+        max_picks=10_000,
+    )
+    boat = {pick.id for pick in guide.boat_species}
+    released = {pick.id for pick in guide.release_species}
+    assert "kelp-rockfish" not in boat | released

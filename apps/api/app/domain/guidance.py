@@ -150,6 +150,9 @@ class Regulation(BaseModel):
     """This month, read from `season`: "open", "closed", "release_only",
     "prohibited" or "check" (it varies; verify); None when unknown."""
     season_note: str | None = None
+    boat_season_status: str | None = None
+    """From a boat (kayaks included), when it differs by how you fish:
+    "open" or "closed"; None when one season fits everyone."""
     """Plain words for a status that matters: "No harvest: release it",
     "Closed now: opens in July"."""
     verified: bool = False
@@ -771,6 +774,20 @@ def _verified_regulation(
         status, note = _period_status(fields, today)
     else:
         status, note = season_status(fields.get("season"), today.month)
+    # California's groundfish: open year-round from shore, piers and jetties
+    # but closed from a boat part of the year (and nearshore species longer).
+    boat_periods = fields.get("boat_open_periods")
+    if species_id in state.get("nearshore_species", ()) and fields.get(
+        "boat_open_periods_nearshore"
+    ):
+        boat_periods = fields["boat_open_periods_nearshore"]
+    boat_status: str | None = None
+    if boat_periods is not None and status == "open":
+        if any(_in_period(today, start, end) for start, end in boat_periods):
+            boat_status = "open"
+        else:
+            boat_status = "closed"
+            note = "Open from shore, piers and jetties; closed from a boat now"
     return Regulation(
         state=state_code,
         min_size=fields.get("min_size"),
@@ -784,6 +801,7 @@ def _verified_regulation(
         > _REGULATIONS_STALE_MONTHS,
         season_status=status,
         season_note=note,
+        boat_season_status=boat_status,
         verified=True,
         checked=state["checked"],
         permits=_permit_checks(
@@ -1426,6 +1444,28 @@ def build_species_calendar(
 _RELEASE_ONLY = {"closed", "release_only"}
 
 
+def _boat_closed_only(regulation: Regulation | None, access: str) -> bool:
+    """A boat fish closed from a boat today but still legal from shore:
+    not a boat pick, but not release-only either (shore anglers may keep
+    it), so it's simply not suggested."""
+    return (
+        access == "boat"
+        and regulation is not None
+        and regulation.boat_season_status == "closed"
+        and regulation.season_status == "open"
+    )
+
+
+def _status_for(regulation: Regulation | None, access: str) -> str | None:
+    """Today's season for a fish caught the way it's usually caught: a boat
+    fish follows the boat season where that differs."""
+    if regulation is None:
+        return None
+    if access == "boat" and regulation.boat_season_status:
+        return regulation.boat_season_status
+    return regulation.season_status
+
+
 @lru_cache(maxsize=64)
 def has_residency_rules(state_code: str) -> bool:
     """Whether *state_code*'s checked rules differ for residents and
@@ -1504,8 +1544,13 @@ def apply_residency(
                 resident=None if home_state is None else state == home_state,
                 permits=permits,
             )
-            status = regulation.season_status if regulation else None
-            if status == "prohibited":
+            access = str(species.get("access", "shore"))
+            status = _status_for(regulation, access)
+            if (
+                status == "prohibited"
+                or _boat_closed_only(regulation, access)
+                or (status not in _RELEASE_ONLY and status != "open")
+            ):
                 continue
             species = for_region(species, region, zone) if region else species
             updated = {
@@ -1603,13 +1648,19 @@ def build_fishing_guidance(
             if state
             else None
         )
-        status = regulation.season_status if regulation else None
+        status = _status_for(regulation, access)
         # The law decides before the bite does: never suggest a fish this
-        # state forbids keeping, and keep the closed and release-only ones
-        # out of the picks you'd plan a trip around.
-        if status == "prohibited":
+        # state forbids keeping, keep the closed and release-only ones out of
+        # the picks you'd plan a trip around, and never suggest one whose
+        # season we can't confirm is open today.
+        if status == "prohibited" or _boat_closed_only(regulation, access):
             continue
-        pool = picks["release"] if status in _RELEASE_ONLY else picks[access]
+        if status in _RELEASE_ONLY:
+            pool = picks["release"]
+        elif state and status != "open":
+            continue
+        else:
+            pool = picks[access]
         pool.append(
             (
                 score,

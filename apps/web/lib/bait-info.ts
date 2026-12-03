@@ -326,7 +326,10 @@ export function baitInfoFor(phrase: string): BaitInfo | null {
 
 /** Splits a bait line into its baits and the words between them
  * ("Clams and crab pieces" -> "Clams", " and ", "crab pieces"). */
-const BAIT_SPLIT = /(\s*[,;/]\s*|\s+(?:or|and|plus)\s+)/i
+// ", or" / ", and" join as one separator (else "or live blue runner"
+// would be one bait name), and a spaced dash splits a heading from its
+// list ("Large rigged baits — whole mackerel").
+const BAIT_SPLIT = /(\s*[,;/]\s*(?:(?:or|and|plus)\s+)?|\s+(?:or|and|plus)\s+|\s+[—–]\s+)/i
 
 /** A bait line as alternating [bait, separator, bait, ...] pieces. A
  * comma or "and" inside brackets doesn't split ("Live crabs (blue crab,

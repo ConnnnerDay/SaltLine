@@ -436,7 +436,7 @@ function TideTable({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-left text-sm sm:w-auto">
           <caption className="sr-only">
             Upcoming high and low tides
@@ -520,7 +520,7 @@ function HourlyOutlookTable({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Estimated hourly fish-activity level, today, in {timezone}
@@ -1660,17 +1660,23 @@ export function ForecastCard({
           )}
           {weatherNow && (
             <ShowIf option="show_weather">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text">
-              <WeatherIcon sky={weatherNow.sky} className="h-7 w-7" />
-              <span className="font-semibold">{weatherNow.short_forecast}</span>
-              {weatherNow.temperature_f !== null && (
-                <span className="tabular-nums">· {temp(weatherNow.temperature_f, units)}</span>
-              )}
-              {weatherNow.precip_pct !== null && (
-                <span className="text-text-muted tabular-nums">· {weatherNow.precip_pct}% chance of rain</span>
-              )}
-              <span className="text-xs text-text-muted">({weatherNow.name.toLowerCase()})</span>
-            </p>
+            <div className="flex items-center gap-2 text-sm text-text">
+              <WeatherIcon sky={weatherNow.sky} className="h-7 w-7 shrink-0" />
+              {/* Forecast on its own line, details under it: a wrapped
+                  flex row left a "·" dangling at the start of a line. */}
+              <p className="flex min-w-0 flex-col">
+                <span className="font-semibold">{weatherNow.short_forecast}</span>
+                <span className="text-xs text-text-muted tabular-nums">
+                  {[
+                    weatherNow.temperature_f !== null ? temp(weatherNow.temperature_f, units) : null,
+                    weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
+                    weatherNow.name.toLowerCase(),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </p>
+            </div>
             </ShowIf>
           )}
         </div>

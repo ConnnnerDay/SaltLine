@@ -82,7 +82,7 @@ function LimitsTable({
 }) {
   if (rows.length === 0) return null
   return (
-    <div className="max-w-full overflow-x-auto">
+    <div className="relative max-w-full overflow-x-auto">
       <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="text-xs text-text-muted">
           <tr>

@@ -417,6 +417,21 @@ def storm_level(short_forecast: str | None, precip_pct: int | None) -> str | Non
     return "likely"
 
 
+def _decapitalize(label: str) -> str:
+    """Lower-case a factor label's first letter for mid-sentence use, but
+    leave names alone: "Wind Advisory in effect" (title case) and acronyms
+    such as "NE" keep their capitals."""
+    words = label.split()
+    if not words:
+        return label
+    first = words[0]
+    if len(first) > 1 and first.isupper():
+        return label
+    if len(words) > 1 and words[1][:1].isupper():
+        return label
+    return label[:1].lower() + label[1:]
+
+
 def _sentence(parts: list[str]) -> str:
     """The top factors as one sentence: "Moderate surf (2–5 ft), onshore
     wind (NE) bringing murkier water, a dusk bite window and a good
@@ -424,7 +439,7 @@ def _sentence(parts: list[str]) -> str:
     labels; only the first keeps its capital here."""
     if not parts:
         return ""
-    words = [parts[0], *(p[:1].lower() + p[1:] for p in parts[1:])]
+    words = [parts[0], *(_decapitalize(p) for p in parts[1:])]
     body = words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
     return f"{body}."
 

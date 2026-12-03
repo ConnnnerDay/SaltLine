@@ -1,4 +1,5 @@
 import { LocationBar } from './location-bar'
+import { BaitSpotProvider } from './bait-term'
 import { requestUnits } from '@/lib/request-units'
 import { localizeDeep, localizeText } from '@/lib/units'
 import type { SwitcherSpot } from './spot-switcher'
@@ -84,6 +85,13 @@ export function ForecastPageBody({
         <div className="flex flex-col gap-4 py-5 pb-16">
           {error && <ForecastErrorCard message={error} reason={errorReason} retryHref={retryHref} />}
           {forecast && (
+            <BaitSpotProvider
+              spot={
+                forecast.location.lat !== undefined && forecast.location.lng !== undefined
+                  ? { name: forecast.location.label, lat: forecast.location.lat, lng: forecast.location.lng }
+                  : null
+              }
+            >
             <ForecastCard
               forecast={forecast}
               cams={cams}
@@ -99,6 +107,7 @@ export function ForecastPageBody({
               seen={<SeenNearby locationId={forecast.location.id} />}
               reports={userId ? <SpotReports locationId={forecast.location.id} userId={userId} /> : null}
             />
+            </BaitSpotProvider>
           )}
           {children}
         </div>

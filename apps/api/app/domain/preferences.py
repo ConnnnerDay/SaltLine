@@ -97,6 +97,25 @@ class DisplayUnits(str, Enum):
     METRIC = "metric"
 
 
+class ColorTheme(str, Enum):
+    """The app's color theme (apps/web's lib/themes.ts owns the palettes).
+    `system` follows the device's light/dark setting. Unset (None) means
+    the default dark theme."""
+
+    SYSTEM = "system"
+    DARK = "dark"
+    LIGHT = "light"
+    DEEP_SEA = "deep-sea"
+    SUNSET = "sunset"
+    KELP = "kelp"
+    SEA_FOG = "sea-fog"
+    MIDNIGHT = "midnight"
+    STORM = "storm"
+    DRIFTWOOD = "driftwood"
+    CORAL_REEF = "coral-reef"
+    SEAGRASS = "seagrass"
+
+
 _LayoutKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,39}$")]
 # A tab name the user typed: short, one line, no markup characters.
 _TabLabel = Annotated[
@@ -182,6 +201,8 @@ class UserPreferences(Base):
     )
     # "My fish": catalogue species ids the user starred in the Fish guide.
     favorite_species: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    # Color theme (ColorTheme values); None is the default dark theme.
+    theme: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
 class PreferencesOut(BaseModel):
@@ -207,6 +228,7 @@ class PreferencesOut(BaseModel):
     tide_preference: TidePreference | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
+    theme: ColorTheme | None = None
 
 
 class PreferencesUpdate(BaseModel):
@@ -235,3 +257,4 @@ class PreferencesUpdate(BaseModel):
     tide_preference: TidePreference | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
+    theme: ColorTheme | None = None

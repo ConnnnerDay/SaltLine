@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { distance } from '@/lib/units'
 import { Suspense } from 'react'
@@ -78,7 +79,7 @@ async function SeenNearbyCard({ locationId }: { locationId: string }) {
   return (
     <Card className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="section-label">Fish seen nearby lately</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Fish seen nearby lately" />Fish seen nearby lately</h2>
         <span className="text-xs text-text-muted">
           {data.total_species} species · last {data.days} days · within {distance(data.radius_miles, requestUnits())}
         </span>

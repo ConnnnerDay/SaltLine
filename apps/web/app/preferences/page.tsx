@@ -38,7 +38,7 @@ export default async function PreferencesPage() {
   return (
     <main>
       <Container>
-        <div className="mx-auto flex max-w-2xl flex-col gap-6 py-10 sm:py-14">
+        <div className="flex flex-col gap-6 py-10 sm:py-14">
           <header>
             <h1 className="text-3xl font-bold text-text sm:text-4xl">Preferences</h1>
             <p className="mt-2 text-text-muted">
@@ -48,8 +48,15 @@ export default async function PreferencesPage() {
               </a>
             </p>
           </header>
-          <PreferencesForm locationNames={locationNames} />
-          <PermitsSection catalog={catalog} initialPermits={permits} />
+          {/* Wide screens: permits beside the profile form, not below it. */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-start">
+            <div className="min-w-0">
+              <PreferencesForm locationNames={locationNames} />
+            </div>
+            <div className="min-w-0 xl:sticky xl:top-6">
+              <PermitsSection catalog={catalog} initialPermits={permits} />
+            </div>
+          </div>
         </div>
       </Container>
     </main>

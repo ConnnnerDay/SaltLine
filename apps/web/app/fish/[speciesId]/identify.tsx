@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import Link from 'next/link'
 import { Card } from '@/app/components/ui'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
@@ -30,7 +31,7 @@ export function Identify({
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="section-label">Know it when you land it</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Know it when you land it" />Know it when you land it</h2>
         {notes.hazards.map((hazard) => (
           <span key={hazard} className="rounded-full border border-marginal-border bg-marginal-bg px-2.5 py-0.5 text-xs font-bold text-marginal-text">
             ⚠ {hazard}

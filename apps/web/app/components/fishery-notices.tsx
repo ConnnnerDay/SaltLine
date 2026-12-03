@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import type { ForecastEnvelope } from './forecast-card'
 
 type FisheryNotice = {
@@ -30,7 +31,7 @@ export function FisheryNotices({ forecast }: { forecast: ForecastEnvelope }) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="section-label">Federal rule changes</h3>
+        <h3 className="section-label flex items-center gap-2"><SectionIcon title="Federal rule changes" />Federal rule changes</h3>
         <span className="text-xs text-text-muted">NOAA Fisheries, last 60 days</span>
       </div>
       <ul className="flex flex-col divide-y divide-border">

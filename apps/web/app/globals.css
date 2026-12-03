@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens: the original Saltline ("Surf & Pier") look, restored
+ * Design tokens. 2026-12 palette: neutral charcoal (dark) / sand (light)
+ * surfaces, sea-glass teal for everything you can press, coral for the
+ * one thing that matters most (prime bite, the day's peak), sand-gold as
+ * the second highlight, and blue kept for water itself (water temps,
+ * tides, the water in diagrams) instead of tinting every surface navy.
+ *
+ * History: the original Saltline ("Surf & Pier") look, restored
  * from the legacy Flask app's static/style.css palette -- deep navy
  * dashboard, ocean blue, coral accent, sand-toned light theme --
  * after the oklch "photographic" rebrand was rejected by the product
@@ -22,53 +28,55 @@
  */
 @theme {
   /* Dark (default) -- legacy [data-theme="dark"] values */
-  --color-bg: #0a1520;
-  --color-surface: #122035;
-  --color-surface-raised: #172438;
-  --color-text: #d8ebf8;
-  --color-text-muted: #7aa3be;
-  --color-border: #1d3550;
-  --color-header: #07131f;
-  --color-header-border: #13263a;
+  --color-bg: #0d1216;
+  --color-surface: #151c22;
+  --color-surface-raised: #1c252d;
+  --color-text: #e9eef1;
+  --color-text-muted: #9babb6;
+  --color-border: #26323b;
+  --color-header: #0a0e11;
+  --color-header-border: #1b242b;
 
-  --color-primary: #38c0ff;
-  --color-primary-hover: #7dd3fc;
-  --color-primary-contrast: #07131f;
-  --color-accent: #ff6b4a;
-  --color-accent-contrast: #07131f;
-  --color-amber: #fbbf24;
-  --color-focus-ring: #38c0ff;
+  --color-primary: #4fd1b9;
+  --color-primary-hover: #86e3d1;
+  --color-primary-contrast: #062019;
+  --color-accent: #ff7d5c;
+  --color-accent-contrast: #1a0b06;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #4fd1b9;
 
-  --color-primary-tint: #13304a;
-  --color-accent-tint: #2a1a1c;
+  --color-primary-tint: #133029;
+  --color-accent-tint: #2e1c17;
 
   --color-go-bg: #0f2a22;
-  --color-go-text: #6ee7b7;
+  --color-go-text: #8be28f;
   --color-go-border: #1f5c47;
-  --color-marginal-bg: #2a1e0a;
-  --color-marginal-text: #fbbf24;
-  --color-marginal-border: #6b4a12;
-  --color-nogo-bg: #2a1520;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
   --color-nogo-text: #fca5a5;
   --color-nogo-border: #7a2a35;
   --color-danger-text: #f87171;
 
-  /* Activity-chart tiers -- an ordinal scale, so one blue hue steps up
+  /* Activity-chart tiers -- an ordinal scale, so one teal hue steps up
    * low -> good -> high, and coral is kept for the one tier the story is
    * about (prime). Legend-labeled; the hourly table carries the same
    * data as text, so color is never the only channel. Checked with the
    * dataviz palette validator against --color-surface (adjacent CVD
    * delta E >= 18, all >= 3:1 except low, a deliberate near-surface
    * "quiet" step). */
-  --color-tier-prime: #ff6b4a;
-  --color-tier-high: #38c0ff;
-  --color-tier-med: #25709a;
-  --color-tier-low: #22405f;
-  --color-grid: #1a2e46;
+  --color-tier-prime: #ff7d5c;
+  --color-tier-high: #4fd1b9;
+  --color-tier-med: #2c7f73;
+  --color-tier-low: #27333c;
+  --color-grid: #1f2a32;
 
   /* Where-to-fish cross-sections (spot-diagram.tsx). */
-  --color-water: #123a5a;
-  --color-sand: #5a4a30;
+  --color-water: #173e57;
+  /* Rain, tides and water readings: the one place blue still lives. */
+  --color-rain: #7cc4f0;
+  --color-sand: #5c4c31;
   --color-marsh: #4f8a5a;
 
   --font-sans:
@@ -90,25 +98,25 @@
 
 /* Light -- legacy :root values (sand body, navy header kept) */
 :root[data-theme='light'] {
-  --color-bg: #ede8df;
-  --color-surface: #fafaf8;
-  --color-surface-raised: #f1eee8;
-  --color-text: #1c3245;
-  --color-text-muted: #4f6578;
-  --color-border: #d8e3ec;
-  --color-header: #0d2240;
-  --color-header-border: #0d2240;
+  --color-bg: #f4f0e8;
+  --color-surface: #fffdf9;
+  --color-surface-raised: #f6f1e7;
+  --color-text: #1c2a31;
+  --color-text-muted: #53616a;
+  --color-border: #e3dbcc;
+  --color-header: #12262b;
+  --color-header-border: #12262b;
 
-  --color-primary: #0069a3;
-  --color-primary-hover: #023e8a;
-  --color-primary-contrast: #fafaf8;
-  --color-accent: #c4351d;
+  --color-primary: #0e7065;
+  --color-primary-hover: #0b5a51;
+  --color-primary-contrast: #fffdf9;
+  --color-accent: #b93c14;
   --color-accent-contrast: #ffffff;
-  --color-amber: #b45309;
-  --color-focus-ring: #0069a3;
+  --color-amber: #8a5a00;
+  --color-focus-ring: #0e7065;
 
-  --color-primary-tint: #d6eaf5;
-  --color-accent-tint: #fde6e1;
+  --color-primary-tint: #d4eee8;
+  --color-accent-tint: #fde6dd;
 
   --color-go-bg: #e3f5ec;
   --color-go-text: #05603f;
@@ -121,17 +129,438 @@
   --color-nogo-border: #f2a49b;
   --color-danger-text: #b91c1c;
 
-  --color-tier-prime: #f4543b;
-  --color-tier-high: #0069a3;
-  --color-tier-med: #64a3c5;
-  --color-tier-low: #d3dee8;
-  --color-grid: #e4ebf1;
+  --color-tier-prime: #e8603c;
+  --color-tier-high: #0e7065;
+  --color-tier-med: #6fb3a8;
+  --color-tier-low: #e2dccf;
+  --color-grid: #ece6da;
 
-  --color-water: #c4e3f3;
-  --color-sand: #e3cf9f;
+  --color-water: #c6e3f2;
+  --color-rain: #1f6a9e;
+  --color-sand: #e6d3a6;
   --color-marsh: #4f8a5a;
 
   --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
+}
+
+/*
+ * More themes, picked on the Account page (lib/themes.ts lists them).
+ * Dark: Deep sea (navy, sky blue), Sunset (warm charcoal, orange, pink),
+ * Kelp (forest green, amber), Midnight (true black, moonlight blue and
+ * gold), Storm (slate violet, lightning yellow), Driftwood (weathered
+ * brown, sand gold, sea glass). Light: Sea fog (cool grey, harbor
+ * blue), Coral reef (blush white, coral, deep teal), Seagrass (pale
+ * green, eelgrass, rust). Each sets every token, so nothing leaks from
+ * the default; all checked for WCAG AA like the two above.
+ */
+:root[data-theme='deep-sea'] {
+  --color-bg: #0b1526;
+  --color-surface: #102038;
+  --color-surface-raised: #162a48;
+  --color-text: #e6eef8;
+  --color-text-muted: #9fb3cb;
+  --color-border: #21385a;
+  --color-header: #07101d;
+  --color-header-border: #15263f;
+  --color-primary: #5cc8ff;
+  --color-primary-hover: #9adcff;
+  --color-primary-contrast: #03131f;
+  --color-accent: #ff8a65;
+  --color-accent-contrast: #1f0b04;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #5cc8ff;
+  --color-primary-tint: #0f3050;
+  --color-accent-tint: #33211d;
+  --color-go-bg: #0e2a2a;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2412;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1722;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #ff8a65;
+  --color-tier-high: #5cc8ff;
+  --color-tier-med: #2a6f9c;
+  --color-tier-low: #1d3150;
+  --color-grid: #182b47;
+  --color-water: #1b4a78;
+  --color-rain: #8fd3ff;
+  --color-sand: #5c4c31;
+  --color-marsh: #4f8a5a;
+}
+
+:root[data-theme='sunset'] {
+  --color-bg: #17110f;
+  --color-surface: #211816;
+  --color-surface-raised: #2b201d;
+  --color-text: #f4ebe6;
+  --color-text-muted: #bba99f;
+  --color-border: #3a2b26;
+  --color-header: #110b09;
+  --color-header-border: #2a1d19;
+  --color-primary: #ffa66b;
+  --color-primary-hover: #ffc79e;
+  --color-primary-contrast: #2a1203;
+  --color-accent: #ff7aa0;
+  --color-accent-contrast: #2a0710;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #ffa66b;
+  --color-primary-tint: #3a2418;
+  --color-accent-tint: #3a1b26;
+  --color-go-bg: #14281e;
+  --color-go-text: #8be28f;
+  --color-go-border: #2c5c3a;
+  --color-marginal-bg: #2e2410;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #33171a;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #ff7aa0;
+  --color-tier-high: #ffa66b;
+  --color-tier-med: #9c5a35;
+  --color-tier-low: #36281f;
+  --color-grid: #2c201c;
+  --color-water: #23415a;
+  --color-rain: #86c5ee;
+  --color-sand: #6b5332;
+  --color-marsh: #5d8a4f;
+}
+
+:root[data-theme='kelp'] {
+  --color-bg: #0c130f;
+  --color-surface: #131d17;
+  --color-surface-raised: #1a271f;
+  --color-text: #e8f0ea;
+  --color-text-muted: #a2b5a8;
+  --color-border: #24342a;
+  --color-header: #08100b;
+  --color-header-border: #18251d;
+  --color-primary: #7fd67a;
+  --color-primary-hover: #a8e6a4;
+  --color-primary-contrast: #0a1f09;
+  --color-accent: #f0a04b;
+  --color-accent-contrast: #231202;
+  --color-amber: #f2d06d;
+  --color-focus-ring: #7fd67a;
+  --color-primary-tint: #18301b;
+  --color-accent-tint: #33240f;
+  --color-go-bg: #1d2a10;
+  --color-go-text: #d4f28a;
+  --color-go-border: #4f6b1f;
+  --color-marginal-bg: #2a2410;
+  --color-marginal-text: #f2d06d;
+  --color-marginal-border: #6b5a18;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #f0a04b;
+  --color-tier-high: #7fd67a;
+  --color-tier-med: #3f7a43;
+  --color-tier-low: #213027;
+  --color-grid: #1b2820;
+  --color-water: #16404a;
+  --color-rain: #7cc4f0;
+  --color-sand: #5c4c31;
+  --color-marsh: #4f8a5a;
+}
+
+:root[data-theme='sea-fog'] {
+  --color-bg: #eef2f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #e8eef2;
+  --color-text: #17242c;
+  --color-text-muted: #4c5c66;
+  --color-border: #d5dee4;
+  --color-header: #17354a;
+  --color-header-border: #17354a;
+  --color-primary: #1c5d8a;
+  --color-primary-hover: #164b70;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #b93c14;
+  --color-accent-contrast: #ffffff;
+  --color-amber: #8a5a00;
+  --color-focus-ring: #1c5d8a;
+  --color-primary-tint: #dae8f2;
+  --color-accent-tint: #fde6dd;
+  --color-go-bg: #e3f5ec;
+  --color-go-text: #05603f;
+  --color-go-border: #7fd1ae;
+  --color-marginal-bg: #fdf1dc;
+  --color-marginal-text: #8a4b04;
+  --color-marginal-border: #f3c27a;
+  --color-nogo-bg: #fde7e5;
+  --color-nogo-text: #a11d1d;
+  --color-nogo-border: #f2a49b;
+  --color-danger-text: #b91c1c;
+  --color-tier-prime: #e8603c;
+  --color-tier-high: #1c5d8a;
+  --color-tier-med: #7aa9c9;
+  --color-tier-low: #dfe6ea;
+  --color-grid: #e3e9ed;
+  --color-water: #c6e3f2;
+  --color-rain: #1f6a9e;
+  --color-sand: #e6d3a6;
+  --color-marsh: #4f8a5a;
+  --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
+}
+
+:root[data-theme='midnight'] {
+  --color-bg: #000000;
+  --color-surface: #0b0c0f;
+  --color-surface-raised: #14161a;
+  --color-text: #f2f3f5;
+  --color-text-muted: #a4a8b0;
+  --color-border: #22252b;
+  --color-header: #000000;
+  --color-header-border: #16181c;
+  --color-primary: #aebfff;
+  --color-primary-hover: #d2dcff;
+  --color-primary-contrast: #0b1230;
+  --color-accent: #ffcf5c;
+  --color-accent-contrast: #241a02;
+  --color-amber: #ffcf5c;
+  --color-focus-ring: #aebfff;
+  --color-primary-tint: #161d33;
+  --color-accent-tint: #2a2210;
+  --color-tier-prime: #ffcf5c;
+  --color-tier-high: #aebfff;
+  --color-tier-med: #4b5a8f;
+  --color-tier-low: #1c1f27;
+  --color-grid: #16181d;
+  --color-water: #14304a;
+  --color-rain: #8fd3ff;
+  --color-sand: #4d4130;
+  --color-marsh: #4f8a5a;
+  --color-go-bg: #0f2a22;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+}
+
+:root[data-theme='storm'] {
+  --color-bg: #12111c;
+  --color-surface: #1a1928;
+  --color-surface-raised: #232236;
+  --color-text: #ecebf5;
+  --color-text-muted: #aba8c4;
+  --color-border: #2d2b45;
+  --color-header: #0d0c15;
+  --color-header-border: #211f33;
+  --color-primary: #b39dfb;
+  --color-primary-hover: #cfc2fd;
+  --color-primary-contrast: #1a0f3a;
+  --color-accent: #fbbf24;
+  --color-accent-contrast: #231802;
+  --color-amber: #fcd34d;
+  --color-focus-ring: #b39dfb;
+  --color-primary-tint: #2a2350;
+  --color-accent-tint: #332a12;
+  --color-tier-prime: #fbbf24;
+  --color-tier-high: #b39dfb;
+  --color-tier-med: #5e4fa0;
+  --color-tier-low: #272538;
+  --color-grid: #232134;
+  --color-water: #243a5c;
+  --color-rain: #8fc8f5;
+  --color-sand: #55482f;
+  --color-marsh: #4f8a5a;
+  --color-go-bg: #0f2a22;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #fcd34d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+}
+
+:root[data-theme='driftwood'] {
+  --color-bg: #14110d;
+  --color-surface: #1d1914;
+  --color-surface-raised: #27221b;
+  --color-text: #f1ebe1;
+  --color-text-muted: #b6ab97;
+  --color-border: #362f25;
+  --color-header: #0f0c09;
+  --color-header-border: #28221a;
+  --color-primary: #e3bc78;
+  --color-primary-hover: #eed3a4;
+  --color-primary-contrast: #251a06;
+  --color-accent: #5fc4b0;
+  --color-accent-contrast: #04201a;
+  --color-amber: #e3bc78;
+  --color-focus-ring: #e3bc78;
+  --color-primary-tint: #342a19;
+  --color-accent-tint: #16302b;
+  --color-tier-prime: #5fc4b0;
+  --color-tier-high: #e3bc78;
+  --color-tier-med: #8a6c3c;
+  --color-tier-low: #2c261e;
+  --color-grid: #262019;
+  --color-water: #1f3e48;
+  --color-rain: #86c5ee;
+  --color-sand: #6b5332;
+  --color-marsh: #5d8a4f;
+  --color-go-bg: #0f2a22;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+}
+
+:root[data-theme='coral-reef'] {
+  --color-bg: #fbf1ee;
+  --color-surface: #fffaf8;
+  --color-surface-raised: #f8ebe6;
+  --color-text: #2a1c19;
+  --color-text-muted: #6a5651;
+  --color-border: #ecd9d2;
+  --color-header: #3a1f1a;
+  --color-header-border: #3a1f1a;
+  --color-primary: #b0391c;
+  --color-primary-hover: #8f2d15;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #0d6b74;
+  --color-accent-contrast: #ffffff;
+  --color-amber: #8a5a00;
+  --color-focus-ring: #b0391c;
+  --color-primary-tint: #fbdfd6;
+  --color-accent-tint: #d6eef0;
+  --color-tier-prime: #0d6b74;
+  --color-tier-high: #c9502e;
+  --color-tier-med: #eba48c;
+  --color-tier-low: #efe2dc;
+  --color-grid: #f1e5e0;
+  --color-water: #c6e3f2;
+  --color-rain: #1f6a9e;
+  --color-sand: #e6d3a6;
+  --color-marsh: #4f8a5a;
+  --color-go-bg: #e3f5ec;
+  --color-go-text: #05603f;
+  --color-go-border: #7fd1ae;
+  --color-marginal-bg: #fdf1dc;
+  --color-marginal-text: #8a4b04;
+  --color-marginal-border: #f3c27a;
+  --color-nogo-bg: #fde7e5;
+  --color-nogo-text: #a11d1d;
+  --color-nogo-border: #f2a49b;
+  --color-danger-text: #b91c1c;
+  --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
+}
+
+:root[data-theme='seagrass'] {
+  --color-bg: #eef4ec;
+  --color-surface: #fbfdf9;
+  --color-surface-raised: #e7efe4;
+  --color-text: #1a2a1c;
+  --color-text-muted: #4f6352;
+  --color-border: #d6e2d2;
+  --color-header: #1f3a24;
+  --color-header-border: #1f3a24;
+  --color-primary: #2e6a2a;
+  --color-primary-hover: #235320;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #a24a14;
+  --color-accent-contrast: #ffffff;
+  --color-amber: #7d5600;
+  --color-focus-ring: #2e6a2a;
+  --color-primary-tint: #d9ecd5;
+  --color-accent-tint: #f8e3d4;
+  --color-tier-prime: #c9602a;
+  --color-tier-high: #2e6a2a;
+  --color-tier-med: #8cbf86;
+  --color-tier-low: #e0e8dc;
+  --color-grid: #e3ebe0;
+  --color-water: #c6e3f2;
+  --color-rain: #1f6a9e;
+  --color-sand: #e6d3a6;
+  --color-marsh: #4f8a5a;
+  --color-go-bg: #e3f5ec;
+  --color-go-text: #05603f;
+  --color-go-border: #7fd1ae;
+  --color-marginal-bg: #fdf1dc;
+  --color-marginal-text: #8a4b04;
+  --color-marginal-border: #f3c27a;
+  --color-nogo-bg: #fde7e5;
+  --color-nogo-text: #a11d1d;
+  --color-nogo-border: #f2a49b;
+  --color-danger-text: #b91c1c;
+  --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
+}
+
+/*
+ * Graphite: plain greys and black, what "Match my device" shows when the
+ * device is in dark mode (not listed on its own). Links get a standing
+ * underline here since the link color is a light grey.
+ */
+:root[data-theme='graphite'] {
+  --color-bg: #121212;
+  --color-surface: #1c1c1e;
+  --color-surface-raised: #262628;
+  --color-text: #f2f2f3;
+  --color-text-muted: #a3a3a8;
+  --color-border: #2f2f33;
+  --color-header: #0b0b0c;
+  --color-header-border: #232325;
+  --color-primary: #d4d4d8;
+  --color-primary-hover: #f4f4f5;
+  --color-primary-contrast: #111113;
+  --color-accent: #ff8f70;
+  --color-accent-contrast: #1f0b05;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #d4d4d8;
+  --color-primary-tint: #2c2c30;
+  --color-accent-tint: #33241f;
+  --color-tier-prime: #ff8f70;
+  --color-tier-high: #d4d4d8;
+  --color-tier-med: #6b6b71;
+  --color-tier-low: #2c2c2f;
+  --color-grid: #232325;
+  --color-water: #2a3d4f;
+  --color-rain: #8fc8f0;
+  --color-sand: #4d4537;
+  --color-marsh: #5a7d5e;
+  --color-go-bg: #0f2a22;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+}
+
+/*
+ * Drawing colors for the bait and rig art (bait-art.tsx, how-art.tsx,
+ * bait-portrait.tsx): built from each theme's own tokens, so every theme
+ * gets drawings in its colors without a block of its own.
+ */
+:root {
+  --art-ink: var(--color-text);
+  --art-paper: var(--color-surface-raised);
+  --art-water: color-mix(in srgb, var(--color-rain) 22%, var(--color-surface-raised));
+  --art-dots: color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
 /* Self-hosted fonts (copied from the legacy app's static/fonts) --
@@ -186,7 +615,10 @@ html {
   }
 }
 
-html[data-theme='light'] {
+html[data-theme='light'],
+html[data-theme='sea-fog'],
+html[data-theme='coral-reef'],
+html[data-theme='seagrass'] {
   color-scheme: light;
 }
 
@@ -250,6 +682,30 @@ time {
 }
 
 /* Interactive things ease the same way. */
+/* Text links that open another site say so with a small arrow (not on
+ * links wrapping an image, icon or card). */
+a[target='_blank']:not(:has(img, svg, figure, div))::after {
+  content: '\2197';
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+/* Plain in-text links (no utility classes of their own): teal, underlined
+ * on hover. */
+a:not([class]) {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+a:not([class]):hover,
+html[data-theme='graphite'] a:not([class]) {
+  text-decoration: underline;
+}
+
 a,
 button,
 summary,
@@ -323,12 +779,14 @@ textarea {
   block-size: auto;
 }
 
-/* The legacy landing page's deep-ocean gradient, also used as the
- * location band on forecast pages. */
+/* The landing page's hero: dawn over the water -- a near-black sky
+ * fading to deep sea-green, with a low coral sunrise glow at the horizon
+ * (the same coral as the prime-bite accent). */
 .ocean-hero {
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(14 165 233 / 10%), transparent 60%),
-    linear-gradient(180deg, #050f1c 0%, #0a1f3a 55%, #0d2e52 100%);
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgb(255 125 92 / 22%), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 50% 0%, rgb(79 209 185 / 8%), transparent 70%),
+    linear-gradient(180deg, #06090b 0%, #0b1418 50%, #0f2a2b 100%);
   color: #ffffff;
 }
 
@@ -350,4 +808,134 @@ textarea {
 .score-ring-arc {
   animation: ring-draw 900ms var(--ease-smooth) both;
   animation-delay: 150ms;
+}
+
+/* Animated weather icons (app/components/weather-icon.tsx). Slow and
+ * small on purpose: ambient, never distracting; reduced-motion users get
+ * the still drawing (the global rule above stops every animation). */
+@keyframes wx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wx-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(1.2px);
+  }
+}
+@keyframes wx-drop {
+  0% {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+@keyframes wx-flake {
+  0% {
+    transform: translate(0, -2px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(1px, 3px);
+    opacity: 0;
+  }
+}
+@keyframes wx-flash {
+  0%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  94% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.3;
+  }
+}
+@keyframes wx-fog {
+  0%,
+  100% {
+    transform: translateX(-1px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(1.5px);
+    opacity: 1;
+  }
+}
+@keyframes wx-gust {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.wx-spin {
+  animation: wx-spin 24s linear infinite;
+}
+.wx-drift {
+  animation: wx-drift 6s ease-in-out infinite;
+}
+.wx-drift-slow {
+  animation: wx-drift 9s ease-in-out infinite reverse;
+}
+.wx-drop {
+  animation: wx-drop 1.1s linear infinite;
+}
+.wx-flake {
+  animation: wx-flake 2.6s ease-in infinite;
+}
+.wx-flash {
+  animation: wx-flash 3.5s linear infinite;
+}
+.wx-fog {
+  animation: wx-fog 5s ease-in-out infinite;
+}
+.wx-gust {
+  stroke-dasharray: 24;
+  animation: wx-gust 2.8s ease-out infinite;
+}
+.wx-delay-1 {
+  animation-delay: 0.35s;
+}
+.wx-delay-2 {
+  animation-delay: 0.7s;
+}
+
+/* Hourly activity bars rise in once, staggered (hourly-chart.tsx). */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 600ms var(--ease-smooth) both;
+}
+
+/* Fish photos in cards ease in a little on hover. */
+.photo-zoom img:last-of-type {
+  transition: transform 400ms var(--ease-smooth);
+}
+.group:hover .photo-zoom img:last-of-type {
+  transform: scale(1.04);
 }

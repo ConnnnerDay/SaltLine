@@ -19,6 +19,8 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { unitLabel, type Units } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
+import { ThemePicker } from '@/app/components/theme-picker'
+import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
 
 const STEP_TITLES = [
   'Where do you fish most?',
@@ -28,6 +30,7 @@ const STEP_TITLES = [
   'What do you fish with?',
   'Your comfort limits',
   'Your experience',
+  'Pick your look',
 ]
 
 function toggle(list: string[], value: string): string[] {
@@ -55,7 +58,7 @@ function Chip({
       className={cx(
         CHIP,
         selected
-          ? 'border-primary bg-primary text-primary-contrast'
+          ? 'border-primary bg-primary-tint text-primary'
           : 'border-border bg-surface text-text-muted hover:border-primary',
       )}
     >
@@ -123,6 +126,11 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
     setComfort(null)
   })
   const [experience, setExperience] = useState<string | null>(null)
+  // The theme picked on the last step (null: not touched, keep as is),
+  // and whether this is a brand-new account's first setup (not "walk
+  // through setup again"), which gets a "change it anytime" note.
+  const [theme, setTheme] = useState<ThemeId | null>(null)
+  const [firstSetup, setFirstSetup] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -138,6 +146,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
         if (cancelled) return
         setProfileLoaded(true)
         if (!saved) return
+        setFirstSetup(!saved.profile_completed)
         // Fill only answers the user hasn't touched yet: this request can
         // land after they've already tapped choices, and must never undo them.
         setSavedHomeId(saved.default_location_id)
@@ -171,6 +180,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
         body: JSON.stringify(body),
       })
       if (!response.ok) throw new Error()
+      if (typeof body.theme === 'string') markThemeSynced(body.theme)
       const homeId = home?.id ?? savedHomeId
       router.push(homeId && next === '/locations' ? `/forecast/${encodeURIComponent(homeId)}` : next)
       router.refresh()
@@ -196,6 +206,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
       surf_threshold_ft: surfFt,
       units,
       experience,
+      ...(theme ? { theme } : {}),
       profile_completed: true,
     })
   }
@@ -227,7 +238,11 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
           onClick={() =>
             // A home spot already chosen (or picked as nearest) is kept:
             // skipping goes to its forecast, so it should also be home.
-            save({ profile_completed: true, ...(home ? { default_location_id: home.id } : {}) })
+            save({
+              profile_completed: true,
+              ...(home ? { default_location_id: home.id } : {}),
+              ...(theme ? { theme } : {}),
+            })
           }
           disabled={saving}
           className="text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -356,7 +371,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   CHIP,
                   'flex flex-col items-start text-left',
                   targets.includes(group.value)
-                    ? 'border-primary bg-primary text-primary-contrast'
+                    ? 'border-primary bg-primary-tint text-primary'
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
@@ -439,7 +454,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                 className={cx(
                   'rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                   units === option
-                    ? 'border-primary bg-primary text-primary-contrast'
+                    ? 'border-primary bg-primary-tint text-primary'
                     : 'border-border text-text-muted hover:border-primary hover:text-text',
                 )}
               >
@@ -502,6 +517,20 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               </Chip>
             ))}
           </div>
+        </div>
+      )}
+
+      {step === 7 && (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-text-muted">Colors for the whole app. Tap one to see it.</p>
+          <ThemePicker
+            current={theme ?? readThemeChoice()}
+            onChoose={(id) => {
+              pickTheme(id)
+              setTheme(id)
+            }}
+            setupNote={firstSetup}
+          />
         </div>
       )}
 

@@ -561,6 +561,7 @@
     "timezone": "America/Chicago",
     "coops_station": "8729511",
     "ndbc_stations": [
+      "42012",
       "42039"
     ],
     "nws_zone": "GMZ655",
@@ -635,8 +636,8 @@
     "timezone": "America/Chicago",
     "coops_station": "8761724",
     "ndbc_stations": [
-      "42041",
-      "42007"
+      "42084",
+      "GISL1"
     ],
     "nws_zone": "GMZ553",
     "temp_region": "gulf_central",
@@ -940,7 +941,7 @@
     "temp_region": "pacific_central_cal",
     "conditions_region": "pacific",
     "season_zone": "central_coast",
-    "shore_facing_deg": 330
+    "shore_facing_deg": 40
   },
   {
     "id": "santa-cruz-ca",
@@ -1279,7 +1280,8 @@
     "timezone": "Pacific/Honolulu",
     "coops_station": "1617846",
     "ndbc_stations": [
-      "51003"
+      "51046",
+      "KWHH1"
     ],
     "nws_zone": "PHZ123",
     "temp_region": "hawaii",
@@ -1361,7 +1363,7 @@
     "temp_region": "gulf_of_maine",
     "conditions_region": "atlantic_north",
     "season_zone": "gulf_of_maine",
-    "water_temp_station": "8442645",
+    "water_temp_station": "8419870",
     "shore_facing_deg": 110
   },
   {
@@ -1382,7 +1384,7 @@
     "conditions_region": "atlantic_north",
     "season_zone": "southern_new_england",
     "temp_offset": 1,
-    "water_temp_station": "8447386",
+    "water_temp_station": "8449130",
     "shore_facing_deg": 90
   },
   {
@@ -1632,7 +1634,7 @@
     "temp_region": "fl_keys",
     "conditions_region": "atlantic_south",
     "season_zone": "florida_keys",
-    "water_temp_station": "8724580",
+    "water_temp_station": "8723970",
     "shore_facing_deg": 160
   },
   {
@@ -1754,7 +1756,7 @@
     "temp_region": "gulf_west",
     "conditions_region": "gulf",
     "season_zone": "south_texas",
-    "water_temp_station": "8775237",
+    "water_temp_station": "8775870",
     "shore_facing_deg": 110
   },
   {
@@ -1909,7 +1911,8 @@
     "lat": 60.0496,
     "lng": -151.671,
     "timezone": "America/Anchorage",
-    "coops_station": "9455760",
+    "coops_station": "9455653",
+    "water_temp_station": "9455760",
     "ndbc_stations": [
       "46108"
     ],
@@ -1961,7 +1964,8 @@
     "lat": 60.776,
     "lng": -148.684,
     "timezone": "America/Anchorage",
-    "coops_station": "9454050",
+    "coops_station": "9454949",
+    "water_temp_station": "9454240",
     "ndbc_stations": [
       "46081",
       "46060"
@@ -2020,7 +2024,7 @@
     "temp_region": "alaska_southeast",
     "conditions_region": "alaska",
     "season_zone": "southeast_alaska",
-    "shore_facing_deg": 135
+    "shore_facing_deg": 225
   },
   {
     "id": "sitka-ak",

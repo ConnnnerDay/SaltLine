@@ -1,5 +1,10 @@
 'use client'
 
+import { BaitText } from '@/app/components/bait-term'
+import { EmptyScene } from '@/app/components/empty-scene'
+
+import { SectionIcon } from '@/app/components/section-icon'
+
 import { wallClock, wallClockToIso } from '@/lib/zoned-time'
 import { fromDisplay, heightRange, length, speedRange, temp, unitLabel, weight, type Units } from '@/lib/units'
 
@@ -133,10 +138,12 @@ export function CatchLog({
     }).format(new Date(entry.caught_at))
 
   return (
-    <div className="flex flex-col gap-6">
+    // Wide screens: the form stays beside the log instead of above it.
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <Card>
         <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <h2 className="section-label sm:col-span-2">Log a catch</h2>
+          <h2 className="section-label sm:col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
 
           <label className="flex flex-col gap-1.5 sm:col-span-2">
             <span className={LABEL}>Spot</span>
@@ -240,7 +247,9 @@ export function CatchLog({
           {error}
         </p>
       )}
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-6">
       <CatchInsights catches={catches} units={units} />
 
       <section aria-labelledby="log-heading" className="flex flex-col gap-3">
@@ -248,7 +257,10 @@ export function CatchLog({
           Your log ({catches.length})
         </h2>
         {catches.length === 0 ? (
-          <p className="text-sm text-text-muted">No catches yet. Your first one goes above.</p>
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center">
+            <EmptyScene />
+            <p className="text-sm text-text-muted">No catches yet. Log your first one with the form.</p>
+          </div>
         ) : (
           <ul className="flex flex-col gap-3">
             {catches.map((entry) => {
@@ -283,7 +295,11 @@ export function CatchLog({
                         {entry.kept ? 'Kept' : 'Released'}
                       </span>
                     </div>
-                    {entry.bait && <p className="text-sm text-text">Bait: {entry.bait}</p>}
+                    {entry.bait && (
+                      <p className="text-sm text-text">
+                        Bait: <BaitText text={entry.bait} />
+                      </p>
+                    )}
                     {entry.notes && (
                       <p className="text-sm leading-relaxed text-text-muted">{entry.notes}</p>
                     )}
@@ -316,6 +332,7 @@ export function CatchLog({
           </ul>
         )}
       </section>
+      </div>
     </div>
   )
 }

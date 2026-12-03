@@ -22,7 +22,7 @@ const FEATURES = [
   {
     title: 'A rating for today',
     body: 'A score out of 100, from Poor to Excellent, with the wind, surf, water and moon behind it spelled out.',
-    color: 'text-[#38c0ff]',
+    color: 'text-[#4fd1b9]',
     icon: (
       <>
         <circle cx="12" cy="12" r="9" />
@@ -33,13 +33,13 @@ const FEATURES = [
   {
     title: 'Live data, with sources',
     body: 'NWS marine forecasts, NOAA buoys and tide stations. Each source shows whether its data came through.',
-    color: 'text-[#ff6b4a]',
+    color: 'text-[#ff7d5c]',
     icon: <path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />,
   },
   {
     title: 'When and what',
     body: 'The best hours of the day, the fish that are biting, and the rig and bait to catch them.',
-    color: 'text-[#34d399]',
+    color: 'text-[#f2c46d]',
     icon: (
       <>
         <circle cx="12" cy="12" r="4" />
@@ -99,7 +99,7 @@ export default async function Home() {
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="flex gap-3 rounded-lg border border-white/10 bg-[#0d1f38]/80 p-4"
+              className="flex gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm"
             >
               <svg
                 width="22"
@@ -119,7 +119,7 @@ export default async function Home() {
                 <h3 className="text-xs font-bold uppercase tracking-widest text-white">
                   {feature.title}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#a9c4d8]">{feature.body}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/70">{feature.body}</p>
               </div>
             </div>
           ))}

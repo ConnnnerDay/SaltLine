@@ -1,64 +1,110 @@
 /**
- * Small line-drawn sky icons for apps/api's sky categories
+ * Animated sky icons for apps/api's sky categories
  * (`app.providers.nws.sky_category`): clear, partly, cloudy, rain, storm,
- * fog, snow, wind, unknown. Decorative (`aria-hidden`); the forecast
- * text ("Mostly Sunny") always sits beside them.
+ * fog, snow, wind, unknown. Drawn in SVG and animated with CSS (the
+ * `wx-*` classes in globals.css) rather than GIFs: crisp at any size,
+ * themed with the palette, a few hundred bytes each, and still under
+ * `prefers-reduced-motion` (globals.css stops every animation there).
+ * Decorative (`aria-hidden`); the forecast text ("Mostly Sunny") always
+ * sits beside them.
  */
 
-const SUN = (
-  <>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-  </>
-)
+const CLOUD_PATH = 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z'
+const HIGH_CLOUD_PATH = 'M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z'
 
-const CLOUD = <path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z" />
+function Sun({ cx = 12, cy = 12, r = 4, rays = 8 }: { cx?: number; cy?: number; r?: number; rays?: number }) {
+  return (
+    <g className="text-amber">
+      <g className="wx-spin" style={{ transformOrigin: `${cx}px ${cy}px` }}>
+        <path
+          d={[...Array(8)]
+            .map((_, i) => {
+              const a = (i * Math.PI) / 4
+              const x1 = cx + Math.cos(a) * (r + 2.2)
+              const y1 = cy + Math.sin(a) * (r + 2.2)
+              const x2 = cx + Math.cos(a) * (r + rays / 2.6)
+              const y2 = cy + Math.sin(a) * (r + rays / 2.6)
+              return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`
+            })
+            .join('')}
+        />
+      </g>
+      <circle cx={cx} cy={cy} r={r} fill="currentColor" fillOpacity={0.25} />
+    </g>
+  )
+}
+
+function Cloud({ d = CLOUD_PATH, drift = true }: { d?: string; drift?: boolean }) {
+  return (
+    <g className={drift ? 'wx-drift' : undefined}>
+      <path d={d} className="text-text-muted" fill="var(--color-surface-raised)" />
+    </g>
+  )
+}
 
 const ICONS: Record<string, React.ReactNode> = {
-  clear: SUN,
+  clear: <Sun />,
   partly: (
     <>
-      <path d="M8 3v1.5M3.6 4.8l1 1M2 9h1.5M12.4 4.8l-1 1" />
-      <path d="M5.3 11.5A3.2 3.2 0 1 1 11 8.3" />
-      <path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.2 13 3.6 3.6 0 0 0 9 20z" />
+      <Sun cx={8.5} cy={8.5} r={3.2} rays={6} />
+      <Cloud d="M9 20h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.2 13 3.6 3.6 0 0 0 9 20z" />
     </>
   ),
-  cloudy: CLOUD,
+  cloudy: (
+    <>
+      <g className="wx-drift-slow" opacity={0.6}>
+        <path d="M13 11h6a2.6 2.6 0 0 0 .3-5.2A3.9 3.9 0 0 0 12.4 5 2.8 2.8 0 0 0 13 11z" className="text-text-muted" />
+      </g>
+      <Cloud />
+    </>
+  ),
   rain: (
     <>
-      <path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z" />
-      <path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" />
+      <Cloud d={HIGH_CLOUD_PATH} drift={false} />
+      <g className="text-rain">
+        <path className="wx-drop" d="M8 18l-1 3" />
+        <path className="wx-drop wx-delay-1" d="M12 18l-1 3" />
+        <path className="wx-drop wx-delay-2" d="M16 18l-1 3" />
+      </g>
     </>
   ),
   storm: (
     <>
-      <path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z" />
-      <path d="M12.5 15l-2.5 4h3l-2 4" />
+      <Cloud d={HIGH_CLOUD_PATH} drift={false} />
+      <path className="wx-flash text-amber" d="M12.5 15l-2.5 4h3l-2 4" fill="none" />
+      <g className="text-rain">
+        <path className="wx-drop wx-delay-1" d="M7.5 17l-.8 2.4" />
+        <path className="wx-drop wx-delay-2" d="M17 17l-.8 2.4" />
+      </g>
     </>
   ),
   fog: (
     <>
-      <path d="M7 12h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 3.5 4.3 4.3 0 0 0 7 12z" />
-      <path d="M4 16h16M6 20h12" />
+      <Cloud d="M7 12h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 3.5 4.3 4.3 0 0 0 7 12z" drift={false} />
+      <g className="text-text-muted">
+        <path className="wx-fog" d="M4 16h16" />
+        <path className="wx-fog wx-delay-2" d="M6 20h12" />
+      </g>
     </>
   ),
   snow: (
     <>
-      <path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z" />
-      <path d="M8 19h.01M12 21h.01M16 19h.01" />
+      <Cloud d={HIGH_CLOUD_PATH} drift={false} />
+      <g className="text-text">
+        <path className="wx-flake" d="M8 19h.01" />
+        <path className="wx-flake wx-delay-1" d="M12 21h.01" />
+        <path className="wx-flake wx-delay-2" d="M16 19h.01" />
+      </g>
     </>
   ),
-  wind: <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" />,
-  unknown: CLOUD,
-}
-
-/** Sun-ish skies in amber, wet ones in blue, the rest in the text color. */
-const TONE: Record<string, string> = {
-  clear: 'text-amber',
-  partly: 'text-amber',
-  rain: 'text-primary',
-  storm: 'text-accent',
-  snow: 'text-primary',
+  wind: (
+    <g className="text-text-muted">
+      <path className="wx-gust" d="M3 8h11a3 3 0 1 0-3-3" />
+      <path className="wx-gust wx-delay-1" d="M3 12h16a3 3 0 1 1-3 3" />
+      <path className="wx-gust wx-delay-2" d="M3 16h8" />
+    </g>
+  ),
+  unknown: <Cloud />,
 }
 
 export function WeatherIcon({ sky, className = 'h-6 w-6' }: { sky: string | null | undefined; className?: string }) {
@@ -72,7 +118,7 @@ export function WeatherIcon({ sky, className = 'h-6 w-6' }: { sky: string | null
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={`${className} shrink-0 ${TONE[key] ?? 'text-text-muted'}`}
+      className={`${className} shrink-0 overflow-visible`}
     >
       {ICONS[key]}
     </svg>

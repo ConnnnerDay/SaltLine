@@ -1,5 +1,7 @@
 'use client'
 
+import { EmptyScene } from '@/app/components/empty-scene'
+
 import { heightRange, localizeText, speedRange, temp, type Units } from '@/lib/units'
 import { useState } from 'react'
 import { Button, Card } from '@/app/components/ui'
@@ -84,6 +86,7 @@ export function SavedLocationsList({
   if (locations.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 text-center">
+        <EmptyScene />
         <p className="text-text-muted">No saved spots yet.</p>
         <Button variant="primary" href="/locations">
           Find your spot
@@ -99,7 +102,7 @@ export function SavedLocationsList({
           {homeError}
         </p>
       )}
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {locations.map((location) => (
         <li key={location.id} className="relative">
           <a
@@ -156,6 +159,14 @@ export function SavedLocationsList({
   )
 }
 
+const SCORE_METER: Record<string, string> = {
+  Excellent: 'bg-go-text',
+  Good: 'bg-go-text',
+  Fair: 'bg-marginal-text',
+  Challenging: 'bg-accent',
+  Poor: 'bg-danger-text',
+}
+
 function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelope | null; units: Units }) {
   if (!forecast) {
     return <p className="text-sm text-text-muted">Forecast unavailable right now</p>
@@ -181,6 +192,13 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
           </span>
         )}
       </span>
+      {score && score.score !== null && (
+        // The day's score as a bar in the verdict's color (the Week tab's
+        // meter), so a row of saved spots compares at a glance.
+        <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+          <span className={cx('block h-full rounded-full', SCORE_METER[verdict] ?? 'bg-text-muted')} style={{ width: `${score.score}%` }} />
+        </span>
+      )}
       {score?.style && <span className="-mt-1 text-xs font-semibold text-text-muted">For {score.style} fishing</span>}
       {facts.length > 0 && <span className="text-sm text-text-muted">{facts.join(' · ')}</span>}
       {bestWindow && (

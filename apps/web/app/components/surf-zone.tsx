@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { localizeText } from '@/lib/units'
 import type { ForecastEnvelope } from './forecast-card'
@@ -81,7 +82,7 @@ export function SurfZone({ forecast }: { forecast: ForecastEnvelope }) {
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="section-label">Surf zone</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Surf zone" />Surf zone</h2>
         <span className="text-xs text-text-muted">NWS {surf.office} Surf Zone Forecast</span>
       </div>
 

@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import Link from 'next/link'
 import { Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -40,7 +41,7 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
 
   return (
     <Card className="flex flex-col gap-2 border-primary/40">
-      <h2 className="section-label">Best bet this week</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best bet this week" />Best bet this week</h2>
       <p className="text-lg font-bold text-text">
         {when} at{' '}
         <Link href={`/forecast/${encodeURIComponent(spot.location_id)}`} className="no-underline hover:underline">

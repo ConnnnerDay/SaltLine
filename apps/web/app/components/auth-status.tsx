@@ -25,13 +25,13 @@ export function AuthStatus() {
       <div className="flex items-center gap-3 sm:gap-4">
         <Link
           href="/login"
-          className="whitespace-nowrap text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-header rounded-sm"
+          className="whitespace-nowrap text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header rounded-sm"
         >
           Log in
         </Link>
         <Link
           href="/register"
-          className="whitespace-nowrap rounded-md bg-[#d63c23] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#b8301b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-header"
+          className="whitespace-nowrap rounded-md bg-[#c2410c] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
         >
           Sign up
         </Link>
@@ -95,7 +95,7 @@ function AccountMenu({ name }: { name: string }) {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`Account menu, ${name}`}
-        className="flex items-center gap-1.5 rounded-sm text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-header"
+        className="flex items-center gap-1.5 rounded-sm text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
       >
         <svg
           width="18"

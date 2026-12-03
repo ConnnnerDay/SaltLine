@@ -1,5 +1,7 @@
 'use client'
 
+import { EmptyScene } from '@/app/components/empty-scene'
+
 import { pickWarning } from '@/lib/fish-id'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -22,7 +24,7 @@ const SEASON_RANK = { peak: 0, good: 1, off: 2 }
 const CHIP =
   'rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
 const chip = (on: boolean) =>
-  cx(CHIP, on ? 'border-primary bg-primary text-primary-contrast' : 'border-border text-text-muted hover:border-primary hover:text-text')
+  cx(CHIP, on ? 'border-primary bg-primary-tint text-primary' : 'border-border text-text-muted hover:border-primary hover:text-text')
 
 /** Today's season for keeping each fish at the home spot (apps/api
  * `/v1/species/legal-now`). */
@@ -198,13 +200,16 @@ export function FishGuide({
       </p>
 
       {results.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
+          <EmptyScene />
+          <p>
           {mineOnly
             ? 'No fish in My fish yet. Open any fish and tap “Add to My fish”.'
             : 'No fish match. Try another region, or clear the search.'}
-        </p>
+          </p>
+        </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {results.slice(0, shown).map((fish) => {
             const now = seasonOf(fish, month, regionKey, zoneKey)
             const blocked = cantKeep(fish)
@@ -212,12 +217,12 @@ export function FishGuide({
               <li key={fish.id}>
                 <Link
                   href={`/fish/${encodeURIComponent(fish.id)}`}
-                  className="flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline shadow-card transition-colors hover:border-primary"
+                  className="group flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary"
                 >
                   <span className="relative h-20 w-28 shrink-0 overflow-hidden rounded-md bg-bg">
                     {fish.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={fish.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img src={fish.photo} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <svg viewBox="0 0 64 40" aria-hidden="true" className="h-full w-full p-4 text-text-muted/40">
                         <path d="M6 20c8-10 26-12 40-4l10-7v22l-10-7C32 32 14 30 6 20z" fill="currentColor" />

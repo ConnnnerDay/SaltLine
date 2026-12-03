@@ -1,3 +1,5 @@
+import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from '@/app/components/bait-term'
 import { SeasonBadge, StaleLimitsWarning } from '@/app/components/season-badge'
 import { formatAsOf } from '@/lib/regulations'
 import Link from 'next/link'
@@ -79,8 +81,49 @@ function LimitsTable({
   profile?: Preferences | null
 }) {
   if (rows.length === 0) return null
+  const sizeOf = (rule: FishDetail['regulations'][number]) =>
+    rule.min_size ? say(sizeText(rule) ?? rule.min_size) : '—'
   return (
-    <div className="max-w-full overflow-x-auto">
+    <>
+    {/* Phones: one card per state, so the rule notes wrap to the screen
+        instead of making the reader scroll a wide table sideways. */}
+    <ul className="flex flex-col sm:hidden">
+      {rows.map((rule) => (
+        <li
+          key={rule.state}
+          className={cx('flex flex-col gap-2 border-t border-border px-2 py-3', rule.state === homeState && 'bg-primary-tint')}
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="font-bold text-text">
+              {rule.state}
+              {rule.state === homeState && <span className="ml-1.5 text-xs font-semibold text-primary">your state</span>}
+            </p>
+            {rule.source_url && (
+              <a href={rule.source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold">
+                Official rules
+              </a>
+            )}
+          </div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt className="text-xs font-semibold text-text-muted">Size</dt>
+            <dd className="text-text">{sizeOf(rule)}</dd>
+            <dt className="text-xs font-semibold text-text-muted">Bag</dt>
+            <dd className="text-text">{rule.bag_limit ? say(rule.bag_limit) : '—'}</dd>
+            <dt className="text-xs font-semibold text-text-muted">Season</dt>
+            <dd className="text-text-muted">
+              {rule.season ? say(rule.season) : 'Open'}
+              {rule.season_status && (rule.season_status !== 'open' || rule.boat_season_status === 'closed') && (
+                <span className="mt-1 block">
+                  <SeasonBadge status={rule.season_status} note={rule.season_note} boatStatus={rule.boat_season_status} />
+                </span>
+              )}
+            </dd>
+          </dl>
+          <RegulationExtras regulation={rule} units={requestUnits()} profile={profile} />
+        </li>
+      ))}
+    </ul>
+    <div className="relative hidden max-w-full overflow-x-auto sm:block">
       <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="text-xs text-text-muted">
           <tr>
@@ -99,7 +142,7 @@ function LimitsTable({
                 {rule.state}
                 {rule.state === homeState && <span className="ml-1.5 text-xs font-semibold text-primary">your state</span>}
               </th>
-              <td className="py-2 pr-3 text-text">{rule.min_size ? say(sizeText(rule) ?? rule.min_size) : '—'}</td>
+              <td className="py-2 pr-3 text-text">{sizeOf(rule)}</td>
               <td className="py-2 pr-3 text-text">{rule.bag_limit ? say(rule.bag_limit) : '—'}</td>
               <td className="py-2 pr-3 text-text-muted">
                 {rule.season ? say(rule.season) : 'Open'}
@@ -112,7 +155,7 @@ function LimitsTable({
               <td className="py-2 text-right">
                 {rule.source_url && (
                   <a href={rule.source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold">
-                    Official rules ↗
+                    Official rules
                   </a>
                 )}
               </td>
@@ -127,6 +170,7 @@ function LimitsTable({
         </tbody>
       </table>
     </div>
+    </>
   )
 }
 
@@ -215,7 +259,7 @@ export default async function FishDetailPage({ params }: Props) {
   return (
     <main>
       <Container>
-        <div className="mx-auto flex max-w-4xl flex-col gap-5 py-8 pb-16 sm:py-12">
+        <div className="flex flex-col gap-5 py-8 pb-16 sm:py-12">
           <Link href="/fish" className="w-fit text-sm font-semibold no-underline">
             ← Fish guide
           </Link>
@@ -252,11 +296,11 @@ export default async function FishDetailPage({ params }: Props) {
             </p>
           </header>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr]">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr] xl:grid-cols-[minmax(0,26rem)_1fr]">
             <div className="flex flex-col gap-4">
               <SpeciesPhotoFigure id={fish.id} name={fish.name} compact />
               <Card className="flex flex-col gap-3">
-                <h2 className="section-label">Where &amp; when</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title="Where & when" />Where &amp; when</h2>
                 <p className="text-sm text-text">
                   {fish.regions.map((key) => REGION_LABEL[key] ?? key).join(' · ')}
                 </p>
@@ -336,7 +380,7 @@ export default async function FishDetailPage({ params }: Props) {
                 )}
               </Card>
               <Card className="flex flex-col gap-3">
-                <h2 className="section-label">What they&apos;re doing</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title={"What they're doing"} />What they&apos;re doing</h2>
                 <p className="text-sm leading-relaxed text-text">
                   <span className="font-semibold">Warm water: </span>
                   {say(fish.explanation_warm)}
@@ -351,7 +395,7 @@ export default async function FishDetailPage({ params }: Props) {
             <div className="flex flex-col gap-4">
               {fish.access === 'protected' ? (
                 <Card className="flex flex-col gap-3">
-                  <h2 className="section-label">If you hook one</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="If you hook one" />If you hook one</h2>
                   <p className="text-sm leading-relaxed text-text">
                     This fish is protected, so don&apos;t target it. If one takes your bait, keep it in the water,
                     cut the leader close to the hook if you can&apos;t remove it quickly, and let it swim off.
@@ -359,9 +403,16 @@ export default async function FishDetailPage({ params }: Props) {
                 </Card>
               ) : (
               <Card className="flex flex-col gap-4">
-                <h2 className="section-label">How to catch it</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to catch it" />How to catch it</h2>
                 <dl className="flex flex-col gap-3">
-                  <Fact label="Bait" value={say(fish.bait)} />
+                  {fish.bait && (
+                    <div className="flex flex-col gap-0.5">
+                      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">Bait</dt>
+                      <dd className="text-sm leading-relaxed text-text">
+                        <BaitText text={say(fish.bait)} />
+                      </dd>
+                    </div>
+                  )}
                   <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
                   <Fact label="Rig" value={say(fish.rig)} />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -374,7 +425,7 @@ export default async function FishDetailPage({ params }: Props) {
               )}
               {rigIds.length > 0 && fish.access !== 'protected' && (
                 <Card className="flex flex-col gap-4">
-                  <h2 className="section-label">How to rig it</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to rig it" />How to rig it</h2>
                   {rigIds.map((rigId) => {
                     const rig = RIGS[rigId]
                     return (
@@ -422,7 +473,7 @@ export default async function FishDetailPage({ params }: Props) {
             <Suspense
               fallback={
                 <Card className="flex flex-col gap-2">
-                  <h2 className="section-label">Best of your spots today</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
                   <p className="text-sm text-text-muted">Checking today&apos;s conditions at your spots…</p>
                 </Card>
               }
@@ -439,7 +490,7 @@ export default async function FishDetailPage({ params }: Props) {
 
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="section-label">Size &amp; bag limits</h2>
+              <h2 className="section-label flex items-center gap-2"><SectionIcon title="Size & bag limits" />Size &amp; bag limits</h2>
               {regulations[0] && (
                 <span className="text-xs text-text-muted">
                   Snapshot from {formatAsOf(regulations[0].as_of)}. Always check the state&apos;s current rules.

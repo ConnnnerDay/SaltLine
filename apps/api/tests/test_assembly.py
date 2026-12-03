@@ -822,6 +822,10 @@ async def test_buoy_falls_back_to_the_next_listed_station(
     assert tried == _WRIGHTSVILLE_BEACH.ndbc_stations[:2]
     buoy = next(s for s in envelope.sources if s.provider == "ndbc:buoy")
     assert buoy.state is SourceState.OK
+    # The readings are credited to the buoy that reported, not the dead one.
+    assert envelope.conditions is not None
+    assert str(_WRIGHTSVILLE_BEACH.ndbc_stations[1]) in str(envelope.conditions)
+    assert str(_WRIGHTSVILLE_BEACH.ndbc_stations[0]) not in str(envelope.conditions)
 
 
 @pytest.mark.asyncio

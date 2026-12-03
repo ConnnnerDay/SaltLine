@@ -1,5 +1,10 @@
 'use client'
 
+import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from '@/app/components/bait-term'
+import { BaitPortrait } from '@/app/components/bait-portrait'
+import { firstBaitIn } from '@/lib/bait-info'
+
 import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { useState } from 'react'
@@ -104,7 +109,7 @@ export function BaitThisMonth({
     <details className="group rounded-lg border border-border bg-surface shadow-card" open>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="section-label text-text!">Bait this month</span>
+          <span className="section-label text-text! flex items-center gap-2"><SectionIcon title="Bait this month" />Bait this month</span>
           <span className="text-xs text-text-muted">
             {inSeason.length} in season for {MONTH_NAMES[month - 1]}
             {region !== 'all' && REGION_LABEL[region] ? ` · ${REGION_LABEL[region]}` : ''}
@@ -117,9 +122,13 @@ export function BaitThisMonth({
       <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:px-5">
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {shown.map((bait) => (
-            <li key={`${bait.kind}-${bait.name}`} className="flex flex-col gap-1 rounded-md border border-border bg-surface-raised px-3 py-2">
+            <li key={`${bait.kind}-${bait.name}`} className="flex gap-3 rounded-md border border-border bg-surface-raised px-3 py-2.5">
+              {firstBaitIn(bait.name)?.art && <BaitPortrait art={firstBaitIn(bait.name)!.art!} className="mt-0.5 h-14 w-[5.25rem]" />}
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-text">{bait.name}</span>
+                <span className="text-sm font-semibold text-text">
+                  <BaitText text={bait.name} termClassName="" />
+                </span>
                 <span
                   className={cx(
                     'rounded-full px-2 py-0.5 text-[0.6875rem] font-bold',
@@ -147,6 +156,7 @@ export function BaitThisMonth({
                   {targetsHere(bait).join(', ')}
                 </span>
               )}
+              </div>
             </li>
           ))}
         </ul>

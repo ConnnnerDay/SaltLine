@@ -6,6 +6,7 @@ import { Button, Card, Field } from '@/app/components/ui'
 import { authClient } from '@/lib/auth-client'
 import { clearOfflinePages } from '@/lib/offline-cache'
 import type { SocialProviderId } from '@/lib/social-providers'
+import { ThemeCard } from './theme-card'
 
 const PROVIDER_NAME: Record<SocialProviderId, string> = { google: 'Google', apple: 'Apple' }
 const linkedNames = (linked: Partial<Record<SocialProviderId, string>>) =>
@@ -83,6 +84,7 @@ export function AccountPage({
   return (
     <div className="flex flex-col gap-6">
       <ProfileCard name={name} email={email} />
+      <ThemeCard />
       {emailEnabled && <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />}
       {availableProviders.length > 0 && (
         <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />

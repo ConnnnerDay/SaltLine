@@ -1,3 +1,5 @@
+import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from './bait-term'
 import { Suspense } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
@@ -152,7 +154,7 @@ export type FishingGuidance = {
 }
 
 export type ForecastEnvelope = {
-  location: { id: string; label: string; timezone: string }
+  location: { id: string; label: string; timezone: string; lat?: number; lng?: number }
   generated_at: string
   state: 'fresh' | 'stale' | 'partial' | 'unavailable'
   sources: SourceStatus[]
@@ -307,8 +309,32 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
     x: 6 + ((times[index] - minTime) / timeSpan) * 88,
     y: 22 + (1 - (prediction.height_ft - minHeight) / heightSpan) * 52,
   }))
-  const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ')
+  // Water rises and falls in a smooth curve between a high and a low, not
+  // a straight line: cosine-ease between each pair of turns.
+  const ease = (from: number, to: number, f: number) => from + (to - from) * ((1 - Math.cos(Math.PI * f)) / 2)
+  const curve: { x: number; y: number }[] = [coords[0]]
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1]
+    const b = coords[i]
+    for (let step = 1; step <= 16; step++) {
+      const f = step / 16
+      curve.push({ x: a.x + (b.x - a.x) * f, y: ease(a.y, b.y, f) })
+    }
+  }
+  const line = curve.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(2)} ${c.y.toFixed(2)}`).join(' ')
   const area = `${line} L ${coords[coords.length - 1].x} 100 L ${coords[0].x} 100 Z`
+  // Where the water is right now, on the curve.
+  const nowMs = currentTime().getTime()
+  const nowX = 6 + ((nowMs - minTime) / timeSpan) * 88
+  const segment = coords.findIndex((c, i) => i > 0 && times[i - 1] <= nowMs && nowMs <= times[i])
+  const nowY =
+    segment > 0
+      ? ease(
+          coords[segment - 1].y,
+          coords[segment].y,
+          (nowMs - times[segment - 1]) / (times[segment] - times[segment - 1] || 1),
+        )
+      : null
 
   return (
     <div aria-hidden="true" className="relative h-40 sm:h-44">
@@ -318,17 +344,43 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
         role="presentation"
         className="absolute inset-0 h-full w-full"
       >
-        <path d={area} className="fill-primary opacity-10" />
+        <defs>
+          <linearGradient id="tide-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-rain)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--color-rain)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#tide-fill)" />
         <path
           d={line}
           fill="none"
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          className="stroke-primary"
+          className="stroke-rain"
         />
+        {nowY !== null && (
+          <line
+            x1={nowX}
+            x2={nowX}
+            y1={8}
+            y2={100}
+            strokeWidth={1}
+            strokeDasharray="3 3"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-accent"
+          />
+        )}
       </svg>
+      {nowY !== null && (
+        <div className="absolute -translate-x-1/2" style={{ left: `${nowX}%`, top: `${nowY}%` }}>
+          <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-accent ring-2 ring-surface" />
+          <span className="absolute -translate-x-1/2 -translate-y-[1.6rem] whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-wide text-accent">
+            Now
+          </span>
+        </div>
+      )}
       {coords.map(({ prediction, x, y }) => {
         const high = prediction.kind === 'high'
         return (
@@ -337,7 +389,7 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
             className="absolute flex -translate-x-1/2 flex-col items-center"
             style={{ left: `${x}%`, top: `${y}%` }}
           >
-            <span className="absolute h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-primary ring-2 ring-surface" />
+            <span className="absolute h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-rain ring-2 ring-surface" />
             <span
               className={cx(
                 'absolute whitespace-nowrap text-center text-xs leading-tight tabular-nums',
@@ -384,7 +436,7 @@ function TideTable({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-left text-sm sm:w-auto">
           <caption className="sr-only">
             Upcoming high and low tides
@@ -468,7 +520,7 @@ function HourlyOutlookTable({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Estimated hourly fish-activity level, today, in {timezone}
@@ -645,7 +697,10 @@ function YourWindowCallout({ window, timezone }: { window: YourWindow; timezone:
 function SectionHeader({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 className="section-label">{title}</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="" />
+        <SectionIcon title={title} />
+        {title}
+      </h2>
       {aside && <span className="text-xs text-text-muted">{aside}</span>}
     </div>
   )
@@ -700,7 +755,10 @@ function CollapsibleSection({
     <details className="collapsible group min-w-0 border-t border-border first:border-t-0">
       <summary className="flex min-h-14 items-center justify-between gap-3 px-5 py-3.5 in-data-[density=compact]:min-h-11 in-data-[density=compact]:py-2 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring sm:px-6">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="section-label text-text!">{title}</span>
+          <span className="section-label flex items-center gap-2 text-text!"><SectionIcon title="" />
+            <SectionIcon title={title} />
+            {title}
+          </span>
           {aside}
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="chevron shrink-0 text-text-muted group-hover:text-text">
@@ -710,6 +768,15 @@ function CollapsibleSection({
       <div className="flex min-w-0 flex-col gap-4 px-5 pb-6 pt-1 sm:px-6">{children}</div>
     </details>
   )
+}
+
+const VERDICT_GLOW: Record<ForecastVerdict, string> = {
+  Excellent: 'var(--color-go-text)',
+  Good: 'var(--color-go-text)',
+  Fair: 'var(--color-marginal-text)',
+  Challenging: 'var(--color-accent)',
+  Poor: 'var(--color-danger-text)',
+  Unknown: 'transparent',
 }
 
 export const VERDICT_TEXT: Record<ForecastVerdict, string> = {
@@ -829,12 +896,12 @@ function WhatsBiting({
         </p>
       ) : (
         // Phones: a swipeable row (snap per card, next card peeking in);
-        // wider screens: a 2/3-column grid.
-        <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+        // wider screens: a 2/3/4-column grid.
+        <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 2xl:grid-cols-4">
           {guidance.species.map((pick, index) => (
             <WithinBitingCount key={pick.id} index={index}>
             <li
-              className="flex w-[84%] shrink-0 snap-start flex-col gap-2.5 overflow-hidden rounded-md border sm:w-auto border-border bg-surface-raised p-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
+              className="group flex w-[84%] shrink-0 snap-start flex-col gap-2.5 overflow-hidden rounded-md border sm:w-auto border-border bg-surface-raised p-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
             >
               <ShowIf option="biting_photos">
                 <SpeciesPhotoFigure id={pick.id} name={pick.name} compact />
@@ -875,7 +942,7 @@ function WhatsBiting({
                 </div>
                 <p className="text-sm text-text">
                   <span className="text-text-muted">Bait: </span>
-                  {pick.bait}
+                  <BaitText text={pick.bait} />
                 </p>
                 {pick.regulation && (
                   <p className="text-sm text-text">
@@ -1511,7 +1578,14 @@ export function ForecastCard({
         timezone={forecast.location.timezone}
       />
       {reports && <Suspense fallback={null}>{reports}</Suspense>}
-      <Card className="overflow-hidden p-0!">
+      <Card
+        className="overflow-hidden p-0!"
+        // A soft glow in the verdict's color from the top right corner,
+        // behind the score ring: the day's mood at a glance.
+        style={{
+          backgroundImage: `radial-gradient(ellipse 55% 90% at 100% 0%, color-mix(in srgb, ${VERDICT_GLOW[verdict]} 16%, transparent), transparent 70%)`,
+        }}
+      >
         <div className="flex flex-col gap-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
@@ -1586,17 +1660,23 @@ export function ForecastCard({
           )}
           {weatherNow && (
             <ShowIf option="show_weather">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text">
-              <WeatherIcon sky={weatherNow.sky} className="h-5 w-5" />
-              <span className="font-semibold">{weatherNow.short_forecast}</span>
-              {weatherNow.temperature_f !== null && (
-                <span className="tabular-nums">· {temp(weatherNow.temperature_f, units)}</span>
-              )}
-              {weatherNow.precip_pct !== null && (
-                <span className="text-text-muted tabular-nums">· {weatherNow.precip_pct}% chance of rain</span>
-              )}
-              <span className="text-xs text-text-muted">({weatherNow.name.toLowerCase()})</span>
-            </p>
+            <div className="flex items-center gap-2 text-sm text-text">
+              <WeatherIcon sky={weatherNow.sky} className="h-7 w-7 shrink-0" />
+              {/* Forecast on its own line, details under it: a wrapped
+                  flex row left a "·" dangling at the start of a line. */}
+              <p className="flex min-w-0 flex-col">
+                <span className="font-semibold">{weatherNow.short_forecast}</span>
+                <span className="text-xs text-text-muted tabular-nums">
+                  {[
+                    weatherNow.temperature_f !== null ? temp(weatherNow.temperature_f, units) : null,
+                    weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
+                    weatherNow.name.toLowerCase(),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </p>
+            </div>
             </ShowIf>
           )}
         </div>
@@ -1768,7 +1848,7 @@ export function ForecastCard({
                       {forecast.recommendations && forecast.recommendations.species.length > 0 && (
                         <>
                           {watersFor(profile).length > 0 && (
-                            <h3 className="section-label mt-2">Rigs for today</h3>
+                            <h3 className="section-label mt-2 flex items-center gap-2"><SectionIcon title="Rigs for today" />Rigs for today</h3>
                           )}
                           <RigsAndTips guidance={forecast.recommendations} profile={profile} conditions={conditions} />
                         </>
@@ -1940,7 +2020,7 @@ export function ForecastCard({
                               rel="noopener noreferrer"
                               className="mt-1 text-sm font-semibold text-primary underline-offset-2 hover:underline"
                             >
-                              Open live cam<span className="sr-only"> (opens the cam&apos;s own site in a new tab)</span> ↗
+                              Open live cam<span className="sr-only"> (opens the cam&apos;s own site in a new tab)</span>
                             </a>
                           </li>
                         ))}

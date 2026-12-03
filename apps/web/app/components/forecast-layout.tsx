@@ -87,6 +87,79 @@ const GRID_COLS: Record<number, string> = {
 }
 
 /** The headline card's row of stat tiles, as the user arranged them. */
+/** A small line icon per headline number, tinted by what it measures:
+ * water things in the rain blue, wind and waves in teal, sun in amber. */
+const STAT_ICONS: Record<string, { tone: string; path: React.ReactNode }> = {
+  water: {
+    tone: 'text-rain',
+    path: (
+      <>
+        <path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z" />
+        <path d="M12 16.5v-6" />
+      </>
+    ),
+  },
+  wind: { tone: 'text-primary', path: <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" /> },
+  waves: {
+    tone: 'text-primary',
+    path: <path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2" />,
+  },
+  confidence: { tone: 'text-go-text', path: <path d="M4 20v-4M9 20v-8M14 20v-12M19 20V4" /> },
+  air: {
+    tone: 'text-amber',
+    path: (
+      <>
+        <path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z" />
+        <path d="M17 6h3M17 10h2" />
+      </>
+    ),
+  },
+  rain: { tone: 'text-rain', path: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /> },
+  tide: {
+    tone: 'text-rain',
+    path: (
+      <>
+        <path d="M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2" />
+        <path d="M12 12V3M8.5 6.5 12 3l3.5 3.5" />
+      </>
+    ),
+  },
+  pressure: {
+    tone: 'text-text-muted',
+    path: (
+      <>
+        <path d="M4.5 17a9 9 0 1 1 15 0" />
+        <path d="M12 13l4-4" />
+      </>
+    ),
+  },
+  sun: {
+    tone: 'text-amber',
+    path: <path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 4v3M5.6 8.6l2 2M18.4 8.6l-2 2M2 22h20" />,
+  },
+}
+
+function StatIcon({ stat }: { stat: string }) {
+  const icon = STAT_ICONS[stat]
+  if (!icon) return null
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={cx('shrink-0', icon.tone)}
+    >
+      {icon.path}
+    </svg>
+  )
+}
+
 export function HeadlineStats({ stats }: { stats: StatTileData[] }) {
   const { layout } = useForecastLayout()
   const byKey = new Map(stats.map((stat) => [stat.key, stat]))
@@ -100,7 +173,10 @@ export function HeadlineStats({ stats }: { stats: StatTileData[] }) {
           // One wrapper per dt/dd group: a <dl> allows a single <div>
           // around each group, and screen readers lose the pairing deeper.
           <div key={key} className={cx('flex h-full flex-col gap-1 border-t-2 bg-surface px-5 py-4 sm:px-6', stat.rule)}>
-            <dt className="section-label">{stat.label}</dt>
+            <dt className="section-label flex items-center gap-1.5">
+              <StatIcon stat={key} />
+              {stat.label}
+            </dt>
             <dd className="text-2xl font-bold tracking-tight text-text">{stat.value}</dd>
             {stat.note && <dd className="text-xs text-text-muted">{stat.note}</dd>}
           </div>

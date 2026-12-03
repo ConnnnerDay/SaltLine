@@ -297,7 +297,7 @@ export function ForecastTabs({
                 className={cx(
                   crowded && 'min-w-[5.5rem] flex-none px-3! sm:flex-1',
                   'flex min-h-11 min-w-0 flex-col items-center justify-center rounded-md px-0.5 py-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                  selected ? 'bg-primary text-primary-contrast' : 'text-text-muted hover:bg-surface-raised hover:text-text',
+                  selected ? 'bg-surface-raised text-text shadow-[inset_0_-2px_0_var(--color-primary)]' : 'text-text-muted hover:bg-surface-raised hover:text-text',
                 )}
               >
                 <span className="max-w-full truncate text-sm font-bold">{tab.label}</span>
@@ -417,7 +417,7 @@ export function ForecastTabs({
                         className={cx(
                           'rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40',
                           on
-                            ? 'border-primary bg-primary text-primary-contrast'
+                            ? 'border-primary bg-primary-tint text-primary'
                             : 'border-border text-text-muted hover:border-primary hover:text-text',
                         )}
                       >

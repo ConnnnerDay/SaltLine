@@ -2,41 +2,24 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { isLightTheme, pickTheme, subscribeTheme } from '@/lib/themes'
+
 /**
- * Dark/light switch, as in the original Saltline header. Dark is the
- * default (no attribute); light sets html[data-theme="light"] and is
- * remembered in localStorage, which app/layout.tsx's inline script
- * re-applies before first paint on the next visit.
+ * Quick dark/light switch in the header: flips between Tidewater and
+ * Sandbar on this device. The full set of themes (and saving one to the
+ * account) is on the Account page.
  */
-const listeners = new Set<() => void>()
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
 function readTheme(): 'dark' | 'light' {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  return isLightTheme(document.documentElement.dataset.theme) ? 'light' : 'dark'
 }
 
 export function ThemeToggle() {
   // null on the server (theme is only known client-side, after the
   // layout's bootstrap script ran), so the icon renders after hydration.
-  const theme = useSyncExternalStore(subscribe, readTheme, () => null)
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => null)
 
   function toggle() {
-    const next = theme === 'light' ? 'dark' : 'light'
-    if (next === 'light') {
-      document.documentElement.dataset.theme = 'light'
-    } else {
-      delete document.documentElement.dataset.theme
-    }
-    try {
-      localStorage.setItem('theme', next)
-    } catch {
-      // Storage blocked (private mode): the choice just won't persist.
-    }
-    listeners.forEach((listener) => listener())
+    pickTheme(theme === 'light' ? 'dark' : 'light')
   }
 
   const isLight = theme === 'light'

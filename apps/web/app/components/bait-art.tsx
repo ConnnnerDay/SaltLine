@@ -4,24 +4,30 @@
  * is drawn in two layers (`Through`): shank and bend behind the bait, the
  * point and barb on top where they come out, so you can see where the
  * hook goes in and where it exits. Red dashed arrows show a path; labels
- * name the parts. The panels keep their own light background in both
- * themes so the drawings read the same everywhere.
+ * name the parts. Ink and paper follow the theme (INK/PAPER below); the
+ * bait colors stay natural.
  *
  * `BAIT_ART[baitId][stepIndex]` is the drawing for that step; a step
  * without one just shows its caption.
  */
 
-export const INK = '#1c1917'
-export const PAPER = '#fffaf0'
+// Ink, paper and water follow the theme (globals.css's --art-* tokens):
+// outlines and labels in the theme's text color on its raised card
+// color, so the drawings sit in dark and light themes alike. The bait
+// colors themselves (pink shrimp, red worm, blue crab) stay natural.
+export const INK = 'var(--art-ink)'
+export const PAPER = 'var(--art-paper)'
+/** Pupils and eyes drawn on a body: always dark, in every theme. */
+export const PUPIL = '#1c1917'
 export const HOOK = '#b4bcc6'
 export const RED = '#e63946'
-const SHRIMP = '#f2b49a'
-const SHRIMP_LINE = '#d98466'
-const GHOST = '#f5dde4'
-const GHOST_LINE = '#d9a3b4'
+export const SHRIMP = '#f2b49a'
+export const SHRIMP_LINE = '#d98466'
+export const GHOST = '#f5dde4'
+export const GHOST_LINE = '#d9a3b4'
 export const FISH = '#c9dbe9'
 export const FISH_BACK = '#6f93ad'
-const MEAT = '#f0a49a'
+export const MEAT = '#f0a49a'
 const MEAT_LINE = '#c96f66'
 export const SAND = '#ecdcb0'
 const SAND_LINE = '#bfa772'
@@ -29,15 +35,15 @@ export const CRAB = '#e76f51'
 const BLUE_CRAB = '#7f9fb8'
 const BLUE_CLAW = '#4f7fb8'
 const FIDDLER = '#d4a373'
-const WORM = '#c9584f'
-const WORM_LINE = '#9e3b35'
-const CLAM = '#f5deb3'
-const CLAM_MEAT = '#f4b58c'
-const SQUID = '#f6e7ec'
-const SQUID_SPOT = '#c77d9b'
+export const WORM = '#c9584f'
+export const WORM_LINE = '#9e3b35'
+export const CLAM = '#f5deb3'
+export const CLAM_MEAT = '#f4b58c'
+export const SQUID = '#f6e7ec'
+export const SQUID_SPOT = '#c77d9b'
 export const GREEN = '#6a994e'
 export const THREAD = '#2a7de1'
-export const WATER = '#cfe8f7'
+export const WATER = 'var(--art-water)'
 
 export const ink = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
@@ -153,7 +159,7 @@ export function Dot({ x, y }: { x: number; y: number }) {
  * from x≈100 to its tip at 146, the eye at (119,3), the dark spot
  * (stomach) inside the head at (86,4). Top of the head y≈-6, underside
  * y≈20, tail curled down to y≈30. */
-function Shrimp({
+export function Shrimp({
   x,
   y,
   s = 1,
@@ -201,7 +207,7 @@ function Shrimp({
       <path d="M114 -7 l2 -4 l2 3 M124 -10 l2 -4 l2 3 M134 -12 l2 -3 l2 3" fill="none" {...ink} strokeWidth={1.1} />
       {spot && <ellipse cx="86" cy="5" rx="6.5" ry="5" fill="#6b3f2a" opacity="0.85" />}
       <path d="M112 4 L117 3" {...ink} strokeWidth={2.2} />
-      <circle cx="119" cy="3" r="3.6" fill={INK} />
+      <circle cx="119" cy="3" r="3.6" fill={PUPIL} />
       <circle cx="120" cy="2" r="1" fill="#fff" />
     </g>
   )
@@ -237,16 +243,16 @@ export function Baitfish({ x, y, s = 1, w = 120, pinched = false }: { x: number;
       <path d="M25 6 C30 14 30 24 24 31" fill="none" {...ink} strokeWidth={1.8} />
       <path d="M31 20 L44 17 L42 24 Z" fill={FISH_BACK} {...ink} strokeWidth={1.4} />
       <path d="M0.5 18 L8 20.5" {...ink} strokeWidth={1.6} fill="none" />
-      <circle cx="7" cy="13.5" r="1.2" fill={INK} />
+      <circle cx="7" cy="13.5" r="1.2" fill={PUPIL} />
       <circle cx="15" cy="14" r="4.6" fill="#fff" {...ink} strokeWidth={1.6} />
-      <circle cx="14.2" cy="14" r="2.5" fill={INK} />
+      <circle cx="14.2" cy="14" r="2.5" fill={PUPIL} />
     </g>
   )
 }
 
 /** A chunk of cut fish: silver skin along the top, pink flesh with its
  * flake lines below. */
-function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w?: number; h?: number; pale?: boolean }) {
+export function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w?: number; h?: number; pale?: boolean }) {
   const flesh = pale ? '#f2e6e2' : MEAT
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -264,7 +270,7 @@ function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w
 /** A sand flea (mole crab), side view, head to the right: an egg-shaped
  * shell from x≈2 to 92, top y≈-1, underside y≈35; the tail flap tucked
  * under the rear (x≈6-44); feathery antennae at the front. */
-function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; s?: number; eggs?: boolean }) {
+export function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; s?: number; eggs?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M86 12 C94 4 100 0 108 -6 M90 14 C100 10 108 10 116 6" fill="none" {...ink} strokeWidth={1.6} />
@@ -280,7 +286,7 @@ function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; s?: num
       ))}
       <path d="M8 32 C16 40 34 41 46 36 C34 37 18 36 8 32 Z" fill="#e3cf98" {...ink} strokeWidth={1.8} />
       {eggs && <ellipse cx="50" cy="37" rx="15" ry="5" fill="#f4a261" {...ink} strokeWidth={1.8} />}
-      <circle cx="86" cy="10" r="1.8" fill={INK} />
+      <circle cx="86" cy="10" r="1.8" fill={PUPIL} />
     </g>
   )
 }
@@ -317,8 +323,8 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
       />
       <path d="M-14 -17 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3" fill="none" {...ink} strokeWidth={1.2} />
       <path d="M-30 -2 C-16 -8 16 -8 30 -2" fill="none" stroke="#5f7f99" strokeWidth={1.4} />
-      <circle cx="-8" cy="-19" r="2" fill={INK} />
-      <circle cx="8" cy="-19" r="2" fill={INK} />
+      <circle cx="-8" cy="-19" r="2" fill={PUPIL} />
+      <circle cx="8" cy="-19" r="2" fill={PUPIL} />
     </g>
   )
 }
@@ -326,7 +332,7 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
 /** A fiddler crab, front view, centered on (x, y): square shell, eyes on
  * long stalks, one big claw on the right (unless `clawless`, which shows
  * the socket it leaves). Back legs reach out to x≈±36, y≈18. */
-function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: number; clawless?: boolean }) {
+export function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: number; clawless?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       {[0, 1, 2, 3].map((i) => (
@@ -337,8 +343,8 @@ function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: 
       ))}
       <path d="M-22 -8 C-22 -16 22 -16 22 -8 L18 10 C10 14 -10 14 -18 10 Z" fill={FIDDLER} {...ink} strokeWidth={2.6} />
       <path d="M-6 -14 L-8 -26 M6 -14 L8 -26" {...ink} strokeWidth={2.2} />
-      <circle cx="-8" cy="-27" r="2.6" fill={INK} />
-      <circle cx="8" cy="-27" r="2.6" fill={INK} />
+      <circle cx="-8" cy="-27" r="2.6" fill={PUPIL} />
+      <circle cx="8" cy="-27" r="2.6" fill={PUPIL} />
       <path d="M-20 -4 L-28 -10 L-30 -4 L-24 -2 Z" fill="#f2e2c4" {...ink} strokeWidth={1.6} />
       {clawless ? (
         <circle cx="22" cy="-5" r="3.2" fill="#8a5a3c" stroke={INK} strokeWidth={1.6} />
@@ -350,7 +356,7 @@ function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: 
 }
 
 /** A bloodworm along a path: thick red body with ring marks. */
-function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: [number, number][] }) {
+export function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: [number, number][] }) {
   return (
     <g>
       <path d={d} fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" />
@@ -363,7 +369,7 @@ function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: 
 }
 
 /** A strip of squid: pale, spotted, wide at the left end, tapering right. */
-function SquidStrip({ d }: { d: string }) {
+export function SquidStrip({ d }: { d: string }) {
   return <path d={d} fill={SQUID} {...ink} strokeWidth={2.4} />
 }
 
@@ -375,13 +381,13 @@ export function Panel({ children, label, h = 140 }: { children: React.ReactNode;
           <path d="M0 0 L10 5 L0 10 Z" fill={RED} />
         </marker>
         <pattern id="bait-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1" fill="#f0e2c4" />
+          <circle cx="2" cy="2" r="1" fill="var(--art-dots)" />
         </pattern>
       </defs>
       <rect x="2" y="2" width="196" height={h - 4} rx="10" fill={PAPER} />
       <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="url(#bait-dots)" />
       {children}
-      <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="none" stroke={INK} strokeWidth="3" />
+      <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="none" stroke="var(--color-border)" strokeWidth="2" />
     </svg>
   )
 }

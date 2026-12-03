@@ -27,6 +27,8 @@ export type Preferences = {
   forecast_layout?: ForecastLayout | null
   /** "My fish": species ids starred in the Fish guide. */
   favorite_species?: string[] | null
+  /** Color theme (lib/themes.ts ids); null is the default. */
+  theme?: string | null
 }
 
 export type ForecastLayout = {

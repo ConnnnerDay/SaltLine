@@ -458,6 +458,11 @@ class TestWeatherAndAlerts:
         assert result.verdict is ScoreVerdict.POOR
         assert result.summary.startswith("Gale Warning in effect")
 
+    def test_alert_names_keep_their_capitals_mid_sentence(self) -> None:
+        result = score_conditions((20.0, 35.0), (4.0, 7.0), alerts=["Wind Advisory"])
+        assert "wind Advisory" not in result.summary
+        assert "Wind Advisory in effect" in result.summary
+
     def test_surf_advisory_costs_points_once(self) -> None:
         base = score_conditions((5.0, 8.0), (1.0, 2.0)).score or 0
         once = (

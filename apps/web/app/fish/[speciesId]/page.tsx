@@ -1,4 +1,5 @@
 import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from '@/app/components/bait-term'
 import { SeasonBadge, StaleLimitsWarning } from '@/app/components/season-badge'
 import { formatAsOf } from '@/lib/regulations'
 import Link from 'next/link'
@@ -362,7 +363,14 @@ export default async function FishDetailPage({ params }: Props) {
               <Card className="flex flex-col gap-4">
                 <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to catch it" />How to catch it</h2>
                 <dl className="flex flex-col gap-3">
-                  <Fact label="Bait" value={say(fish.bait)} />
+                  {fish.bait && (
+                    <div className="flex flex-col gap-0.5">
+                      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">Bait</dt>
+                      <dd className="text-sm leading-relaxed text-text">
+                        <BaitText text={say(fish.bait)} />
+                      </dd>
+                    </div>
+                  )}
                   <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
                   <Fact label="Rig" value={say(fish.rig)} />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

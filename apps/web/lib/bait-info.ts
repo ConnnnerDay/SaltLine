@@ -1,0 +1,277 @@
+/**
+ * What a bait is, for the pop-up behind every bait name (app/components/
+ * bait-term.tsx): a plain description, and for natural baits how to get
+ * your own. `kind` decides what else the pop-up shows:
+ * - `natural`: caught or gathered. How to get your own, plus where to buy.
+ * - `shop`: bought (frozen, salted or cut). Where to buy only.
+ * - `lure`: artificial. Just what it is; anglers already carry these.
+ *
+ * `art` names the drawing (app/components/bait-portrait.tsx). Entries are
+ * checked in order, so specific ones ("ghost shrimp") come before general
+ * ones ("shrimp").
+ */
+export type BaitKind = 'natural' | 'shop' | 'lure'
+
+export type BaitArtId =
+  | 'shrimp'
+  | 'ghost-shrimp'
+  | 'sand-flea'
+  | 'fiddler'
+  | 'blue-crab'
+  | 'worm'
+  | 'clam'
+  | 'squid'
+  | 'octopus'
+  | 'baitfish'
+  | 'cut'
+  | 'limu'
+  | 'lure'
+
+export type BaitInfo = {
+  id: string
+  name: string
+  kind: BaitKind
+  art: BaitArtId
+  /** What it is, in a sentence or two. */
+  what: string
+  /** Natural baits: how to catch or gather your own. */
+  getYourOwn?: string[]
+  /** Keeping it fresh or alive. */
+  keep?: string
+  /** A rule to check before gathering (licenses, closures). */
+  rules?: string
+}
+
+type Entry = BaitInfo & { match: RegExp }
+
+const ENTRIES: Entry[] = [
+  {
+    id: 'fishbites',
+    match: /fishbites|artificial strips?|gulp/i,
+    name: 'Scented artificial bait',
+    kind: 'lure',
+    art: 'lure',
+    what: 'Strips or soft baits soaked in scent (Fishbites, Gulp!). They stay on the hook longer than real bait and keep for months in the tackle box.',
+  },
+  {
+    id: 'lure',
+    match: /\bjigs?\b|\bdarts?\b|\bplugs?\b|feathers?|\bspoons?\b|soft plastics?|\blures?\b|sabiki/i,
+    name: 'Lures',
+    kind: 'lure',
+    art: 'lure',
+    what: 'Artificial baits you cast or troll and work so they move like prey: jigs, darts, spoons, plugs, feathers and soft plastics. Fished on the same line as bait, no refrigerator needed.',
+  },
+  {
+    id: 'ghost-shrimp',
+    match: /ghost shrimp|mud shrimp|sand shrimp|yabb/i,
+    name: 'Ghost shrimp',
+    kind: 'natural',
+    art: 'ghost-shrimp',
+    what: 'Pale, soft-shelled shrimp that live in burrows in sand and mud flats. Look for the small holes they leave on the flat at low tide. Surf perch, corbina and croakers love them.',
+    getYourOwn: [
+      'Go at low tide to a sand or mud flat with lots of small, round burrow holes.',
+      'Push a bait pump (yabby pump) over a hole, pull up, and empty the sand onto the flat.',
+      'Pick out the shrimp before they dig back in.',
+    ],
+    keep: 'Keep them in a bucket with a little seawater, out of the sun. They last a day or two cool.',
+  },
+  {
+    id: 'opae',
+    match: /ʻ?opae/i,
+    name: 'ʻŌpae (small shrimp)',
+    kind: 'natural',
+    art: 'shrimp',
+    what: 'Small shrimp from Hawaiian tide pools, brackish ponds and streams, used whole on small hooks for reef fish.',
+    getYourOwn: ['Use a small dip net in tide pools or along the edges of brackish water, mostly at night.'],
+    keep: 'Keep them in a bucket of water from where you caught them, shaded.',
+    rules: 'Some native ʻōpae are protected. Check Hawaii DLNR rules before you net them.',
+  },
+  {
+    id: 'shrimp',
+    match: /shrimp/i,
+    name: 'Shrimp',
+    kind: 'natural',
+    art: 'shrimp',
+    what: 'The most widely used inshore bait: almost everything eats a shrimp. Live shrimp kick and draw strikes; dead or frozen pieces work on the bottom.',
+    getYourOwn: [
+      'Throw a cast net in shallow creeks, marsh edges and along docks, especially on a falling tide.',
+      'At night, shrimp gather under dock lights, where you can scoop them with a long dip net.',
+    ],
+    keep: 'Live: an aerated bucket of seawater, changed often, kept cool and shaded. Dead: on ice, not in the water melt.',
+    rules: 'Some states set a daily limit or require a license for cast-netting shrimp.',
+  },
+  {
+    id: 'sand-flea',
+    match: /sand fleas?|mole crabs?|sand crabs?/i,
+    name: 'Sand fleas (mole crabs)',
+    kind: 'natural',
+    art: 'sand-flea',
+    what: 'Small, egg-shaped crabs that bury themselves in the wet sand where waves wash up. The top surf bait for pompano, whiting, redfish, sheepshead and surf perch. Females with orange eggs work best.',
+    getYourOwn: [
+      'Walk the wet sand as a wave pulls back and look for little V-shaped ripples where their antennae stick up.',
+      'Scoop under them with a sand flea rake (a wire-mesh basket on a pole) or dig fast with your hands.',
+      'Shake the sand out and pick them up. The best spots are where waves wash up on a sandy beach.',
+    ],
+    keep: 'Keep them in a bucket with a little damp sand, not under water, out of the sun. They stay alive for a day or so.',
+  },
+  {
+    id: 'fiddler',
+    match: /fiddler/i,
+    name: 'Fiddler crabs',
+    kind: 'natural',
+    art: 'fiddler',
+    what: 'Small marsh crabs; the males have one oversized claw. The go-to bait for sheepshead and black drum around pilings and rocks.',
+    getYourOwn: [
+      'Go to a marsh mud flat or sandy bank at low tide, where hundreds of them come out of their burrows.',
+      'Herd them toward a bucket or a bottle sunk to its rim in the mud, or grab them by hand. Wear boots.',
+    ],
+    keep: 'Keep them in a bucket with a damp rag or some marsh grass, not water, with the lid on. They live for days.',
+  },
+  {
+    id: 'blue-crab',
+    match: /blue crabs?|live crabs?|crab pieces|\bcrabs?\b/i,
+    name: 'Blue crab',
+    kind: 'natural',
+    art: 'blue-crab',
+    what: 'Fished whole and small (quarter-sized) for redfish, cobia and tarpon, or cut in halves and quarters for big drum and sheepshead.',
+    getYourOwn: [
+      'Tie a chicken neck to a string, lower it off a dock or pier, and pull it up slowly. Scoop the crab with a dip net before it lets go.',
+      'Or set a crab trap or ring net where it is allowed.',
+    ],
+    keep: 'Keep them alive in a cooler with a damp towel, not in water.',
+    rules: 'Crabs have size limits, and egg-bearing females are protected in many states. Traps often need a license.',
+  },
+  {
+    id: 'worm',
+    match: /worms?/i,
+    name: 'Bloodworms and sandworms',
+    kind: 'natural',
+    art: 'worm',
+    what: 'Marine worms dug from tidal mud flats. Bloodworms bite with a small set of jaws, so handle them by the body. Striped bass, croakers, spot, kingfish and flounder all take them.',
+    getYourOwn: [
+      'At low tide, dig a mud flat with a clam rake or garden fork where you see small holes and worm castings.',
+      'Turn the mud over and pick the worms out by hand.',
+    ],
+    keep: 'Keep them in the paper or seaweed they come in, cool (a cooler, not on direct ice), not wet. They last several days.',
+    rules: 'Some states require a permit to dig worms, especially to sell them. Many anglers simply buy them.',
+  },
+  {
+    id: 'clam',
+    match: /clams?|mussels?/i,
+    name: 'Clams and mussels',
+    kind: 'natural',
+    art: 'clam',
+    what: 'Shellfish opened and fished as soft meat on the bottom. Black drum, sheepshead, tautog, striped bass and surf perch love them.',
+    getYourOwn: [
+      'Dig clams in sand or mud at low tide (look for small holes, or feel for them with your feet in shallow water).',
+      'Pull mussels off rocks and pilings at low tide.',
+      'Crack the shell and use the meat. Tie it on with bait thread so it stays put.',
+    ],
+    keep: 'Keep them in a cooler, not in fresh water. Opened meat should go on ice.',
+    rules: 'Shellfish need a license in many states, and areas close for pollution or red tide. Check before you dig.',
+  },
+  {
+    id: 'squid',
+    match: /squid|\bika\b/i,
+    name: 'Squid',
+    kind: 'shop',
+    art: 'squid',
+    what: 'Tough, white, scented meat that stays on the hook. Sold frozen in boxes; fished whole for bigger fish or cut into strips.',
+    keep: 'Keep it frozen until the trip, then on ice. Refreezing makes it mushy.',
+  },
+  {
+    id: 'octopus',
+    match: /tako|octopus/i,
+    name: 'Tako (octopus)',
+    kind: 'shop',
+    art: 'octopus',
+    what: 'Octopus, used in cut pieces for reef fish and ulua in Hawaii. Very tough on the hook.',
+    keep: 'On ice, or frozen between trips.',
+  },
+  {
+    id: 'limu',
+    match: /limu|seaweed/i,
+    name: 'Limu (seaweed)',
+    kind: 'natural',
+    art: 'limu',
+    what: 'Seaweed, the natural food of plant-eating fish like nenue (rudderfish) and kala. Fished in a small wad on a little hook.',
+    getYourOwn: ['Gather a small handful from rocks in the shallows, taking only what you need.'],
+    rules: 'Hawaii limits limu gathering in some places and for some kinds. Check DLNR rules.',
+  },
+  {
+    id: 'cut',
+    match: /\bcut\b|\bstrips?\b|\bchunks?\b|\bbelly\b|\bsteaks?\b|\bfillets?\b/i,
+    name: 'Cut bait',
+    kind: 'shop',
+    art: 'cut',
+    what: 'Pieces of oily fish (mullet, menhaden, mackerel, bluefish, spot) cut into chunks or strips. Blood and oil leave a scent trail for sharks, bluefish, drum and catfish. You can also cut your own from baitfish you catch.',
+    keep: 'Fresh is best: keep it on ice and cut it as you go. Frozen works in a pinch.',
+  },
+  {
+    id: 'grunion',
+    match: /grunion/i,
+    name: 'Grunion',
+    kind: 'natural',
+    art: 'baitfish',
+    what: 'Small silver fish that come all the way up California beaches on spring and summer night tides to spawn in the sand.',
+    getYourOwn: ['During a run, grab them by hand on the sand as the wave pulls back.'],
+    rules: 'California allows hand-catching only, needs a fishing license, and closes some months. Check CDFW grunion rules first.',
+  },
+  {
+    id: 'mullet',
+    match: /mullet/i,
+    name: 'Mullet',
+    kind: 'natural',
+    art: 'baitfish',
+    what: 'A schooling fish you see flipping along beaches and creeks. Small "finger mullet" are top live bait for flounder, redfish and snook; bigger ones are cut for chunk bait.',
+    getYourOwn: [
+      'Throw a cast net over a school moving along the beach, inlet or creek edge. They run thick in fall.',
+    ],
+    keep: 'Live: an aerated bucket or bait well, not crowded. Dead: on ice for cut bait.',
+  },
+  {
+    id: 'menhaden',
+    match: /menhaden|pogy|pogies|bunker/i,
+    name: 'Menhaden (bunker, pogies)',
+    kind: 'natural',
+    art: 'baitfish',
+    what: 'Oily, schooling baitfish; the oil makes a strong scent trail. Live for cobia, kingfish, tarpon and striped bass; cut into chunks for drum, sharks and blues.',
+    getYourOwn: ['Throw a cast net over a school "flipping" on the surface, or snag one with a weighted treble hook.'],
+    keep: 'They need lots of fresh, aerated water to stay alive. Cut bait goes on ice.',
+  },
+  {
+    id: 'baitfish',
+    match: /anchov|sardine|silverside|minnow|threadfin|runner|opelu|halalu|ʻ?oama|herring|pinfish|killifish|mackerel|ballyhoo|bait ?fish/i,
+    name: 'Small baitfish',
+    kind: 'natural',
+    art: 'baitfish',
+    what: 'Small schooling fish (anchovies, sardines, minnows, cigar minnows, threadfin, blue runners, ʻoama, halalu and more) fished live, dead or as cut bait. Live ones swimming on the hook draw strikes from most game fish.',
+    getYourOwn: [
+      'Use a sabiki rig (a string of tiny feathered hooks) around piers, buoys and bait schools.',
+      'Or throw a cast net over a school, or set a minnow trap in a creek.',
+    ],
+    keep: 'Live: an aerated bucket of seawater, kept cool, not crowded. Dead: on ice.',
+  },
+]
+
+/** The bait a phrase names ("Live sand fleas", "cut mullet"), or null. */
+export function baitInfoFor(phrase: string): BaitInfo | null {
+  const entry = ENTRIES.find((candidate) => candidate.match.test(phrase))
+  if (!entry) return null
+  const { match: _match, ...info } = entry
+  return info
+}
+
+/** Splits a bait line into its baits and the words between them
+ * ("Clams and crab pieces" -> "Clams", " and ", "crab pieces"). */
+export const BAIT_SPLIT = /(\s*[,;/]\s*|\s+(?:or|and|plus)\s+)/i
+
+/** The first bait a line names, for its picture ("Clams and crab
+ * pieces" -> clams). */
+export function firstBaitIn(line: string): BaitInfo | null {
+  for (const part of line.split(BAIT_SPLIT)) {
+    const info = baitInfoFor(part)
+    if (info) return info
+  }
+  return null
+}

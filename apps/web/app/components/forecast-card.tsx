@@ -1,4 +1,5 @@
 import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from './bait-term'
 import { Suspense } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
@@ -153,7 +154,7 @@ export type FishingGuidance = {
 }
 
 export type ForecastEnvelope = {
-  location: { id: string; label: string; timezone: string }
+  location: { id: string; label: string; timezone: string; lat?: number; lng?: number }
   generated_at: string
   state: 'fresh' | 'stale' | 'partial' | 'unavailable'
   sources: SourceStatus[]
@@ -941,7 +942,7 @@ function WhatsBiting({
                 </div>
                 <p className="text-sm text-text">
                   <span className="text-text-muted">Bait: </span>
-                  {pick.bait}
+                  <BaitText text={pick.bait} />
                 </p>
                 {pick.regulation && (
                   <p className="text-sm text-text">

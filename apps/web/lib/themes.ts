@@ -9,7 +9,7 @@
  * back from storage or the API are checked with `isThemeId` first.
  */
 export const THEMES = [
-  { id: 'system', kind: 'auto', name: 'Match my device', blurb: 'Light or dark, like your device', swatch: ['#0d1216', '#f4f0e8', '#4fd1b9', '#0e7065'] },
+  { id: 'system', kind: 'auto', name: 'Match my device', blurb: 'Grey and black in dark mode, Sandbar in light', swatch: ['#121212', '#f4f0e8', '#d4d4d8', '#0e7065'] },
   { id: 'dark', kind: 'dark', name: 'Tidewater', blurb: 'Charcoal and teal (default)', swatch: ['#0d1216', '#151c22', '#4fd1b9', '#ff7d5c'] },
   { id: 'deep-sea', kind: 'dark', name: 'Deep sea', blurb: 'Navy and sky blue', swatch: ['#0b1526', '#102038', '#5cc8ff', '#ff8a65'] },
   { id: 'midnight', kind: 'dark', name: 'Midnight', blurb: 'True black, moonlight and gold', swatch: ['#000000', '#0b0c0f', '#aebfff', '#ffcf5c'] },
@@ -32,11 +32,16 @@ export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && IDS.has(value)
 }
 
-/** The palette a choice shows right now (`system` resolved). */
-export function resolveTheme(choice: ThemeId): Exclude<ThemeId, 'system'> {
+/**
+ * The palette a choice shows right now. `system` follows the device:
+ * Sandbar in light mode, and in dark mode Graphite, plain greys and
+ * black like the device's own dark mode (globals.css; not a choice of
+ * its own).
+ */
+export function resolveTheme(choice: ThemeId): Exclude<ThemeId, 'system'> | 'graphite' {
   if (choice !== 'system') return choice
   const prefersLight = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
-  return prefersLight ? 'light' : 'dark'
+  return prefersLight ? 'light' : 'graphite'
 }
 
 export function isLightTheme(id: string | undefined): boolean {
@@ -102,4 +107,4 @@ export function markThemeSynced(id: string) {
  */
 export const THEME_BOOTSTRAP_SCRIPT = `try{var t=localStorage.getItem('theme'),ok=${JSON.stringify(
   THEMES.map((theme) => theme.id),
-)};if(ok.indexOf(t)>=0){if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t!=='dark')document.documentElement.setAttribute('data-theme',t)}}catch(e){}`
+)};if(ok.indexOf(t)>=0){if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'graphite';if(t!=='dark')document.documentElement.setAttribute('data-theme',t)}}catch(e){}`

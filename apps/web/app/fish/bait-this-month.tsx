@@ -1,6 +1,9 @@
 'use client'
 
 import { SectionIcon } from '@/app/components/section-icon'
+import { BaitText } from '@/app/components/bait-term'
+import { BaitPortrait } from '@/app/components/bait-portrait'
+import { firstBaitIn } from '@/lib/bait-info'
 
 import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
@@ -119,9 +122,13 @@ export function BaitThisMonth({
       <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:px-5">
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {shown.map((bait) => (
-            <li key={`${bait.kind}-${bait.name}`} className="flex flex-col gap-1 rounded-md border border-border bg-surface-raised px-3 py-2">
+            <li key={`${bait.kind}-${bait.name}`} className="flex gap-3 rounded-md border border-border bg-surface-raised px-3 py-2.5">
+              {firstBaitIn(bait.name) && <BaitPortrait art={firstBaitIn(bait.name)!.art} className="mt-0.5 h-14 w-[5.25rem]" />}
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-text">{bait.name}</span>
+                <span className="text-sm font-semibold text-text">
+                  <BaitText text={bait.name} termClassName="" />
+                </span>
                 <span
                   className={cx(
                     'rounded-full px-2 py-0.5 text-[0.6875rem] font-bold',
@@ -149,6 +156,7 @@ export function BaitThisMonth({
                   {targetsHere(bait).join(', ')}
                 </span>
               )}
+              </div>
             </li>
           ))}
         </ul>

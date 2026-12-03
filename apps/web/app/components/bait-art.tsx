@@ -15,13 +15,13 @@ export const INK = '#1c1917'
 export const PAPER = '#fffaf0'
 export const HOOK = '#b4bcc6'
 export const RED = '#e63946'
-const SHRIMP = '#f2b49a'
-const SHRIMP_LINE = '#d98466'
-const GHOST = '#f5dde4'
-const GHOST_LINE = '#d9a3b4'
+export const SHRIMP = '#f2b49a'
+export const SHRIMP_LINE = '#d98466'
+export const GHOST = '#f5dde4'
+export const GHOST_LINE = '#d9a3b4'
 export const FISH = '#c9dbe9'
 export const FISH_BACK = '#6f93ad'
-const MEAT = '#f0a49a'
+export const MEAT = '#f0a49a'
 const MEAT_LINE = '#c96f66'
 export const SAND = '#ecdcb0'
 const SAND_LINE = '#bfa772'
@@ -29,12 +29,12 @@ export const CRAB = '#e76f51'
 const BLUE_CRAB = '#7f9fb8'
 const BLUE_CLAW = '#4f7fb8'
 const FIDDLER = '#d4a373'
-const WORM = '#c9584f'
-const WORM_LINE = '#9e3b35'
-const CLAM = '#f5deb3'
-const CLAM_MEAT = '#f4b58c'
-const SQUID = '#f6e7ec'
-const SQUID_SPOT = '#c77d9b'
+export const WORM = '#c9584f'
+export const WORM_LINE = '#9e3b35'
+export const CLAM = '#f5deb3'
+export const CLAM_MEAT = '#f4b58c'
+export const SQUID = '#f6e7ec'
+export const SQUID_SPOT = '#c77d9b'
 export const GREEN = '#6a994e'
 export const THREAD = '#2a7de1'
 export const WATER = '#cfe8f7'
@@ -153,7 +153,7 @@ export function Dot({ x, y }: { x: number; y: number }) {
  * from x≈100 to its tip at 146, the eye at (119,3), the dark spot
  * (stomach) inside the head at (86,4). Top of the head y≈-6, underside
  * y≈20, tail curled down to y≈30. */
-function Shrimp({
+export function Shrimp({
   x,
   y,
   s = 1,
@@ -246,7 +246,7 @@ export function Baitfish({ x, y, s = 1, w = 120, pinched = false }: { x: number;
 
 /** A chunk of cut fish: silver skin along the top, pink flesh with its
  * flake lines below. */
-function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w?: number; h?: number; pale?: boolean }) {
+export function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w?: number; h?: number; pale?: boolean }) {
   const flesh = pale ? '#f2e6e2' : MEAT
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -264,7 +264,7 @@ function Chunk({ x, y, w = 70, h = 34, pale = false }: { x: number; y: number; w
 /** A sand flea (mole crab), side view, head to the right: an egg-shaped
  * shell from x≈2 to 92, top y≈-1, underside y≈35; the tail flap tucked
  * under the rear (x≈6-44); feathery antennae at the front. */
-function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; s?: number; eggs?: boolean }) {
+export function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; s?: number; eggs?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M86 12 C94 4 100 0 108 -6 M90 14 C100 10 108 10 116 6" fill="none" {...ink} strokeWidth={1.6} />
@@ -326,7 +326,7 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
 /** A fiddler crab, front view, centered on (x, y): square shell, eyes on
  * long stalks, one big claw on the right (unless `clawless`, which shows
  * the socket it leaves). Back legs reach out to x≈±36, y≈18. */
-function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: number; clawless?: boolean }) {
+export function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: number; clawless?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       {[0, 1, 2, 3].map((i) => (
@@ -350,7 +350,7 @@ function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: number; s?: 
 }
 
 /** A bloodworm along a path: thick red body with ring marks. */
-function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: [number, number][] }) {
+export function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: [number, number][] }) {
   return (
     <g>
       <path d={d} fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" />
@@ -363,7 +363,7 @@ function WormPath({ d, rings = [] as [number, number][] }: { d: string; rings?: 
 }
 
 /** A strip of squid: pale, spotted, wide at the left end, tapering right. */
-function SquidStrip({ d }: { d: string }) {
+export function SquidStrip({ d }: { d: string }) {
   return <path d={d} fill={SQUID} {...ink} strokeWidth={2.4} />
 }
 

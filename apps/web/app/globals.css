@@ -507,6 +507,50 @@
   --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
 }
 
+/*
+ * Graphite: plain greys and black, what "Match my device" shows when the
+ * device is in dark mode (not listed on its own). Links get a standing
+ * underline here since the link color is a light grey.
+ */
+:root[data-theme='graphite'] {
+  --color-bg: #121212;
+  --color-surface: #1c1c1e;
+  --color-surface-raised: #262628;
+  --color-text: #f2f2f3;
+  --color-text-muted: #a3a3a8;
+  --color-border: #2f2f33;
+  --color-header: #0b0b0c;
+  --color-header-border: #232325;
+  --color-primary: #d4d4d8;
+  --color-primary-hover: #f4f4f5;
+  --color-primary-contrast: #111113;
+  --color-accent: #ff8f70;
+  --color-accent-contrast: #1f0b05;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #d4d4d8;
+  --color-primary-tint: #2c2c30;
+  --color-accent-tint: #33241f;
+  --color-tier-prime: #ff8f70;
+  --color-tier-high: #d4d4d8;
+  --color-tier-med: #6b6b71;
+  --color-tier-low: #2c2c2f;
+  --color-grid: #232325;
+  --color-water: #2a3d4f;
+  --color-rain: #8fc8f0;
+  --color-sand: #4d4537;
+  --color-marsh: #5a7d5e;
+  --color-go-bg: #0f2a22;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+}
+
 /* Self-hosted fonts (copied from the legacy app's static/fonts) --
  * no external font request, so no build- or run-time dependency on
  * Google Fonts. Manrope is a variable font covering 200-800. */
@@ -645,7 +689,8 @@ a:not([class]) {
   font-weight: 600;
   text-underline-offset: 3px;
 }
-a:not([class]):hover {
+a:not([class]):hover,
+html[data-theme='graphite'] a:not([class]) {
   text-decoration: underline;
 }
 

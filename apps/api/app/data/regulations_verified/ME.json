@@ -66,11 +66,17 @@
      "areas": [
       "ME:kennebec"
      ],
-     "season": "Open July 1 - Nov 30; catch and release only May 1 - June 30 (single-hook artificial lures only, no marine bait); closed Dec 1 - April 30",
+     "season": "Open July 1 - Nov 30; catch and release only May 1 - June 30 (single-hook artificial lures only, no marine bait); striped bass fishing prohibited Dec 1 - April 30",
      "open_periods": [
       [
        "07-01",
        "11-30"
+      ]
+     ],
+     "no_fishing_periods": [
+      [
+       "12-01",
+       "04-30"
       ]
      ]
     }

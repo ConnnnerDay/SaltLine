@@ -473,6 +473,28 @@ def personalize(
         days[0] = {**days[0], "verdict": conditions["score"].get("verdict")}
         conditions["days"] = days
 
+    # Anglers who only fish from a boat or kayak follow boat seasons:
+    # California's rockfish are open from shore but closed from a boat part
+    # of the year, so a shore pick that's closed from a boat is release-only
+    # for them.
+    fishing_kinds = {
+        str(getattr(kind, "value", kind)) for kind in prefs.fishing_types or []
+    }
+    shore_kinds = {"surf", "pier", "jetty", "bridge", "wade"}
+    if recommendations and fishing_kinds and not fishing_kinds & shore_kinds:
+        keep: list[dict[str, Any]] = []
+        closed: list[dict[str, Any]] = []
+        for pick in recommendations.get("species") or []:
+            boat = (pick.get("regulation") or {}).get("boat_season_status")
+            (closed if boat == "closed" else keep).append(pick)
+        if closed:
+            recommendations["species"] = keep
+            recommendations["release_species"] = sorted(
+                [*(recommendations.get("release_species") or []), *closed],
+                key=lambda pick: pick["score"],
+                reverse=True,
+            )
+
     # Boat-only fish join the picks for anglers who fish from a boat
     # (app.domain.guidance keeps them in their own list). The "tidal" list
     # is freshwater and brackish river fish (bass, catfish, gar...): they

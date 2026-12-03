@@ -12,7 +12,7 @@ from app.domain.models import (
     Location,
 )
 from app.domain.personalize import comfort_breaches, personalize
-from app.domain.preferences import GearUse, PreferencesOut
+from app.domain.preferences import FishingType, GearUse, PreferencesOut
 
 
 def _envelope(
@@ -577,3 +577,42 @@ def test_a_starred_freshwater_fish_does_not_join_saltwater_picks() -> None:
     out = personalize(envelope, PreferencesOut(favorite_species=["largemouth-bass"]))
     ids = [pick["id"] for pick in (out.recommendations or {})["species"]]
     assert "largemouth-bass" not in ids
+
+
+def test_boat_only_anglers_follow_boat_seasons() -> None:
+    """Open from shore but closed from a boat: release-only for someone who
+    only fishes from a kayak or boat, still a pick for a shore angler."""
+    pick = {
+        "id": "cabezon",
+        "name": "Cabezon",
+        "score": 70,
+        "tier": "good",
+        "reasons": [],
+        "explanation": "",
+        "bait": "",
+        "rig": "",
+        "hook_size": "",
+        "lures": "",
+        "sinker": "",
+        "regulation": {
+            "state": "CA",
+            "as_of": "2026-11",
+            "possibly_outdated": False,
+            "season_status": "open",
+            "boat_season_status": "closed",
+        },
+    }
+    envelope = _envelope().model_copy(
+        update={
+            "recommendations": {"species": [pick], "release_species": []},
+        }
+    )
+    kayak = personalize(envelope, PreferencesOut(fishing_types=[FishingType.KAYAK]))
+    assert kayak.recommendations is not None
+    assert kayak.recommendations["species"] == []
+    assert [p["id"] for p in kayak.recommendations["release_species"]] == ["cabezon"]
+    shore = personalize(
+        envelope, PreferencesOut(fishing_types=[FishingType.PIER, FishingType.KAYAK])
+    )
+    assert shore.recommendations is not None
+    assert [p["id"] for p in shore.recommendations["species"]] == ["cabezon"]

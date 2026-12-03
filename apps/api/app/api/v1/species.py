@@ -111,6 +111,52 @@ async def list_species() -> list[SpeciesSummary]:
     return [SpeciesSummary.model_validate(_summary(s)) for s in load_catalogue()]
 
 
+class LegalNow(BaseModel):
+    status: str | None
+    """Today's season for keeping one at the spot: "open", "closed",
+    "release_only", "prohibited", "check" (varies or can't be confirmed),
+    or None when no rule covers it there."""
+    boat_status: str | None = None
+    """From a boat, where that differs ("closed" while open from shore)."""
+    state: str
+
+
+@router.get("/legal-now")
+async def legal_now(
+    spot: str = Query(min_length=1, max_length=64),
+    home: str | None = Query(default=None, pattern=r"^[A-Z]{2}$"),
+    state: AppState = Depends(get_app_state),  # noqa: B008
+) -> dict[str, LegalNow]:
+    """Whether each fish may be kept at *spot* today (its local date), for
+    the Fish guide's "in season" lists: a fish that bites now but is closed
+    to keeping is never shown as in season. *home* is the angler's home
+    state (resident or nonresident limits)."""
+    location = await resolve_location_id(spot, state)
+    today = datetime.now(safe_zone(location.timezone)).date()
+    areas = regulation_areas(
+        location.state,
+        location.lat,
+        location.lng,
+        location.conditions_region,
+        location.season_zone,
+    )
+    out: dict[str, LegalNow] = {}
+    for species in load_catalogue():
+        rule = regulation_for(
+            species["id"],
+            location.state,
+            today,
+            areas,
+            resident=None if home is None else home == location.state,
+        )
+        out[species["id"]] = LegalNow(
+            status=rule.season_status if rule else None,
+            boat_status=rule.boat_season_status if rule else None,
+            state=location.state,
+        )
+    return out
+
+
 @router.get("/{species_id}")
 async def get_species(
     species_id: str,

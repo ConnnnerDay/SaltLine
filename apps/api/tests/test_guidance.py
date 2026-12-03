@@ -1457,7 +1457,7 @@ def test_maine_striped_bass_follows_the_kennebec_line() -> None:
     coast = regulation_for("striped-bass", "ME", december, portland)
     river = regulation_for("striped-bass", "ME", december, bath)
     assert coast is not None and coast.verified and coast.season_status == "open"
-    assert river is not None and river.season_status == "closed"
+    assert river is not None and river.season_status == "no_fishing"
     assert coast.measure == "TL" and "lower jaw" in (coast.measure_how or "")
     assert any("circle hook" in g for g in coast.gear)
 
@@ -1498,3 +1498,111 @@ def test_rules_are_not_borrowed_by_a_same_name_fish_from_another_coast() -> None
         assert regulation_for("sevengill-shark", state, today, catch_all=False) is None
     assert regulation_for("white-sturgeon-sport", "NH", today, catch_all=False) is None
     assert regulation_for("arctic-char-sea-run", "WA", today, catch_all=False) is None
+
+
+def test_never_suggests_a_fish_whose_season_cannot_be_confirmed_open() -> None:
+    """Every pick has a rule that says it's open today; a "check"/unknown
+    season (salmon set by emergency rule, fish no rule covers) is never a
+    pick."""
+    from app.domain.regulation_areas import regulation_areas
+    from app.providers.locations import load_curated_locations
+
+    today = date(2026, 12, 2)
+    for loc in load_curated_locations():
+        areas = regulation_areas(loc.state, loc.lat, loc.lng, loc.conditions_region)
+        guide = build_fishing_guidance(
+            region=loc.conditions_region,
+            reg_areas=areas,
+            water_temp_f=60.0,
+            water_temp_is_fallback=True,
+            month=today.month,
+            state=loc.state,
+            today=today,
+            max_picks=10_000,
+        )
+        for pick in [*guide.species, *guide.boat_species, *guide.tidal_species]:
+            assert pick.regulation is not None, (loc.id, pick.id)
+            assert pick.regulation.season_status == "open", (loc.id, pick.id)
+            if pick in guide.boat_species:
+                assert pick.regulation.boat_season_status in (None, "open"), (
+                    loc.id,
+                    pick.id,
+                )
+
+
+def test_california_boat_seasons_close_rockfish_from_a_boat() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    san_diego = regulation_areas("CA", 32.7, -117.25)
+    december = date(2026, 12, 2)
+    kelp = regulation_for("kelp-rockfish", "CA", december, san_diego)
+    vermilion = regulation_for("vermilion-rockfish", "CA", december, san_diego)
+    assert kelp is not None and vermilion is not None
+    # Nearshore rockfish: open from shore, closed from a boat Oct - Dec.
+    assert (kelp.season_status, kelp.boat_season_status) == ("open", "closed")
+    assert vermilion.boat_season_status == "open"
+    winter = regulation_for("vermilion-rockfish", "CA", date(2027, 2, 15), san_diego)
+    assert winter is not None and winter.boat_season_status == "closed"
+    guide = build_fishing_guidance(
+        region="pacific_south",
+        reg_areas=san_diego,
+        water_temp_f=58.0,
+        water_temp_is_fallback=True,
+        month=12,
+        state="CA",
+        today=december,
+        max_picks=10_000,
+    )
+    boat = {pick.id for pick in guide.boat_species}
+    released = {pick.id for pick in guide.release_species}
+    assert "kelp-rockfish" not in boat | released
+
+
+def test_closed_to_fishing_is_not_catch_and_release() -> None:
+    """Some closures ban fishing for the fish, not just keeping it: those
+    are never shown as catch-and-release."""
+    from app.domain.regulation_areas import regulation_areas
+
+    december = date(2026, 12, 2)
+    kennebec = regulation_areas("ME", 43.91, -69.82)
+    winter = regulation_for("striped-bass", "ME", december, kennebec)
+    spring = regulation_for("striped-bass", "ME", date(2027, 5, 15), kennebec)
+    assert winter is not None and winter.season_status == "no_fishing"
+    assert spring is not None and spring.season_status == "closed"
+    coast = regulation_areas("WA", 46.9, -124.1)
+    lingcod = regulation_for("lingcod", "WA", december, coast)
+    assert lingcod is not None and lingcod.season_status == "no_fishing"
+    guide = build_fishing_guidance(
+        region="pacific",
+        reg_areas=coast,
+        water_temp_f=50.0,
+        water_temp_is_fallback=True,
+        month=12,
+        state="WA",
+        today=december,
+        max_picks=10_000,
+    )
+    assert "lingcod" not in {pick.id for pick in guide.release_species}
+    assert guide.legal_now["lingcod"] == "no_fishing"
+
+
+def test_runs_and_calendar_know_what_can_be_kept() -> None:
+    """Virginia's spring cobia run is on in May, but cobia can't be kept
+    there until June 15: the forecast says so for runs and the calendar."""
+    from app.domain.regulation_areas import regulation_areas
+
+    va = regulation_areas("VA", 36.85, -75.98)
+    guide = build_fishing_guidance(
+        region="atlantic_mid",
+        reg_areas=va,
+        water_temp_f=65.0,
+        water_temp_is_fallback=True,
+        month=5,
+        state="VA",
+        today=date(2027, 5, 10),
+    )
+    assert guide.legal_now["cobia"] == "closed"
+    rows = {row.id: row for row in guide.calendar}
+    if "cobia" in rows:
+        assert rows["cobia"].legal[4] == "closed"
+        assert rows["cobia"].legal[6] == "open"

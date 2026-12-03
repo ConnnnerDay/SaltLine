@@ -36,6 +36,7 @@ export type FishRegulation = {
   possibly_outdated: boolean
   season_status?: SeasonStatus | null
   season_note?: string | null
+  boat_season_status?: string | null
   verified?: boolean
   checked?: string | null
   gear?: string[]

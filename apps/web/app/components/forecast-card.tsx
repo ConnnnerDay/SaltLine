@@ -107,6 +107,7 @@ export type Regulation = {
   /** This month, read from `season` by apps/api. */
   season_status?: SeasonStatus | null
   season_note?: string | null
+  boat_season_status?: string | null
 } & Omit<RegulationDetail, 'state' | 'source_url' | 'as_of'>
 
 export type SpeciesPick = {
@@ -144,7 +145,9 @@ export type FishingGuidance = {
   /** The original "Pack for today" card; absent on older envelopes. */
   pack?: { headline: string; rows: { kind: string; label: string; value: string }[] } | null
   /** 12 levels per species, January first; absent on older envelopes. */
-  calendar?: { id: string; name: string; months: ('peak' | 'good' | '')[] }[]
+  calendar?: { id: string; name: string; months: ('peak' | 'good' | '')[]; legal?: (string | null)[] }[]
+  /** Today's season for keeping each fish that lives here, by id (apps/api `legal_now`). */
+  legal_now?: Record<string, string | null>
   disclaimer: string
 }
 
@@ -883,7 +886,7 @@ function WhatsBiting({
                   </p>
                 )}
                 {pick.regulation && (
-                  <SeasonBadge status={pick.regulation.season_status} note={pick.regulation.season_note} quiet />
+                  <SeasonBadge status={pick.regulation.season_status} note={pick.regulation.season_note} boatStatus={pick.regulation.boat_season_status} quiet />
                 )}
                 {pick.reasons.some((reason) => !shared.includes(reason)) && (
                 <ul className="mt-0.5 flex flex-col gap-1 border-t border-border pt-2.5 text-xs leading-relaxed text-text-muted">
@@ -1227,6 +1230,11 @@ function RunsAndMigrations({ guidance, linkFish }: { guidance: FishingGuidance; 
     <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {runs.map(({ run, status, startsIn }) => {
         const fish = run.fish.filter((id) => names.has(id))
+        // A run of fish you can't keep here right now isn't a reason to go:
+        // say so rather than "On now".
+        const legal = guidance.legal_now
+        const closedHere = (id: string) => Boolean(legal && id in legal && legal[id] !== 'open')
+        const allClosed = status === 'now' && fish.length > 0 && fish.every(closedHere)
         return (
           <li key={run.id} className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1234,10 +1242,16 @@ function RunsAndMigrations({ guidance, linkFish }: { guidance: FishingGuidance; 
               <span
                 className={cx(
                   'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                  status === 'now' ? 'bg-accent-tint text-accent' : 'bg-border text-text-muted',
+                  allClosed
+                    ? 'border border-nogo-border bg-nogo-bg text-nogo-text'
+                    : status === 'now'
+                      ? 'bg-accent-tint text-accent'
+                      : 'bg-border text-text-muted',
                 )}
               >
-                {status === 'now'
+                {allClosed
+                  ? 'On now · can’t keep them here'
+                  : status === 'now'
                   ? 'On now'
                   : `Starts in ${_MONTH_NAMES[(guidance.basis.month - 1 + (startsIn ?? 1)) % 12]}`}
               </span>
@@ -1249,17 +1263,24 @@ function RunsAndMigrations({ guidance, linkFish }: { guidance: FishingGuidance; 
             </p>
             {fish.length > 0 && (
               <p className="flex flex-wrap gap-1.5 text-xs">
-                {fish.map((id) =>
-                  linkFish ? (
-                    <a key={id} href={`/fish/${id}`} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary no-underline hover:underline">
-                      {names.get(id)}
+                {fish.map((id) => {
+                  const closed = closedHere(id)
+                  const label = closed
+                    ? `${names.get(id)}: ${legal?.[id] === 'release_only' ? 'release only' : legal?.[id] === 'closed' ? 'closed now' : legal?.[id] === 'prohibited' ? 'no harvest' : legal?.[id] === 'no_fishing' ? 'closed to fishing' : 'check rules'}`
+                    : names.get(id)
+                  const tone = closed
+                    ? 'border border-nogo-border bg-nogo-bg text-nogo-text'
+                    : 'bg-primary-tint text-primary'
+                  return linkFish ? (
+                    <a key={id} href={`/fish/${id}`} className={cx('rounded-full px-2 py-0.5 font-semibold no-underline hover:underline', tone)}>
+                      {label}
                     </a>
                   ) : (
-                    <span key={id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
-                      {names.get(id)}
+                    <span key={id} className={cx('rounded-full px-2 py-0.5 font-semibold', tone)}>
+                      {label}
                     </span>
-                  ),
-                )}
+                  )
+                })}
               </p>
             )}
           </li>
@@ -1302,7 +1323,7 @@ function SizeAndBagLimits({ guidance, profile = null }: { guidance: FishingGuida
                 .filter(Boolean)
                 .join(' · ') || 'See state rules'}
             </span>
-            <SeasonBadge status={regulation.season_status} note={regulation.season_note} />
+            <SeasonBadge status={regulation.season_status} note={regulation.season_note} boatStatus={regulation.boat_season_status} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
             <RegulationExtras regulation={regulation} units={requestUnits()} profile={profile} />
           </li>

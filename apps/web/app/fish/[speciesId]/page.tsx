@@ -30,6 +30,7 @@ import { Suspense, cache } from 'react'
 import type { Metadata } from 'next'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import type { UserPermit } from '@/app/api/permits/route'
+import type { LegalNow } from '@/app/fish/fish-guide'
 
 export const dynamic = 'force-dynamic'
 
@@ -102,9 +103,9 @@ function LimitsTable({
               <td className="py-2 pr-3 text-text">{rule.bag_limit ? say(rule.bag_limit) : '—'}</td>
               <td className="py-2 pr-3 text-text-muted">
                 {rule.season ? say(rule.season) : 'Open'}
-                {rule.season_status && rule.season_status !== 'open' && (
+                {rule.season_status && (rule.season_status !== 'open' || rule.boat_season_status === 'closed') && (
                   <span className="mt-1 block">
-                    <SeasonBadge status={rule.season_status} note={rule.season_note} />
+                    <SeasonBadge status={rule.season_status} note={rule.season_note} boatStatus={rule.boat_season_status} />
                   </span>
                 )}
               </td>
@@ -169,6 +170,20 @@ export default async function FishDetailPage({ params }: Props) {
   // and which permits they hold (ids only: numbers never leave their own
   // permits list).
   const held = myPermits?.filter((permit) => !permit.expired).map((permit) => permit.permit_id)
+  // Can one be kept at the home spot today (its local area's rules)?
+  const homeLegal = prefs?.default_location_id
+    ? await internalApiFetch<LegalNow>(
+        `/v1/species/legal-now?spot=${encodeURIComponent(prefs.default_location_id)}${homeState ? `&home=${homeState}` : ''}`,
+      )
+        .then((all) => all[speciesId] ?? null)
+        .catch(() => null)
+    : null
+  const keepNote =
+    homeLegal && homeLegal.status !== 'open'
+      ? `${homeLegal.status === 'release_only' ? 'Catch & release only' : homeLegal.status === 'prohibited' ? 'No harvest' : homeLegal.status === 'no_fishing' ? 'Closed to fishing for it' : homeLegal.status === 'closed' ? 'Closed season' : 'No confirmed season'} at your home spot (${homeLegal.state}) now`
+      : homeLegal?.boat_status === 'closed'
+        ? `Closed from a boat at your home spot (${homeLegal.state}) now; open from shore`
+        : null
   const query = new URLSearchParams()
   if (homeState) query.set('home', homeState)
   if (held) query.set('permits', held.join(','))
@@ -221,6 +236,11 @@ export default async function FishDetailPage({ params }: Props) {
               >
                 {now === 'peak' ? `Peak in ${MONTH_NAMES[month - 1]}` : now === 'good' ? `In season in ${MONTH_NAMES[month - 1]}` : `Off season in ${MONTH_NAMES[month - 1]}`}
               </span>
+              {keepNote && (
+                <span className="rounded-full border border-nogo-border bg-nogo-bg px-2.5 py-1 font-bold text-nogo-text">
+                  ⚠ {keepNote}
+                </span>
+              )}
               <span className="rounded-full border border-border px-2.5 py-1 font-semibold text-text-muted">
                 {ACCESS_LABEL[fish.access]}
               </span>

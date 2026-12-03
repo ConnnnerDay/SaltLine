@@ -118,7 +118,13 @@ export function KeepCheck({
   // A legal-size fish still can't be kept out of season: the season
   // status (this month) outranks the size rule.
   const status = option.season_status
-  if (rule.kind !== 'prohibited' && (status === 'prohibited' || status === 'release_only')) {
+  if (status === 'no_fishing') {
+    verdict = {
+      tone: 'release',
+      title: `Closed to fishing for it in ${option.state} now`,
+      detail: 'Don’t target it; if you hook one by accident, release it right away.',
+    }
+  } else if (rule.kind !== 'prohibited' && (status === 'prohibited' || status === 'release_only')) {
     verdict = {
       tone: 'release',
       title: status === 'prohibited' ? `Release it: can’t be kept in ${option.state}` : `Release it: catch-and-release only in ${option.state}`,

@@ -402,6 +402,30 @@ def _rebuilt_pack(
     return rebuilt.model_dump(mode="json") if rebuilt else None
 
 
+def legal_today(
+    envelope: ForecastEnvelope, now: datetime | None = None
+) -> ForecastEnvelope:
+    """*envelope* with every pick re-checked against the rules on the spot's
+    own date today. A cached forecast can outlive the day it was built
+    (built at 11 PM, served after midnight) or a rules change; nothing is
+    ever shown from yesterday's seasons."""
+    basis = (envelope.recommendations or {}).get("basis") or {}
+    if not envelope.recommendations or not basis.get("region"):
+        return envelope  # nothing to check against: no spot basis
+    today = _local_date(now or datetime.now(UTC), envelope.location.timezone)
+    before = dict(envelope.recommendations)
+    checked = apply_residency(before, home_state=None, today=today, force=True)
+    if [p["id"] for p in checked.get("species") or []] != [
+        p["id"] for p in before.get("species") or []
+    ]:
+        checked["pack"] = (
+            _rebuilt_pack(checked, envelope.conditions, envelope)
+            if checked.get("species")
+            else None
+        )
+    return envelope.model_copy(update={"recommendations": checked})
+
+
 def personalize(
     envelope: ForecastEnvelope,
     prefs: PreferencesOut,
@@ -414,11 +438,12 @@ def personalize(
     *home_state* is the state of the angler's home spot (their saved
     default): they're taken to live there, so they get resident limits in
     that state and nonresident limits everywhere else."""
+    envelope = legal_today(envelope, now)
     conditions = dict(envelope.conditions) if envelope.conditions else None
     recommendations = (
         dict(envelope.recommendations) if envelope.recommendations else None
     )
-    local_today = _local_date(envelope.generated_at, envelope.location.timezone)
+    local_today = _local_date(now or datetime.now(UTC), envelope.location.timezone)
     if recommendations and (home_state or permits is not None):
         before = recommendations
         recommendations = apply_residency(

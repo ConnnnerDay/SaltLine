@@ -308,6 +308,8 @@ class GuidanceBasis(BaseModel):
     reg_areas: list[str] = []
     """The state's regulation areas the spot is in
     (`app.domain.regulation_areas`), whose limits the picks carry."""
+    state: str | None = None
+    """Whose rules apply (two-letter state); None when unknown."""
 
 
 class CalendarLevel(str, Enum):
@@ -696,6 +698,44 @@ def _period_status(fields: dict[str, Any], today: date) -> tuple[str, str | None
     return "open", None
 
 
+_RESTRICTED = frozenset({"closed", "release_only", "prohibited", "no_fishing"})
+_GROUPS_PATH = _DATA_DIR / "species_groups.json"
+
+
+@lru_cache(maxsize=1)
+def _species_groups() -> dict[str, tuple[str, tuple[str, ...]]]:
+    """Fish id -> (group word, every member), from species_groups.json."""
+    data = json.loads(_GROUPS_PATH.read_text())["groups"]
+    out: dict[str, tuple[str, tuple[str, ...]]] = {}
+    for group in data.values():
+        members = tuple(group["members"])
+        for member in members:
+            out[member] = (group["word"], members)
+    return out
+
+
+def _group_of(species_id: str) -> tuple[str, tuple[str, ...]] | None:
+    return _species_groups().get(species_id)
+
+
+def _covers_group(entry: dict[str, Any] | None, word: str) -> bool:
+    """Whether a rule says it's for the whole group: "all flounder
+    species", "applies to all flounder", "one rule for ... flounder"."""
+    if not entry:
+        return False
+    text = " ".join(
+        str(entry.get(key) or "") for key in ("notes", "season", "bag_limit")
+    )
+    return bool(
+        re.search(
+            rf"\ball (?:\w+ )?{word}s?(?: species)?\b|\ball species of {word}"
+            rf"|applies to all\b[^.]*\b{word}|one rule for\b[^.]*\b{word}",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
 def _verified_regulation(
     state_code: str,
     species_id: str,
@@ -714,6 +754,44 @@ def _verified_regulation(
         # ocean side, not its Chesapeake Bay): not these.
         return None
     entry = _verified_entry(state, species_id)
+    group_note: str | None = None
+    group = _group_of(species_id)
+    if entry is None and group is not None:
+        word, members = group
+        siblings = [
+            m
+            for m in members
+            if m != species_id and _verified_entry(state, m) is not None
+        ]
+        # A rule written for the whole group ("all flounder species",
+        # "one rule for Gulf, southern, summer and fringed flounder") covers
+        # this fish too.
+        cover = next(
+            (m for m in siblings if _covers_group(_verified_entry(state, m), word)),
+            None,
+        )
+        if cover is not None:
+            entry = _verified_entry(state, cover)
+        elif catch_all:
+            # Otherwise a group the state restricts today (closed, release
+            # only, banned) is never "not listed, no limit" for its other
+            # members: they're "check".
+            restricted = [
+                m
+                for m in siblings
+                if (
+                    rule := _verified_regulation(
+                        state_code, m, today, areas, False, resident, None
+                    )
+                )
+                is not None
+                and rule.season_status in _RESTRICTED
+            ]
+            if restricted:
+                group_note = (
+                    f"{state_code} restricts {word} now and doesn't name this one "
+                    "separately: check the official rules before keeping it"
+                )
     if (
         entry is None
         and catch_all
@@ -784,6 +862,8 @@ def _verified_regulation(
         status, note = _period_status(fields, today)
     else:
         status, note = season_status(fields.get("season"), today.month)
+    if group_note is not None and status not in _RESTRICTED:
+        status, note = "check", group_note
     # Some closures ban fishing for the fish, not just keeping it: then it's
     # not catch-and-release either (Washington's closed seasons; Maine's
     # Kennebec striped bass in winter).
@@ -868,6 +948,36 @@ def _verified_regulation(
     )
 
 
+_PACIFIC_STATES = frozenset({"CA", "OR", "WA", "AK", "HI"})
+
+
+@lru_cache(maxsize=1)
+def _federal_only_ids() -> frozenset[str]:
+    return frozenset(s["id"] for s in load_catalogue() if s.get("federal_waters_only"))
+
+
+def _federal_waters_check(
+    regulation: Regulation, species_id: str, state: str
+) -> Regulation:
+    """A fish that only lives offshore in federal waters (deep groupers and
+    tilefish, wreckfish, tunas, billfish, pelagic sharks) follows the federal
+    season there, not the state's "no closed season in state waters": until
+    a federal season is on record, it's "check", never open."""
+    if (
+        species_id in _federal_only_ids()
+        and state not in _PACIFIC_STATES
+        and regulation.season_status == "open"
+    ):
+        return regulation.model_copy(
+            update={
+                "season_status": "check",
+                "season_note": "Lives in federal waters: NOAA Fisheries' federal "
+                "season applies, so check it before you go",
+            }
+        )
+    return regulation
+
+
 def regulation_for(
     species_id: str,
     state: str,
@@ -886,7 +996,7 @@ def regulation_for(
         state, species_id, today, areas, catch_all, resident, permits
     )
     if verified is not None:
-        return verified
+        return _federal_waters_check(verified, species_id, state)
     data = load_regulations()
     entry = data["states"].get(state, {}).get(species_id)
     if entry is None:
@@ -908,7 +1018,7 @@ def regulation_for(
             status, note = "closed", "Closed season now: catch and release only"
         elif status == "closed":
             status, note = "open", None
-    return Regulation(
+    legacy = Regulation(
         state=state,
         season_status=status,
         season_note=note,
@@ -920,6 +1030,7 @@ def regulation_for(
         as_of=data["as_of"],
         possibly_outdated=age is None or age > _REGULATIONS_STALE_MONTHS,
     )
+    return _federal_waters_check(legacy, species_id, state)
 
 
 @lru_cache(maxsize=1)
@@ -1562,6 +1673,7 @@ def apply_residency(
     home_state: str | None,
     today: date,
     permits: frozenset[str] | None = None,
+    force: bool = False,
 ) -> dict[str, Any]:
     """*recommendations* (a forecast's picks, as JSON) with each fish's
     limits for this angler: resident limits in their home state, nonresident
@@ -1581,8 +1693,10 @@ def apply_residency(
     def affected(state: str | None) -> bool:
         if not state:
             return False
-        return permits is not None or (
-            home_state is not None and has_residency_rules(state)
+        return (
+            force
+            or permits is not None
+            or (home_state is not None and has_residency_rules(state))
         )
 
     if not any(affected(state) for state in states):
@@ -1635,6 +1749,9 @@ def apply_residency(
     for key in lists:
         if key in recommendations or pools[key]:
             out[key] = sorted(pools[key], key=lambda pick: pick["score"], reverse=True)
+    basis_state = basis.get("state")
+    if force and basis_state and region:
+        out["legal_now"] = _legal_now(region, zone, basis_state, today, areas)
     return out
 
 
@@ -1766,6 +1883,7 @@ def build_fishing_guidance(
             region=region,
             season_zone=zone,
             reg_areas=sorted(reg_areas),
+            state=state,
         ),
         species=top_picks,
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],

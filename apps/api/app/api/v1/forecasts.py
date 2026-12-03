@@ -50,7 +50,7 @@ from app.domain.forecast_cache import (
     refresh_and_assemble_forecast,
 )
 from app.domain.models import ForecastEnvelope
-from app.domain.personalize import personalize
+from app.domain.personalize import legal_today, personalize
 from app.domain.preferences import PreferencesOut, UserPreferences
 from app.providers.locations import load_water_temp_profiles
 
@@ -116,11 +116,19 @@ def personalized_with(
     shared envelope unchanged without one, or on any failure --
     personalization never costs anyone the forecast."""
     if prefs is None:
-        return envelope
+        try:
+            return legal_today(envelope)
+        except Exception:
+            _logger.warning("could not re-check today's rules", exc_info=True)
+            return envelope
     try:
         return personalize(envelope, prefs, home_state=home_state, permits=permits)
     except Exception:
         _logger.warning("could not personalize forecast", exc_info=True)
+    try:
+        return legal_today(envelope)
+    except Exception:
+        _logger.warning("could not re-check today's rules", exc_info=True)
         return envelope
 
 

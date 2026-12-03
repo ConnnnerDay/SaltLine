@@ -1606,3 +1606,37 @@ def test_runs_and_calendar_know_what_can_be_kept() -> None:
     if "cobia" in rows:
         assert rows["cobia"].legal[4] == "closed"
         assert rows["cobia"].legal[6] == "open"
+
+
+def test_a_group_ban_covers_fish_the_state_does_not_name() -> None:
+    """Texas closes all flounder Nov 1 - Dec 14; fringed flounder isn't named
+    on its own but follows that rule, never the "no limit" catch-all."""
+    from app.domain.regulation_areas import regulation_areas
+
+    december = date(2026, 12, 3)
+    galveston = regulation_areas("TX", 29.3, -94.8)
+    fringed = regulation_for("fringed-flounder", "TX", december, galveston)
+    assert fringed is not None and fringed.season_status == "closed"
+    # A state whose summer flounder rule is closed and doesn't name fourspot:
+    # "check", never "open".
+    nj = regulation_for(
+        "fourspot-flounder", "NJ", december, regulation_areas("NJ", 39.75, -74.1)
+    )
+    assert nj is not None and nj.season_status == "check"
+
+
+def test_federal_waters_fish_need_a_federal_season() -> None:
+    """Wreckfish live far offshore: SC's "no closed season in state waters"
+    doesn't make them open."""
+    wreck = regulation_for("wreckfish", "SC", date(2026, 12, 3))
+    assert wreck is not None and wreck.season_status == "check"
+
+
+def test_southern_california_fish_are_not_suggested_up_north() -> None:
+    from app.domain.guidance import lives_in, load_catalogue
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    for fish in ("blacksmith-pacific", "horn-shark", "salema", "white-seabass"):
+        assert not lives_in(catalogue[fish], "pacific", "oregon"), fish
+        assert not lives_in(catalogue[fish], "pacific", "puget_sound"), fish
+    assert lives_in(catalogue["blacksmith-pacific"], "pacific_south", "san_diego")

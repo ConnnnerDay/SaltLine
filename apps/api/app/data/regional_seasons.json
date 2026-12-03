@@ -558,7 +558,10 @@
     },
     "leopard-shark": {
       "southern_california": {"peak": [6, 7, 8, 9], "good": [5, 10]},
-      "bay_area": {"peak": [4, 5, 6, 7], "good": [3, 8, 9]}
+      "bay_area": {"peak": [4, 5, 6, 7], "good": [3, 8, 9]},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
     },
     "california-sheephead": {
       "central_coast": {"peak": [], "good": [7, 8, 9]}
@@ -567,7 +570,11 @@
       "central_coast": {"peak": [], "good": [7, 8, 9]}
     },
     "barred-surfperch": {
-      "central_coast": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]}
+      "central_coast": {"peak": [1, 2, 3, 4, 12], "good": [5, 11]},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
     },
     "redtail-surfperch": {
       "north_coast": {"peak": [3, 4, 5, 6], "good": [2, 7, 8, 9, 10]},
@@ -581,6 +588,197 @@
     },
     "market-squid-pacific": {
       "puget_sound": {"peak": [10, 11, 12], "good": [1]}
+    },
+    "rubberlip-seaperch": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "black-perch": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "jacksmelt": {
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "grass-rockfish": {
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "bat-ray": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "white-seabass": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "thornback-ray": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "olive-rockfish": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "black-and-yellow-rockfish": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "treefish": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "gopher-rockfish": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "kelp-rockfish": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "starry-rockfish": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "rainbow-seaperch": {
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "squarespot-rockfish": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "halfbanded-rockfish": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "honeycomb-rockfish": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "speckled-rockfish": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "olive-flounder": {
+      "san_diego": {"absent": true},
+      "southern_california": {"absent": true},
+      "central_coast": {"absent": true},
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "gray-smoothhound": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "brown-smoothhound": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "blacksmith-pacific": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "banded-guitarfish": {
+      "central_coast": {"absent": true},
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "rock-wrasse": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "señorita-wrasse": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "pacific-spadefish": {
+      "san_diego": {"absent": true},
+      "southern_california": {"absent": true},
+      "central_coast": {"absent": true},
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "salema": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "horn-shark": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "swellshark": {
+      "bay_area": {"absent": true},
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "smoothhound-shark": {
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
+    },
+    "spotfin-surfperch": {
+      "north_coast": {"absent": true},
+      "oregon": {"absent": true},
+      "washington_coast": {"absent": true},
+      "puget_sound": {"absent": true}
     }
   }
 }

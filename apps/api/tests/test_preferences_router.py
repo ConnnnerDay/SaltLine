@@ -317,6 +317,10 @@ def test_theme_round_trip_and_rejects_unknown(client: TestClient) -> None:
     resp = client.patch("/v1/me/preferences", json={"theme": "sunset"})
     assert resp.status_code == 200
     assert client.get("/v1/me/preferences").json()["theme"] == "sunset"
+    for theme in ("midnight", "storm", "driftwood", "coral-reef", "seagrass"):
+        assert (
+            client.patch("/v1/me/preferences", json={"theme": theme}).status_code == 200
+        )
     # Only the known themes: the value ends up in an HTML attribute.
     for bad in ("neon", "<script>", "dark'"):
         assert (

@@ -611,7 +611,12 @@
           "deep-sea",
           "sunset",
           "kelp",
-          "sea-fog"
+          "sea-fog",
+          "midnight",
+          "storm",
+          "driftwood",
+          "coral-reef",
+          "seagrass"
         ],
         "title": "ColorTheme",
         "type": "string"

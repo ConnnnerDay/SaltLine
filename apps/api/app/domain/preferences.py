@@ -109,6 +109,11 @@ class ColorTheme(str, Enum):
     SUNSET = "sunset"
     KELP = "kelp"
     SEA_FOG = "sea-fog"
+    MIDNIGHT = "midnight"
+    STORM = "storm"
+    DRIFTWOOD = "driftwood"
+    CORAL_REEF = "coral-reef"
+    SEAGRASS = "seagrass"
 
 
 _LayoutKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,39}$")]

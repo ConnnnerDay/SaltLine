@@ -37,31 +37,18 @@ export function ThemeCard() {
         <h2 className="font-semibold text-text">Theme</h2>
         <p className="text-sm text-text-muted">Colors for the whole app, saved to your account.</p>
       </div>
-      <div role="radiogroup" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {THEMES.map((theme) => {
-          const selected = current === theme.id
-          return (
-            <button
-              key={theme.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => choose(theme.id)}
-              className={cx(
-                'flex items-center gap-3 rounded-md border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                selected ? 'border-primary bg-primary-tint' : 'border-border hover:border-primary/60',
-              )}
-            >
-              <ThemeSwatch colors={theme.swatch} split={theme.id === 'system'} />
-              <span className="min-w-0">
-                <span className={cx('block text-sm font-semibold', selected ? 'text-primary' : 'text-text')}>
-                  {theme.name}
-                </span>
-                <span className="block text-xs text-text-muted">{theme.blurb}</span>
-              </span>
-            </button>
-          )
-        })}
+      {/* One radio group, shown in three runs: auto, dark, light. */}
+      <div role="radiogroup" aria-label="Theme" className="flex flex-col gap-3">
+        {GROUPS.map((group) => (
+          <div key={group.kind} className="flex flex-col gap-2">
+            {group.label && <p className="section-label text-xs">{group.label}</p>}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {THEMES.filter((theme) => theme.kind === group.kind).map((theme) => (
+                <ThemeOption key={theme.id} theme={theme} selected={current === theme.id} onChoose={choose} />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
       <p className="min-h-5 text-sm" role="status">
         {status === 'saving' && <span className="text-text-muted">Saving…</span>}
@@ -71,6 +58,41 @@ export function ThemeCard() {
         )}
       </p>
     </Card>
+  )
+}
+
+const GROUPS = [
+  { kind: 'auto', label: null },
+  { kind: 'dark', label: 'Dark' },
+  { kind: 'light', label: 'Light' },
+] as const
+
+function ThemeOption({
+  theme,
+  selected,
+  onChoose,
+}: {
+  theme: (typeof THEMES)[number]
+  selected: boolean
+  onChoose: (id: ThemeId) => void
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={() => onChoose(theme.id)}
+      className={cx(
+        'flex items-center gap-3 rounded-md border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+        selected ? 'border-primary bg-primary-tint' : 'border-border hover:border-primary/60',
+      )}
+    >
+      <ThemeSwatch colors={theme.swatch} split={theme.id === 'system'} />
+      <span className="min-w-0">
+        <span className={cx('block text-sm font-semibold', selected ? 'text-primary' : 'text-text')}>{theme.name}</span>
+        <span className="block text-xs text-text-muted">{theme.blurb}</span>
+      </span>
+    </button>
   )
 }
 

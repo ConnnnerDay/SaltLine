@@ -9,19 +9,24 @@
  * back from storage or the API are checked with `isThemeId` first.
  */
 export const THEMES = [
-  { id: 'system', name: 'Match my device', blurb: 'Light or dark, like your device', swatch: ['#0d1216', '#f4f0e8', '#4fd1b9', '#0e7065'] },
-  { id: 'dark', name: 'Tidewater', blurb: 'Charcoal and teal (default)', swatch: ['#0d1216', '#151c22', '#4fd1b9', '#ff7d5c'] },
-  { id: 'light', name: 'Sandbar', blurb: 'Warm sand, deep teal', swatch: ['#f4f0e8', '#fffdf9', '#0e7065', '#b93c14'] },
-  { id: 'deep-sea', name: 'Deep sea', blurb: 'Navy and sky blue', swatch: ['#0b1526', '#102038', '#5cc8ff', '#ff8a65'] },
-  { id: 'sunset', name: 'Sunset', blurb: 'Warm charcoal, orange and pink', swatch: ['#17110f', '#211816', '#ffa66b', '#ff7aa0'] },
-  { id: 'kelp', name: 'Kelp forest', blurb: 'Forest green and amber', swatch: ['#0c130f', '#131d17', '#7fd67a', '#f0a04b'] },
-  { id: 'sea-fog', name: 'Sea fog', blurb: 'Cool grey and harbor blue', swatch: ['#eef2f4', '#ffffff', '#1c5d8a', '#b93c14'] },
+  { id: 'system', kind: 'auto', name: 'Match my device', blurb: 'Light or dark, like your device', swatch: ['#0d1216', '#f4f0e8', '#4fd1b9', '#0e7065'] },
+  { id: 'dark', kind: 'dark', name: 'Tidewater', blurb: 'Charcoal and teal (default)', swatch: ['#0d1216', '#151c22', '#4fd1b9', '#ff7d5c'] },
+  { id: 'deep-sea', kind: 'dark', name: 'Deep sea', blurb: 'Navy and sky blue', swatch: ['#0b1526', '#102038', '#5cc8ff', '#ff8a65'] },
+  { id: 'midnight', kind: 'dark', name: 'Midnight', blurb: 'True black, moonlight and gold', swatch: ['#000000', '#0b0c0f', '#aebfff', '#ffcf5c'] },
+  { id: 'storm', kind: 'dark', name: 'Storm', blurb: 'Slate violet, lightning yellow', swatch: ['#12111c', '#1a1928', '#b39dfb', '#fbbf24'] },
+  { id: 'kelp', kind: 'dark', name: 'Kelp forest', blurb: 'Forest green and amber', swatch: ['#0c130f', '#131d17', '#7fd67a', '#f0a04b'] },
+  { id: 'sunset', kind: 'dark', name: 'Sunset', blurb: 'Warm charcoal, orange and pink', swatch: ['#17110f', '#211816', '#ffa66b', '#ff7aa0'] },
+  { id: 'driftwood', kind: 'dark', name: 'Driftwood', blurb: 'Weathered brown, sand and sea glass', swatch: ['#14110d', '#1d1914', '#e3bc78', '#5fc4b0'] },
+  { id: 'light', kind: 'light', name: 'Sandbar', blurb: 'Warm sand, deep teal', swatch: ['#f4f0e8', '#fffdf9', '#0e7065', '#b93c14'] },
+  { id: 'sea-fog', kind: 'light', name: 'Sea fog', blurb: 'Cool grey and harbor blue', swatch: ['#eef2f4', '#ffffff', '#1c5d8a', '#b93c14'] },
+  { id: 'coral-reef', kind: 'light', name: 'Coral reef', blurb: 'Blush white, coral and teal', swatch: ['#fbf1ee', '#fffaf8', '#b0391c', '#0d6b74'] },
+  { id: 'seagrass', kind: 'light', name: 'Seagrass', blurb: 'Pale green, eelgrass and rust', swatch: ['#eef4ec', '#fbfdf9', '#2e6a2a', '#a24a14'] },
 ] as const
 
 export type ThemeId = (typeof THEMES)[number]['id']
 
 const IDS = new Set<string>(THEMES.map((theme) => theme.id))
-const LIGHT = new Set<string>(['light', 'sea-fog'])
+const LIGHT = new Set<string>(THEMES.filter((theme) => theme.kind === 'light').map((theme) => theme.id))
 
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && IDS.has(value)

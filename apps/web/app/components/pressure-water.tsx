@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { temp, tempDelta } from '@/lib/units'
 import type { ForecastEnvelope } from './forecast-card'
@@ -220,7 +221,7 @@ export function PressureAndWater({ forecast, month }: { forecast: ForecastEnvelo
 
   return (
     <Card className="flex flex-col gap-5">
-      <h2 className="section-label">Pressure &amp; water temperature</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="Pressure & water temperature" />Pressure &amp; water temperature</h2>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {barometer && <BarometerPanel barometer={barometer} timezone={forecast.location.timezone} />}
         {normals.length === 12 && (

@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { Suspense } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
@@ -645,7 +646,10 @@ function YourWindowCallout({ window, timezone }: { window: YourWindow; timezone:
 function SectionHeader({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 className="section-label">{title}</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="" />
+        <SectionIcon title={title} />
+        {title}
+      </h2>
       {aside && <span className="text-xs text-text-muted">{aside}</span>}
     </div>
   )
@@ -700,7 +704,10 @@ function CollapsibleSection({
     <details className="collapsible group min-w-0 border-t border-border first:border-t-0">
       <summary className="flex min-h-14 items-center justify-between gap-3 px-5 py-3.5 in-data-[density=compact]:min-h-11 in-data-[density=compact]:py-2 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring sm:px-6">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="section-label text-text!">{title}</span>
+          <span className="section-label flex items-center gap-2 text-text!"><SectionIcon title="" />
+            <SectionIcon title={title} />
+            {title}
+          </span>
           {aside}
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="chevron shrink-0 text-text-muted group-hover:text-text">
@@ -1587,7 +1594,7 @@ export function ForecastCard({
           {weatherNow && (
             <ShowIf option="show_weather">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text">
-              <WeatherIcon sky={weatherNow.sky} className="h-5 w-5" />
+              <WeatherIcon sky={weatherNow.sky} className="h-7 w-7" />
               <span className="font-semibold">{weatherNow.short_forecast}</span>
               {weatherNow.temperature_f !== null && (
                 <span className="tabular-nums">· {temp(weatherNow.temperature_f, units)}</span>
@@ -1768,7 +1775,7 @@ export function ForecastCard({
                       {forecast.recommendations && forecast.recommendations.species.length > 0 && (
                         <>
                           {watersFor(profile).length > 0 && (
-                            <h3 className="section-label mt-2">Rigs for today</h3>
+                            <h3 className="section-label mt-2 flex items-center gap-2"><SectionIcon title="Rigs for today" />Rigs for today</h3>
                           )}
                           <RigsAndTips guidance={forecast.recommendations} profile={profile} conditions={conditions} />
                         </>

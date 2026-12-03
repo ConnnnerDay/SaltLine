@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { currentSpeed } from '@/lib/units'
 import { compassLabel, type ForecastEnvelope } from './forecast-card'
@@ -23,7 +24,7 @@ export function TidalCurrents({ forecast, now = new Date() }: { forecast: Foreca
   return (
     <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="section-label">Tidal current</h3>
+        <h3 className="section-label flex items-center gap-2"><SectionIcon title="Tidal current" />Tidal current</h3>
         <span className="text-xs text-text-muted">
           {currents.station_name}, {currents.distance_miles < 1 ? 'under a mile' : `${currents.distance_miles} mi`} away
         </span>

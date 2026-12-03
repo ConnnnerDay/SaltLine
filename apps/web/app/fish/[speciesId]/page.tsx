@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { SeasonBadge, StaleLimitsWarning } from '@/app/components/season-badge'
 import { formatAsOf } from '@/lib/regulations'
 import Link from 'next/link'
@@ -256,7 +257,7 @@ export default async function FishDetailPage({ params }: Props) {
             <div className="flex flex-col gap-4">
               <SpeciesPhotoFigure id={fish.id} name={fish.name} compact />
               <Card className="flex flex-col gap-3">
-                <h2 className="section-label">Where &amp; when</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title="Where & when" />Where &amp; when</h2>
                 <p className="text-sm text-text">
                   {fish.regions.map((key) => REGION_LABEL[key] ?? key).join(' · ')}
                 </p>
@@ -336,7 +337,7 @@ export default async function FishDetailPage({ params }: Props) {
                 )}
               </Card>
               <Card className="flex flex-col gap-3">
-                <h2 className="section-label">What they&apos;re doing</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title={"What they're doing"} />What they&apos;re doing</h2>
                 <p className="text-sm leading-relaxed text-text">
                   <span className="font-semibold">Warm water: </span>
                   {say(fish.explanation_warm)}
@@ -351,7 +352,7 @@ export default async function FishDetailPage({ params }: Props) {
             <div className="flex flex-col gap-4">
               {fish.access === 'protected' ? (
                 <Card className="flex flex-col gap-3">
-                  <h2 className="section-label">If you hook one</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="If you hook one" />If you hook one</h2>
                   <p className="text-sm leading-relaxed text-text">
                     This fish is protected, so don&apos;t target it. If one takes your bait, keep it in the water,
                     cut the leader close to the hook if you can&apos;t remove it quickly, and let it swim off.
@@ -359,7 +360,7 @@ export default async function FishDetailPage({ params }: Props) {
                 </Card>
               ) : (
               <Card className="flex flex-col gap-4">
-                <h2 className="section-label">How to catch it</h2>
+                <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to catch it" />How to catch it</h2>
                 <dl className="flex flex-col gap-3">
                   <Fact label="Bait" value={say(fish.bait)} />
                   <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
@@ -374,7 +375,7 @@ export default async function FishDetailPage({ params }: Props) {
               )}
               {rigIds.length > 0 && fish.access !== 'protected' && (
                 <Card className="flex flex-col gap-4">
-                  <h2 className="section-label">How to rig it</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to rig it" />How to rig it</h2>
                   {rigIds.map((rigId) => {
                     const rig = RIGS[rigId]
                     return (
@@ -422,7 +423,7 @@ export default async function FishDetailPage({ params }: Props) {
             <Suspense
               fallback={
                 <Card className="flex flex-col gap-2">
-                  <h2 className="section-label">Best of your spots today</h2>
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
                   <p className="text-sm text-text-muted">Checking today&apos;s conditions at your spots…</p>
                 </Card>
               }
@@ -439,7 +440,7 @@ export default async function FishDetailPage({ params }: Props) {
 
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="section-label">Size &amp; bag limits</h2>
+              <h2 className="section-label flex items-center gap-2"><SectionIcon title="Size & bag limits" />Size &amp; bag limits</h2>
               {regulations[0] && (
                 <span className="text-xs text-text-muted">
                   Snapshot from {formatAsOf(regulations[0].as_of)}. Always check the state&apos;s current rules.

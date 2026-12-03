@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import Link from 'next/link'
 import { Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -45,7 +46,7 @@ export async function BestSpots({
   if (spotIds.length === 0) {
     return (
       <Card className="flex flex-col gap-2">
-        <h2 className="section-label">Best of your spots today</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
         <p className="text-sm text-text-muted">
           Save a few spots (or set a home spot) and this shows where {name.toLowerCase()} are biting best among them
           today.
@@ -64,7 +65,7 @@ export async function BestSpots({
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="section-label">Best of your spots today</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
         <span className="text-xs text-text-muted">Your home and saved spots, scored for {name.toLowerCase()}</span>
       </div>
       {biting.length === 0 && (

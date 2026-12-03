@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import type { ForecastEnvelope } from './forecast-card'
 import { Card } from './ui'
 import { cx } from './ui/cx'
@@ -359,7 +360,7 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
   return (
     <Card className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="section-label">Sun &amp; moon</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Sun & moon" />Sun &amp; moon</h2>
         {sky.solunar && (
           <span className="text-xs text-text-muted">
             Solunar rating:{' '}

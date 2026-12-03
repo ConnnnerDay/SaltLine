@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { degrees, heightRange, speedRange } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
@@ -81,7 +82,7 @@ export function NextDays({
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="section-label">Next few days</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Next few days" />Next few days</h2>
         <span className="text-xs text-text-muted">From the NWS marine forecast</span>
       </div>
       <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 pt-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">

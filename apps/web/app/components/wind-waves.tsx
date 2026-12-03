@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { height, heightRange, speedRange } from '@/lib/units'
 import { compassLabel, type ForecastEnvelope } from './forecast-card'
@@ -117,7 +118,7 @@ export function WindAndWaves({ forecast }: { forecast: ForecastEnvelope }) {
 
   return (
     <Card className="flex flex-col gap-5">
-      <h2 className="section-label">Wind &amp; waves</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="Wind & waves" />Wind &amp; waves</h2>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <section className="flex items-start gap-4">
           <Compass windFrom={windFrom} seaBearing={effect?.sea_bearing ?? null} />

@@ -1,5 +1,7 @@
 'use client'
 
+import { SectionIcon } from '@/app/components/section-icon'
+
 import { wallClock, wallClockToIso } from '@/lib/zoned-time'
 import { fromDisplay, heightRange, length, speedRange, temp, unitLabel, weight, type Units } from '@/lib/units'
 
@@ -138,7 +140,7 @@ export function CatchLog({
       <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <Card>
         <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <h2 className="section-label sm:col-span-2">Log a catch</h2>
+          <h2 className="section-label sm:col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
 
           <label className="flex flex-col gap-1.5 sm:col-span-2">
             <span className={LABEL}>Spot</span>

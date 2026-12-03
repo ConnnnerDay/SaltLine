@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { height, heightRange, speed, speedRange } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
@@ -124,7 +125,7 @@ export function YourLimits({ forecast, profile }: { forecast: ForecastEnvelope; 
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="section-label">Today vs your limits</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Today vs your limits" />Today vs your limits</h2>
         <a href="/preferences" className="text-xs font-semibold">
           Change limits
         </a>
@@ -195,7 +196,7 @@ export function WhereToFish({
   const tide = tideNow(forecast.tides)
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="section-label">Where to fish</h3>
+      <h3 className="section-label flex items-center gap-2"><SectionIcon title="Where to fish" />Where to fish</h3>
       <div className="flex flex-col gap-4">
       {waters.map((water) => (
         <section

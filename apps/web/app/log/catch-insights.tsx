@@ -1,5 +1,7 @@
 'use client'
 
+import { SectionIcon } from '@/app/components/section-icon'
+
 import { tempBand, type Units } from '@/lib/units'
 
 import type { CatchEntry } from '@/app/api/catches/route'
@@ -132,7 +134,7 @@ export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchE
     const more = MIN_FOR_INSIGHTS - catches.length
     return (
       <Card className="flex flex-col gap-2">
-        <h2 className="section-label">Your patterns</h2>
+        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Your patterns" />Your patterns</h2>
         <p className="text-sm text-text-muted">
           Log {more} more {more === 1 ? 'catch' : 'catches'} and this turns into a picture of when you
           catch fish: time of day, tide, moon, water temperature and species.
@@ -181,7 +183,7 @@ export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchE
 
   return (
     <Card className="flex flex-col gap-5">
-      <h2 className="section-label">Your patterns</h2>
+      <h2 className="section-label flex items-center gap-2"><SectionIcon title="Your patterns" />Your patterns</h2>
 
       {pattern.length > 0 && (
         <p className="rounded-md border-l-4 border-l-primary bg-primary-tint px-3 py-2 text-sm text-text">

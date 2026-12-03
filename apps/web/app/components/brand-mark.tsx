@@ -32,7 +32,7 @@ export function BrandMark({ className }: { className?: string }) {
         d="M6 10 A6 6 0 0 1 18 10"
         strokeWidth="1.8"
         strokeLinecap="round"
-        className="stroke-[#ff6b4a]"
+        className="stroke-[#ff7d5c]"
       />
       <path
         d="M2 15 Q5 13 8 15 T14 15 T20 15"

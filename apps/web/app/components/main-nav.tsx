@@ -110,7 +110,7 @@ export function MainNavLinks() {
   if (isPending || error) return null
 
   const linkClass =
-    'relative whitespace-nowrap rounded-sm py-1 text-sm font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-header'
+    'relative whitespace-nowrap rounded-sm py-1 text-sm font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header'
 
   if (!session) {
     return (
@@ -134,7 +134,7 @@ export function MainNavLinks() {
               active ? 'text-white' : 'text-white/70 hover:text-white',
               // The active underline sits on the header's bottom edge.
               active &&
-                'after:absolute after:inset-x-0 after:-bottom-[15px] after:h-0.5 after:rounded-full after:bg-[#38c0ff]',
+                'after:absolute after:inset-x-0 after:-bottom-[15px] after:h-0.5 after:rounded-full after:bg-primary',
             )}
           >
             {item.label}
@@ -170,8 +170,8 @@ export function MobileTabBar() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300',
-                    active ? 'text-[#38c0ff]' : 'text-white/60 hover:text-white',
+                    'flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
+                    active ? 'text-primary' : 'text-white/60 hover:text-white',
                   )}
                 >
                   <NavIcon>{item.icon}</NavIcon>

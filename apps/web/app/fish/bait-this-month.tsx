@@ -1,5 +1,7 @@
 'use client'
 
+import { SectionIcon } from '@/app/components/section-icon'
+
 import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { useState } from 'react'
@@ -104,7 +106,7 @@ export function BaitThisMonth({
     <details className="group rounded-lg border border-border bg-surface shadow-card" open>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="section-label text-text!">Bait this month</span>
+          <span className="section-label text-text! flex items-center gap-2"><SectionIcon title="Bait this month" />Bait this month</span>
           <span className="text-xs text-text-muted">
             {inSeason.length} in season for {MONTH_NAMES[month - 1]}
             {region !== 'all' && REGION_LABEL[region] ? ` · ${REGION_LABEL[region]}` : ''}

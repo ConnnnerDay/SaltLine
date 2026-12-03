@@ -45,7 +45,7 @@ export const viewport: Viewport = {
   // Dark is the default theme (as in the original Saltline); light is
   // opt-in via the header toggle, so native UI defaults to dark too.
   colorScheme: 'dark light',
-  themeColor: '#07131f',
+  themeColor: '#0a0e11',
 }
 
 export default function RootLayout({

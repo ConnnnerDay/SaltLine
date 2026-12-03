@@ -217,12 +217,12 @@ export function FishGuide({
               <li key={fish.id}>
                 <Link
                   href={`/fish/${encodeURIComponent(fish.id)}`}
-                  className="flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline shadow-card transition-colors hover:border-primary"
+                  className="group flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary"
                 >
                   <span className="relative h-20 w-28 shrink-0 overflow-hidden rounded-md bg-bg">
                     {fish.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={fish.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img src={fish.photo} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <svg viewBox="0 0 64 40" aria-hidden="true" className="h-full w-full p-4 text-text-muted/40">
                         <path d="M6 20c8-10 26-12 40-4l10-7v22l-10-7C32 32 14 30 6 20z" fill="currentColor" />

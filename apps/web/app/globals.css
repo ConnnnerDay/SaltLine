@@ -496,3 +496,22 @@ textarea {
 .wx-delay-2 {
   animation-delay: 0.7s;
 }
+
+/* Hourly activity bars rise in once, staggered (hourly-chart.tsx). */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 600ms var(--ease-smooth) both;
+}
+
+/* Fish photos in cards ease in a little on hover. */
+.photo-zoom img:last-of-type {
+  transition: transform 400ms var(--ease-smooth);
+}
+.group:hover .photo-zoom img:last-of-type {
+  transform: scale(1.04);
+}

@@ -29,7 +29,7 @@ export function SpeciesPhotoFigure({ id, name, compact = false }: { id: string; 
           cropped or letterboxed in mismatched colors. */}
       <div
         className={cx(
-          'relative overflow-hidden rounded-md bg-bg ring-1 ring-inset ring-border',
+          'photo-zoom relative overflow-hidden rounded-md bg-bg ring-1 ring-inset ring-border',
           compact ? 'aspect-[16/10]' : 'aspect-[16/10] sm:max-w-xs',
         )}
       >

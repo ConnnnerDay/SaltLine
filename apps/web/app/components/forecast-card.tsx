@@ -308,8 +308,32 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
     x: 6 + ((times[index] - minTime) / timeSpan) * 88,
     y: 22 + (1 - (prediction.height_ft - minHeight) / heightSpan) * 52,
   }))
-  const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ')
+  // Water rises and falls in a smooth curve between a high and a low, not
+  // a straight line: cosine-ease between each pair of turns.
+  const ease = (from: number, to: number, f: number) => from + (to - from) * ((1 - Math.cos(Math.PI * f)) / 2)
+  const curve: { x: number; y: number }[] = [coords[0]]
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1]
+    const b = coords[i]
+    for (let step = 1; step <= 16; step++) {
+      const f = step / 16
+      curve.push({ x: a.x + (b.x - a.x) * f, y: ease(a.y, b.y, f) })
+    }
+  }
+  const line = curve.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(2)} ${c.y.toFixed(2)}`).join(' ')
   const area = `${line} L ${coords[coords.length - 1].x} 100 L ${coords[0].x} 100 Z`
+  // Where the water is right now, on the curve.
+  const nowMs = currentTime().getTime()
+  const nowX = 6 + ((nowMs - minTime) / timeSpan) * 88
+  const segment = coords.findIndex((c, i) => i > 0 && times[i - 1] <= nowMs && nowMs <= times[i])
+  const nowY =
+    segment > 0
+      ? ease(
+          coords[segment - 1].y,
+          coords[segment].y,
+          (nowMs - times[segment - 1]) / (times[segment] - times[segment - 1] || 1),
+        )
+      : null
 
   return (
     <div aria-hidden="true" className="relative h-40 sm:h-44">
@@ -319,17 +343,43 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
         role="presentation"
         className="absolute inset-0 h-full w-full"
       >
-        <path d={area} className="fill-primary opacity-10" />
+        <defs>
+          <linearGradient id="tide-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-rain)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--color-rain)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#tide-fill)" />
         <path
           d={line}
           fill="none"
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          className="stroke-primary"
+          className="stroke-rain"
         />
+        {nowY !== null && (
+          <line
+            x1={nowX}
+            x2={nowX}
+            y1={8}
+            y2={100}
+            strokeWidth={1}
+            strokeDasharray="3 3"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-accent"
+          />
+        )}
       </svg>
+      {nowY !== null && (
+        <div className="absolute -translate-x-1/2" style={{ left: `${nowX}%`, top: `${nowY}%` }}>
+          <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-accent ring-2 ring-surface" />
+          <span className="absolute -translate-x-1/2 -translate-y-[1.6rem] whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-wide text-accent">
+            Now
+          </span>
+        </div>
+      )}
       {coords.map(({ prediction, x, y }) => {
         const high = prediction.kind === 'high'
         return (
@@ -338,7 +388,7 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
             className="absolute flex -translate-x-1/2 flex-col items-center"
             style={{ left: `${x}%`, top: `${y}%` }}
           >
-            <span className="absolute h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-primary ring-2 ring-surface" />
+            <span className="absolute h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-rain ring-2 ring-surface" />
             <span
               className={cx(
                 'absolute whitespace-nowrap text-center text-xs leading-tight tabular-nums',
@@ -719,6 +769,15 @@ function CollapsibleSection({
   )
 }
 
+const VERDICT_GLOW: Record<ForecastVerdict, string> = {
+  Excellent: 'var(--color-go-text)',
+  Good: 'var(--color-go-text)',
+  Fair: 'var(--color-marginal-text)',
+  Challenging: 'var(--color-accent)',
+  Poor: 'var(--color-danger-text)',
+  Unknown: 'transparent',
+}
+
 export const VERDICT_TEXT: Record<ForecastVerdict, string> = {
   Excellent: 'text-go-text',
   Good: 'text-go-text',
@@ -841,7 +900,7 @@ function WhatsBiting({
           {guidance.species.map((pick, index) => (
             <WithinBitingCount key={pick.id} index={index}>
             <li
-              className="flex w-[84%] shrink-0 snap-start flex-col gap-2.5 overflow-hidden rounded-md border sm:w-auto border-border bg-surface-raised p-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
+              className="group flex w-[84%] shrink-0 snap-start flex-col gap-2.5 overflow-hidden rounded-md border sm:w-auto border-border bg-surface-raised p-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
             >
               <ShowIf option="biting_photos">
                 <SpeciesPhotoFigure id={pick.id} name={pick.name} compact />
@@ -1518,7 +1577,14 @@ export function ForecastCard({
         timezone={forecast.location.timezone}
       />
       {reports && <Suspense fallback={null}>{reports}</Suspense>}
-      <Card className="overflow-hidden p-0!">
+      <Card
+        className="overflow-hidden p-0!"
+        // A soft glow in the verdict's color from the top right corner,
+        // behind the score ring: the day's mood at a glance.
+        style={{
+          backgroundImage: `radial-gradient(ellipse 55% 90% at 100% 0%, color-mix(in srgb, ${VERDICT_GLOW[verdict]} 16%, transparent), transparent 70%)`,
+        }}
+      >
         <div className="flex flex-col gap-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">

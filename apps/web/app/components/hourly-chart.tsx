@@ -111,11 +111,12 @@ export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
               >
                 <div
                   className={cx(
-                    'relative w-[62%] max-w-[18px] rounded-t-[4px] transition-[opacity,height] duration-300',
+                    'bar-grow relative w-[62%] max-w-[18px] rounded-t-[4px] transition-[opacity,height] duration-300',
                     TIER_BG[hour.tag],
                     dim && 'opacity-35',
                   )}
-                  style={{ height: `${Math.max(2, hour.level * 0.92)}%` }}
+                  // Bars rise left to right as the chart loads.
+                  style={{ height: `${Math.max(2, hour.level * 0.92)}%`, animationDelay: `${index * 18}ms` }}
                 >
                   {hour.peak && (
                     <span className="absolute -top-3.5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-amber ring-2 ring-surface" />

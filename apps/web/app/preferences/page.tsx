@@ -8,7 +8,7 @@ import { PreferencesForm } from './preferences-form'
 import { PermitsSection } from './permits-section'
 import type { CatalogPermit, UserPermit } from '@/app/api/permits/route'
 
-export const metadata: Metadata = { title: 'Preferences' }
+export const metadata: Metadata = { title: 'Fishing profile' }
 
 /**
  * Sprint 36's one authenticated page -- account-required routing itself
@@ -40,7 +40,7 @@ export default async function PreferencesPage() {
       <Container>
         <div className="flex flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Preferences</h1>
+            <h1 className="text-3xl font-bold text-text sm:text-4xl">Fishing profile</h1>
             <p className="mt-2 text-text-muted">
               Your fishing profile shapes every forecast you see.{' '}
               <a href="/onboarding?next=/preferences" className="font-semibold">

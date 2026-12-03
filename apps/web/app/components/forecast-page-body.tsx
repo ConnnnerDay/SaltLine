@@ -55,8 +55,8 @@ export function ForecastPageBody({
    * real "Try again" action (see ForecastErrorCard) instead of only a
    * "back" link that leaves the failure unresolved. */
   retryHref?: string
-  backHref: string
-  backLabel: string
+  backHref?: string
+  backLabel?: string
   /** Rendered after the card/error, inside the same Container -- the
    * authenticated page's `SaveLocationButton` (sprint 37) and the
    * public share page's sign-up call to action both use this slot

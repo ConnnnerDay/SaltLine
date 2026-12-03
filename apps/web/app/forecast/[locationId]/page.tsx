@@ -131,8 +131,6 @@ export default async function ForecastPage({ params }: Props) {
       nearbyLinkBase="/forecast"
       userId={session.user.id}
       retryHref={`/forecast/${encodeURIComponent(locationId)}`}
-      backHref="/locations"
-      backLabel="Back to search"
       barActions={
         forecast && (
           <SaveLocationButton

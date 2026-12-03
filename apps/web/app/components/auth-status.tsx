@@ -142,7 +142,7 @@ function AccountMenu({ name }: { name: string }) {
             onClick={() => setOpen(false)}
             className="block px-4 py-2 text-sm text-text no-underline hover:bg-bg focus-visible:outline-none focus-visible:bg-bg"
           >
-            Preferences
+            Fishing profile
           </Link>
           <button
             type="button"

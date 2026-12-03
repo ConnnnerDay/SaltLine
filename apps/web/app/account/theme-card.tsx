@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Card } from '@/app/components/ui'
 import { ThemePicker } from '@/app/components/theme-picker'
-import { applyTheme, markThemeSynced, readThemeChoice, subscribeTheme, type ThemeId } from '@/lib/themes'
+import { markThemeSynced, pickTheme, readThemeChoice, subscribeTheme, type ThemeId } from '@/lib/themes'
 
 /**
  * Pick the app's colors. Tapping a theme shows it right away and saves
@@ -16,7 +16,7 @@ export function ThemeCard() {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   async function choose(id: ThemeId) {
-    applyTheme(id)
+    pickTheme(id)
     setStatus('saving')
     const response = await fetch('/api/preferences', {
       method: 'PATCH',

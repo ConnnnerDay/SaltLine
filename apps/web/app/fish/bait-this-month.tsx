@@ -123,7 +123,7 @@ export function BaitThisMonth({
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {shown.map((bait) => (
             <li key={`${bait.kind}-${bait.name}`} className="flex gap-3 rounded-md border border-border bg-surface-raised px-3 py-2.5">
-              {firstBaitIn(bait.name) && <BaitPortrait art={firstBaitIn(bait.name)!.art} className="mt-0.5 h-14 w-[5.25rem]" />}
+              {firstBaitIn(bait.name)?.art && <BaitPortrait art={firstBaitIn(bait.name)!.art!} className="mt-0.5 h-14 w-[5.25rem]" />}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-text">

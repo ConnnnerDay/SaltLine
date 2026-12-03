@@ -5,12 +5,14 @@
  * - `natural`: caught or gathered. How to get your own, plus where to buy.
  * - `shop`: bought (frozen, salted or cut). Where to buy only.
  * - `lure`: artificial. Just what it is; anglers already carry these.
+ * - `pantry`: from the kitchen or grocery store (bread, corn, chicken
+ *   liver). Just what it is and how to use it.
  *
  * `art` names the drawing (app/components/bait-portrait.tsx). Entries are
  * checked in order, so specific ones ("ghost shrimp") come before general
  * ones ("shrimp").
  */
-export type BaitKind = 'natural' | 'shop' | 'lure'
+export type BaitKind = 'natural' | 'shop' | 'lure' | 'pantry'
 
 export type BaitArtId =
   | 'shrimp'
@@ -31,7 +33,8 @@ export type BaitInfo = {
   id: string
   name: string
   kind: BaitKind
-  art: BaitArtId
+  /** No drawing for a few (bread, crickets): the pop-up skips it. */
+  art?: BaitArtId
   /** What it is, in a sentence or two. */
   what: string
   /** Natural baits: how to catch or gather your own. */
@@ -55,11 +58,64 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'lure',
-    match: /\bjigs?\b|\bdarts?\b|\bplugs?\b|feathers?|\bspoons?\b|soft plastics?|\blures?\b|sabiki/i,
+    match: /\bjigs?\b|\bdarts?\b|\bplugs?\b|feathers?|\bspoons?\b|soft plastics?|\blures?\b|sabiki|swimbaits?|poppers?|spreader bars?|bucktails?/i,
     name: 'Lures',
     kind: 'lure',
     art: 'lure',
     what: 'Artificial baits you cast or troll and work so they move like prey: jigs, darts, spoons, plugs, feathers and soft plastics. Fished on the same line as bait, no refrigerator needed.',
+  },
+  {
+    id: 'pantry',
+    match: /bread|dough|\bcorn\b|\bpeas\b|chicken liver|oatmeal|\brice\b/i,
+    name: 'Bread, dough and kitchen baits',
+    kind: 'pantry',
+    what: 'Bread, dough balls, corn, peas and chicken liver from the grocery store. Bread and dough catch mullet and other plant eaters on a tiny hook; chicken liver is a classic catfish bait in brackish water. Pinch it firmly onto the hook so it stays on the cast.',
+  },
+  {
+    id: 'nightcrawler',
+    match: /nightcrawlers?|earthworms?/i,
+    name: 'Nightcrawlers',
+    kind: 'shop',
+    art: 'worm',
+    what: 'Big earthworms, the classic freshwater bait. In brackish rivers and creeks they catch catfish, white perch and other fish that move between fresh and salt water.',
+    keep: 'Keep them in their bedding in a cool place, out of the sun. Never in water.',
+  },
+  {
+    id: 'cricket',
+    match: /crickets?/i,
+    name: 'Crickets',
+    kind: 'shop',
+    what: 'Live crickets, a freshwater bait that works in brackish water for panfish and perch. Hook them once through the collar behind the head so they stay lively.',
+    keep: 'Keep them in a vented cricket tube or box, out of the sun.',
+  },
+  {
+    id: 'chum',
+    match: /\bchum\b/i,
+    name: 'Chum',
+    kind: 'shop',
+    art: 'cut',
+    what: 'Ground-up oily fish, usually sold as frozen blocks. It is not a hook bait: put it in a mesh chum bag hung in the water to build a scent slick that pulls fish to you.',
+    keep: 'Frozen until you use it. It thaws slowly in the bag, which is the point.',
+  },
+  {
+    id: 'urchin',
+    match: /sea urchins?|\burchins?\b/i,
+    name: 'Sea urchins',
+    kind: 'natural',
+    what: 'Spiny urchins from rocky bottoms. Cracked open, the soft insides are a top bait for sheepshead and other fish with crushing teeth.',
+    getYourOwn: ['Pick them off rocks and jetty boulders at low tide with gloves; the spines are sharp.'],
+    rules: 'Many places limit or ban taking urchins, and some are protected. Check your state rules first.',
+  },
+  {
+    id: 'eel',
+    match: /\beels?\b(?<!sand eels?)/i,
+    name: 'Live eels',
+    kind: 'natural',
+    art: 'baitfish',
+    what: 'American eels, the classic night bait for big striped bass and a favorite for cobia. Tough, slimy and hard to kill, they swim on the hook for a long time.',
+    getYourOwn: ['Set a baited eel pot in a creek or marsh overnight.'],
+    keep: 'Keep them cool and damp (a cooler with ice under a wet towel slows them down) rather than in a bucket of water.',
+    rules: 'Eels have size and bag limits, and eel pots often need a license.',
   },
   {
     id: 'ghost-shrimp',
@@ -200,7 +256,7 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'cut',
-    match: /\bcut\b|\bstrips?\b|\bchunks?\b|\bbelly\b|\bsteaks?\b|\bfillets?\b/i,
+    match: /\bcut\b|\bstrips?\b|\bchunks?\b|\bbelly\b|\bsteaks?\b|\bfillets?\b|\bpieces?\b/i,
     name: 'Cut bait',
     kind: 'shop',
     art: 'cut',
@@ -241,7 +297,7 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'baitfish',
-    match: /anchov|sardine|silverside|minnow|threadfin|runner|opelu|halalu|ʻ?oama|herring|pinfish|killifish|mackerel|ballyhoo|bait ?fish/i,
+    match: /anchov|sardine|silverside|minnow|threadfin|runner|opelu|halalu|ʻ?oama|herring|pinfish|killifish|mackerel|ballyhoo|bait ?fish|sand lance|sand eels?|bluefish|bonito|\bshad\b|smelt|bluegill|small fish|live fish|whole (small )?fish|fresh whole fish/i,
     name: 'Small baitfish',
     kind: 'natural',
     art: 'baitfish',
@@ -256,7 +312,13 @@ const ENTRIES: Entry[] = [
 
 /** The bait a phrase names ("Live sand fleas", "cut mullet"), or null. */
 export function baitInfoFor(phrase: string): BaitInfo | null {
-  const entry = ENTRIES.find((candidate) => candidate.match.test(phrase))
+  // The name outside any brackets decides ("Menhaden (live or cut)" is
+  // menhaden, not cut bait); the brackets are a fallback ("Cut bait
+  // (spot/croaker)" still finds cut bait by its own name first).
+  const bare = phrase.replace(/\s*\([^)]*\)/g, '').trim()
+  const entry =
+    (bare && ENTRIES.find((candidate) => candidate.match.test(bare))) ||
+    ENTRIES.find((candidate) => candidate.match.test(phrase))
   if (!entry) return null
   const { match: _match, ...info } = entry
   return info
@@ -264,12 +326,34 @@ export function baitInfoFor(phrase: string): BaitInfo | null {
 
 /** Splits a bait line into its baits and the words between them
  * ("Clams and crab pieces" -> "Clams", " and ", "crab pieces"). */
-export const BAIT_SPLIT = /(\s*[,;/]\s*|\s+(?:or|and|plus)\s+)/i
+const BAIT_SPLIT = /(\s*[,;/]\s*|\s+(?:or|and|plus)\s+)/i
+
+/** A bait line as alternating [bait, separator, bait, ...] pieces. A
+ * comma or "and" inside brackets doesn't split ("Live crabs (blue crab,
+ * fiddler)" stays one bait). */
+export function splitBaitLine(line: string): string[] {
+  const raw = line.split(BAIT_SPLIT)
+  const out: string[] = []
+  for (let i = 0; i < raw.length; i += 2) {
+    const piece = raw[i]
+    const prev = out.length ? out[out.length - 1] : null
+    const depth = prev === null ? 0 : (prev.match(/\(/g) ?? []).length - (prev.match(/\)/g) ?? []).length
+    // Inside brackets, or a bare "Live" / "Fresh" before "or frozen
+    // anchovy": keep it with the bait it belongs to.
+    const bareState = prev !== null && /^\s*(live|fresh|frozen|dead|whole)\s*$/i.test(prev)
+    if (prev !== null && (depth > 0 || bareState)) out[out.length - 1] = prev + raw[i - 1] + piece
+    else {
+      if (i > 0) out.push(raw[i - 1])
+      out.push(piece)
+    }
+  }
+  return out
+}
 
 /** The first bait a line names, for its picture ("Clams and crab
  * pieces" -> clams). */
 export function firstBaitIn(line: string): BaitInfo | null {
-  for (const part of line.split(BAIT_SPLIT)) {
+  for (const part of splitBaitLine(line)) {
     const info = baitInfoFor(part)
     if (info) return info
   }

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 
-import { applyTheme, isLightTheme, subscribeTheme } from '@/lib/themes'
+import { isLightTheme, pickTheme, subscribeTheme } from '@/lib/themes'
 
 /**
  * Quick dark/light switch in the header: flips between Tidewater and
@@ -19,7 +19,7 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => null)
 
   function toggle() {
-    applyTheme(theme === 'light' ? 'dark' : 'light')
+    pickTheme(theme === 'light' ? 'dark' : 'light')
   }
 
   const isLight = theme === 'light'

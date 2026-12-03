@@ -1,5 +1,6 @@
 'use client'
 
+import { BaitText } from '@/app/components/bait-term'
 import { EmptyScene } from '@/app/components/empty-scene'
 
 import { SectionIcon } from '@/app/components/section-icon'
@@ -294,7 +295,11 @@ export function CatchLog({
                         {entry.kept ? 'Kept' : 'Released'}
                       </span>
                     </div>
-                    {entry.bait && <p className="text-sm text-text">Bait: {entry.bait}</p>}
+                    {entry.bait && (
+                      <p className="text-sm text-text">
+                        Bait: <BaitText text={entry.bait} />
+                      </p>
+                    )}
                     {entry.notes && (
                       <p className="text-sm leading-relaxed text-text-muted">{entry.notes}</p>
                     )}

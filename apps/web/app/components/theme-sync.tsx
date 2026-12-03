@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useSession } from '@/lib/auth-client'
-import { applyTheme, isThemeId, markThemeSynced, readSyncedTheme } from '@/lib/themes'
+import { applyTheme, isThemeId, markThemeSynced, readSyncedTheme, readThemeChoice, themePickedHere } from '@/lib/themes'
 
 /**
  * Brings the account's saved theme to this device: when a page that
@@ -13,7 +13,7 @@ import { applyTheme, isThemeId, markThemeSynced, readSyncedTheme } from '@/lib/t
  * theme is changed again somewhere.
  */
 function takeAccountTheme(theme: unknown) {
-  if (!isThemeId(theme) || readSyncedTheme() === theme) return
+  if (!isThemeId(theme) || readSyncedTheme() === theme || themePickedHere()) return
   applyTheme(theme)
   markThemeSynced(theme)
 }
@@ -31,6 +31,17 @@ export function ThemeSync({ theme }: { theme: string | null | undefined }) {
 export function AccountThemeSync() {
   const { data: session } = useSession()
   const userId = session?.user.id
+  // "Match my device" follows the device live, when it switches between
+  // light and dark (e.g. at sunset) while a page is open.
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-color-scheme: light)')
+    if (!query) return
+    const follow = () => {
+      if (readThemeChoice() === 'system') applyTheme('system')
+    }
+    query.addEventListener('change', follow)
+    return () => query.removeEventListener('change', follow)
+  }, [])
   useEffect(() => {
     if (!userId) return
     try {

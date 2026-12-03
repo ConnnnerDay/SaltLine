@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BAIT_SPLIT, baitInfoFor, type BaitInfo } from '@/lib/bait-info'
+import { baitInfoFor, splitBaitLine, type BaitInfo } from '@/lib/bait-info'
 import { BaitPortrait } from './bait-portrait'
 
 /**
@@ -71,7 +71,7 @@ function BaitDialog({ info, onClosed }: { info: BaitInfo; onClosed: () => void }
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close()
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[85vh] rounded-lg border border-border bg-surface p-0 text-left font-normal text-text shadow-card backdrop:bg-black/60"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[85vh] overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-0 text-left font-normal text-text shadow-card backdrop:bg-black/60"
     >
       <BaitSheet info={info} onClose={() => dialog.current?.close()} />
     </dialog>
@@ -79,7 +79,7 @@ function BaitDialog({ info, onClosed }: { info: BaitInfo; onClosed: () => void }
 }
 
 export function BaitText({ text, termClassName = 'font-normal' }: { text: string; termClassName?: string }) {
-  const parts = text.split(BAIT_SPLIT)
+  const parts = splitBaitLine(text)
   return (
     <>
       {parts.map((part, index) =>
@@ -95,7 +95,12 @@ export function BaitText({ text, termClassName = 'font-normal' }: { text: string
 
 function BaitSheet({ info, onClose }: { info: BaitInfo; onClose: () => void }) {
   const spot = useContext(BaitSpotContext)
-  const kindLabel = info.kind === 'natural' ? 'Catch, gather or buy' : info.kind === 'shop' ? 'Bait shop' : 'Lure'
+  const kindLabel = {
+    natural: 'Catch, gather or buy',
+    shop: 'Bait shop',
+    lure: 'Lure',
+    pantry: 'From the kitchen',
+  }[info.kind]
   return (
     <div className="flex flex-col gap-4 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -114,7 +119,7 @@ function BaitSheet({ info, onClose }: { info: BaitInfo; onClose: () => void }) {
           </svg>
         </button>
       </div>
-      <BaitPortrait art={info.art} className="h-auto w-full max-w-sm self-center" />
+      {info.art && <BaitPortrait art={info.art} className="h-auto w-full max-w-sm self-center" />}
       <p className="text-sm leading-relaxed text-text">{info.what}</p>
 
       {info.getYourOwn && (
@@ -139,7 +144,7 @@ function BaitSheet({ info, onClose }: { info: BaitInfo; onClose: () => void }) {
         </p>
       )}
 
-      {info.kind !== 'lure' && (
+      {(info.kind === 'natural' || info.kind === 'shop') && (
         <section className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="text-sm font-bold text-text">Where to buy</h3>
           <p className="text-sm text-text-muted">

@@ -20,7 +20,7 @@ import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { unitLabel, type Units } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
-import { applyTheme, markThemeSynced, readThemeChoice, type ThemeId } from '@/lib/themes'
+import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
 
 const STEP_TITLES = [
   'Where do you fish most?',
@@ -526,7 +526,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
           <ThemePicker
             current={theme ?? readThemeChoice()}
             onChoose={(id) => {
-              applyTheme(id)
+              pickTheme(id)
               setTheme(id)
             }}
             setupNote={firstSetup}

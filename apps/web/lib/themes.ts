@@ -68,6 +68,21 @@ export function readThemeChoice(): ThemeId {
   return 'dark'
 }
 
+// Set once the person picks a theme on this page (Account card, setup,
+// header switch): a slower account sync must not undo a fresh pick.
+let pickedHere = false
+
+/** A theme the person just picked: shown now, and kept over the account
+ * sync for the rest of this page. */
+export function pickTheme(choice: ThemeId) {
+  pickedHere = true
+  applyTheme(choice)
+}
+
+export function themePickedHere(): boolean {
+  return pickedHere
+}
+
 /** Show a theme now and remember it on this device. */
 export function applyTheme(choice: ThemeId) {
   const shown = resolveTheme(choice)

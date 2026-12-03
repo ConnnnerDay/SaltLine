@@ -1,4 +1,4 @@
-import { Baitfish, BlueCrab, FISH, FISH_BACK, HOOK, INK, Label, PAPER, Panel, RED, SAND, THREAD, WATER, ink } from './bait-art'
+import { Baitfish, BlueCrab, FISH, FISH_BACK, HOOK, INK, Label, PAPER, Panel, PUPIL, RED, SAND, THREAD, WATER, ink } from './bait-art'
 
 /**
  * More panels in the bait-art style, for the other how-tos:
@@ -38,7 +38,7 @@ function Billfish() {
       <path d="M66 57 L90 72 L82 58 Z" fill={FISH_BACK} {...ink} strokeWidth={2} />
       <path d="M62 46 C66 50 66 56 62 60" fill="none" stroke={INK} strokeWidth="1.6" />
       <circle cx="54" cy="51" r="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
-      <circle cx="54.6" cy="51" r="1.4" fill={INK} />
+      <circle cx="54.6" cy="51" r="1.4" fill={PUPIL} />
     </g>
   )
 }
@@ -138,8 +138,8 @@ function Stingray({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <path d="M40 10 C60 0 80 0 96 16 C80 28 60 32 40 22 C20 32 0 28 -16 16 C0 0 20 0 40 10 Z" fill="#b08968" {...ink} />
       <path d="M96 16 Q120 18 140 8" fill="none" {...ink} strokeWidth={2.5} />
       <path d="M126 12 l6 -8 l2 9 z" fill="#fff" stroke={RED} strokeWidth="2" />
-      <circle cx="30" cy="12" r="2" fill={INK} />
-      <circle cx="50" cy="12" r="2" fill={INK} />
+      <circle cx="30" cy="12" r="2" fill={PUPIL} />
+      <circle cx="50" cy="12" r="2" fill={PUPIL} />
     </g>
   )
 }
@@ -228,7 +228,7 @@ const HANDLE: Record<HandleId, { label: string; art: React.ReactNode }> = {
           <path d="M0 0 L-12 -8 M0 0 L-12 8" stroke={RED} strokeWidth="4" strokeLinecap="round" />
           <circle cx="-18" cy="-10" r="6.5" fill="none" stroke={RED} strokeWidth="4" />
           <circle cx="-18" cy="10" r="6.5" fill="none" stroke={RED} strokeWidth="4" />
-          <circle cx="0" cy="0" r="2" fill={INK} />
+          <circle cx="0" cy="0" r="2" fill={PUPIL} />
         </g>
         <Label x={100} y={128} text="CUT THE LEADER CLOSE" />
       </>

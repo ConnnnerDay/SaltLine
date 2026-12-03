@@ -4,15 +4,21 @@
  * is drawn in two layers (`Through`): shank and bend behind the bait, the
  * point and barb on top where they come out, so you can see where the
  * hook goes in and where it exits. Red dashed arrows show a path; labels
- * name the parts. The panels keep their own light background in both
- * themes so the drawings read the same everywhere.
+ * name the parts. Ink and paper follow the theme (INK/PAPER below); the
+ * bait colors stay natural.
  *
  * `BAIT_ART[baitId][stepIndex]` is the drawing for that step; a step
  * without one just shows its caption.
  */
 
-export const INK = '#1c1917'
-export const PAPER = '#fffaf0'
+// Ink, paper and water follow the theme (globals.css's --art-* tokens):
+// outlines and labels in the theme's text color on its raised card
+// color, so the drawings sit in dark and light themes alike. The bait
+// colors themselves (pink shrimp, red worm, blue crab) stay natural.
+export const INK = 'var(--art-ink)'
+export const PAPER = 'var(--art-paper)'
+/** Pupils and eyes drawn on a body: always dark, in every theme. */
+export const PUPIL = '#1c1917'
 export const HOOK = '#b4bcc6'
 export const RED = '#e63946'
 export const SHRIMP = '#f2b49a'
@@ -37,7 +43,7 @@ export const SQUID = '#f6e7ec'
 export const SQUID_SPOT = '#c77d9b'
 export const GREEN = '#6a994e'
 export const THREAD = '#2a7de1'
-export const WATER = '#cfe8f7'
+export const WATER = 'var(--art-water)'
 
 export const ink = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
@@ -201,7 +207,7 @@ export function Shrimp({
       <path d="M114 -7 l2 -4 l2 3 M124 -10 l2 -4 l2 3 M134 -12 l2 -3 l2 3" fill="none" {...ink} strokeWidth={1.1} />
       {spot && <ellipse cx="86" cy="5" rx="6.5" ry="5" fill="#6b3f2a" opacity="0.85" />}
       <path d="M112 4 L117 3" {...ink} strokeWidth={2.2} />
-      <circle cx="119" cy="3" r="3.6" fill={INK} />
+      <circle cx="119" cy="3" r="3.6" fill={PUPIL} />
       <circle cx="120" cy="2" r="1" fill="#fff" />
     </g>
   )
@@ -237,9 +243,9 @@ export function Baitfish({ x, y, s = 1, w = 120, pinched = false }: { x: number;
       <path d="M25 6 C30 14 30 24 24 31" fill="none" {...ink} strokeWidth={1.8} />
       <path d="M31 20 L44 17 L42 24 Z" fill={FISH_BACK} {...ink} strokeWidth={1.4} />
       <path d="M0.5 18 L8 20.5" {...ink} strokeWidth={1.6} fill="none" />
-      <circle cx="7" cy="13.5" r="1.2" fill={INK} />
+      <circle cx="7" cy="13.5" r="1.2" fill={PUPIL} />
       <circle cx="15" cy="14" r="4.6" fill="#fff" {...ink} strokeWidth={1.6} />
-      <circle cx="14.2" cy="14" r="2.5" fill={INK} />
+      <circle cx="14.2" cy="14" r="2.5" fill={PUPIL} />
     </g>
   )
 }
@@ -280,7 +286,7 @@ export function SandFlea({ x, y, s = 1, eggs = false }: { x: number; y: number; 
       ))}
       <path d="M8 32 C16 40 34 41 46 36 C34 37 18 36 8 32 Z" fill="#e3cf98" {...ink} strokeWidth={1.8} />
       {eggs && <ellipse cx="50" cy="37" rx="15" ry="5" fill="#f4a261" {...ink} strokeWidth={1.8} />}
-      <circle cx="86" cy="10" r="1.8" fill={INK} />
+      <circle cx="86" cy="10" r="1.8" fill={PUPIL} />
     </g>
   )
 }
@@ -317,8 +323,8 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
       />
       <path d="M-14 -17 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3" fill="none" {...ink} strokeWidth={1.2} />
       <path d="M-30 -2 C-16 -8 16 -8 30 -2" fill="none" stroke="#5f7f99" strokeWidth={1.4} />
-      <circle cx="-8" cy="-19" r="2" fill={INK} />
-      <circle cx="8" cy="-19" r="2" fill={INK} />
+      <circle cx="-8" cy="-19" r="2" fill={PUPIL} />
+      <circle cx="8" cy="-19" r="2" fill={PUPIL} />
     </g>
   )
 }
@@ -337,8 +343,8 @@ export function Fiddler({ x, y, s = 1, clawless = false }: { x: number; y: numbe
       ))}
       <path d="M-22 -8 C-22 -16 22 -16 22 -8 L18 10 C10 14 -10 14 -18 10 Z" fill={FIDDLER} {...ink} strokeWidth={2.6} />
       <path d="M-6 -14 L-8 -26 M6 -14 L8 -26" {...ink} strokeWidth={2.2} />
-      <circle cx="-8" cy="-27" r="2.6" fill={INK} />
-      <circle cx="8" cy="-27" r="2.6" fill={INK} />
+      <circle cx="-8" cy="-27" r="2.6" fill={PUPIL} />
+      <circle cx="8" cy="-27" r="2.6" fill={PUPIL} />
       <path d="M-20 -4 L-28 -10 L-30 -4 L-24 -2 Z" fill="#f2e2c4" {...ink} strokeWidth={1.6} />
       {clawless ? (
         <circle cx="22" cy="-5" r="3.2" fill="#8a5a3c" stroke={INK} strokeWidth={1.6} />
@@ -375,13 +381,13 @@ export function Panel({ children, label, h = 140 }: { children: React.ReactNode;
           <path d="M0 0 L10 5 L0 10 Z" fill={RED} />
         </marker>
         <pattern id="bait-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1" fill="#f0e2c4" />
+          <circle cx="2" cy="2" r="1" fill="var(--art-dots)" />
         </pattern>
       </defs>
       <rect x="2" y="2" width="196" height={h - 4} rx="10" fill={PAPER} />
       <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="url(#bait-dots)" />
       {children}
-      <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="none" stroke={INK} strokeWidth="3" />
+      <rect x="2" y="2" width="196" height={h - 4} rx="10" fill="none" stroke="var(--color-border)" strokeWidth="2" />
     </svg>
   )
 }

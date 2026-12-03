@@ -13,6 +13,8 @@ import {
   INK,
   ink,
   PAPER,
+  PUPIL,
+  WATER,
   SandFlea,
   Shrimp,
   SQUID,
@@ -22,18 +24,17 @@ import {
 
 /**
  * A drawing of the bait itself, in the same hand-drawn style as the "How
- * to hook it" panels (bait-art.tsx), on the same paper background so it
- * reads the same in every theme. Used on the Bait this month cards and
- * in the bait pop-up (bait-term.tsx). Decorative: the bait's name is
+ * to hook it" panels (bait-art.tsx), whose ink and paper follow the
+ * theme. Used on the Bait this month cards and in the bait pop-up (bait-term.tsx). Decorative: the bait's name is
  * always beside it.
  */
 export function BaitPortrait({ art, className = 'h-16 w-24' }: { art: BaitArtId; className?: string }) {
   return (
     <svg viewBox="0 0 200 120" aria-hidden="true" className={`shrink-0 ${className}`}>
       <rect x="2" y="2" width="196" height="116" rx="14" fill={PAPER} />
-      <path d="M2 96 C50 88 150 104 198 94 V104 a14 14 0 0 1 -14 14 H16 a14 14 0 0 1 -14 -14 Z" fill="#cfe8f7" opacity="0.7" />
+      <path d="M2 96 C50 88 150 104 198 94 V104 a14 14 0 0 1 -14 14 H16 a14 14 0 0 1 -14 -14 Z" fill={WATER} />
       {DRAWINGS[art]}
-      <rect x="2" y="2" width="196" height="116" rx="14" fill="none" stroke={INK} strokeWidth="3" />
+      <rect x="2" y="2" width="196" height="116" rx="14" fill="none" stroke="var(--color-border)" strokeWidth="2" />
     </svg>
   )
 }
@@ -87,7 +88,7 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
         <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.6" fill={SQUID_SPOT} />
       ))}
       <path d="M128 52 C136 50 142 54 142 60 C142 66 136 70 128 68 Z" fill={SQUID} {...ink} strokeWidth={2.2} />
-      <circle cx="136" cy="57" r="3" fill={INK} />
+      <circle cx="136" cy="57" r="3" fill={PUPIL} />
       {[-10, -4, 2, 8, 14].map((dy) => (
         <path key={dy} d={`M142 ${60 + dy / 2} C156 ${60 + dy} 166 ${60 + dy * 1.6} 180 ${60 + dy * 1.4}`} fill="none" {...ink} strokeWidth={2.2} />
       ))}
@@ -96,8 +97,8 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
   octopus: (
     <g>
       <path d="M74 54 C74 26 126 26 126 54 C126 66 118 72 100 72 C82 72 74 66 74 54 Z" fill="#d98a8a" {...ink} strokeWidth={2.6} />
-      <circle cx="90" cy="52" r="3.4" fill={INK} />
-      <circle cx="110" cy="52" r="3.4" fill={INK} />
+      <circle cx="90" cy="52" r="3.4" fill={PUPIL} />
+      <circle cx="110" cy="52" r="3.4" fill={PUPIL} />
       {[
         'M80 68 C64 76 54 90 40 86',
         'M88 72 C82 86 76 96 64 98',
@@ -143,7 +144,7 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
       <path d="M124 61 C142 60 156 57 170 59" fill="none" stroke="#d9d2bf" strokeWidth={1.4} />
       <path d="M90 62 C90 48 118 48 120 62 C118 74 90 74 90 62 Z" fill="#e63946" {...ink} strokeWidth={2.6} />
       <circle cx="100" cy="59" r="5" fill="#fffbe6" {...ink} strokeWidth={1.6} />
-      <circle cx="99" cy="59" r="2.4" fill={INK} />
+      <circle cx="99" cy="59" r="2.4" fill={PUPIL} />
       <path d="M90 58 L78 52" {...ink} strokeWidth={2.4} />
       <circle cx="74" cy="50" r="4" fill="none" {...ink} strokeWidth={2} />
       <Hook x={160} y={56} s={0.9} />

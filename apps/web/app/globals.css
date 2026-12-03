@@ -551,6 +551,18 @@
   --color-danger-text: #f87171;
 }
 
+/*
+ * Drawing colors for the bait and rig art (bait-art.tsx, how-art.tsx,
+ * bait-portrait.tsx): built from each theme's own tokens, so every theme
+ * gets drawings in its colors without a block of its own.
+ */
+:root {
+  --art-ink: var(--color-text);
+  --art-paper: var(--color-surface-raised);
+  --art-water: color-mix(in srgb, var(--color-rain) 22%, var(--color-surface-raised));
+  --art-dots: color-mix(in srgb, var(--color-border) 70%, transparent);
+}
+
 /* Self-hosted fonts (copied from the legacy app's static/fonts) --
  * no external font request, so no build- or run-time dependency on
  * Google Fonts. Manrope is a variable font covering 200-800. */

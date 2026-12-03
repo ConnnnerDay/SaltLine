@@ -885,7 +885,11 @@ async def assemble_forecast(
     )
     buoy = (
         normalize_buoy_readings(
-            buoy_observation, station_id=location.ndbc_stations[0], observed_at=now
+            buoy_observation,
+            # The buoy that actually reported (a later one when the first
+            # was offline), not just the first on the list.
+            station_id=buoy_observation.station_id or location.ndbc_stations[0],
+            observed_at=now,
         )
         if buoy_observation is not None
         else None

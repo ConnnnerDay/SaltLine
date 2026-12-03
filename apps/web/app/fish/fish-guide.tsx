@@ -22,7 +22,7 @@ const SEASON_RANK = { peak: 0, good: 1, off: 2 }
 const CHIP =
   'rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
 const chip = (on: boolean) =>
-  cx(CHIP, on ? 'border-primary bg-primary text-primary-contrast' : 'border-border text-text-muted hover:border-primary hover:text-text')
+  cx(CHIP, on ? 'border-primary bg-primary-tint text-primary' : 'border-border text-text-muted hover:border-primary hover:text-text')
 
 /** Today's season for keeping each fish at the home spot (apps/api
  * `/v1/species/legal-now`). */
@@ -204,7 +204,7 @@ export function FishGuide({
             : 'No fish match. Try another region, or clear the search.'}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {results.slice(0, shown).map((fish) => {
             const now = seasonOf(fish, month, regionKey, zoneKey)
             const blocked = cantKeep(fish)

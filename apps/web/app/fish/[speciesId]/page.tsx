@@ -215,7 +215,7 @@ export default async function FishDetailPage({ params }: Props) {
   return (
     <main>
       <Container>
-        <div className="mx-auto flex max-w-4xl flex-col gap-5 py-8 pb-16 sm:py-12">
+        <div className="flex flex-col gap-5 py-8 pb-16 sm:py-12">
           <Link href="/fish" className="w-fit text-sm font-semibold no-underline">
             ← Fish guide
           </Link>
@@ -252,7 +252,7 @@ export default async function FishDetailPage({ params }: Props) {
             </p>
           </header>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr]">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr] xl:grid-cols-[minmax(0,26rem)_1fr]">
             <div className="flex flex-col gap-4">
               <SpeciesPhotoFigure id={fish.id} name={fish.name} compact />
               <Card className="flex flex-col gap-3">

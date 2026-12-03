@@ -55,7 +55,7 @@ function Chip({
       className={cx(
         CHIP,
         selected
-          ? 'border-primary bg-primary text-primary-contrast'
+          ? 'border-primary bg-primary-tint text-primary'
           : 'border-border bg-surface text-text-muted hover:border-primary',
       )}
     >
@@ -356,7 +356,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   CHIP,
                   'flex flex-col items-start text-left',
                   targets.includes(group.value)
-                    ? 'border-primary bg-primary text-primary-contrast'
+                    ? 'border-primary bg-primary-tint text-primary'
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
@@ -439,7 +439,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                 className={cx(
                   'rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                   units === option
-                    ? 'border-primary bg-primary text-primary-contrast'
+                    ? 'border-primary bg-primary-tint text-primary'
                     : 'border-border text-text-muted hover:border-primary hover:text-text',
                 )}
               >

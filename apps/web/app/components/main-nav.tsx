@@ -197,7 +197,7 @@ export function SectionTabs() {
 
   return (
     <nav aria-label="Section" className="border-b border-border bg-surface/60">
-      <ul className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
+      <ul className="mx-auto flex w-full max-w-[96rem] gap-1 overflow-x-auto px-4 sm:px-6 lg:px-10">
         {pages.map((page) => {
           const active = page.isActive(path)
           return (

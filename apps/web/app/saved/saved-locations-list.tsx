@@ -99,7 +99,7 @@ export function SavedLocationsList({
           {homeError}
         </p>
       )}
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {locations.map((location) => (
         <li key={location.id} className="relative">
           <a

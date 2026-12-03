@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens: the original Saltline ("Surf & Pier") look, restored
+ * Design tokens. 2026-12 palette: neutral charcoal (dark) / sand (light)
+ * surfaces, sea-glass teal for everything you can press, coral for the
+ * one thing that matters most (prime bite, the day's peak), sand-gold as
+ * the second highlight, and blue kept for water itself (water temps,
+ * tides, the water in diagrams) instead of tinting every surface navy.
+ *
+ * History: the original Saltline ("Surf & Pier") look, restored
  * from the legacy Flask app's static/style.css palette -- deep navy
  * dashboard, ocean blue, coral accent, sand-toned light theme --
  * after the oklch "photographic" rebrand was rejected by the product
@@ -22,53 +28,53 @@
  */
 @theme {
   /* Dark (default) -- legacy [data-theme="dark"] values */
-  --color-bg: #0a1520;
-  --color-surface: #122035;
-  --color-surface-raised: #172438;
-  --color-text: #d8ebf8;
-  --color-text-muted: #7aa3be;
-  --color-border: #1d3550;
-  --color-header: #07131f;
-  --color-header-border: #13263a;
+  --color-bg: #0d1216;
+  --color-surface: #151c22;
+  --color-surface-raised: #1c252d;
+  --color-text: #e9eef1;
+  --color-text-muted: #9babb6;
+  --color-border: #26323b;
+  --color-header: #0a0e11;
+  --color-header-border: #1b242b;
 
-  --color-primary: #38c0ff;
-  --color-primary-hover: #7dd3fc;
-  --color-primary-contrast: #07131f;
-  --color-accent: #ff6b4a;
-  --color-accent-contrast: #07131f;
-  --color-amber: #fbbf24;
-  --color-focus-ring: #38c0ff;
+  --color-primary: #4fd1b9;
+  --color-primary-hover: #86e3d1;
+  --color-primary-contrast: #062019;
+  --color-accent: #ff7d5c;
+  --color-accent-contrast: #1a0b06;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #4fd1b9;
 
-  --color-primary-tint: #13304a;
-  --color-accent-tint: #2a1a1c;
+  --color-primary-tint: #133029;
+  --color-accent-tint: #2e1c17;
 
   --color-go-bg: #0f2a22;
   --color-go-text: #6ee7b7;
   --color-go-border: #1f5c47;
-  --color-marginal-bg: #2a1e0a;
-  --color-marginal-text: #fbbf24;
-  --color-marginal-border: #6b4a12;
-  --color-nogo-bg: #2a1520;
+  --color-marginal-bg: #2a2110;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1719;
   --color-nogo-text: #fca5a5;
   --color-nogo-border: #7a2a35;
   --color-danger-text: #f87171;
 
-  /* Activity-chart tiers -- an ordinal scale, so one blue hue steps up
+  /* Activity-chart tiers -- an ordinal scale, so one teal hue steps up
    * low -> good -> high, and coral is kept for the one tier the story is
    * about (prime). Legend-labeled; the hourly table carries the same
    * data as text, so color is never the only channel. Checked with the
    * dataviz palette validator against --color-surface (adjacent CVD
    * delta E >= 18, all >= 3:1 except low, a deliberate near-surface
    * "quiet" step). */
-  --color-tier-prime: #ff6b4a;
-  --color-tier-high: #38c0ff;
-  --color-tier-med: #25709a;
-  --color-tier-low: #22405f;
-  --color-grid: #1a2e46;
+  --color-tier-prime: #ff7d5c;
+  --color-tier-high: #4fd1b9;
+  --color-tier-med: #2c7f73;
+  --color-tier-low: #27333c;
+  --color-grid: #1f2a32;
 
   /* Where-to-fish cross-sections (spot-diagram.tsx). */
-  --color-water: #123a5a;
-  --color-sand: #5a4a30;
+  --color-water: #173e57;
+  --color-sand: #5c4c31;
   --color-marsh: #4f8a5a;
 
   --font-sans:
@@ -90,25 +96,25 @@
 
 /* Light -- legacy :root values (sand body, navy header kept) */
 :root[data-theme='light'] {
-  --color-bg: #ede8df;
-  --color-surface: #fafaf8;
-  --color-surface-raised: #f1eee8;
-  --color-text: #1c3245;
-  --color-text-muted: #4f6578;
-  --color-border: #d8e3ec;
-  --color-header: #0d2240;
-  --color-header-border: #0d2240;
+  --color-bg: #f4f0e8;
+  --color-surface: #fffdf9;
+  --color-surface-raised: #f6f1e7;
+  --color-text: #1c2a31;
+  --color-text-muted: #53616a;
+  --color-border: #e3dbcc;
+  --color-header: #12262b;
+  --color-header-border: #12262b;
 
-  --color-primary: #0069a3;
-  --color-primary-hover: #023e8a;
-  --color-primary-contrast: #fafaf8;
-  --color-accent: #c4351d;
+  --color-primary: #0e7065;
+  --color-primary-hover: #0b5a51;
+  --color-primary-contrast: #fffdf9;
+  --color-accent: #b93c14;
   --color-accent-contrast: #ffffff;
-  --color-amber: #b45309;
-  --color-focus-ring: #0069a3;
+  --color-amber: #8a5a00;
+  --color-focus-ring: #0e7065;
 
-  --color-primary-tint: #d6eaf5;
-  --color-accent-tint: #fde6e1;
+  --color-primary-tint: #d4eee8;
+  --color-accent-tint: #fde6dd;
 
   --color-go-bg: #e3f5ec;
   --color-go-text: #05603f;
@@ -121,14 +127,14 @@
   --color-nogo-border: #f2a49b;
   --color-danger-text: #b91c1c;
 
-  --color-tier-prime: #f4543b;
-  --color-tier-high: #0069a3;
-  --color-tier-med: #64a3c5;
-  --color-tier-low: #d3dee8;
-  --color-grid: #e4ebf1;
+  --color-tier-prime: #e8603c;
+  --color-tier-high: #0e7065;
+  --color-tier-med: #6fb3a8;
+  --color-tier-low: #e2dccf;
+  --color-grid: #ece6da;
 
-  --color-water: #c4e3f3;
-  --color-sand: #e3cf9f;
+  --color-water: #c6e3f2;
+  --color-sand: #e6d3a6;
   --color-marsh: #4f8a5a;
 
   --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);

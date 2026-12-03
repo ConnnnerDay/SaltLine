@@ -34,7 +34,7 @@ const EMPTY: Preferences = {
 
 const CHOICE =
   'min-h-10 rounded-md border px-3.5 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
-const CHOICE_ON = 'border-primary bg-primary text-primary-contrast'
+const CHOICE_ON = 'border-primary bg-primary-tint text-primary'
 const CHOICE_OFF = 'border-border bg-transparent text-text-muted hover:border-primary hover:text-text'
 
 /** One titled block of the form; blocks are separated by hairlines. */

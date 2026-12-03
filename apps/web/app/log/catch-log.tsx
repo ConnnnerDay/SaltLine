@@ -133,7 +133,9 @@ export function CatchLog({
     }).format(new Date(entry.caught_at))
 
   return (
-    <div className="flex flex-col gap-6">
+    // Wide screens: the form stays beside the log instead of above it.
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <Card>
         <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <h2 className="section-label sm:col-span-2">Log a catch</h2>
@@ -240,7 +242,9 @@ export function CatchLog({
           {error}
         </p>
       )}
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-6">
       <CatchInsights catches={catches} units={units} />
 
       <section aria-labelledby="log-heading" className="flex flex-col gap-3">
@@ -316,6 +320,7 @@ export function CatchLog({
           </ul>
         )}
       </section>
+      </div>
     </div>
   )
 }

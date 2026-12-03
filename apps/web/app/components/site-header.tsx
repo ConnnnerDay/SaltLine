@@ -14,7 +14,7 @@ import { MainNavLinks } from './main-nav'
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-header-border bg-header/95 text-white backdrop-blur-md">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[96rem] px-4 sm:px-6 lg:px-10">
         <div className="flex h-14 items-center justify-between gap-4">
           <Link
             href="/"

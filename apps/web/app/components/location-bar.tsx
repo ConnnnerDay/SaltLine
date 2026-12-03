@@ -24,7 +24,7 @@ export function LocationBar({
 }) {
   return (
     <div className="border-b border-header-border bg-header text-white">
-      <div className="mx-auto flex h-12 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-12 w-full max-w-[96rem] items-center gap-3 px-4 sm:px-6 lg:px-10">
         <Link
           href={backHref}
           aria-label={backLabel}

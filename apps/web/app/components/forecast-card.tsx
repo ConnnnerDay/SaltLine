@@ -829,8 +829,8 @@ function WhatsBiting({
         </p>
       ) : (
         // Phones: a swipeable row (snap per card, next card peeking in);
-        // wider screens: a 2/3-column grid.
-        <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+        // wider screens: a 2/3/4-column grid.
+        <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 2xl:grid-cols-4">
           {guidance.species.map((pick, index) => (
             <WithinBitingCount key={pick.id} index={index}>
             <li

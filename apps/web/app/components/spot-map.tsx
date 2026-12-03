@@ -252,7 +252,7 @@ export function SpotMap({
             className={cx(
               'rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
               coast === c.key
-                ? 'border-primary bg-primary text-primary-contrast'
+                ? 'border-primary bg-primary-tint text-primary'
                 : 'border-border text-text-muted hover:border-primary hover:text-text',
             )}
           >
@@ -283,7 +283,7 @@ export function SpotMap({
               className={cx(
                 'rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                 state === code
-                  ? 'border-primary bg-primary text-primary-contrast'
+                  ? 'border-primary bg-primary-tint text-primary'
                   : 'border-border text-text-muted hover:border-primary hover:text-text',
               )}
             >

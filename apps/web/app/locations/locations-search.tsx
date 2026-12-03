@@ -63,7 +63,7 @@ export function LocationsSearchPage({
   return (
     <main>
       <Container>
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 py-10 pb-16 sm:py-14">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 py-10 pb-16 sm:py-14">
           <header>
             <h1 className="text-3xl font-bold text-text sm:text-4xl">Find your spot</h1>
             <p className="mt-3 text-text-muted">
@@ -72,7 +72,10 @@ export function LocationsSearchPage({
             </p>
           </header>
 
-          <Card className="flex flex-col gap-4">
+          {/* Wide screens: search and the list on the left, the map beside
+              them; phones keep search, map, then list. */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] xl:items-start">
+          <Card className="flex flex-col gap-4 xl:col-start-1">
             <LocationSearch onSelect={handleSelect} />
             <div className="flex items-center gap-3 text-sm text-text-muted">
               <span className="h-px flex-1 bg-border" aria-hidden="true" />
@@ -83,7 +86,7 @@ export function LocationsSearchPage({
           </Card>
 
           {selected && (
-            <Card role="status" aria-live="polite">
+            <Card role="status" aria-live="polite" className="xl:col-start-1">
               <p className="text-sm text-text-muted">
                 Loading the forecast for{' '}
                 <span className="font-semibold text-text">{selected.name}</span>…
@@ -92,7 +95,7 @@ export function LocationsSearchPage({
           )}
 
           {locations.length > 0 && (
-            <section aria-labelledby="map-heading" className="flex flex-col gap-3">
+            <section aria-labelledby="map-heading" className="flex flex-col gap-3 xl:sticky xl:top-6 xl:col-start-2 xl:row-span-3 xl:row-start-1">
               <h2 id="map-heading" className="section-label">
                 Or pick one on the map
               </h2>
@@ -101,7 +104,7 @@ export function LocationsSearchPage({
           )}
 
           {locations.length > 0 && (
-            <section aria-labelledby="browse-heading" className="flex flex-col gap-4">
+            <section aria-labelledby="browse-heading" className="flex flex-col gap-4 xl:col-start-1">
               <h2 id="browse-heading" className="section-label">
                 Or browse the list
               </h2>
@@ -121,7 +124,7 @@ export function LocationsSearchPage({
                         <path d="M6 9 L12 15 L18 9" />
                       </svg>
                     </summary>
-                    <ul className="grid grid-cols-1 gap-1 px-3 pb-4 sm:grid-cols-2 sm:px-4">
+                    <ul className="grid grid-cols-1 gap-1 px-3 pb-4 sm:grid-cols-2 sm:px-4 xl:grid-cols-1">
                       {spots.map((spot) => (
                         <li key={spot.id}>
                           <a
@@ -143,6 +146,7 @@ export function LocationsSearchPage({
               })}
             </section>
           )}
+          </div>
         </div>
       </Container>
     </main>

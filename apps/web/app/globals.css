@@ -49,7 +49,7 @@
   --color-accent-tint: #2e1c17;
 
   --color-go-bg: #0f2a22;
-  --color-go-text: #6ee7b7;
+  --color-go-text: #8be28f;
   --color-go-border: #1f5c47;
   --color-marginal-bg: #2a2110;
   --color-marginal-text: #f2c46d;
@@ -329,12 +329,14 @@ textarea {
   block-size: auto;
 }
 
-/* The legacy landing page's deep-ocean gradient, also used as the
- * location band on forecast pages. */
+/* The landing page's hero: dawn over the water -- a near-black sky
+ * fading to deep sea-green, with a low coral sunrise glow at the horizon
+ * (the same coral as the prime-bite accent). */
 .ocean-hero {
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(14 165 233 / 10%), transparent 60%),
-    linear-gradient(180deg, #050f1c 0%, #0a1f3a 55%, #0d2e52 100%);
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgb(255 125 92 / 22%), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 50% 0%, rgb(79 209 185 / 8%), transparent 70%),
+    linear-gradient(180deg, #06090b 0%, #0b1418 50%, #0f2a2b 100%);
   color: #ffffff;
 }
 

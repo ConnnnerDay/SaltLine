@@ -252,7 +252,7 @@ export function CatchLog({
           Your log ({catches.length})
         </h2>
         {catches.length === 0 ? (
-          <p className="text-sm text-text-muted">No catches yet. Your first one goes above.</p>
+          <p className="text-sm text-text-muted">No catches yet. Log your first one with the form.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {catches.map((entry) => {

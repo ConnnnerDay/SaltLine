@@ -602,6 +602,20 @@
         "title": "CatchOut",
         "type": "object"
       },
+      "ColorTheme": {
+        "description": "The app's color theme (apps/web's lib/themes.ts owns the palettes).\n`system` follows the device's light/dark setting. Unset (None) means\nthe default dark theme.",
+        "enum": [
+          "system",
+          "dark",
+          "light",
+          "deep-sea",
+          "sunset",
+          "kelp",
+          "sea-fog"
+        ],
+        "title": "ColorTheme",
+        "type": "string"
+      },
       "Confidence": {
         "properties": {
           "level": {
@@ -1690,6 +1704,16 @@
             ],
             "title": "Target Groups"
           },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tide_preference": {
             "anyOf": [
               {
@@ -1878,6 +1902,16 @@
               }
             ],
             "title": "Target Groups"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tide_preference": {
             "anyOf": [

@@ -143,6 +143,170 @@
   --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
 }
 
+/*
+ * More themes, picked on the Account page (lib/themes.ts lists them):
+ * Deep sea (navy and sky blue), Sunset (warm charcoal, orange and pink),
+ * Kelp (forest green and amber) and Sea fog (cool grey light). Each sets
+ * every token, so nothing leaks from the default. All checked for WCAG
+ * AA like the two above.
+ */
+:root[data-theme='deep-sea'] {
+  --color-bg: #0b1526;
+  --color-surface: #102038;
+  --color-surface-raised: #162a48;
+  --color-text: #e6eef8;
+  --color-text-muted: #9fb3cb;
+  --color-border: #21385a;
+  --color-header: #07101d;
+  --color-header-border: #15263f;
+  --color-primary: #5cc8ff;
+  --color-primary-hover: #9adcff;
+  --color-primary-contrast: #03131f;
+  --color-accent: #ff8a65;
+  --color-accent-contrast: #1f0b04;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #5cc8ff;
+  --color-primary-tint: #0f3050;
+  --color-accent-tint: #33211d;
+  --color-go-bg: #0e2a2a;
+  --color-go-text: #8be28f;
+  --color-go-border: #1f5c47;
+  --color-marginal-bg: #2a2412;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #2c1722;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #ff8a65;
+  --color-tier-high: #5cc8ff;
+  --color-tier-med: #2a6f9c;
+  --color-tier-low: #1d3150;
+  --color-grid: #182b47;
+  --color-water: #1b4a78;
+  --color-rain: #8fd3ff;
+  --color-sand: #5c4c31;
+  --color-marsh: #4f8a5a;
+}
+
+:root[data-theme='sunset'] {
+  --color-bg: #17110f;
+  --color-surface: #211816;
+  --color-surface-raised: #2b201d;
+  --color-text: #f4ebe6;
+  --color-text-muted: #bba99f;
+  --color-border: #3a2b26;
+  --color-header: #110b09;
+  --color-header-border: #2a1d19;
+  --color-primary: #ffa66b;
+  --color-primary-hover: #ffc79e;
+  --color-primary-contrast: #2a1203;
+  --color-accent: #ff7aa0;
+  --color-accent-contrast: #2a0710;
+  --color-amber: #f2c46d;
+  --color-focus-ring: #ffa66b;
+  --color-primary-tint: #3a2418;
+  --color-accent-tint: #3a1b26;
+  --color-go-bg: #14281e;
+  --color-go-text: #8be28f;
+  --color-go-border: #2c5c3a;
+  --color-marginal-bg: #2e2410;
+  --color-marginal-text: #f2c46d;
+  --color-marginal-border: #6b5218;
+  --color-nogo-bg: #33171a;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #ff7aa0;
+  --color-tier-high: #ffa66b;
+  --color-tier-med: #9c5a35;
+  --color-tier-low: #36281f;
+  --color-grid: #2c201c;
+  --color-water: #23415a;
+  --color-rain: #86c5ee;
+  --color-sand: #6b5332;
+  --color-marsh: #5d8a4f;
+}
+
+:root[data-theme='kelp'] {
+  --color-bg: #0c130f;
+  --color-surface: #131d17;
+  --color-surface-raised: #1a271f;
+  --color-text: #e8f0ea;
+  --color-text-muted: #a2b5a8;
+  --color-border: #24342a;
+  --color-header: #08100b;
+  --color-header-border: #18251d;
+  --color-primary: #7fd67a;
+  --color-primary-hover: #a8e6a4;
+  --color-primary-contrast: #0a1f09;
+  --color-accent: #f0a04b;
+  --color-accent-contrast: #231202;
+  --color-amber: #f2d06d;
+  --color-focus-ring: #7fd67a;
+  --color-primary-tint: #18301b;
+  --color-accent-tint: #33240f;
+  --color-go-bg: #1d2a10;
+  --color-go-text: #d4f28a;
+  --color-go-border: #4f6b1f;
+  --color-marginal-bg: #2a2410;
+  --color-marginal-text: #f2d06d;
+  --color-marginal-border: #6b5a18;
+  --color-nogo-bg: #2c1719;
+  --color-nogo-text: #fca5a5;
+  --color-nogo-border: #7a2a35;
+  --color-danger-text: #f87171;
+  --color-tier-prime: #f0a04b;
+  --color-tier-high: #7fd67a;
+  --color-tier-med: #3f7a43;
+  --color-tier-low: #213027;
+  --color-grid: #1b2820;
+  --color-water: #16404a;
+  --color-rain: #7cc4f0;
+  --color-sand: #5c4c31;
+  --color-marsh: #4f8a5a;
+}
+
+:root[data-theme='sea-fog'] {
+  --color-bg: #eef2f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #e8eef2;
+  --color-text: #17242c;
+  --color-text-muted: #4c5c66;
+  --color-border: #d5dee4;
+  --color-header: #17354a;
+  --color-header-border: #17354a;
+  --color-primary: #1c5d8a;
+  --color-primary-hover: #164b70;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #b93c14;
+  --color-accent-contrast: #ffffff;
+  --color-amber: #8a5a00;
+  --color-focus-ring: #1c5d8a;
+  --color-primary-tint: #dae8f2;
+  --color-accent-tint: #fde6dd;
+  --color-go-bg: #e3f5ec;
+  --color-go-text: #05603f;
+  --color-go-border: #7fd1ae;
+  --color-marginal-bg: #fdf1dc;
+  --color-marginal-text: #8a4b04;
+  --color-marginal-border: #f3c27a;
+  --color-nogo-bg: #fde7e5;
+  --color-nogo-text: #a11d1d;
+  --color-nogo-border: #f2a49b;
+  --color-danger-text: #b91c1c;
+  --color-tier-prime: #e8603c;
+  --color-tier-high: #1c5d8a;
+  --color-tier-med: #7aa9c9;
+  --color-tier-low: #dfe6ea;
+  --color-grid: #e3e9ed;
+  --color-water: #c6e3f2;
+  --color-rain: #1f6a9e;
+  --color-sand: #e6d3a6;
+  --color-marsh: #4f8a5a;
+  --shadow-card: 0 1px 2px rgb(13 34 64 / 6%), 0 8px 24px -14px rgb(13 34 64 / 18%);
+}
+
 /* Self-hosted fonts (copied from the legacy app's static/fonts) --
  * no external font request, so no build- or run-time dependency on
  * Google Fonts. Manrope is a variable font covering 200-800. */
@@ -195,7 +359,8 @@ html {
   }
 }
 
-html[data-theme='light'] {
+html[data-theme='light'],
+html[data-theme='sea-fog'] {
   color-scheme: light;
 }
 

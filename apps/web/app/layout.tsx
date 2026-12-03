@@ -4,6 +4,8 @@ import { OfflineBanner } from './offline-banner'
 import { ServiceWorkerRegistration } from './service-worker-registration'
 import { SiteHeader } from './components/site-header'
 import { MobileTabBar, SectionTabs } from './components/main-nav'
+import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/themes'
+import { AccountThemeSync } from './components/theme-sync'
 
 // Sprint 49 ("SEO and sharing"): NEXT_PUBLIC_SITE_URL lets metadataBase
 // (and every relative canonical/OpenGraph URL built from it, here and
@@ -57,20 +59,20 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         {/*
-          Applies a saved light-theme choice before first paint so the
-          page never flashes dark first. Dark needs no attribute -- it's
-          globals.css's default. Inline is allowed by next.config.ts's
+          Applies the saved theme (lib/themes.ts) before first paint so
+          the page never flashes the default first. The default needs no
+          attribute -- it's globals.css's @theme. Inline is allowed by next.config.ts's
           script-src 'unsafe-inline'.
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              "try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}",
+            __html: THEME_BOOTSTRAP_SCRIPT,
           }}
         />
       </head>
       <body>
         <ServiceWorkerRegistration />
+        <AccountThemeSync />
         <OfflineBanner />
         <SiteHeader />
         <SectionTabs />

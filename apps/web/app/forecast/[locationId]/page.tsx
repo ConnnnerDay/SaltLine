@@ -17,6 +17,7 @@ import { fetchNearbyCams } from '@/lib/get-cams'
 import { logForecastFailure, userFacingReason } from '@/lib/diagnose-api'
 import { InternalApiError, internalApiFetch } from '@/lib/internal-api-client'
 import { NOT_COASTAL } from '@/app/components/forecast-card'
+import { ThemeSync } from '@/app/components/theme-sync'
 
 // Forecasts are live, per-request data -- never build-time content. See
 // app/forecast/[locationId]/page.tsx's git history / the roadmap
@@ -118,6 +119,8 @@ export default async function ForecastPage({ params }: Props) {
   }
 
   return (
+    <>
+    <ThemeSync theme={profile?.theme} />
     <ForecastPageBody
       switcherSpots={switcherSpots}
       forecast={forecast}
@@ -154,5 +157,6 @@ export default async function ForecastPage({ params }: Props) {
         </div>
       )}
     </ForecastPageBody>
+    </>
   )
 }

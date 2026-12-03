@@ -89,6 +89,7 @@ def test_get_with_no_row_returns_defaults(client: TestClient) -> None:
         "tide_preference": None,
         "forecast_layout": None,
         "favorite_species": None,
+        "theme": None,
     }
 
 
@@ -310,3 +311,17 @@ def test_favorite_species_round_trip(client: TestClient) -> None:
     ]
     bad = client.patch("/v1/me/preferences", json={"favorite_species": ["<x>"]})
     assert bad.status_code == 422
+
+
+def test_theme_round_trip_and_rejects_unknown(client: TestClient) -> None:
+    resp = client.patch("/v1/me/preferences", json={"theme": "sunset"})
+    assert resp.status_code == 200
+    assert client.get("/v1/me/preferences").json()["theme"] == "sunset"
+    # Only the known themes: the value ends up in an HTML attribute.
+    for bad in ("neon", "<script>", "dark'"):
+        assert (
+            client.patch("/v1/me/preferences", json={"theme": bad}).status_code == 422
+        )
+    # None clears it back to the default.
+    client.patch("/v1/me/preferences", json={"theme": None})
+    assert client.get("/v1/me/preferences").json()["theme"] is None

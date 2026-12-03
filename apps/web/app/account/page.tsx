@@ -6,6 +6,8 @@ import { auth, changeEmailEnabled, enabledSocialProviders } from '@/lib/auth'
 import { smtpConfigured } from '@/lib/email'
 import { deviceLabel } from '@/lib/device-label'
 import { AccountPage as AccountPageBody } from './account-page'
+import { ThemeSync } from '@/app/components/theme-sync'
+import { internalApiFetch } from '@/lib/internal-api-client'
 
 export const metadata: Metadata = { title: 'Account' }
 
@@ -31,9 +33,14 @@ export default async function AccountPage() {
   // How this account signs in: "credential" is email + password.
   const accounts = await auth.api.listUserAccounts({ headers: await headers() }).catch(() => null)
   const providerIds = (accounts ?? []).map((account) => account.providerId)
+  // The account's saved theme, so this device picks it up here too.
+  const prefs = await internalApiFetch<{ theme?: string | null }>('/v1/me/preferences', {
+    userId: session.user.id,
+  }).catch(() => null)
 
   return (
     <main>
+      <ThemeSync theme={prefs?.theme} />
       <Container>
         <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
           <header>

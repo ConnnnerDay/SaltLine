@@ -102,6 +102,8 @@ const ICONS: Record<string, Icon> = {
   'rigs for today': HOOK,
   'how to rig it': HOOK,
   'how to catch it': HOOK,
+  'how to catch & rig it': HOOK,
+  'quick take': NOTE,
   'pack for today': {
     tone: 'text-primary',
     path: (

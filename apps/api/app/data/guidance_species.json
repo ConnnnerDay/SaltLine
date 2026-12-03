@@ -6545,7 +6545,8 @@
         "pelagic",
         "gamefish"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "sailfish",
@@ -6581,7 +6582,8 @@
         "pelagic",
         "gamefish"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "blue-marlin",
@@ -6618,7 +6620,8 @@
         "pelagic",
         "gamefish"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "white-marlin",
@@ -6655,7 +6658,8 @@
         "pelagic",
         "gamefish"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "white-grunt",
@@ -6756,7 +6760,8 @@
         "temp_low": 60,
         "temp_high": 72,
         "note": "Red porgy spawn over hard bottom and offshore reefs in spring; they are caught on small hooks baited with shrimp or cut squid fished close to the bottom and are a reliable target when offshore conditions allow."
-      }
+      },
+      "federal_waters_only": true
     },
     {
       "id": "hogfish",
@@ -7264,7 +7269,8 @@
       "explanation_warm": "Shortfin makos are the fastest sharks in the ocean; they are found offshore and occasionally near the beach chasing bluefish and mackerel.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "thresher-shark",
@@ -7299,7 +7305,8 @@
       "explanation_warm": "Thresher sharks stun baitfish with their very long tails; they pass along the coast in spring and fall and are prized catches.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "bluntnose-stingray",
@@ -7955,7 +7962,8 @@
         "temp_low": 72,
         "temp_high": 82,
         "note": "Skipjack tuna are prolific summer spawners offshore and travel in large, fast-moving schools that crash the surface; small metal jigs and feathers cast into the melee produce nonstop action."
-      }
+      },
+      "federal_waters_only": true
     },
     {
       "id": "yellowtail-snapper",
@@ -8364,7 +8372,8 @@
       "explanation_warm": "Blueline tilefish inhabit deep ledges and hard bottom in 200-600 ft; they are premium table fare caught on deep-drop rigs with cut squid.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "golden-tilefish",
@@ -8400,7 +8409,8 @@
       "explanation_warm": "Golden tilefish live in burrows on the continental shelf edge in 500-1000+ ft; they are caught on deep-drop rigs and are outstanding table fare.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "snowy-grouper",
@@ -8438,7 +8448,8 @@
       "explanation_warm": "Snowy grouper inhabit deep reefs and ledges in 300-600+ ft; they are caught on deep-drop rigs and are excellent table fare.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "wreckfish",
@@ -8470,7 +8481,8 @@
       "explanation_warm": "Wreckfish are in very deep, cold water year-round; they are less commonly targeted in summer but remain accessible via deep-drop rigs.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "tilefish-blueline-juvenilegrey",
@@ -8505,7 +8517,8 @@
       "explanation_warm": "Grey tilefish inhabit hard bottom and ledges in 150-400 ft; they are reliable biters on cut squid and useful for filling coolers.",
       "conditions": [],
       "targets": [],
-      "access": "incidental"
+      "access": "incidental",
+      "federal_waters_only": true
     },
     {
       "id": "conger-eel",
@@ -9467,7 +9480,8 @@
       "targets": [
         "pelagic"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "albacore-tuna",
@@ -9515,7 +9529,8 @@
         "temp_low": 60,
         "temp_high": 72,
         "note": "Albacore tuna spawn in warmer offshore water and appear along temperature breaks during summer and fall; trolling feathered jigs or cedar plugs along color changes or current edges is the standard approach."
-      }
+      },
+      "federal_waters_only": true
     },
     {
       "id": "frigate-mackerel",
@@ -9702,7 +9717,8 @@
       "explanation_warm": "Yellowedge grouper inhabit deep ledges and hard bottom in 300-600+ ft; they are premier deep-drop targets and outstanding table fare.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "coney",
@@ -10044,7 +10060,8 @@
       "explanation_warm": "Warsaw grouper live on deep ledges in 300\u2013800+ ft and can top 300 lb. Many areas restrict or ban keeping them: check before you do.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "northern-stargazer",
@@ -10708,7 +10725,8 @@
       "explanation_warm": "Silk snapper are pink deep-water snappers on reefs in 300\u2013600+ ft, caught on deep-drop rigs.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "queen-snapper",
@@ -10745,7 +10763,8 @@
       "explanation_warm": "Queen snapper are bright red deep-water fish caught in 600\u20131,500+ ft; they're a prized deep-drop catch.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "yellowtail-damselfish",
@@ -11060,7 +11079,8 @@
       "explanation_warm": "Barrelfish are deep-water species found well below the thermocline; they are caught on deep-drop rigs and have firm, white flesh.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "blackbelly-rosefish",
@@ -11094,7 +11114,8 @@
       "explanation_warm": "Blackbelly rosefish remain in deep, cold water year-round; they are occasional catches on deep-drop trips targeting tilefish and snowy grouper.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "yellow-perch",
@@ -11510,7 +11531,8 @@
       "explanation_warm": "Misty grouper are rare, deep-water groupers found on deep ledges; they are occasionally caught on deep-drop trips targeting wreckfish.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "kitty-mitchell-yellowfin-grouper",
@@ -12655,7 +12677,8 @@
       "explanation_warm": "Blue sharks are among the most common open-ocean sharks off the Northeast in summer; they cruise near the surface offshore and sometimes follow bait within a few miles of shore.",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "great-hammerhead-shark",
@@ -12940,7 +12963,8 @@
       "targets": [
         "pelagic"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "atlantic-bluefin-tuna",
@@ -12976,7 +13000,8 @@
       "targets": [
         "pelagic"
       ],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "steelhead-trout-sea-run-rainbow",
@@ -13369,7 +13394,8 @@
       "explanation_warm": "Spring through early summer is peak season when porbeagle approach the continental shelf; they are a powerful, acrobatic catch and must be released in US waters (prohibited to harvest).",
       "conditions": [],
       "targets": [],
-      "access": "boat"
+      "access": "boat",
+      "federal_waters_only": true
     },
     {
       "id": "acadian-redfish-ocean-perch",
@@ -15849,7 +15875,6 @@
       "name": "Olive flounder",
       "legacy_name": "Olive flounder",
       "regions": [
-        "pacific",
         "pacific_south"
       ],
       "temp_min": 52,
@@ -15876,7 +15901,7 @@
       "explanation_warm": "Spring through fall in Pacific bays and estuaries; a common flatfish bycatch on Pacific Coast bottom rigs.",
       "conditions": [],
       "targets": [],
-      "access": "shore"
+      "access": "incidental"
     },
     {
       "id": "dusky-rockfish",
@@ -18494,7 +18519,6 @@
       "name": "Pacific spadefish",
       "legacy_name": "Pacific spadefish",
       "regions": [
-        "pacific",
         "pacific_south"
       ],
       "temp_min": 58,
@@ -18521,7 +18545,7 @@
       "explanation_warm": "Occasionally seen near buoys and offshore structure in SoCal; mostly incidental.",
       "conditions": [],
       "targets": [],
-      "access": "shore"
+      "access": "incidental"
     },
     {
       "id": "brown-shark-sandbar",

@@ -616,3 +616,40 @@ def test_boat_only_anglers_follow_boat_seasons() -> None:
     )
     assert shore.recommendations is not None
     assert [p["id"] for p in shore.recommendations["species"]] == ["cabezon"]
+
+
+def test_a_cached_forecast_is_rechecked_against_todays_rules() -> None:
+    """Built on Oct 31 with Texas flounder open; served on Nov 2 (Texas closes
+    all flounder Nov 1 - Dec 14): the pick is gone, not served stale."""
+    from datetime import date as _date
+
+    from app.domain.guidance import build_fishing_guidance
+    from app.domain.personalize import legal_today
+    from app.domain.regulation_areas import regulation_areas
+
+    areas = regulation_areas("TX", 29.3, -94.8)
+    guide = build_fishing_guidance(
+        region="gulf",
+        reg_areas=areas,
+        water_temp_f=70.0,
+        water_temp_is_fallback=True,
+        month=10,
+        state="TX",
+        today=_date(2026, 10, 31),
+        max_picks=10_000,
+    )
+    assert "southern-flounder" in {p.id for p in guide.species}
+    envelope = _envelope().model_copy(
+        update={
+            "location": _envelope().location.model_copy(
+                update={"timezone": "America/Chicago"}
+            ),
+            "recommendations": guide.model_dump(mode="json"),
+        }
+    )
+    served = legal_today(envelope, now=datetime(2026, 11, 2, 18, tzinfo=UTC))
+    assert served.recommendations is not None
+    assert "southern-flounder" not in {
+        p["id"] for p in served.recommendations["species"]
+    }
+    assert served.recommendations["legal_now"]["southern-flounder"] == "closed"

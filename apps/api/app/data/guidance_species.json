@@ -9474,8 +9474,8 @@
       "hook_size": "7/0-10/0 circle hook",
       "sinker": "Deep-drop weight or trolling weight",
       "lures": "Heavy metal jigs, offshore trolling lures",
-      "explanation_cold": "Bigeye tuna are along the Gulf Stream and shelf edge year-round; winter deep-dropping produces trophy fish.",
-      "explanation_warm": "Bigeye tuna inhabit deep water along the Gulf Stream edge; they are caught trolling and deep-dropping and are among the best sashimi fish.",
+      "explanation_cold": "Bigeye tuna live deep along the shelf edge, canyons and offshore ledges; in cooler months they hold deeper and are caught mostly deep-dropping.",
+      "explanation_warm": "Bigeye tuna feed deep along the shelf edge and offshore ledges; they're caught trolling at dawn and deep-dropping by day, and are among the best sashimi fish.",
       "conditions": [],
       "targets": [
         "pelagic"
@@ -12742,8 +12742,8 @@
       "hook_size": "8/0-12/0 hook in rigged bait",
       "sinker": "None for trolling; live bait fished in current",
       "lures": "Large offshore lures \u2014 Ilander, Islander, skirted ballyhoo; dark colors work well in warm water",
-      "explanation_cold": "Black marlin are warm-water billfish rarely found in US waters in winter; they are primarily encountered in tropical and subtropical offshore waters of the Gulf Stream.",
-      "explanation_warm": "The peak US east coast encounter for black marlin is during the summer months in the Gulf Stream corridor; they are a prized catch-and-release trophy requiring serious offshore tackle.",
+      "explanation_cold": "Black marlin are tropical billfish; off Hawaii a few are caught year-round, but cooler months are slow.",
+      "explanation_warm": "Summer and early fall are the best months for black marlin off Hawaii's leeward coasts, especially Kona; they're a prized catch-and-release trophy that needs heavy offshore tackle.",
       "conditions": [],
       "targets": [
         "pelagic"
@@ -18541,7 +18541,7 @@
       "hook_size": "#4-1/0 hook",
       "sinker": "None to split shot",
       "lures": "Small jigs near floating structure",
-      "explanation_cold": "Pacific spadefish are rarely encountered; Atlantic spadefish are more common. Incidental catch near structure.",
+      "explanation_cold": "Pacific spadefish are uncommon in Southern California and more common to the south off Mexico; most are incidental catches near structure.",
       "explanation_warm": "Occasionally seen near buoys and offshore structure in SoCal; mostly incidental.",
       "conditions": [],
       "targets": [],

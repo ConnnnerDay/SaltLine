@@ -113,7 +113,7 @@ function LimitsTable({
               <td className="py-2 text-right">
                 {rule.source_url && (
                   <a href={rule.source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold">
-                    Official rules ↗
+                    Official rules
                   </a>
                 )}
               </td>

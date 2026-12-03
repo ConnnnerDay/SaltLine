@@ -1,5 +1,7 @@
 'use client'
 
+import { EmptyScene } from '@/app/components/empty-scene'
+
 import { SectionIcon } from '@/app/components/section-icon'
 
 import { wallClock, wallClockToIso } from '@/lib/zoned-time'
@@ -254,7 +256,10 @@ export function CatchLog({
           Your log ({catches.length})
         </h2>
         {catches.length === 0 ? (
-          <p className="text-sm text-text-muted">No catches yet. Log your first one with the form.</p>
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center">
+            <EmptyScene />
+            <p className="text-sm text-text-muted">No catches yet. Log your first one with the form.</p>
+          </div>
         ) : (
           <ul className="flex flex-col gap-3">
             {catches.map((entry) => {

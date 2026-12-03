@@ -1,5 +1,7 @@
 'use client'
 
+import { EmptyScene } from '@/app/components/empty-scene'
+
 import { pickWarning } from '@/lib/fish-id'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -198,11 +200,14 @@ export function FishGuide({
       </p>
 
       {results.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
+          <EmptyScene />
+          <p>
           {mineOnly
             ? 'No fish in My fish yet. Open any fish and tap “Add to My fish”.'
             : 'No fish match. Try another region, or clear the search.'}
-        </p>
+          </p>
+        </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {results.slice(0, shown).map((fish) => {

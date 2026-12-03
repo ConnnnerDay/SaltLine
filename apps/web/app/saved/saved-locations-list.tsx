@@ -1,5 +1,7 @@
 'use client'
 
+import { EmptyScene } from '@/app/components/empty-scene'
+
 import { heightRange, localizeText, speedRange, temp, type Units } from '@/lib/units'
 import { useState } from 'react'
 import { Button, Card } from '@/app/components/ui'
@@ -84,6 +86,7 @@ export function SavedLocationsList({
   if (locations.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 text-center">
+        <EmptyScene />
         <p className="text-text-muted">No saved spots yet.</p>
         <Button variant="primary" href="/locations">
           Find your spot

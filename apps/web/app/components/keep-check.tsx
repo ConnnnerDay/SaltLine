@@ -240,7 +240,7 @@ export function KeepCheck({
           <>
             {' '}
             <a href={option.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold">
-              Official {option.state} rules ↗
+              Official {option.state} rules
             </a>
           </>
         )}

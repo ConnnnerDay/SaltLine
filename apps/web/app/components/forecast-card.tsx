@@ -1947,7 +1947,7 @@ export function ForecastCard({
                               rel="noopener noreferrer"
                               className="mt-1 text-sm font-semibold text-primary underline-offset-2 hover:underline"
                             >
-                              Open live cam<span className="sr-only"> (opens the cam&apos;s own site in a new tab)</span> ↗
+                              Open live cam<span className="sr-only"> (opens the cam&apos;s own site in a new tab)</span>
                             </a>
                           </li>
                         ))}

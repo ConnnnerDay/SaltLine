@@ -629,10 +629,10 @@ export function ForecastTabs({
                           <path d="M6 9 L12 15 L18 9" />
                         </svg>
                       </summary>
-                      <div className="section-body order-1 flex min-w-0 flex-col">{section.content}</div>
+                      <div className="section-body order-1 flex min-w-0 flex-col gap-4 sm:gap-5 in-data-[density=compact]:gap-2.5 sm:in-data-[density=compact]:gap-3">{section.content}</div>
                     </details>
                   ) : (
-                    <div className={cx('section-body flex min-w-0 flex-col', editing && isHidden && 'hidden')}>
+                    <div className={cx('section-body flex min-w-0 flex-col gap-4 sm:gap-5 in-data-[density=compact]:gap-2.5 sm:in-data-[density=compact]:gap-3', editing && isHidden && 'hidden')}>
                       {section.content}
                     </div>
                   )}

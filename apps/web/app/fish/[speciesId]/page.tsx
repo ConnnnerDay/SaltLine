@@ -22,6 +22,7 @@ import { requestUnits, setRequestUnits } from '@/lib/request-units'
 import { RegulationExtras } from '@/app/components/regulation-extras'
 import { Fragment } from 'react'
 import { BestSpots } from './best-spots'
+import { Fold } from './fold'
 import { Identify } from './identify'
 import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
@@ -255,6 +256,33 @@ export default async function FishDetailPage({ params }: Props) {
   const homeRules = regulations.filter((rule) => rule.state === homeState)
   const shownRules = homeRules.length > 0 ? homeRules : regulations
   const otherRules = homeRules.length > 0 ? regulations.filter((rule) => rule.state !== homeState) : []
+  // Quick take: the home state's limits in a line, the first bait listed,
+  // and the rig by name.
+  const homeRule = homeRules[0] ?? null
+  const homeLimits = homeRule
+    ? `${homeRule.state}: ${[
+        // The bracketed legal wording stays in the full limits below.
+        homeRule.min_size
+          ? say(sizeText(homeRule) ?? homeRule.min_size).replace(/\s*\([^)]*\)/g, '')
+          : 'no size limit',
+        homeRule.bag_limit ? say(homeRule.bag_limit) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}`
+    : null
+  const quickKeep = keepNote ?? homeLimits
+  const limitsGist =
+    fish.access === 'protected'
+      ? 'Protected: no harvest'
+      : homeLimits ??
+    (regulations.length > 0
+      ? `Limits for ${regulations.length} state${regulations.length === 1 ? '' : 's'}`
+      : 'No state limits on file')
+  const quickBait = fish.bait ? say(fish.bait).split(';')[0].trim() : ''
+  const quickRig =
+    rigIds.length > 0
+      ? [rigIds.map((id) => RIGS[id].name).join(' or '), say(fish.hook_size)].filter(Boolean).join(' · ')
+      : say(fish.rig).split(';')[0].trim()
 
   return (
     <main>
@@ -288,23 +316,204 @@ export default async function FishDetailPage({ params }: Props) {
               <span className="rounded-full border border-border px-2.5 py-1 font-semibold text-text-muted">
                 {ACCESS_LABEL[fish.access]}
               </span>
-              {fish.targets.map((target) => (
-                <span key={target} className="rounded-full border border-border px-2.5 py-1 font-semibold text-text-muted">
-                  {TARGET_LABEL[target] ?? target}
-                </span>
-              ))}
             </p>
           </header>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr] xl:grid-cols-[minmax(0,26rem)_1fr]">
-            <div className="flex flex-col gap-4">
-              <SpeciesPhotoFigure id={fish.id} name={fish.name} compact />
-              <Card className="flex flex-col gap-3">
-                <h2 className="section-label flex items-center gap-2"><SectionIcon title="Where & when" />Where &amp; when</h2>
-                <p className="text-sm text-text">
-                  {fish.regions.map((key) => REGION_LABEL[key] ?? key).join(' · ')}
+            <SpeciesPhotoFigure id={fish.id} name={fish.name} compact />
+            {/* The few answers most people came for; everything else is
+                folded below, one tap away. */}
+            <Card className="flex flex-col gap-3">
+              <h2 className="section-label flex items-center gap-2"><SectionIcon title="Quick take" />Quick take</h2>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
+                <dt className="font-semibold text-text-muted">Season</dt>
+                <dd className="text-text">
+                  {now === 'peak' ? 'Peak right now' : now === 'good' ? 'In season now' : 'Off season now'}
+                  {months.peak_months.length > 0 && months.peak_months.length < 12 && (
+                    <span className="text-text-muted"> · best {monthSpan(months.peak_months)}</span>
+                  )}
+                </dd>
+                {fish.access === 'protected' ? (
+                  <>
+                    <dt className="font-semibold text-text-muted">Keep it?</dt>
+                    <dd className="font-semibold text-text">No, it&apos;s protected. Release it right away.</dd>
+                  </>
+                ) : (
+                  quickKeep && (
+                    <>
+                      <dt className="font-semibold text-text-muted">Keep it?</dt>
+                      <dd className="text-text">{quickKeep}</dd>
+                    </>
+                  )
+                )}
+                {fish.access !== 'protected' && quickBait && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Bait</dt>
+                    <dd className="text-text">
+                      <BaitText text={quickBait} />
+                    </dd>
+                  </>
+                )}
+                {fish.access !== 'protected' && quickRig && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Rig</dt>
+                    <dd className="text-text">{quickRig}</dd>
+                  </>
+                )}
+                <dt className="font-semibold text-text-muted">Water</dt>
+                <dd className="text-text">
+                  Best at {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)}
+                </dd>
+              </dl>
+              <p className="text-xs text-text-muted">Tap a section below for the details.</p>
+            </Card>
+          </div>
+
+          <div className="flex flex-col gap-3">
+              {fish.access === 'protected' ? (
+                <Card className="flex flex-col gap-3">
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="If you hook one" />If you hook one</h2>
+                  <p className="text-sm leading-relaxed text-text">
+                    This fish is protected, so don&apos;t target it. If one takes your bait, keep it in the water,
+                    cut the leader close to the hook if you can&apos;t remove it quickly, and let it swim off.
+                  </p>
+                </Card>
+              ) : (
+              <Fold
+                title="How to catch & rig it"
+                gist={[say(fish.rig), say(fish.hook_size)].filter(Boolean).join(' · ')}
+              >
+                <dl className="flex flex-col gap-3">
+                  {fish.bait && (
+                    <div className="flex flex-col gap-0.5">
+                      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">Bait</dt>
+                      <dd className="text-sm leading-relaxed text-text">
+                        <BaitText text={say(fish.bait)} />
+                      </dd>
+                    </div>
+                  )}
+                  <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
+                  <Fact label="Rig" value={say(fish.rig)} />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Fact label="Hook" value={say(fish.hook_size)} />
+                    <Fact label="Sinker" value={say(fish.sinker)} />
+                  </div>
+                  <Fact label="Lures" value={say(fish.lures)} />
+                </dl>
+                  {rigIds.map((rigId) => {
+                    const rig = RIGS[rigId]
+                    return (
+                      <section key={rigId} className="flex flex-col gap-3 border-t border-border pt-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_1fr]">
+                          <div className="rounded-md border border-border bg-bg/60 p-2">
+                            <RigDiagram id={rigId} className="h-auto w-full" />
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            <h3 className="font-bold text-text">{rig.name}</h3>
+                            <p className="text-sm leading-relaxed text-text-muted">{say(rig.summary)}</p>
+                            <p className="text-xs text-text-muted">
+                              <span className="font-semibold text-text">Line: </span>
+                              {say(rig.line.main)}
+                              <span className="font-semibold text-text"> · Leader: </span>
+                              {say(rig.line.leader)}
+                            </p>
+                            <p className="text-xs text-text-muted">
+                              Knots: {RIG_KNOTS[rigId].map((knot) => KNOTS[knot].name).join(', ')}
+                            </p>
+                          </div>
+                        </div>
+                        <details className="group">
+                          <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">How to tie it</summary>
+                          <ol className="mt-2 flex flex-col gap-1.5 text-sm text-text">
+                            {rig.tie.map((step, index) => (
+                              <li key={step} className="flex gap-2.5">
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-border text-[0.6875rem] font-bold tabular-nums">
+                                  {index + 1}
+                                </span>
+                                <span className="leading-relaxed">{say(step)}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      </section>
+                    )
+                  })}
+              </Fold>
+              )}
+
+          {fish.access !== 'incidental' && fish.access !== 'tidal' && fish.access !== 'protected' && (
+            <Suspense
+              fallback={
+                <Card className="flex flex-col gap-2">
+                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
+                  <p className="text-sm text-text-muted">Checking today&apos;s conditions at your spots…</p>
+                </Card>
+              }
+            >
+              <BestSpots
+                speciesId={fish.id}
+                name={fish.name}
+                spotIds={spotIds.slice(0, 12)}
+                units={units}
+                userId={userId}
+              />
+            </Suspense>
+          )}
+
+            <Fold title="Size & bag limits" gist={limitsGist}>
+              {regulations[0] && (
+                <p className="text-xs text-text-muted">
+                  Snapshot from {formatAsOf(regulations[0].as_of)}. Always check the state&apos;s current rules.
                 </p>
-                <p className="text-xs text-text-muted">{ACCESS_NOTE[fish.access]}</p>
+              )}
+            {fish.access === 'protected' && (
+              <p className="rounded-md border border-accent/40 bg-accent-tint px-3 py-2 text-sm font-semibold text-text">
+                Protected species: no harvest. Keep it in the water and release it right away.
+              </p>
+            )}
+            {regulations.some((rule) => rule.possibly_outdated) && (
+              <StaleLimitsWarning asOf={regulations[0].as_of} />
+            )}
+            {regulations.length > 0 && fish.access !== 'protected' && (
+              <KeepCheck
+                units={units}
+                asOf={formatAsOf(regulations[0].as_of)}
+                options={regulations.map((rule) => ({ ...rule, key: rule.state, label: rule.state }))}
+                profile={prefs}
+              />
+            )}
+            {regulations.length === 0 ? (
+              <p className="text-sm text-text-muted">
+                No state limits on file for this fish. Check your state&apos;s fishing regulations.
+              </p>
+            ) : (
+              <>
+                <LimitsTable rows={shownRules} homeState={homeState} say={say} profile={prefs} />
+                {otherRules.length > 0 && (
+                  <details className="group">
+                    <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">
+                      Other states ({otherRules.length})
+                    </summary>
+                    <div className="mt-2">
+                      <LimitsTable rows={otherRules} homeState={homeState} say={say} profile={prefs} />
+                    </div>
+                  </details>
+                )}
+              </>
+            )}
+            </Fold>
+
+            <Fold title="Where & when" gist={fish.regions.map((key) => REGION_LABEL[key] ?? key).join(' · ')}>
+              <p className="text-xs text-text-muted">{ACCESS_NOTE[fish.access]}</p>
+              {fish.targets.length > 0 && (
+                <p className="flex flex-wrap gap-1.5 text-xs">
+                  {fish.targets.map((target) => (
+                    <span key={target} className="rounded-full border border-border px-2.5 py-1 font-semibold text-text-muted">
+                      {TARGET_LABEL[target] ?? target}
+                    </span>
+                  ))}
+                </p>
+              )}
                 {RUNS.some((run) => run.fish.includes(fish.id)) && (
                   <ul className="flex flex-col gap-1.5 text-xs">
                     {RUNS.filter((run) => run.fish.includes(fish.id)).map((run) => (
@@ -378,163 +587,21 @@ export default async function FishDetailPage({ params }: Props) {
                     <p className="text-xs leading-relaxed text-text-muted">{say(fish.spawn.note)}</p>
                   </div>
                 )}
-              </Card>
-              <Card className="flex flex-col gap-3">
-                <h2 className="section-label flex items-center gap-2"><SectionIcon title={"What they're doing"} />What they&apos;re doing</h2>
-                <p className="text-sm leading-relaxed text-text">
-                  <span className="font-semibold">Warm water: </span>
-                  {say(fish.explanation_warm)}
-                </p>
-                <p className="text-sm leading-relaxed text-text">
-                  <span className="font-semibold">Cool water: </span>
-                  {say(fish.explanation_cold)}
-                </p>
-              </Card>
-            </div>
+            </Fold>
 
-            <div className="flex flex-col gap-4">
-              {fish.access === 'protected' ? (
-                <Card className="flex flex-col gap-3">
-                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="If you hook one" />If you hook one</h2>
-                  <p className="text-sm leading-relaxed text-text">
-                    This fish is protected, so don&apos;t target it. If one takes your bait, keep it in the water,
-                    cut the leader close to the hook if you can&apos;t remove it quickly, and let it swim off.
-                  </p>
-                </Card>
-              ) : (
-              <Card className="flex flex-col gap-4">
-                <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to catch it" />How to catch it</h2>
-                <dl className="flex flex-col gap-3">
-                  {fish.bait && (
-                    <div className="flex flex-col gap-0.5">
-                      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">Bait</dt>
-                      <dd className="text-sm leading-relaxed text-text">
-                        <BaitText text={say(fish.bait)} />
-                      </dd>
-                    </div>
-                  )}
-                  <HookIt hows={hooksFor(fish.bait)} units={units} label="How to hook these baits" />
-                  <Fact label="Rig" value={say(fish.rig)} />
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Fact label="Hook" value={say(fish.hook_size)} />
-                    <Fact label="Sinker" value={say(fish.sinker)} />
-                  </div>
-                  <Fact label="Lures" value={say(fish.lures)} />
-                </dl>
-              </Card>
-              )}
-              {rigIds.length > 0 && fish.access !== 'protected' && (
-                <Card className="flex flex-col gap-4">
-                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="How to rig it" />How to rig it</h2>
-                  {rigIds.map((rigId) => {
-                    const rig = RIGS[rigId]
-                    return (
-                      <section key={rigId} className="flex flex-col gap-3 border-t border-border pt-3 first-of-type:border-t-0 first-of-type:pt-0">
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_1fr]">
-                          <div className="rounded-md border border-border bg-bg/60 p-2">
-                            <RigDiagram id={rigId} className="h-auto w-full" />
-                          </div>
-                          <div className="flex flex-col gap-1.5">
-                            <h3 className="font-bold text-text">{rig.name}</h3>
-                            <p className="text-sm leading-relaxed text-text-muted">{say(rig.summary)}</p>
-                            <p className="text-xs text-text-muted">
-                              <span className="font-semibold text-text">Line: </span>
-                              {say(rig.line.main)}
-                              <span className="font-semibold text-text"> · Leader: </span>
-                              {say(rig.line.leader)}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                              Knots: {RIG_KNOTS[rigId].map((knot) => KNOTS[knot].name).join(', ')}
-                            </p>
-                          </div>
-                        </div>
-                        <details className="group">
-                          <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">How to tie it</summary>
-                          <ol className="mt-2 flex flex-col gap-1.5 text-sm text-text">
-                            {rig.tie.map((step, index) => (
-                              <li key={step} className="flex gap-2.5">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-border text-[0.6875rem] font-bold tabular-nums">
-                                  {index + 1}
-                                </span>
-                                <span className="leading-relaxed">{say(step)}</span>
-                              </li>
-                            ))}
-                          </ol>
-                        </details>
-                      </section>
-                    )
-                  })}
-                </Card>
-              )}
-            </div>
+            <Fold title="What they're doing" gist="How they act in warm water and in cool water">
+              <p className="text-sm leading-relaxed text-text">
+                <span className="font-semibold">Warm water: </span>
+                {say(fish.explanation_warm)}
+              </p>
+              <p className="text-sm leading-relaxed text-text">
+                <span className="font-semibold">Cool water: </span>
+                {say(fish.explanation_cold)}
+              </p>
+            </Fold>
+
+            <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} />
           </div>
-
-          {fish.access !== 'incidental' && fish.access !== 'tidal' && fish.access !== 'protected' && (
-            <Suspense
-              fallback={
-                <Card className="flex flex-col gap-2">
-                  <h2 className="section-label flex items-center gap-2"><SectionIcon title="Best of your spots today" />Best of your spots today</h2>
-                  <p className="text-sm text-text-muted">Checking today&apos;s conditions at your spots…</p>
-                </Card>
-              }
-            >
-              <BestSpots
-                speciesId={fish.id}
-                name={fish.name}
-                spotIds={spotIds.slice(0, 12)}
-                units={units}
-                userId={userId}
-              />
-            </Suspense>
-          )}
-
-          <Card className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="section-label flex items-center gap-2"><SectionIcon title="Size & bag limits" />Size &amp; bag limits</h2>
-              {regulations[0] && (
-                <span className="text-xs text-text-muted">
-                  Snapshot from {formatAsOf(regulations[0].as_of)}. Always check the state&apos;s current rules.
-                </span>
-              )}
-            </div>
-            {fish.access === 'protected' && (
-              <p className="rounded-md border border-accent/40 bg-accent-tint px-3 py-2 text-sm font-semibold text-text">
-                Protected species: no harvest. Keep it in the water and release it right away.
-              </p>
-            )}
-            {regulations.some((rule) => rule.possibly_outdated) && (
-              <StaleLimitsWarning asOf={regulations[0].as_of} />
-            )}
-            {regulations.length > 0 && fish.access !== 'protected' && (
-              <KeepCheck
-                units={units}
-                asOf={formatAsOf(regulations[0].as_of)}
-                options={regulations.map((rule) => ({ ...rule, key: rule.state, label: rule.state }))}
-                profile={prefs}
-              />
-            )}
-            {regulations.length === 0 ? (
-              <p className="text-sm text-text-muted">
-                No state limits on file for this fish. Check your state&apos;s fishing regulations.
-              </p>
-            ) : (
-              <>
-                <LimitsTable rows={shownRules} homeState={homeState} say={say} profile={prefs} />
-                {otherRules.length > 0 && (
-                  <details className="group">
-                    <summary className="w-fit cursor-pointer text-sm font-semibold text-primary">
-                      Other states ({otherRules.length})
-                    </summary>
-                    <div className="mt-2">
-                      <LimitsTable rows={otherRules} homeState={homeState} say={say} profile={prefs} />
-                    </div>
-                  </details>
-                )}
-              </>
-            )}
-          </Card>
-
-          <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} />
         </div>
       </Container>
     </main>

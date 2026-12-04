@@ -61,9 +61,11 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
   }
 
   if (reports.length === 0 && !open) {
-    // Nothing reported: one slim line, not a card pushing the forecast down.
+    // Nothing reported: one slim line at the end of the forecast (order-last
+    // in its flex column), not ahead of the score. Reports, when there are
+    // any, stay up top.
     return (
-      <section aria-labelledby="angler-reports" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-sm">
+      <section aria-labelledby="angler-reports" className="order-last flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-sm">
         <h2 id="angler-reports" className="text-text-muted">
           No angler reports here.
         </h2>

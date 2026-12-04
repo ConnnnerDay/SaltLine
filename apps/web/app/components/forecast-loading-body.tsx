@@ -14,8 +14,8 @@ export function ForecastLoadingBody({
   backHref,
   backLabel,
 }: {
-  backHref: string
-  backLabel: string
+  backHref?: string
+  backLabel?: string
 }) {
   return (
     <main role="status" aria-live="polite">

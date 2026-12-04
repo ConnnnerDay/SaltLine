@@ -9,12 +9,15 @@ import { cx } from './ui/cx'
  * Navigation for signed-in users, grouped into sections of related pages:
  *
  * - Forecast: today's call (/, /forecast/*)
- * - Spots: finding a spot and the ones you saved (/locations, /saved)
- * - Fish: the fish guide and your own catch log (/fish, /log)
- * - Account: the account menu in the header (/account, /preferences;
- *   the setup wizard is linked from Preferences)
+ * - Spots: the ones you saved first, then finding a new one (/saved,
+ *   /locations)
+ * - Fish: the fish guide (/fish)
+ * - Catch log: logging catches and your patterns (/log), a top-level
+ *   section because it's one of the main things people come to do
+ * - Account: the account menu in the header (/account, /preferences --
+ *   shown as "Fishing profile"; the setup wizard is linked from there)
  *
- * The first three are header links on wider screens (`MainNavLinks`) and
+ * The first four are header links on wider screens (`MainNavLinks`) and
  * an app-style bottom tab bar on phones (`MobileTabBar`); Account is the
  * header's account menu on both. A section with more than one page gets
  * a row of tabs under the header (`SectionTabs`). Anonymous visitors get
@@ -26,22 +29,20 @@ type SubPage = { href: string; label: string; isActive: (path: string) => boolea
 /** The pages inside each multi-page section, in tab order. */
 const SECTION_PAGES: SubPage[][] = [
   [
-    { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
     { href: '/saved', label: 'Saved spots', isActive: (path) => path.startsWith('/saved') },
-  ],
-  [
-    { href: '/fish', label: 'Fish guide', isActive: (path) => path.startsWith('/fish') },
-    { href: '/log', label: 'Catch log', isActive: (path) => path.startsWith('/log') },
+    { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
   ],
   [
     { href: '/account', label: 'Account', isActive: (path) => path.startsWith('/account') },
-    { href: '/preferences', label: 'Preferences', isActive: (path) => path.startsWith('/preferences') },
+    { href: '/preferences', label: 'Fishing profile', isActive: (path) => path.startsWith('/preferences') },
   ],
 ]
 
 type NavItem = {
   href: string
   label: string
+  /** The tab bar's label, where the full one won't fit. */
+  short?: string
   isActive: (path: string) => boolean
   icon: React.ReactNode
 }
@@ -60,7 +61,7 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    href: '/locations',
+    href: '/saved',
     label: 'Spots',
     isActive: (path) => path.startsWith('/locations') || path.startsWith('/saved'),
     icon: (
@@ -73,11 +74,23 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: '/fish',
     label: 'Fish',
-    isActive: (path) => path.startsWith('/fish') || path.startsWith('/log'),
+    isActive: (path) => path.startsWith('/fish'),
     icon: (
       <>
         <path d="M3 12c3.5-4.5 9.5-6 15-2.5L21 7v10l-3-2.5C12.5 18 6.5 16.5 3 12z" />
         <circle cx="8.5" cy="11" r="0.9" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    href: '/log',
+    label: 'Catch log',
+    short: 'Log',
+    isActive: (path) => path.startsWith('/log'),
+    icon: (
+      <>
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M9 8h6M9 12h6M9 16h3" />
       </>
     ),
   },
@@ -134,7 +147,7 @@ export function MainNavLinks() {
               active ? 'text-white' : 'text-white/70 hover:text-white',
               // The active underline sits on the header's bottom edge.
               active &&
-                'after:absolute after:inset-x-0 after:-bottom-[15px] after:h-0.5 after:rounded-full after:bg-primary',
+                'after:absolute after:inset-x-0 after:-bottom-[15px] after:h-[3px] after:rounded-full after:bg-white',
             )}
           >
             {item.label}
@@ -170,12 +183,17 @@ export function MobileTabBar() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
-                    active ? 'text-primary' : 'text-white/60 hover:text-white',
+                    'flex h-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
+                    // White on the header's dark bar in every theme: the
+                    // theme's primary color was too close to some bars.
+                    active ? 'text-white' : 'text-white/60 hover:text-white',
                   )}
                 >
-                  <NavIcon>{item.icon}</NavIcon>
-                  {item.label}
+                  {/* The current section's icon sits in a pill. */}
+                  <span className={cx('flex h-7 w-12 items-center justify-center rounded-full', active && 'bg-white/20')}>
+                    <NavIcon>{item.icon}</NavIcon>
+                  </span>
+                  {item.short ?? item.label}
                 </Link>
               </li>
             )
@@ -186,8 +204,8 @@ export function MobileTabBar() {
   )
 }
 
-/** Tabs for the pages inside the current section (Spots, Fish or
- * Account), under the header. Nothing on single-page sections. */
+/** Tabs for the pages inside the current section (Spots or Account),
+ * under the header. Nothing on single-page sections. */
 export function SectionTabs() {
   const path = usePathname() ?? '/'
   const { data: session, isPending, error } = useSession()

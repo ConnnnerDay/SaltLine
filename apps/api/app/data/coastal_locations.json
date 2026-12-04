@@ -199,7 +199,7 @@
     "coops_station": "8658163",
     "ndbc_stations": [
       "41110",
-      "41037"
+      "41038"
     ],
     "nws_zone": "AMZ250",
     "temp_region": "nc_south",
@@ -217,7 +217,7 @@
     "coops_station": "8658559",
     "ndbc_stations": [
       "41110",
-      "41037"
+      "41038"
     ],
     "nws_zone": "AMZ250",
     "temp_region": "nc_south",
@@ -618,7 +618,7 @@
     "coops_station": "8744117",
     "ndbc_stations": [
       "42416",
-      "42417"
+      "42357"
     ],
     "nws_zone": "GMZ532",
     "temp_region": "gulf_central",
@@ -1223,7 +1223,7 @@
     "timezone": "America/Los_Angeles",
     "coops_station": "9447130",
     "ndbc_stations": [
-      "46120"
+      "WPOW1"
     ],
     "nws_zone": "PZZ135",
     "temp_region": "pacific_nw",
@@ -1280,7 +1280,6 @@
     "timezone": "Pacific/Honolulu",
     "coops_station": "1617846",
     "ndbc_stations": [
-      "51046",
       "KWHH1"
     ],
     "nws_zone": "PHZ123",
@@ -1476,7 +1475,7 @@
     "coops_station": "8658163",
     "ndbc_stations": [
       "41110",
-      "41037"
+      "41038"
     ],
     "nws_zone": "AMZ250",
     "temp_region": "nc_south",

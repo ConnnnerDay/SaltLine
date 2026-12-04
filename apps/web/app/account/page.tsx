@@ -42,7 +42,7 @@ export default async function AccountPage() {
     <main>
       <ThemeSync theme={prefs?.theme} />
       <Container>
-        <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
+        <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14 lg:max-w-5xl">
           <header>
             <h1 className="text-3xl font-bold text-text sm:text-4xl">Account</h1>
             <p className="mt-3 text-text-muted">Your sign-in, your data, and your account.</p>

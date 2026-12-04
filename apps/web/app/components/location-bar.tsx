@@ -14,8 +14,11 @@ export function LocationBar({
   switcher,
   actions,
 }: {
-  backHref: string
-  backLabel: string
+  /** Only on pages with no other navigation (the public share page):
+   * signed in, the main nav already covers it, and a bare arrow left
+   * people unsure where it went. */
+  backHref?: string
+  backLabel?: string
   label: string | null
   /** Signed in: the name opens a switcher of these spots. */
   switcher?: { currentId: string; spots: SwitcherSpot[] }
@@ -25,6 +28,7 @@ export function LocationBar({
   return (
     <div className="border-b border-header-border bg-header text-white">
       <div className="mx-auto flex h-12 w-full max-w-[96rem] items-center gap-3 px-4 sm:px-6 lg:px-10">
+        {backHref && (
         <Link
           href={backHref}
           aria-label={backLabel}
@@ -34,6 +38,7 @@ export function LocationBar({
             <path d="M15 5 L8 12 L15 19" />
           </svg>
         </Link>
+        )}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="shrink-0 text-white/70">
           <circle cx="12" cy="10" r="3" />
           <path d="M12 2a8 8 0 0 0-8 8c0 5.4 7.1 11.5 7.4 11.8a1 1 0 0 0 1.2 0C12.9 21.5 20 15.4 20 10a8 8 0 0 0-8-8z" />

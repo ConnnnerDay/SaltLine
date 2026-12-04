@@ -53,6 +53,7 @@ export function CatchLog({
   mySpots,
   otherSpots,
   speciesOptions,
+  fishIds = {},
   defaultLocationId,
   units = 'imperial',
 }: {
@@ -62,6 +63,8 @@ export function CatchLog({
   mySpots: LocationOption[]
   otherSpots: LocationOption[]
   speciesOptions: string[]
+  /** Catalogue fish ids by lower-cased name, to link a catch to its page. */
+  fishIds?: Record<string, string>
   defaultLocationId: string
 }) {
   const [catches, setCatches] = useState<CatchEntry[]>(initialCatches ?? [])
@@ -115,7 +118,12 @@ export function CatchLog({
     }
   }
 
+  // Deleting asks once ("Delete this catch? Yes / Cancel"): there's no
+  // undo, and the button sits under a thumb on a phone.
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
+
   async function handleDelete(id: number) {
+    setConfirmingId(null)
     setError(null)
     const response = await fetch(`/api/catches/${id}`, { method: 'DELETE' }).catch(() => null)
     if (!response || !response.ok) {
@@ -142,10 +150,10 @@ export function CatchLog({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start">
       <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <Card>
-        <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <h2 className="section-label sm:col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
+        <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
+          <h2 className="section-label col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Spot</span>
             <select
               name="location_id"
@@ -176,7 +184,9 @@ export function CatchLog({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5">
+          {/* Species and When take the full row: in two columns the
+              date-time box clipped its own time ("07:53 P"). */}
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Species</span>
             <input
               name="species"
@@ -194,7 +204,7 @@ export function CatchLog({
             </datalist>
           </label>
 
-          <label className="flex flex-col gap-1.5">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>When</span>
             <input
               name="caught_at"
@@ -229,12 +239,12 @@ export function CatchLog({
             <span className={LABEL}>Kept it</span>
           </label>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Notes (optional)</span>
             <textarea name="notes" maxLength={1000} rows={2} className={INPUT} />
           </label>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <Button variant="primary" type="submit" disabled={saving} className="w-full sm:w-auto">
               {saving ? 'Saving…' : 'Log catch'}
             </Button>
@@ -277,11 +287,26 @@ export function CatchLog({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-bold text-text">
-                          {entry.species}
+                          {fishIds[entry.species.trim().toLowerCase()] ? (
+                            <a
+                              href={`/fish/${encodeURIComponent(fishIds[entry.species.trim().toLowerCase()])}`}
+                              className="text-text no-underline hover:underline"
+                            >
+                              {entry.species}
+                            </a>
+                          ) : (
+                            entry.species
+                          )}
                           {size && <span className="font-normal text-text-muted"> · {size}</span>}
                         </p>
                         <p className="text-sm text-text-muted">
-                          {entry.location_name} · {when(entry)}
+                          <a
+                            href={`/forecast/${encodeURIComponent(entry.location_id)}`}
+                            className="text-text-muted no-underline hover:text-text hover:underline"
+                          >
+                            {entry.location_name}
+                          </a>{' '}
+                          · {when(entry)}
                         </p>
                       </div>
                       <span
@@ -315,16 +340,36 @@ export function CatchLog({
                         ))}
                       </ul>
                     )}
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(entry.id)}
-                        className="text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        aria-label={`Delete ${entry.species} catch from ${when(entry)}`}
-                      >
-                        Delete
-                      </button>
-                    </div>
+                    {confirmingId === entry.id ? (
+                      <div className="flex flex-wrap items-center gap-3 text-xs" role="group" aria-label="Confirm delete">
+                        <span className="font-semibold text-text">Delete this catch? This can&apos;t be undone.</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(entry.id)}
+                          className="rounded-md border border-danger-text px-2.5 py-1 font-semibold text-danger-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                          Yes, delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(null)}
+                          className="font-semibold text-text-muted hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(entry.id)}
+                          className="text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          aria-label={`Delete ${entry.species} catch from ${when(entry)}`}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
                   </Card>
                 </li>
               )

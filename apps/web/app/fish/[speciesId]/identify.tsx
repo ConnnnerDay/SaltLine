@@ -1,6 +1,5 @@
-import { SectionIcon } from '@/app/components/section-icon'
 import Link from 'next/link'
-import { Card } from '@/app/components/ui'
+import { Fold } from './fold'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
 import { fishNotes } from '@/lib/fish-id'
 import { HandleArt, handleArtFor } from '@/app/components/how-art'
@@ -29,15 +28,33 @@ export function Identify({
   if (lookalikes.length === 0 && handle.length === 0 && !notes.table) return null
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="section-label flex items-center gap-2"><SectionIcon title="Know it when you land it" />Know it when you land it</h2>
-        {notes.hazards.map((hazard) => (
-          <span key={hazard} className="rounded-full border border-marginal-border bg-marginal-bg px-2.5 py-0.5 text-xs font-bold text-marginal-text">
-            ⚠ {hazard}
-          </span>
-        ))}
-      </div>
+    <Fold
+      title="Know it when you land it"
+      gist={
+        <>
+          {/* Safety first: hazards stay visible while folded. */}
+          {notes.hazards.map((hazard) => (
+            <span key={hazard} className="mr-1.5 inline-block rounded-full border border-marginal-border bg-marginal-bg px-2 py-0.5 text-xs font-bold text-marginal-text">
+              ⚠ {hazard}
+            </span>
+          ))}
+          {lookalikes.length > 0
+            ? `Don't mix it up with ${lookalikes.map((look) => names.get(look.id)).join(', ')}`
+            : notes.table
+              ? 'How to handle it and what it’s like to eat'
+              : 'How to handle it'}
+        </>
+      }
+    >
+      {notes.hazards.length > 0 && (
+        <p className="flex flex-wrap gap-1.5">
+          {notes.hazards.map((hazard) => (
+            <span key={hazard} className="rounded-full border border-marginal-border bg-marginal-bg px-2.5 py-0.5 text-xs font-bold text-marginal-text">
+              ⚠ {hazard}
+            </span>
+          ))}
+        </p>
+      )}
 
       {lookalikes.length > 0 && (
         <section className="flex flex-col gap-2.5">
@@ -107,6 +124,6 @@ export function Identify({
           <p className="text-sm leading-relaxed text-text">{say(notes.table)}</p>
         </section>
       )}
-    </Card>
+    </Fold>
   )
 }

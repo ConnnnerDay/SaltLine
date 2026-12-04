@@ -106,7 +106,9 @@ export function BaitThisMonth({
     bait.seasonal_notes.find((seasonal) => seasonal.months.includes(month))?.note ?? bait.note
 
   return (
-    <details className="group rounded-lg border border-border bg-surface shadow-card" open>
+    // Folded by default so the fish list isn't pushed a screen down; the
+    // top baits are named in the summary.
+    <details className="group rounded-lg border border-border bg-surface shadow-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="section-label text-text! flex items-center gap-2"><SectionIcon title="Bait this month" />Bait this month</span>
@@ -114,6 +116,15 @@ export function BaitThisMonth({
             {inSeason.length} in season for {MONTH_NAMES[month - 1]}
             {region !== 'all' && REGION_LABEL[region] ? ` · ${REGION_LABEL[region]}` : ''}
           </span>
+          {mixed.length > 0 && (
+            <span className="basis-full text-sm text-text-muted group-open:hidden">
+              {mixed
+                .slice(0, 3)
+                .map((bait) => bait.name.split(/\s+or\s+|\s*[(,;]/)[0])
+                .join(' · ')}
+              {mixed.length > 3 && ' and more'}
+            </span>
+          )}
         </span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-text-muted transition-transform group-open:rotate-180">
           <path d="M6 9 L12 15 L18 9" />

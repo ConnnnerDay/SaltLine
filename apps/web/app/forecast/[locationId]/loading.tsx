@@ -10,5 +10,5 @@ import { ForecastLoadingBody } from '@/app/components/forecast-loading-body'
  * render.
  */
 export default function ForecastLoading() {
-  return <ForecastLoadingBody backHref="/locations" backLabel="Back to search" />
+  return <ForecastLoadingBody />
 }

@@ -36,7 +36,7 @@ export default async function LogPage({ searchParams }: Props) {
     error = 'Could not load your catch log.'
   }
 
-  const [saved, curated, species, home, units] = await Promise.all([
+  const [saved, curated, species, home, units, catalogue] = await Promise.all([
     internalApiFetch<SavedLocation[]>('/v1/me/locations', { userId }).catch(() => []),
     internalApiFetch<{ id: string; name: string; state: string; timezone: string }[]>('/v1/locations').catch(
       () => [],
@@ -46,7 +46,10 @@ export default async function LogPage({ searchParams }: Props) {
     internalApiFetch<Preferences>('/v1/me/preferences', { userId })
       .then((prefs) => prefs.units)
       .catch(() => 'imperial' as const),
+    internalApiFetch<{ id: string; name: string }[]>('/v1/species').catch(() => []),
   ])
+  // Each catalogue fish's page, by name, so a logged species links to it.
+  const fishIds = Object.fromEntries(catalogue.map((fish) => [fish.name.toLowerCase(), fish.id]))
 
   const names = new Map<string, string>()
   const zones = new Map(curated.map((spot) => [spot.id, spot.timezone]))
@@ -83,6 +86,7 @@ export default async function LogPage({ searchParams }: Props) {
             mySpots={mine}
             otherSpots={others}
             speciesOptions={species}
+            fishIds={fishIds}
             defaultLocationId={mine[0]?.id ?? others[0]?.id ?? ''}
           />
         </div>

@@ -1912,8 +1912,19 @@ export function ForecastCard({
                   </Card>
                 )}
                 {fisheryNoticesOf(forecast).length > 0 && (
-                  <Card className="flex min-w-0 flex-col overflow-hidden px-5 py-4 sm:px-6">
-                    <FisheryNotices forecast={forecast} />
+                  // Folded: most notices are for offshore federal fisheries
+                  // (tuna quotas, reef fish), not the shore angler.
+                  <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
+                    <CollapsibleSection
+                      title="Federal rule changes"
+                      aside={
+                        <span className="text-xs text-text-muted">
+                          {fisheryNoticesOf(forecast).length} from NOAA Fisheries · last 60 days
+                        </span>
+                      }
+                    >
+                      <FisheryNotices forecast={forecast} heading={false} />
+                    </CollapsibleSection>
                   </Card>
                 )}
               </>

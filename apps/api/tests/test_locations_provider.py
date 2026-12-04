@@ -65,7 +65,7 @@ def test_load_curated_locations_golden_wrightsville_beach() -> None:
         lng=-77.7964,
         timezone="America/New_York",
         coops_station="8658163",
-        ndbc_stations=["41110", "41037"],
+        ndbc_stations=["41110", "41038"],
         nws_zone="AMZ250",
         temp_region="nc_south",
         conditions_region="atlantic_mid",
@@ -194,7 +194,7 @@ def test_resolve_dynamic_location_near_wrightsville_beach_inherits_regional_fiel
     coops_watertemp = list(coops_tide)
     ndbc = [
         NdbcStationCatalogEntry(id="41110", lat=34.194, lng=-77.75, has_met=True),
-        NdbcStationCatalogEntry(id="41037", lat=34.14, lng=-77.72, has_met=True),
+        NdbcStationCatalogEntry(id="41038", lat=34.14, lng=-77.72, has_met=True),
     ]
 
     resolved, anchor_miles = resolve_dynamic_location(
@@ -204,7 +204,7 @@ def test_resolve_dynamic_location_near_wrightsville_beach_inherits_regional_fiel
     assert resolved.is_dynamic is True
     assert resolved.coops_station == "8658163"
     assert resolved.water_temp_station == "8658163"
-    assert resolved.ndbc_stations == ["41110", "41037"]
+    assert resolved.ndbc_stations == ["41110", "41038"]
     assert resolved.temp_region == "nc_south"  # inherited from Wrightsville Beach
     assert resolved.conditions_region == "atlantic_mid"
     assert resolved.timezone == "America/New_York"

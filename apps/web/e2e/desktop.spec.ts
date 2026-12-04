@@ -19,3 +19,28 @@ test('the You pages have a sidebar on a wide screen', async ({ page }) => {
   await expect(page).toHaveURL(/\/preferences\/permits$/)
   await expect(page.getByRole('heading', { name: 'Permits, tags & licenses' })).toBeVisible()
 })
+
+test('Ctrl+K jumps straight to a fish or a saved spot', async ({ page }) => {
+  await page.goto('/saved')
+  // Signed in and hydrated once the header's button shows.
+  await expect(page.getByRole('button', { name: /Jump to/ })).toBeVisible()
+  await page.keyboard.press('Control+k')
+  const box = page.getByRole('combobox', { name: 'Jump to a page, spot or fish' })
+  await expect(box).toBeFocused()
+  await box.fill('red drum')
+  await expect(page.getByRole('option').first()).toContainText('Red drum')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/fish\/red-drum$/)
+
+  // The header button opens it too.
+  await page.getByRole('button', { name: /Jump to/ }).click()
+  await expect(box).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(box).toBeHidden()
+})
+
+test('the quick-jump fish list needs a session', async ({ playwright, baseURL }) => {
+  const anonymous = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+  expect((await anonymous.get('/api/fish-index')).status()).toBe(401)
+  await anonymous.dispose()
+})

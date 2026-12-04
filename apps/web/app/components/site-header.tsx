@@ -3,6 +3,7 @@ import { BrandMark } from './brand-mark'
 import { AuthStatus } from './auth-status'
 import { ThemeToggle } from './theme-toggle'
 import { MainNavLinks } from './main-nav'
+import { QuickJumpButton } from './quick-jump'
 
 /**
  * Persistent header, in the original Saltline style: a solid navy bar
@@ -26,6 +27,7 @@ export function SiteHeader() {
           </Link>
           <div className="flex items-center gap-3 sm:gap-6">
             <MainNavLinks />
+            <QuickJumpButton />
             <AuthStatus />
             <ThemeToggle />
           </div>

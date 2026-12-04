@@ -103,12 +103,12 @@ export function NextDays({
                 </span>
               </div>
               {isBest && (
-                <span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-primary-contrast">
+                <span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-contrast">
                   {topCount > 1 ? 'Tied best' : 'Best day'}
                 </span>
               )}
               <div className="flex flex-col gap-1">
-                <span className={cx('text-lg font-extrabold uppercase leading-none', VERDICT_TEXT[day.verdict])}>
+                <span className={cx('font-serif text-2xl leading-none', VERDICT_TEXT[day.verdict])}>
                   {day.verdict}
                 </span>
                 {day.score !== null && (

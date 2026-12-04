@@ -242,7 +242,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
 
   return (
     <span className="mt-auto flex flex-col gap-2">
-      <span className={cx('text-2xl font-extrabold uppercase leading-none tracking-tight', VERDICT_TEXT[verdict])}>
+      <span className={cx('font-serif text-3xl leading-none', VERDICT_TEXT[verdict])}>
         {verdict}
         {score && score.score !== null && (
           <span className="ml-2 text-base font-bold normal-case text-text-muted">

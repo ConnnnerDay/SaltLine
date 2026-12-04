@@ -684,6 +684,25 @@ time {
   color: var(--color-text-muted);
 }
 
+/* A faint wash of what the section is about, so the forecast isn't a
+ * stack of identical white boxes: water rising from the bottom of the
+ * tides card, a dusk glow behind sun and moon. Theme colors, so they
+ * follow every theme. */
+.tint-water {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-rain) 12%, transparent),
+    transparent 60%
+  );
+}
+.tint-dusk {
+  background-image: radial-gradient(
+    ellipse 70% 80% at 0% 100%,
+    color-mix(in srgb, var(--color-accent) 10%, transparent),
+    transparent 70%
+  );
+}
+
 /* Page titles: the serif, large. */
 .page-title {
   font-family: var(--font-serif);

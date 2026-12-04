@@ -77,7 +77,7 @@ async function NearbyList({
                   <span className="shrink-0 text-xs text-text-muted">{distance(Math.round(spot.distance_miles), requestUnits())}</span>
                 </span>
                 <span className="flex items-baseline gap-2">
-                  <span className={cx('text-lg font-extrabold uppercase leading-none', VERDICT_TEXT[score.verdict])}>
+                  <span className={cx('font-serif text-2xl leading-none', VERDICT_TEXT[score.verdict])}>
                     {score.verdict}
                   </span>
                   {score.score !== null && (

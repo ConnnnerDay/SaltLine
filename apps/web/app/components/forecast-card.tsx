@@ -335,6 +335,9 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
           (nowMs - times[segment - 1]) / (times[segment] - times[segment - 1] || 1),
         )
       : null
+  // "Now" sits above the dot, unless a high tide's label is already
+  // there (right after a high), then below it.
+  const nowBelow = coords.some((c) => c.prediction.kind === 'high' && Math.abs(c.x - nowX) < 9)
 
   return (
     <div aria-hidden="true" className="relative h-40 sm:h-44">
@@ -376,7 +379,12 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
       {nowY !== null && (
         <div className="absolute -translate-x-1/2" style={{ left: `${nowX}%`, top: `${nowY}%` }}>
           <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-accent ring-2 ring-surface" />
-          <span className="absolute -translate-x-1/2 -translate-y-[1.6rem] whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-wide text-accent">
+          <span
+            className={cx(
+              'absolute -translate-x-1/2 whitespace-nowrap text-xs font-bold text-accent',
+              nowBelow ? 'translate-y-2' : '-translate-y-[1.6rem]',
+            )}
+          >
             Now
           </span>
         </div>
@@ -740,7 +748,7 @@ function ScoreRing({ score, colorClass }: { score: number; colorClass: string })
 }
 
 /** One stat tile in the "Today's forecast" strip (legacy `.stat-card`):
- * colored top rule, uppercase label, big value, small muted note. */
+ * colored top rule, small label, big value, small muted note. */
 /** A legacy-style collapsible section row ("TODAY'S TIDES ⌄"). */
 function CollapsibleSection({
   title,
@@ -933,14 +941,14 @@ function WhatsBiting({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={cx(
-                      'rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wide',
+                      'rounded-full border px-2 py-0.5 text-xs font-semibold',
                       GUIDANCE_TIER_PILL[pick.tier],
                     )}
                   >
                     {capitalize(pick.tier)}
                   </span>
                   {pick.matches_profile && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-primary-contrast">
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-contrast">
                       Your target
                     </span>
                   )}
@@ -1102,7 +1110,7 @@ function RigsAndTips({
                 <SinkerIcon kind={advice.kind} className="h-11 w-11 shrink-0" />
                 <span className="flex min-w-0 flex-col gap-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{WATER_LABEL[advice.water]}</span>
+                  <span className="text-xs font-semibold text-text-muted">{WATER_LABEL[advice.water]}</span>
                   <span className="text-lg font-bold tabular-nums text-text">{localizeText(advice.weight, requestUnits())}</span>
                   <span className="font-semibold text-text">{advice.kind}</span>
                 </span>
@@ -1792,7 +1800,7 @@ export function ForecastCard({
             content: (
               <>
                 {forecast.tides && (
-                  <Card className="flex flex-col gap-4">
+                  <Card className="tint-water flex flex-col gap-4">
                     <SectionHeader title="Tides" aside="Next 24 hours" />
                     <TideNow forecast={forecast} profile={profile} />
                     <TidalCurrents forecast={forecast} />

@@ -358,7 +358,7 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
   if (!sky.sun_times && !sky.solunar) return null
 
   return (
-    <Card className="flex flex-col gap-5">
+    <Card className="tint-dusk flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="section-label flex items-center gap-2"><SectionIcon title="Sun & moon" />Sun &amp; moon</h2>
         {sky.solunar && (

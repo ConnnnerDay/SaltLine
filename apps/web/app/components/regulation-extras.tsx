@@ -149,7 +149,7 @@ export function RegulationExtras({
       )}
       {yours.length > 0 && (
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+          <span className="text-xs font-semibold text-text-muted">
             {profile && others.length > 0 ? 'Required gear and rules for how you fish' : 'Required gear and rules'}
           </span>
           <ul className="list-disc pl-5 text-text">

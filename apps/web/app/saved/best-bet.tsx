@@ -48,7 +48,7 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
           {localizeText(spot.name, units)}
         </Link>
         {': '}
-        <span className={cx('uppercase', VERDICT_TEXT[day.verdict])}>{day.verdict}</span>{' '}
+        <span className={cx(VERDICT_TEXT[day.verdict])}>{day.verdict}</span>{' '}
         <span className="text-base font-semibold text-text-muted">{day.score}/100</span>
       </p>
       {window && (

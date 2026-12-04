@@ -63,7 +63,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   if (!value) return null
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold text-text-muted">{label}</dt>
       <dd className="text-sm leading-relaxed text-text">{value}</dd>
     </div>
   )
@@ -385,7 +385,7 @@ export default async function FishDetailPage({ params }: Props) {
                 <dl className="flex flex-col gap-3">
                   {fish.bait && (
                     <div className="flex flex-col gap-0.5">
-                      <dt className="text-xs font-bold uppercase tracking-wide text-text-muted">Bait</dt>
+                      <dt className="text-xs font-semibold text-text-muted">Bait</dt>
                       <dd className="text-sm leading-relaxed text-text">
                         <BaitText text={say(fish.bait)} />
                       </dd>

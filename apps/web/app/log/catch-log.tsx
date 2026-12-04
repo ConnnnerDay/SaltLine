@@ -341,7 +341,7 @@ export function CatchLog({
                       </div>
                       <span
                         className={
-                          'shrink-0 rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wide ' +
+                          'shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold ' +
                           (entry.kept
                             ? 'border-marginal-border bg-marginal-bg text-marginal-text'
                             : 'border-go-border bg-go-bg text-go-text')

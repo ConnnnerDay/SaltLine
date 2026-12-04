@@ -41,7 +41,7 @@ export function SavedLocationsList({
   initialHomeId?: string | null
 }) {
   const [locations, setLocations] = useState(initialLocations)
-  const [error, setError] = useState(initialError)
+  const [error] = useState(initialError)
   const [removingId, setRemovingId] = useState<number | null>(null)
   const [homeId, setHomeId] = useState(initialHomeId)
   const [homeError, setHomeError] = useState<string | null>(null)

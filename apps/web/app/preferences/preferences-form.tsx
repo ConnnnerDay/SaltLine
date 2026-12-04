@@ -134,6 +134,9 @@ export function PreferencesForm({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  // The profile as last loaded or saved, so the Save bar can say when
+  // there's something to save and stay in view until it's saved.
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null)
   const [homeName, setHomeName] = useState<string | null>(null)
   const requestIdRef = useRef(0)
   // Limits are typed in the chosen units, stored in knots / feet.
@@ -151,7 +154,10 @@ export function PreferencesForm({
     fetch('/api/preferences')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('load failed'))))
       .then((data: Preferences) => {
-        if (requestId === requestIdRef.current) setPreferences(data)
+        if (requestId === requestIdRef.current) {
+          setPreferences(data)
+          setSavedSnapshot(JSON.stringify(data))
+        }
       })
       .catch(() => {
         if (requestId === requestIdRef.current) {
@@ -182,11 +188,14 @@ export function PreferencesForm({
       setSaveError('Could not save your preferences.')
       return
     }
-    setPreferences(await response.json())
+    const next: Preferences = await response.json()
+    setPreferences(next)
+    setSavedSnapshot(JSON.stringify(next))
     setSaved(true)
   }
 
   if (isLoading) return null
+  const dirty = savedSnapshot !== null && JSON.stringify(preferences) !== savedSnapshot
 
   if (loadError) {
     return (
@@ -302,26 +311,28 @@ export function PreferencesForm({
         </Group>
 
         <Group title="Gear" description="Pack for today skips what you never use.">
-          {(
-            [
-              ['uses_lures', 'Lures'],
-              ['uses_live_bait', 'Live bait'],
-              ['uses_cut_bait', 'Cut bait'],
-            ] as const
-          ).map(([field, label]) => (
-            <Chips
-              key={field}
-              label={label}
-              options={GEAR_OPTIONS}
-              isOn={(value) => preferences[field] === value}
-              onToggle={(value) =>
-                setPreferences((p) => ({
-                  ...p,
-                  [field]: p[field] === value ? null : (value as Gear),
-                }))
-              }
-            />
-          ))}
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-10">
+            {(
+              [
+                ['uses_lures', 'Lures'],
+                ['uses_live_bait', 'Live bait'],
+                ['uses_cut_bait', 'Cut bait'],
+              ] as const
+            ).map(([field, label]) => (
+              <Chips
+                key={field}
+                label={label}
+                options={GEAR_OPTIONS}
+                isOn={(value) => preferences[field] === value}
+                onToggle={(value) =>
+                  setPreferences((p) => ({
+                    ...p,
+                    [field]: p[field] === value ? null : (value as Gear),
+                  }))
+                }
+              />
+            ))}
+          </div>
         </Group>
 
         <Group
@@ -385,9 +396,21 @@ export function PreferencesForm({
           </p>
         )}
 
-        <Button type="submit" variant="primary" className="mt-2 w-full" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save preferences'}
-        </Button>
+        {/* With unsaved changes the button sticks to the bottom of the
+            screen (above the phone tab bar), so a change near the top
+            doesn't need a scroll to the end to keep. */}
+        <div
+          className={cx(
+            'mt-2',
+            dirty &&
+              'sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-2 rounded-lg border border-border bg-surface/95 p-2 shadow-card backdrop-blur-sm sm:bottom-4',
+          )}
+        >
+          {dirty && <p className="mb-2 text-center text-xs text-text-muted">You have unsaved changes.</p>}
+          <Button type="submit" variant="primary" className="w-full" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save profile'}
+          </Button>
+        </div>
       </form>
     </Card>
   )

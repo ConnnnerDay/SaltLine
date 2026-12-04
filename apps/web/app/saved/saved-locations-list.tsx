@@ -60,16 +60,57 @@ export function SavedLocationsList({
     }
   }
 
+  // The spot just removed, so a stray tap on the bin can be undone.
+  const [removed, setRemoved] = useState<{ spot: SavedLocationWithForecast; index: number } | null>(null)
+
   async function handleRemove(id: number) {
     setRemovingId(id)
-    const response = await fetch(`/api/saved-locations/${id}`, { method: 'DELETE' })
+    setHomeError(null)
+    const response = await fetch(`/api/saved-locations/${id}`, { method: 'DELETE' }).catch(() => null)
     setRemovingId(null)
-    if (!response.ok) {
-      setError('Could not remove that location.')
+    if (!response?.ok) {
+      setHomeError('Could not remove that spot. Try again.')
       return
     }
+    const index = locations?.findIndex((loc) => loc.id === id) ?? -1
+    if (locations && index >= 0) setRemoved({ spot: locations[index], index })
     setLocations((current) => current?.filter((loc) => loc.id !== id) ?? current)
   }
+
+  async function handleUndo() {
+    if (!removed) return
+    const { spot, index } = removed
+    setRemoved(null)
+    const response = await fetch('/api/saved-locations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ location_id: spot.location_id }),
+    }).catch(() => null)
+    if (!response || (!response.ok && response.status !== 409)) {
+      setHomeError(`Could not put ${spot.name} back. Save it again from its forecast.`)
+      return
+    }
+    // The new row has a new id; the forecast shown before still applies.
+    const saved: Partial<SavedLocation> = response.ok ? await response.json().catch(() => ({})) : {}
+    setLocations((current) => {
+      const list = [...(current ?? [])]
+      list.splice(Math.min(index, list.length), 0, { ...spot, id: saved.id ?? spot.id })
+      return list
+    })
+  }
+
+  const undoBar = removed && (
+    <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text">
+      Removed {removed.spot.name}.
+      <button
+        type="button"
+        onClick={handleUndo}
+        className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        Undo
+      </button>
+    </p>
+  )
 
   if (error) {
     return (
@@ -86,6 +127,7 @@ export function SavedLocationsList({
   if (locations.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 text-center">
+        {undoBar}
         <EmptyScene />
         <p className="text-text-muted">No saved spots yet.</p>
         <Button variant="primary" href="/locations">
@@ -102,6 +144,7 @@ export function SavedLocationsList({
           {homeError}
         </p>
       )}
+      {undoBar}
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {locations.map((location) => (
         <li key={location.id} className="relative">

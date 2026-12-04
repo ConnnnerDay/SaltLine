@@ -379,8 +379,14 @@ export function SpotMap({
             </g>
           )}
         </svg>
-        {/* Accessible hit targets, laid over the drawn dots. */}
-        <div className="relative -mt-[62.5%] cursor-crosshair pb-[62.5%]" onClick={dropPin} onMouseLeave={() => setHovered(null)}>
+        {/* Accessible hit targets, laid over the drawn dots: a box the
+            map's own shape (its height follows the view), pulled up over it. */}
+        <div
+          className="relative cursor-crosshair"
+          style={{ marginTop: `-${(height / WIDTH) * 100}%`, paddingBottom: `${(height / WIDTH) * 100}%` }}
+          onClick={dropPin}
+          onMouseLeave={() => setHovered(null)}
+        >
           {spots.map((spot) => {
             const xy = points.get(spot.id)
             if (!xy || !visible.includes(spot)) return null

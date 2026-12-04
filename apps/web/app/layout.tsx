@@ -6,6 +6,8 @@ import { SiteHeader } from './components/site-header'
 import { MobileTabBar, SectionTabs } from './components/main-nav'
 import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/themes'
 import { AccountThemeSync } from './components/theme-sync'
+import { SearchShortcut } from './components/search-shortcut'
+import { QuickJump } from './components/quick-jump'
 
 // Sprint 49 ("SEO and sharing"): NEXT_PUBLIC_SITE_URL lets metadataBase
 // (and every relative canonical/OpenGraph URL built from it, here and
@@ -73,6 +75,8 @@ export default function RootLayout({
       <body>
         <ServiceWorkerRegistration />
         <AccountThemeSync />
+        <SearchShortcut />
+        <QuickJump />
         <OfflineBanner />
         <SiteHeader />
         <SectionTabs />

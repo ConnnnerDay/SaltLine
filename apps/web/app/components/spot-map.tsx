@@ -60,6 +60,17 @@ const ZOOM_BUTTON =
   'flex h-9 w-9 items-center justify-center text-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring disabled:text-text-muted/50'
 /** How far in the map zooms past a coast or state's own fit. */
 const MAX_ZOOM = 8
+/** Dots closer than this on screen (px) join a numbered group. */
+const GROUP_PX = 18
+/** The zoom controls' footprint (px), to keep them off the dots. */
+const CONTROLS_PX: [number, number] = [52, 112]
+type Corner = 'tr' | 'br' | 'tl' | 'bl'
+const CORNER_CLASS: Record<Corner, string> = {
+  tr: 'right-2 top-2',
+  br: 'right-2 bottom-2',
+  tl: 'left-2 top-2',
+  bl: 'left-2 bottom-2',
+}
 
 
 function coastOf(spot: MapSpot): string {
@@ -242,6 +253,32 @@ export function SpotMap({
     const ratio = view.k / nextK
     setView(nextK, px - (px - view.x) * ratio, py - (py - view.y) * ratio)
   }
+  /** Keyboard, with focus anywhere in the map: arrows pan a quarter of
+   * the view, + and - zoom, 0 shows the whole view. */
+  function onMapKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const step = 0.25
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const move = moves[event.key]
+    if (move) {
+      if (view.k <= 1) return // nothing to pan: let the page scroll
+      setView(view.k, view.x + move[0] * viewW, view.y + move[1] * viewH)
+    } else if (event.key === '+' || event.key === '=') {
+      zoomAt(2)
+    } else if (event.key === '-' || event.key === '_') {
+      zoomAt(0.5)
+    } else if (event.key === '0') {
+      setView(1, 0, 0)
+    } else {
+      return
+    }
+    event.preventDefault()
+  }
   // Coastline detail to match the zoom (thinned less as it grows).
   const detail = view.k >= 4 ? 4 : view.k >= 2 ? 2 : 1
   const path = useMemo(() => geoPath(thinned(projection, 1 / detail)).digits(1), [projection, detail])
@@ -254,6 +291,24 @@ export function SpotMap({
     const [left, top] = toPercent(xy)
     return left >= 0 && left <= 100 && top >= 0 && top <= 100
   }
+
+  // The zoom controls sit in whichever corner of the whole view has the
+  // fewest dots (top right first), from the whole view's layout so
+  // panning never moves them.
+  const corner = ((): Corner => {
+    if (!mapWidth) return 'tr'
+    const unit = WIDTH / mapWidth
+    const [w, h] = [CONTROLS_PX[0] * unit, CONTROLS_PX[1] * unit]
+    const count = (c: Corner) =>
+      visible.filter((spot) => {
+        const xy = points.get(spot.id)
+        if (!xy) return false
+        const inX = c[1] === 'r' ? xy[0] > WIDTH - w : xy[0] < w
+        const inY = c[0] === 't' ? xy[1] < h : xy[1] > height - h
+        return inX && inY
+      }).length
+    return (['tr', 'br', 'tl', 'bl'] as Corner[]).reduce((best, c) => (count(c) < count(best) ? c : best))
+  })()
 
   // Drag to pan (once zoomed in), pinch to zoom: pointer positions by id.
   const overlay = useRef<HTMLDivElement>(null)
@@ -378,7 +433,7 @@ export function SpotMap({
     let closest: { spot: MapSpot; px: number } | null = null
     for (const spot of visible) {
       const xy = points.get(spot.id)
-      if (!xy || !inWindow(xy)) continue
+      if (!xy || !inWindow(xy) || grouped.has(spot.id)) continue
       const [left, top] = toPercent(xy)
       const px = Math.hypot(box.left + (left / 100) * box.width - event.clientX, box.top + (top / 100) * box.height - event.clientY)
       if (!closest || px < closest.px) closest = { spot, px }
@@ -412,9 +467,65 @@ export function SpotMap({
     const xy = points.get(spot.id)
     return xy && inWindow(xy)
   })
+  // Crowded dots (mostly the whole-country view on a phone) join a
+  // numbered group; tapping one zooms in until they come apart. The
+  // selected spot always stays its own dot. A state's few dots never group.
+  const scale = (mapWidth || WIDTH) / viewW
+  const groups: { key: string; spots: MapSpot[]; xy: [number, number] }[] = []
+  const grouped = new Set<string>()
+  if (!state && mapWidth > 0) {
+    const loose = inWindowSpots.filter((spot) => spot.id !== selectedId)
+    for (const spot of loose) {
+      if (grouped.has(spot.id)) continue
+      const [x, y] = points.get(spot.id)!
+      const near = loose.filter((other) => {
+        if (grouped.has(other.id)) return false
+        const [ox, oy] = points.get(other.id)!
+        return Math.hypot(ox - x, oy - y) * scale < GROUP_PX
+      })
+      if (near.length < 2) continue
+      for (const member of near) grouped.add(member.id)
+      const xs = near.map((member) => points.get(member.id)!)
+      groups.push({
+        key: near.map((member) => member.id).join('|'),
+        spots: near,
+        xy: [xs.reduce((a, p) => a + p[0], 0) / xs.length, xs.reduce((a, p) => a + p[1], 0) / xs.length],
+      })
+    }
+  }
+  // Groups whose circles would touch merge, so no two counts overlap.
+  for (let merged = true; merged; ) {
+    merged = false
+    outer: for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        const [a, b] = [groups[i], groups[j]]
+        if (Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]) * scale >= 24) continue
+        const all = [...a.spots, ...b.spots]
+        const xs = all.map((member) => points.get(member.id)!)
+        groups[i] = {
+          key: all.map((member) => member.id).join('|'),
+          spots: all,
+          xy: [xs.reduce((t, p) => t + p[0], 0) / xs.length, xs.reduce((t, p) => t + p[1], 0) / xs.length],
+        }
+        groups.splice(j, 1)
+        merged = true
+        break outer
+      }
+    }
+  }
+  const lone = inWindowSpots.filter((spot) => !grouped.has(spot.id))
+  /** Zoom to a group: at least twice as close, and enough to fit it. */
+  function openGroup(group: (typeof groups)[number]) {
+    const xy = group.spots.map((spot) => points.get(spot.id)!)
+    const spanX = Math.max(...xy.map((p) => p[0])) - Math.min(...xy.map((p) => p[0]))
+    const spanY = Math.max(...xy.map((p) => p[1])) - Math.min(...xy.map((p) => p[1]))
+    const fit = Math.min(WIDTH / (spanX * 3 + 1), height / (spanY * 3 + 1))
+    const k = Math.min(MAX_ZOOM, Math.max(view.k * 2, Math.min(fit, view.k * 4)))
+    setView(k, group.xy[0] - WIDTH / k / 2, group.xy[1] - height / k / 2)
+  }
   const labels =
     (coast !== 'all' || view.k >= 3) && (state !== null || inWindowSpots.length <= 24)
-      ? placeLabels(inWindowSpots, (id) => {
+      ? placeLabels(lone, (id) => {
           const xy = points.get(id)
           return xy ? [(toPercent(xy)[0] / 100) * mapWidth, (toPercent(xy)[1] / 100) * mapWidth * (height / WIDTH)] : null
         }, mapWidth)
@@ -467,7 +578,7 @@ export function SpotMap({
               aria-pressed={state === code}
               onClick={() => setState(state === code ? null : code)}
               className={cx(
-                'rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+                'min-h-6 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                 state === code
                   ? 'border-primary bg-primary-tint text-primary'
                   : 'border-border text-text-muted hover:border-primary hover:text-text',
@@ -479,7 +590,14 @@ export function SpotMap({
         </div>
       )}
 
-      <div ref={frame} className="relative overflow-hidden rounded-md border border-border bg-water">
+      <div
+        ref={frame}
+        tabIndex={0}
+        role="group"
+        aria-label="Spot map. Arrow keys move it, plus and minus zoom, 0 shows the whole view."
+        onKeyDown={onMapKey}
+        className="relative overflow-hidden rounded-md border border-border bg-water focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
         <svg
           viewBox={`${view.x} ${view.y} ${viewW} ${viewH}`}
           preserveAspectRatio="none"
@@ -499,7 +617,7 @@ export function SpotMap({
           )}
           {spots.map((spot) => {
             const xy = points.get(spot.id)
-            if (!xy || !visible.includes(spot)) return null
+            if (!xy || !visible.includes(spot) || grouped.has(spot.id)) return null
             const isSelected = spot.id === selectedId
             // Dots are a fixed size on screen (in px), whatever the map's
             // width or zoom: they were 3 px on a phone when sized in map units.
@@ -518,6 +636,25 @@ export function SpotMap({
                     hovered?.id === spot.id && !isSelected && 'fill-primary-hover',
                   )}
                 />
+              </g>
+            )
+          })}
+          {groups.map((group) => {
+            const px = viewW / (mapWidth || WIDTH)
+            return (
+              <g key={group.key} className="pointer-events-none">
+                <circle cx={group.xy[0]} cy={group.xy[1]} r={9.5 * px} strokeWidth={2 * px} className="fill-primary stroke-surface" />
+                <text
+                  x={group.xy[0]}
+                  y={group.xy[1]}
+                  dy="0.35em"
+                  textAnchor="middle"
+                  fontSize={10.5 * px}
+                  fontWeight={700}
+                  className="fill-primary-contrast"
+                >
+                  {group.spots.length}
+                </text>
               </g>
             )
           })}
@@ -566,7 +703,7 @@ export function SpotMap({
         >
           {spots.map((spot) => {
             const xy = points.get(spot.id)
-            if (!xy || !visible.includes(spot) || !inWindow(xy)) return null
+            if (!xy || !visible.includes(spot) || !inWindow(xy) || grouped.has(spot.id)) return null
             const [left, top] = toPercent(xy)
             return (
               <button
@@ -580,6 +717,20 @@ export function SpotMap({
                 onFocus={() => setHovered(spot)}
                 onBlur={() => setHovered(null)}
                 className="absolute h-7 w-7 cursor-pointer -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                style={{ left: `${left}%`, top: `${top}%` }}
+              />
+            )
+          })}
+          {groups.map((group) => {
+            const [left, top] = toPercent(group.xy)
+            const states = [...new Set(group.spots.map((spot) => spot.state))].join(', ')
+            return (
+              <button
+                key={group.key}
+                type="button"
+                aria-label={`${group.spots.length} spots (${states}): zoom in`}
+                onClick={() => openGroup(group)}
+                className="absolute h-8 w-8 cursor-zoom-in -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 style={{ left: `${left}%`, top: `${top}%` }}
               />
             )
@@ -607,7 +758,7 @@ export function SpotMap({
             )
           })}
         </div>
-        <div className="absolute right-2 top-2 flex flex-col overflow-hidden rounded-md border border-border bg-surface shadow-card">
+        <div className={cx('absolute flex flex-col overflow-hidden rounded-md border border-border bg-surface shadow-card', CORNER_CLASS[corner])}>
           <button type="button" onClick={() => zoomAt(2)} disabled={view.k >= MAX_ZOOM} aria-label="Zoom in" className={ZOOM_BUTTON}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />

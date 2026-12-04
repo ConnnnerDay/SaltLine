@@ -192,6 +192,7 @@ export function LocationSearch({
         onKeyDown={handleKeyDown}
         onFocus={() => results.length > 0 && setIsOpen(true)}
         role="combobox"
+        aria-keyshortcuts="/"
         aria-expanded={listboxHasContent}
         aria-controls={listboxId}
         aria-autocomplete="list"

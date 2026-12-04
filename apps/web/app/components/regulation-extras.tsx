@@ -54,7 +54,7 @@ function PermitLines({ permits, say }: { permits: PermitCheck[]; say: (text: str
           <span key={permit.id} className="text-xs text-text-muted">
             <span className="font-semibold text-text">With a {permit.name}: </span>
             {say(permit.text ?? '')}{' '}
-            <a href="/preferences#permits" className="font-semibold text-primary underline-offset-2 hover:underline">
+            <a href="/preferences/permits" className="font-semibold text-primary underline-offset-2 hover:underline">
               {permit.held === false ? 'Have one? Add it' : 'Sign in to add yours'}
             </a>
           </span>

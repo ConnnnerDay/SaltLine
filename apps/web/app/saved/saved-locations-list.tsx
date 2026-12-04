@@ -13,6 +13,7 @@ import {
   type ForecastEnvelope,
 } from '@/app/components/forecast-card'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
+import { BestBet } from './best-bet'
 
 export type SavedLocationWithForecast = SavedLocation & { forecast: ForecastEnvelope | null }
 
@@ -40,7 +41,7 @@ export function SavedLocationsList({
   initialHomeId?: string | null
 }) {
   const [locations, setLocations] = useState(initialLocations)
-  const [error, setError] = useState(initialError)
+  const [error] = useState(initialError)
   const [removingId, setRemovingId] = useState<number | null>(null)
   const [homeId, setHomeId] = useState(initialHomeId)
   const [homeError, setHomeError] = useState<string | null>(null)
@@ -139,6 +140,8 @@ export function SavedLocationsList({
 
   return (
     <>
+      {/* Here, not on the page: it follows removals and Undo. */}
+      <BestBet spots={locations} units={units} />
       {homeError && (
         <p role="alert" className="text-sm text-danger-text">
           {homeError}

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
-    "migrate:auth": "tsx scripts/migrate-auth-db.mts"
+    "migrate:auth": "tsx scripts/migrate-auth-db.mts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "better-auth": "^1.7.5",
@@ -23,6 +24,7 @@
     "us-atlas": "^3.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/d3-geo": "^3.1.0",
     "@types/node": "^22.10.0",

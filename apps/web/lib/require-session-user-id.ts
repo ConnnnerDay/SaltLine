@@ -28,13 +28,19 @@ import { auth, TRUSTED_ORIGINS } from './auth'
  * rejected here. "Allowed" is lib/auth.ts's `TRUSTED_ORIGINS` (the site
  * URL plus `SALTLINE_TRUSTED_ORIGINS`), the same list Better Auth itself
  * trusts for sign-in, so a self-hosted site opened by LAN IP and by
- * hostname works both ways.
+ * hostname works both ways. `Sec-Fetch-Site: cross-site` (sent by every
+ * current browser, Origin or not) is refused too.
  */
 export async function requireSessionUserId(): Promise<string | NextResponse> {
   const requestHeaders = await headers()
 
   const origin = requestHeaders.get('origin')
   if (origin && !TRUSTED_ORIGINS.includes(origin)) {
+    return NextResponse.json({ error: 'origin mismatch' }, { status: 403 })
+  }
+  // Browsers label every request with where it came from, Origin or not:
+  // nothing on another site has any business calling these routes.
+  if (requestHeaders.get('sec-fetch-site') === 'cross-site') {
     return NextResponse.json({ error: 'origin mismatch' }, { status: 403 })
   }
 

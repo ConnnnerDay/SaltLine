@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useSession, signOut } from '@/lib/auth-client'
 import { clearOfflinePages } from '@/lib/offline-cache'
 
@@ -39,7 +39,12 @@ export function AuthStatus() {
     )
   }
 
-  return <AccountMenu name={session.user.name} />
+  // Phones reach the account from the tab bar's "You" tab instead.
+  return (
+    <div className="hidden sm:block">
+      <AccountMenu name={session.user.name} />
+    </div>
+  )
 }
 
 /**
@@ -54,6 +59,9 @@ export function AuthStatus() {
  */
 function AccountMenu({ name }: { name: string }) {
   const router = useRouter()
+  const path = usePathname() ?? '/'
+  // Underlined like the main links while on an account page.
+  const active = path.startsWith('/account') || path.startsWith('/preferences')
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const firstItemRef = useRef<HTMLAnchorElement>(null)
@@ -95,7 +103,11 @@ function AccountMenu({ name }: { name: string }) {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`Account menu, ${name}`}
-        className="flex items-center gap-1.5 rounded-sm text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
+        className={`relative -m-1.5 flex items-center gap-1.5 rounded-sm p-1.5 text-sm font-semibold no-underline hover:text-white ${
+          active
+            ? 'text-white after:absolute after:inset-x-1.5 after:-bottom-[13px] after:h-[3px] after:rounded-full after:bg-white'
+            : 'text-white/85'
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header`}
       >
         <svg
           width="18"

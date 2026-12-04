@@ -12,6 +12,9 @@ import { temp, type Units } from '@/lib/units'
 
 
 const PAGE = 48
+// Phones show one card per row, so a shorter first page: 48 ran seven
+// screens before the "Show more" button.
+const PHONE_PAGE = 12
 const SEASONS = [
   { key: 'all', label: 'Any time' },
   { key: 'now', label: 'In season now' },
@@ -65,6 +68,12 @@ export function FishGuide({
   const [season, setSeason] = useState<(typeof SEASONS)[number]['key']>('all')
   const [kinds, setKinds] = useState<FishSummary['access'][]>(['shore', 'boat', 'tidal'])
   const [shown, setShown] = useState(PAGE)
+  const [phoneShown, setPhoneShown] = useState(PHONE_PAGE)
+  // A new search or filter starts the list over.
+  const resetShown = () => {
+    setShown(PAGE)
+    setPhoneShown(PHONE_PAGE)
+  }
   const [mineOnly, setMineOnly] = useState(false)
   // Phones fold the region / season / kind chips behind one row that says
   // what's picked; wider screens show them all.
@@ -108,25 +117,35 @@ export function FishGuide({
 
   function toggleKind(kind: FishSummary['access']) {
     setKinds((current) => (current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind]))
-    setShown(PAGE)
+    resetShown()
   }
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="flex flex-col gap-1.5 sm:flex-1">
+          <label className="relative flex flex-col gap-1.5 sm:flex-1">
             <span className="sr-only">Search fish</span>
             <input
               type="search"
+              aria-keyshortcuts="/"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value)
-                setShown(PAGE)
+                resetShown()
               }}
               placeholder={`Search ${species.length} fish, e.g. "flounder"`}
               className="rounded-md border border-border bg-bg px-3 py-2.5 text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
+            {/* Keyboards only: "/" jumps here (search-shortcut.tsx). */}
+            {!query && (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 font-sans text-xs text-text-muted lg:block"
+              >
+                /
+              </kbd>
+            )}
           </label>
           <div className="flex flex-wrap items-center gap-1.5 sm:flex-none">
             <button
@@ -134,7 +153,7 @@ export function FishGuide({
               aria-pressed={mineOnly}
               onClick={() => {
                 setMineOnly((value) => !value)
-                setShown(PAGE)
+                resetShown()
               }}
               className={cx(chip(mineOnly), 'mr-2 inline-flex items-center gap-1 sm:mr-0')}
             >
@@ -180,7 +199,7 @@ export function FishGuide({
                 aria-pressed={region === option.key}
                 onClick={() => {
                   setRegion(option.key)
-                  setShown(PAGE)
+                  resetShown()
                 }}
                 className={chip(region === option.key)}
               >
@@ -198,7 +217,7 @@ export function FishGuide({
                   aria-pressed={season === option.key}
                   onClick={() => {
                     setSeason(option.key)
-                    setShown(PAGE)
+                    resetShown()
                   }}
                   className={chip(season === option.key)}
                 >
@@ -244,11 +263,16 @@ export function FishGuide({
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {results.slice(0, shown).map((fish) => {
+          {results.slice(0, Math.max(shown, phoneShown)).map((fish, index) => {
             const now = seasonOf(fish, month, regionKey, zoneKey)
             const blocked = cantKeep(fish)
             return (
-              <li key={fish.id}>
+              <li
+                key={fish.id}
+                // Rendered for the larger of the two pages; each screen size
+                // hides what's past its own.
+                className={cx(index >= phoneShown && 'max-sm:hidden', index >= shown && 'sm:hidden')}
+              >
                 <Link
                   href={`/fish/${encodeURIComponent(fish.id)}`}
                   className="group flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary"
@@ -306,11 +330,20 @@ export function FishGuide({
           })}
         </ul>
       )}
+      {results.length > phoneShown && (
+        <button
+          type="button"
+          onClick={() => setPhoneShown((count) => count + PHONE_PAGE)}
+          className="min-h-11 self-stretch rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
+        >
+          Show {Math.min(PHONE_PAGE, results.length - phoneShown)} more ({results.length - phoneShown} left)
+        </button>
+      )}
       {results.length > shown && (
         <button
           type="button"
           onClick={() => setShown((count) => count + PAGE)}
-          className="self-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="self-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring max-sm:hidden"
         >
           Show more ({results.length - shown} left)
         </button>

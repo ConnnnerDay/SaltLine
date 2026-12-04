@@ -29,6 +29,7 @@ overlay applied per request on a copy -- it never changes the cache.
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+from functools import lru_cache
 from typing import Any
 
 from app.domain.guidance import (
@@ -40,6 +41,7 @@ from app.domain.guidance import (
     apply_residency,
     build_fishing_guidance,
     build_pack_for_today,
+    load_catalogue,
     rate_picks_for_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
@@ -66,6 +68,47 @@ TIME_HOURS: dict[str, set[int]] = {
     "evening": {17, 18, 19, 20},
     "night": {21, 22, 23, 0, 1, 2, 3, 4},
 }
+
+
+@lru_cache(maxsize=1)
+def _boat_only_ids() -> frozenset[str]:
+    """Fish only caught from a boat: the catalogue's boat fish and anything
+    that lives only in federal waters offshore."""
+    return frozenset(
+        s["id"]
+        for s in load_catalogue()
+        if s.get("access") == "boat" or s.get("federal_waters_only")
+    )
+
+
+_BOAT_KINDS = {"inshore", "offshore"}
+
+
+def without_boat_release(recommendations: dict[str, Any]) -> dict[str, Any]:
+    """*recommendations* minus boat-only fish in "Catch and release only
+    right now": for anyone who doesn't fish from a boat (signed-out
+    visitors included), only fish they could hook from shore."""
+    release = recommendations.get("release_species") or []
+    reachable = [pick for pick in release if pick.get("id") not in _boat_only_ids()]
+    if len(reachable) == len(release):
+        return recommendations
+    return {**recommendations, "release_species": reachable}
+
+
+def without_offshore_notices(conditions: dict[str, Any]) -> dict[str, Any]:
+    """*conditions* minus federal notices for highly migratory species
+    (tunas, billfish, pelagic sharks: quota transfers, permit categories),
+    which only offshore boats fish for. Reef-fish and other notices stay."""
+    notices = conditions.get("fishery_notices") or []
+    kept = [
+        notice
+        for notice in notices
+        if "highly migratory" not in str(notice.get("fishery", "")).lower()
+    ]
+    if len(kept) == len(notices):
+        return conditions
+    return {**conditions, "fishery_notices": kept}
+
 
 _TAG_RANK = {"low": 0, "med": 1, "high": 2, "prime": 3}
 
@@ -403,12 +446,21 @@ def _rebuilt_pack(
 
 
 def legal_today(
-    envelope: ForecastEnvelope, now: datetime | None = None
+    envelope: ForecastEnvelope,
+    now: datetime | None = None,
+    *,
+    shore_only: bool = False,
 ) -> ForecastEnvelope:
     """*envelope* with every pick re-checked against the rules on the spot's
     own date today. A cached forecast can outlive the day it was built
     (built at 11 PM, served after midnight) or a rules change; nothing is
-    ever shown from yesterday's seasons."""
+    ever shown from yesterday's seasons. *shore_only* (no profile) also
+    drops boat-only fish from the release list and offshore-only federal
+    notices."""
+    if shore_only and envelope.conditions:
+        kept = without_offshore_notices(envelope.conditions)
+        if kept is not envelope.conditions:
+            envelope = envelope.model_copy(update={"conditions": kept})
     basis = (envelope.recommendations or {}).get("basis") or {}
     if not envelope.recommendations or not basis.get("region"):
         return envelope  # nothing to check against: no spot basis
@@ -423,6 +475,8 @@ def legal_today(
             if checked.get("species")
             else None
         )
+    if shore_only:
+        checked = without_boat_release(checked)
     return envelope.model_copy(update={"recommendations": checked})
 
 
@@ -519,6 +573,15 @@ def personalize(
                 key=lambda pick: pick["score"],
                 reverse=True,
             )
+
+    # "Catch and release only right now" is for fish the angler could
+    # actually hook. Unless the profile says they fish from a boat (the
+    # picks follow the same rule), deep offshore fish like tilefish and red
+    # porgy are left out.
+    if recommendations and not fishing_kinds & _BOAT_KINDS:
+        recommendations = without_boat_release(recommendations)
+    if conditions is not None and "offshore" not in fishing_kinds:
+        conditions = without_offshore_notices(conditions)
 
     # Boat-only fish join the picks for anglers who fish from a boat
     # (app.domain.guidance keeps them in their own list). The "tidal" list

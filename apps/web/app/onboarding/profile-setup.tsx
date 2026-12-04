@@ -245,7 +245,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
             })
           }
           disabled={saving}
-          className="text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="-my-1 py-1 text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           Skip setup
         </button>

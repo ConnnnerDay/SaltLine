@@ -1,5 +1,6 @@
 'use client'
 
+import { cx } from '@/app/components/ui/cx'
 import { SectionIcon } from '@/app/components/section-icon'
 
 import { tempBand, type Units } from '@/lib/units'
@@ -99,13 +100,18 @@ function Bars({ title, buckets, total }: { title: string; buckets: Bucket[]; tot
         <span className="text-xs font-normal text-text-muted">{total} with data</span>
       </h3>
       <ul className="flex flex-col gap-1.5">
-        {buckets.map((bucket) => (
+        {buckets.map((bucket, index) => (
           <li key={bucket.label} className="grid grid-cols-[6.5rem_1fr] items-center gap-2 text-sm">
             <span className="truncate text-text-muted">{bucket.label}</span>
             <span className="flex items-center gap-2">
               <span
-                className="h-3 rounded-r-[4px] bg-primary"
-                style={{ width: `${Math.max(4, (bucket.count / max) * 100)}%` }}
+                // The leaders stand out; the rest step back. Bars slide
+                // in one after another.
+                className={cx(
+                  'bar-grow-x h-3 rounded-r-[4px]',
+                  bucket.count === max ? 'bg-accent' : 'bg-primary/55',
+                )}
+                style={{ width: `${Math.max(4, (bucket.count / max) * 100)}%`, animationDelay: `${150 + index * 70}ms` }}
                 aria-hidden="true"
               />
               <span className="shrink-0 text-xs font-semibold tabular-nums text-text">

@@ -3,6 +3,7 @@ import { requestUnits } from '@/lib/request-units'
 import { temp, tempDelta } from '@/lib/units'
 import type { ForecastEnvelope } from './forecast-card'
 import { Card } from './ui'
+import { ChartScrub } from './chart-scrub'
 import { cx } from './ui/cx'
 
 /**
@@ -49,23 +50,38 @@ function trendNote(trend: string, mb: number): string {
 
 function Line({
   points,
-  highlightLast = true,
+  scrub,
   className,
 }: {
   points: [number, number][]
-  highlightLast?: boolean
+  /** One readout per point ("1023.4 mb" at "3 PM"), for hover. */
+  scrub: { label: string; value: string }[]
   className?: string
 }) {
   // points are already in the 0..300 x 0..80 box.
   const d = points.map(([x, y], index) => `${index ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
   const last = points[points.length - 1]
   return (
-    <svg viewBox="0 0 300 90" aria-hidden="true" className={cx('h-auto w-full', className)}>
-      <path d={`${d} L ${last[0]} 86 L ${points[0][0]} 86 Z`} className="fill-primary opacity-10" />
-      <path d="M 0 86 H 300" strokeWidth={1} className="stroke-border" />
-      <path d={d} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="stroke-primary" />
-      {highlightLast && <circle cx={last[0]} cy={last[1]} r={4.5} strokeWidth={2} className="fill-primary stroke-surface" />}
-    </svg>
+    <ChartScrub
+      points={points.map(([x, y], index) => ({ x: (x / 300) * 100, y: (y / 90) * 100, ...scrub[index] }))}
+    >
+      <svg viewBox="0 0 300 90" aria-hidden="true" className={cx('block h-auto w-full overflow-visible', className)}>
+        <defs>
+          <linearGradient id="baro-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        {[26, 46, 66].map((gy) => (
+          <path key={gy} d={`M 0 ${gy} H 300`} strokeWidth={1} strokeDasharray="2 4" className="stroke-grid" />
+        ))}
+        <path d={`${d} L ${last[0]} 86 L ${points[0][0]} 86 Z`} fill="url(#baro-fill)" className="chart-fill" />
+        <path d="M 0 86 H 300" strokeWidth={1} className="stroke-border" />
+        <path d={d} pathLength={1} fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" className="chart-draw stroke-primary" />
+        <circle cx={last[0]} cy={last[1]} r={4.5} className="now-ripple fill-primary" />
+        <circle cx={last[0]} cy={last[1]} r={4.5} strokeWidth={2} className="chart-pop fill-primary stroke-surface" />
+      </svg>
+    </ChartScrub>
   )
 }
 
@@ -110,7 +126,10 @@ function BarometerPanel({ barometer, timezone }: { barometer: Barometer; timezon
       </p>
       {points.length > 1 && (
         <div>
-          <Line points={points} />
+          <Line
+            points={points}
+            scrub={history.map((point) => ({ label: at.format(new Date(point.time)), value: `${point.mb.toFixed(1)} mb` }))}
+          />
           <div className="flex justify-between text-[0.6875rem] tabular-nums text-text-muted">
             <span>24 h ago</span>
             <span>
@@ -169,20 +188,53 @@ function WaterPanel({
         )}
       </p>
       <div className="relative">
-        <svg viewBox="0 0 300 90" aria-hidden="true" className="h-auto w-full">
+        <ChartScrub
+          dotClassName="bg-text-muted"
+          points={normals.map((value, index) => ({
+            x: (x(index) / 300) * 100,
+            y: (y(value) / 90) * 100,
+            label: `normal in ${MONTH_NAMES[index]}`,
+            value: temp(value, units),
+          }))}
+        >
+        <svg viewBox="0 0 300 90" aria-hidden="true" className="block h-auto w-full overflow-visible">
+          {/* The normals line runs cold blue to warm coral by its own
+              height, so summer reads warm at a glance. */}
+          <defs>
+            <linearGradient id="water-normal" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="10">
+              <stop offset="0%" stopColor="var(--color-rain)" />
+              <stop offset="100%" stopColor="var(--color-accent)" />
+            </linearGradient>
+            <linearGradient id="water-normal-fill" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="86">
+              <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="var(--color-rain)" stopOpacity="0.04" />
+            </linearGradient>
+          </defs>
+          <path
+            d={`${points.map(([px, py], index) => `${index ? 'L' : 'M'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ')} L ${x(11)} 86 L ${x(0)} 86 Z`}
+            fill="url(#water-normal-fill)"
+            className="chart-fill"
+          />
           <path d="M 0 86 H 300" strokeWidth={1} className="stroke-border" />
           <path
             d={points.map(([px, py], index) => `${index ? 'L' : 'M'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ')}
+            pathLength={1}
             fill="none"
-            strokeWidth={2}
+            stroke="url(#water-normal)"
+            strokeWidth={2.5}
             strokeLinejoin="round"
-            className="stroke-text-muted"
+            strokeLinecap="round"
+            className="chart-draw"
           />
-          <path d={`M ${x(month - 1)} 4 V 86`} strokeWidth={1} className="stroke-border" />
+          <path d={`M ${x(month - 1)} 4 V 86`} strokeWidth={1} strokeDasharray="3 3" className="stroke-text-muted/50" />
           {current !== null && !isFallback && (
-            <circle cx={x(month - 1)} cy={y(current)} r={5} strokeWidth={2} className="fill-accent stroke-surface" />
+            <>
+              <circle cx={x(month - 1)} cy={y(current)} r={5} className="now-ripple fill-accent" />
+              <circle cx={x(month - 1)} cy={y(current)} r={5} strokeWidth={2} className="chart-pop fill-accent stroke-surface" />
+            </>
           )}
         </svg>
+        </ChartScrub>
         <div aria-hidden="true" className="flex justify-between px-[2.5%] text-[0.6875rem] text-text-muted">
           {MONTHS.map((letter, index) => (
             <span key={index} className={cx(index === month - 1 && 'font-bold text-text')}>
@@ -202,7 +254,7 @@ function WaterPanel({
               ? 'A little off the usual for this time of year, not enough to change much.'
               : 'Right about the usual for this time of year.'}
         <span className="ml-1 inline-flex items-center gap-1 text-xs">
-          <span aria-hidden="true" className="inline-block h-0.5 w-3 bg-text-muted" /> monthly normal
+          <span aria-hidden="true" className="inline-block h-0.5 w-3 bg-linear-to-r from-rain to-accent" /> monthly normal
         </span>
       </p>
     </section>

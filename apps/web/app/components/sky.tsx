@@ -242,15 +242,19 @@ function DaylightArc({
         {up && (
           <path
             d={`M 30 100 A 90 90 0 0 1 ${sunX.toFixed(1)} ${sunY.toFixed(1)}`}
+            pathLength={1}
             fill="none"
             strokeWidth={3}
             strokeLinecap="round"
-            className="stroke-amber"
+            className="chart-draw stroke-amber"
           />
         )}
         <path d="M 6 100 H 234" strokeWidth={1.5} className="stroke-border" />
         {up ? (
-          <circle cx={sunX} cy={sunY} r={9} strokeWidth={3} className="fill-amber stroke-surface" />
+          <>
+            <circle cx={sunX} cy={sunY} r={16} className="sun-glow fill-amber opacity-25" />
+            <circle cx={sunX} cy={sunY} r={9} strokeWidth={3} className="chart-pop fill-amber stroke-surface" />
+          </>
         ) : (
           <circle cx={progress < 0 ? 30 : 210} cy={100} r={6} className="fill-text-muted" />
         )}
@@ -358,7 +362,7 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
   if (!sky.sun_times && !sky.solunar) return null
 
   return (
-    <Card className="flex flex-col gap-5">
+    <Card className="tint-dusk flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="section-label flex items-center gap-2"><SectionIcon title="Sun & moon" />Sun &amp; moon</h2>
         {sky.solunar && (

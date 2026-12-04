@@ -55,7 +55,7 @@ function RiskBadge({ risk }: { risk: string | null }) {
         <path d="M12 20v-6M9 17l3 3 3-3" />
       </svg>
       <div className="flex flex-col">
-        <span className="text-xs font-bold uppercase tracking-widest opacity-80">Rip current risk</span>
+        <span className="text-xs font-semibold opacity-80">Rip current risk</span>
         <span className="text-xl font-extrabold leading-tight">{risk}</span>
       </div>
     </div>
@@ -101,7 +101,7 @@ export function SurfZone({ forecast }: { forecast: ForecastEnvelope }) {
           <RiskBadge risk={today.rip_current_risk} />
           {today.surf_height && (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-raised px-4 py-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-text-muted">
+              <span className="text-xs font-semibold text-text-muted">
                 Surf at the beach · {today.name.toLowerCase()}
               </span>
               {today.surf_height.split(/\.\s+|;\s+/).map((line) => (

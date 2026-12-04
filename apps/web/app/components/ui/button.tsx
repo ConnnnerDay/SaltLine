@@ -5,7 +5,7 @@ import { cx } from './cx'
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-bold uppercase tracking-wider ' +
+  'inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[0.9375rem] font-semibold ' +
   'transition-colors focus-visible:outline-none focus-visible:ring-2 ' +
   'focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
   'disabled:cursor-not-allowed disabled:opacity-60'

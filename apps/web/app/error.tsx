@@ -30,7 +30,7 @@ export default function Error({
       <Container>
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-20 text-center">
           <BrandMark className="h-9 w-9" />
-          <h1 className="text-3xl font-bold text-text sm:text-4xl">Something went wrong</h1>
+          <h1 className="page-title">Something went wrong</h1>
           <p className="max-w-sm text-text-muted">
             That&apos;s on us, not your connection. Try again, or head back home.
           </p>

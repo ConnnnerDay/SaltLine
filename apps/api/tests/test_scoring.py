@@ -399,6 +399,17 @@ class TestFactorSortingAndSummary:
             assert part[:1].lower() + part[1:] in result.summary
 
 
+def test_summary_splits_what_helps_from_what_hurts() -> None:
+    """Two short sentences, not one long list: the pluses, then "But" the
+    minuses -- or the minuses first when the biggest factor is one."""
+    good = score_conditions((5.0, 10.0), (2.0, 3.0), wind_direction="SE", coast="east")
+    assert ". But onshore wind (SE)" in good.summary
+    gale = score_conditions((0.0, 5.0), (0.5, 1.0), alerts=["Gale Warning"])
+    assert gale.summary.startswith(
+        "Gale Warning in effect. On the plus side, light wind"
+    )
+
+
 def test_forecast_score_is_pydantic_model() -> None:
     result = score_conditions((5.0, 8.0), (1.0, 2.0))
     assert isinstance(result, ForecastScore)

@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
       <Container>
         <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Reset your password</h1>
+            <h1 className="page-title">Reset your password</h1>
             <p className="mt-3 text-text-muted">
               Enter your account email and we&apos;ll send a reset link.
             </p>

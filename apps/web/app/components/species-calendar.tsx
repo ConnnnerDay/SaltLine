@@ -124,7 +124,7 @@ export function SpeciesCalendar({
                     row.name
                   )}
                   {!keepable(row, currentMonth - 1) && (
-                    <span className="ml-2 rounded-full border border-nogo-border bg-nogo-bg px-1.5 py-0.5 text-[10px] font-bold uppercase text-nogo-text">
+                    <span className="ml-2 rounded-full border border-nogo-border bg-nogo-bg px-1.5 py-0.5 text-xs font-semibold text-nogo-text">
                       {row.legal?.[currentMonth - 1] === 'release_only'
                         ? 'Release only now'
                         : row.legal?.[currentMonth - 1] === 'check' || row.legal?.[currentMonth - 1] == null

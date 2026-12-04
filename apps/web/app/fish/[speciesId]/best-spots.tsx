@@ -102,7 +102,7 @@ export async function BestSpots({
                 </span>
               </span>
               {spot.biting && spot.tier && (
-                <span className={cx('rounded-full px-2 py-0.5 text-xs font-bold uppercase', TIER_PILL[spot.tier])}>
+                <span className={cx('rounded-full px-2 py-0.5 text-xs font-semibold capitalize', TIER_PILL[spot.tier])}>
                   {spot.tier}
                 </span>
               )}

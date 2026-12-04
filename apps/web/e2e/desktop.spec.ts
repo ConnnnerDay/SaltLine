@@ -44,3 +44,22 @@ test('the quick-jump fish list needs a session', async ({ playwright, baseURL })
   expect((await anonymous.get('/api/fish-index')).status()).toBe(401)
   await anonymous.dispose()
 })
+
+test('fish photos resolve only for catalogue ids, and only to their own image', async ({ request }) => {
+  const known = await request.get('/api/fish-photo/red-drum', { maxRedirects: 0 })
+  expect(known.status()).toBe(302)
+  expect(known.headers().location).toMatch(/\/species\/red-drum\.jpg$/)
+  for (const id of ['constructor', '__proto__', 'not-a-fish', '..%2F..%2Fetc']) {
+    expect((await request.get(`/api/fish-photo/${id}`, { maxRedirects: 0 })).status()).toBe(404)
+  }
+})
+
+test('each catch in the log shows its fish photo', async ({ page }) => {
+  // A fresh test account: log one first.
+  await page.goto('/log?location=wrightsville-beach-nc')
+  await page.getByLabel('Species').fill('Red drum')
+  await page.getByRole('button', { name: 'Log catch' }).click()
+  const photo = page.locator('main img[src^="/api/fish-photo/"]').first()
+  await expect(photo).toBeVisible()
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+})

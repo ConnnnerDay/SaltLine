@@ -21,7 +21,7 @@ export default async function AppearancePage() {
   }).catch(() => null)
 
   return (
-    <YouPage title="Appearance">
+    <YouPage title="Appearance" intro="Pick your colors. They follow you to every device you sign in on.">
       <ThemeSync theme={prefs?.theme} />
       <ThemeCard />
     </YouPage>

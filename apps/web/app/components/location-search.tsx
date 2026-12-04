@@ -46,7 +46,7 @@ function coordinateResult(query: string): LocationSearchResult | null {
 
 export function LocationSearch({
   onSelect,
-  label = 'Search for a location',
+  label = 'Beach, pier or town',
   placeholder = 'e.g. Wrightsville Beach',
 }: LocationSearchProps) {
   const [query, setQuery] = useState('')

@@ -74,6 +74,8 @@ export function ForecastTabs({
 }) {
   const id = useId()
   const listRef = useRef<HTMLDivElement>(null)
+  // Marks where the (sticky) tab row sits in the page when not stuck.
+  const anchorRef = useRef<HTMLDivElement>(null)
   const hash = useSyncExternalStore(
     subscribe,
     () => window.location.hash.slice(1),
@@ -121,10 +123,15 @@ export function ForecastTabs({
     window.history.replaceState(window.history.state, '', url)
     window.dispatchEvent(new HashChangeEvent('hashchange'))
     if (focus) listRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${key}"]`)?.focus()
-    // If the tab bar has scrolled out of view, bring it back so the new
-    // panel starts at the top of the screen.
-    const bar = listRef.current
-    if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' })
+    // The tab row stays pinned under the header while you scroll. Switching
+    // from deep in a panel scrolls back so the new one starts at its top,
+    // right under the pinned row.
+    const anchor = anchorRef.current
+    const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0
+    if (anchor) {
+      const offset = anchor.getBoundingClientRect().top - header - 4
+      if (offset < 0) window.scrollBy({ top: offset })
+    }
   }
 
   function onKeyDown(event: React.KeyboardEvent, index: number) {
@@ -268,7 +275,11 @@ export function ForecastTabs({
 
   return (
     <div className="flex min-w-0 flex-col gap-4 sm:gap-5 in-data-[density=compact]:gap-2.5 sm:in-data-[density=compact]:gap-3">
-      <div className="flex min-w-0 items-stretch gap-2">
+      <div ref={anchorRef} aria-hidden="true" className="-mb-4 h-0 sm:-mb-5 in-data-[density=compact]:-mb-2.5 sm:in-data-[density=compact]:-mb-3" />
+      {/* Pinned under the sticky header (h-14) so another section is one tap
+          away from anywhere in a long panel; not while customizing, whose
+          own bar pins there instead. */}
+      <div className={cx('flex min-w-0 items-stretch gap-2', !editing && 'sticky top-[3.75rem] z-10')}>
         <div
           ref={listRef}
           role="tablist"

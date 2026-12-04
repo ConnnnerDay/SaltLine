@@ -78,3 +78,12 @@ test('the fish guide shows a short first page on a phone', async ({ page }) => {
   await page.getByRole('button', { name: /^Show 12 more/ }).tap()
   await expect(cards).toHaveCount(24)
 })
+
+test('the forecast tabs stay pinned under the header while scrolling', async ({ page }) => {
+  await page.goto('/forecast/wrightsville-beach-nc', { timeout: 120_000 })
+  const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
+  await expect(tabs).toBeVisible({ timeout: 60_000 })
+  await page.mouse.wheel(0, 2500)
+  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeLessThan(80)
+  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeGreaterThan(40)
+})

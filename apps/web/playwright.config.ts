@@ -20,6 +20,11 @@ export default defineConfig({
     baseURL,
     trace: 'off',
     screenshot: 'only-on-failure',
+    // Every test is a fresh browser, and each would install the offline
+    // service worker, which fetches a handful of pages up front. A whole
+    // run of them trips the app's per-IP page limit (proxy.ts), which
+    // real visitors, installing it once, never come near.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

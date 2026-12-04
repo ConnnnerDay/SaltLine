@@ -3,30 +3,20 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Card, Field } from '@/app/components/ui'
+import { cx } from '@/app/components/ui/cx'
 import { authClient } from '@/lib/auth-client'
 import { clearOfflinePages } from '@/lib/offline-cache'
 import type { SocialProviderId } from '@/lib/social-providers'
-import { ThemeCard } from './theme-card'
 
 const PROVIDER_NAME: Record<SocialProviderId, string> = { google: 'Google', apple: 'Apple' }
 const linkedNames = (linked: Partial<Record<SocialProviderId, string>>) =>
   (Object.keys(linked) as SocialProviderId[]).map((id) => PROVIDER_NAME[id])
 
 /**
- * Account management: who you're signed in as (and your name), changing
- * your password, signing out other devices, then sprint 45's two pieces: export (a plain download link to
- * app/api/account/export/route.ts -- no client state needed, the
- * browser handles the `Content-Disposition: attachment` response
- * itself) and deletion (this file's one real interactive flow).
- *
- * Deletion is a two-step reveal, not a single button: `showConfirm`
- * gates a second, explicit "Yes, delete my account" action behind
- * typing the current password first -- an irreversible action doesn't
- * get a one-click path. Confirmed via `authClient.deleteUser({
- * password })` (Better Auth's built-in endpoint, enabled in
- * lib/auth.ts, whose `beforeDelete` hook cleans up apps/api's data
- * first); a wrong password surfaces Better Auth's own error message
- * rather than a generic failure.
+ * The Account page (/account): who you're signed in as (and your name),
+ * email and sign-in methods, password, signed-in devices and sign-out.
+ * The theme (/account/theme) and your data (/account/data) are their own
+ * pages in the "You" section, so none of them runs screens long.
  */
 export function AccountPage({
   name,
@@ -54,6 +44,56 @@ export function AccountPage({
   emailEnabled: boolean
   changeEmailEnabled: boolean
 }) {
+  return (
+    // One column on phones; on wide screens who-you-are, sign-in and
+    // sign-out sit left, password and devices right.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-6">
+        <ProfileCard name={name} email={email} />
+        {emailEnabled && <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />}
+        {availableProviders.length > 0 && (
+          <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />
+        )}
+        {/* Wide screens: under who-you-are, balancing the columns. */}
+        <SignOutCard className="max-lg:hidden" />
+      </div>
+      <div className="flex flex-col gap-6">
+        {hasPassword ? (
+          <PasswordCard />
+        ) : (
+          <Card className="flex flex-col gap-1">
+            <h2 className="font-semibold text-text">Password</h2>
+            <p className="text-sm text-text-muted">
+              You sign in with {linkedNames(linkedProviders).join(' or ') || 'Google or Apple'}, so this
+              account has no password.
+              {/* A reset creates the missing password (Better Auth), but it's emailed. */}
+              {emailEnabled && <> To add one, log out and use “Forgot password?” with {email}.</>}
+            </p>
+          </Card>
+        )}
+        <DevicesCard devices={devices} />
+        {/* Phones: last, where people look for it. */}
+        <SignOutCard className="lg:hidden" />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Your data (/account/data): sprint 45's export (a plain download link to
+ * app/api/account/export/route.ts -- the browser handles the
+ * `Content-Disposition: attachment` response itself) and deletion.
+ *
+ * Deletion is a two-step reveal, not a single button: `showConfirm`
+ * gates a second, explicit "Yes, delete my account" action behind
+ * typing the current password first -- an irreversible action doesn't
+ * get a one-click path. Confirmed via `authClient.deleteUser({
+ * password })` (Better Auth's built-in endpoint, enabled in
+ * lib/auth.ts, whose `beforeDelete` hook cleans up apps/api's data
+ * first); a wrong password surfaces Better Auth's own error message
+ * rather than a generic failure.
+ */
+export function YourData({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter()
   const [showConfirm, setShowConfirm] = useState(false)
   const [password, setPassword] = useState('')
@@ -82,60 +122,8 @@ export function AccountPage({
   }
 
   return (
-    // One column on phones; on wide screens who-you-are and the theme sit
-    // left, sign-in, devices and your data right, in the same order.
     <div className="flex flex-col gap-6">
-      <JumpLinks
-        links={[
-          { id: 'name', label: 'Name' },
-          { id: 'theme', label: 'Theme' },
-          ...(emailEnabled ? [{ id: 'email', label: 'Email' }] : []),
-          { id: 'password', label: 'Password' },
-          { id: 'devices', label: 'Devices' },
-          { id: 'your-data', label: 'Your data' },
-          { id: 'sign-out', label: 'Sign out' },
-        ]}
-      />
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
-      <div className="flex flex-col gap-6">
-        <Section id="name">
-          <ProfileCard name={name} email={email} />
-        </Section>
-        <Section id="theme">
-          <ThemeCard />
-        </Section>
-      </div>
-      <div className="flex flex-col gap-6">
-        {emailEnabled && (
-          <Section id="email">
-            <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />
-          </Section>
-        )}
-        {availableProviders.length > 0 && (
-          <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />
-        )}
-        {hasPassword ? (
-          <Section id="password">
-            <PasswordCard />
-          </Section>
-        ) : (
-          <Card id="password" className="flex scroll-mt-20 flex-col gap-1">
-            <h2 className="font-semibold text-text">Password</h2>
-            <p className="text-sm text-text-muted">
-              You sign in with {linkedNames(linkedProviders).join(' or ') || 'Google or Apple'}, so this
-              account has no password.
-              {/* A reset creates the missing password (Better Auth), but it's emailed. */}
-              {emailEnabled && <> To add one, log out and use “Forgot password?” with {email}.</>}
-            </p>
-          </Card>
-        )}
-        <Section id="devices">
-          <DevicesCard devices={devices} />
-        </Section>
-
-        <SignOutCard />
-
-        <Card id="your-data" className="flex scroll-mt-20 flex-col gap-3">
+        <Card className="flex flex-col gap-3">
           <div>
             <h2 className="font-semibold text-text">Export your data</h2>
             <p className="mt-1 text-sm text-text-muted">
@@ -207,47 +195,13 @@ export function AccountPage({
             </form>
           )}
         </Card>
-      </div>
     </div>
-    </div>
-  )
-}
-
-/** A card's anchor for the jump links; clears the sticky header. */
-function Section({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <div id={id} className="scroll-mt-20">
-      {children}
-    </div>
-  )
-}
-
-/**
- * Phones only: the page runs three screens, so a row of chips at the top
- * jumps to each card. On wide screens both columns fit, so no row.
- */
-function JumpLinks({ links }: { links: { id: string; label: string }[] }) {
-  return (
-    <nav aria-label="On this page" className="-mx-4 overflow-x-auto px-4 lg:hidden">
-      <ul className="flex gap-2">
-        {links.map((link) => (
-          <li key={link.id}>
-            <a
-              href={`#${link.id}`}
-              className="flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-surface px-3.5 text-sm font-semibold text-text no-underline hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }
 
 /** Sign out of this device. Also in the header's account menu on wide
  * screens; on phones this is where it lives (the "You" tab). */
-function SignOutCard() {
+function SignOutCard({ className }: { className?: string }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
 
@@ -261,7 +215,7 @@ function SignOutCard() {
   }
 
   return (
-    <Card id="sign-out" className="flex scroll-mt-20 flex-col gap-3">
+    <Card className={cx('flex flex-col gap-3', className)}>
       <div>
         <h2 className="font-semibold text-text">Sign out</h2>
         <p className="mt-1 text-sm text-text-muted">Sign out of Saltline on this device.</p>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Container } from '@/app/components/ui'
+import { YouPage } from '@/app/components/you-page'
 import { auth, changeEmailEnabled, enabledSocialProviders } from '@/lib/auth'
 import { smtpConfigured } from '@/lib/email'
 import { deviceLabel } from '@/lib/device-label'
@@ -39,14 +39,8 @@ export default async function AccountPage() {
   }).catch(() => null)
 
   return (
-    <main>
+    <YouPage title="Account" intro="Your name, how you sign in, and where you're signed in." wide>
       <ThemeSync theme={prefs?.theme} />
-      <Container>
-        <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14 lg:max-w-5xl">
-          <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Account</h1>
-            <p className="mt-3 text-text-muted">Your sign-in, your data, and your account.</p>
-          </header>
           <AccountPageBody
             name={session.user.name}
             email={session.user.email}
@@ -75,8 +69,6 @@ export default async function AccountPage() {
             emailEnabled={smtpConfigured}
             changeEmailEnabled={changeEmailEnabled}
           />
-        </div>
-      </Container>
-    </main>
+    </YouPage>
   )
 }

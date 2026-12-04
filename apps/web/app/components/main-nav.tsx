@@ -14,8 +14,9 @@ import { cx } from './ui/cx'
  * - Fish: the fish guide (/fish)
  * - Catch log: logging catches and your patterns (/log), a top-level
  *   section because it's one of the main things people come to do
- * - Account: the account menu in the header (/account, /preferences --
- *   shown as "Fishing profile"; the setup wizard is linked from there)
+ * - You: account, fishing profile, permits, appearance and your data
+ *   (/account/*, /preferences/*), with its own menu (you-nav.tsx): a
+ *   sidebar on wide screens, a dropdown on phones
  *
  * The first four are header links on wider screens (`MainNavLinks`) and
  * an app-style bottom tab bar on phones (`MobileTabBar`). Account is the
@@ -32,10 +33,6 @@ const SECTION_PAGES: SubPage[][] = [
   [
     { href: '/saved', label: 'Saved spots', isActive: (path) => path.startsWith('/saved') },
     { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
-  ],
-  [
-    { href: '/account', label: 'Account', isActive: (path) => path.startsWith('/account') },
-    { href: '/preferences', label: 'Fishing profile', isActive: (path) => path.startsWith('/preferences') },
   ],
 ]
 
@@ -227,7 +224,8 @@ export function MobileTabBar() {
   )
 }
 
-/** Tabs for the pages inside the current section (Spots or Account),
+/** Tabs for the pages inside the current section (Spots; the "You"
+ * pages have their own menu, you-nav.tsx),
  * under the header. Nothing on single-page sections. */
 export function SectionTabs() {
   const path = usePathname() ?? '/'

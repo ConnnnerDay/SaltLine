@@ -89,7 +89,7 @@ export function PermitsSection({
   }
 
   return (
-    <Card className="flex flex-col gap-4" id="permits">
+    <Card className="flex flex-col gap-4">
       <div>
         <h2 className="text-xl font-bold text-text">Permits, tags &amp; licenses</h2>
         <p className="mt-1 text-sm text-text-muted">

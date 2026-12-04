@@ -49,3 +49,13 @@ test('the account is a "You" tab on a phone, and re-tapping a tab goes to the to
   await expect(tabs.getByRole('link', { name: 'You' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeAttached()
 })
+
+test('the You pages switch from a dropdown on a phone', async ({ page }) => {
+  await page.goto('/account')
+  const menu = page.getByRole('button', { name: /^You Account/ })
+  await menu.tap()
+  await page.getByRole('navigation', { name: 'You' }).getByRole('link', { name: /Your data/ }).tap()
+  await expect(page).toHaveURL(/\/account\/data$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Your data' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^You Your data/ })).toBeVisible()
+})

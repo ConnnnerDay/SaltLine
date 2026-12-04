@@ -57,6 +57,8 @@ const NEAREST = 4
 function coastOf(spot: MapSpot): string {
   return COASTS.find((c) => c.key !== 'all' && c.match(spot))?.key ?? 'all'
 }
+/** The whole-country view's height; a coast or state view takes the
+ * shape of what's in it (see the projection below). */
 const HEIGHT = 600
 
 // The topology is static, so its GeoJSON is built once.
@@ -97,6 +99,13 @@ const subscribeNever = () => () => {}
 
 const STATES = feature(topology, topology.objects.states)
 const BORDERS = mesh(topology, topology.objects.states, (a, b) => a !== b)
+// geoAlbersUsa draws Alaska and Hawaii as insets side by side, so a view
+// zoomed to one shows a corner of the other: drop it (FIPS 02, 15).
+const withoutState = (fips: string) => ({ ...STATES, features: STATES.features.filter((f) => f.id !== fips) })
+const LAND_FOR: Record<string, typeof STATES> = {
+  alaska: withoutState('15'),
+  hawaii: withoutState('02'),
+}
 
 export function SpotMap({
   spots,
@@ -149,15 +158,18 @@ export function SpotMap({
   const states = coast === 'all' ? [] : statesAlong(onCoast, coast === 'gulf')
   const visible = state ? onCoast.filter((spot) => spot.state === state) : onCoast
 
-  const { path, points, projection } = useMemo(() => {
+  const { path, points, projection, height } = useMemo(() => {
     const coastMatch = COASTS.find((c) => c.key === coast)!.match
     const inView = spots.filter((spot) => coastMatch(spot) && (!state || spot.state === state))
     const projection = geoAlbersUsa()
     // Fit the visible spots, each padded by ~0.25 degrees so a state
     // with one spot (or a tight cluster) doesn't zoom in absurdly far.
+    // Hawaii's spots are on the islands' edges with the Big Island
+    // running ~0.75 degrees south of Kona, so it gets more room.
+    const degrees = coast === 'hawaii' && !state ? 0.8 : 0.25
     const around = inView.flatMap((s) => [
-      [s.lng - 0.25, s.lat - 0.25],
-      [s.lng + 0.25, s.lat + 0.25],
+      [s.lng - degrees, s.lat - degrees],
+      [s.lng + degrees, s.lat + degrees],
     ])
     const fitTo =
       coast === 'all'
@@ -168,10 +180,21 @@ export function SpotMap({
             geometry: { type: 'MultiPoint' as const, coordinates: around },
           }
     const pad = coast === 'all' ? 12 : 48
+    // A tall coast (the Pacific, the Atlantic) in a wide box is a thin
+    // strip on a phone, so the box takes the view's own shape: up to
+    // 1.5x as tall as wide on narrow screens, 0.75x on wide ones.
+    let height = HEIGHT
+    if (coast !== 'all') {
+      projection.fitWidth(WIDTH - 2 * pad, fitTo)
+      const [[x0, y0], [x1, y1]] = geoPath(projection).bounds(fitTo)
+      const shape = (y1 - y0) / Math.max(1, x1 - x0)
+      const narrow = mapWidth > 0 && mapWidth < 640
+      height = Math.round(WIDTH * Math.min(Math.max(shape, 0.5), narrow ? 1.5 : 0.75))
+    }
     projection.fitExtent(
       [
         [pad, pad],
-        [WIDTH - pad, HEIGHT - pad],
+        [WIDTH - pad, height - pad],
       ],
       fitTo,
     )
@@ -182,8 +205,8 @@ export function SpotMap({
       // digit, which React reports as a hydration mismatch.
       if (xy) points.set(spot.id, [Math.round(xy[0] * 10) / 10, Math.round(xy[1] * 10) / 10])
     }
-    return { path: geoPath(thinned(projection, 1)).digits(1), points, projection }
-  }, [coast, state, spots])
+    return { path: geoPath(thinned(projection, 1)).digits(1), points, projection, height }
+  }, [coast, state, spots, mapWidth])
 
   function movePin(next: { lat: number; lng: number } | null) {
     setPin(next)
@@ -237,7 +260,7 @@ export function SpotMap({
     setHovered(null)
     const box = event.currentTarget.getBoundingClientRect()
     const x = ((event.clientX - box.left) / box.width) * WIDTH
-    const y = ((event.clientY - box.top) / box.height) * HEIGHT
+    const y = ((event.clientY - box.top) / box.height) * height
     const lngLat = projection.invert?.([x, y])
     movePin(lngLat ? { lng: lngLat[0], lat: lngLat[1] } : null)
   }
@@ -253,7 +276,7 @@ export function SpotMap({
   const selected =
     spots.find((spot) => spot.id === selectedId) ?? (custom?.id === selectedId ? custom : null)
   // Zoomed in far enough to tell spots apart: name them on the map.
-  const labels = coast !== 'all' && (state !== null || visible.length <= 12) ? placeLabels(visible, points, mapWidth) : new Map()
+  const labels = coast !== 'all' && (state !== null || visible.length <= 24) ? placeLabels(visible, points, mapWidth) : new Map()
   const label = hovered ?? selected
 
   return (
@@ -310,7 +333,7 @@ export function SpotMap({
       )}
 
       <div ref={frame} className="overflow-hidden rounded-md border border-border bg-water">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="block h-auto w-full">
+        <svg viewBox={`0 0 ${WIDTH} ${height}`} className="block h-auto w-full">
           <title>Map of Saltline&apos;s fishing spots</title>
           {/* Land is drawn in the browser, after load: ~250 KB of path
               data would otherwise sit in every setup/Find-a-spot page's
@@ -318,7 +341,7 @@ export function SpotMap({
               the start, so nothing shifts when it appears. */}
           {drawLand && (
             <>
-              <path d={path(STATES) ?? ''} className="fill-surface" />
+              <path d={path(LAND_FOR[coast] ?? STATES) ?? ''} className="fill-surface" />
               <path d={path(BORDERS) ?? ''} fill="none" strokeWidth={0.8} className="stroke-border" />
             </>
           )}
@@ -373,7 +396,7 @@ export function SpotMap({
                 onFocus={() => setHovered(spot)}
                 onBlur={() => setHovered(null)}
                 className="absolute h-7 w-7 cursor-pointer -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                style={{ left: `${(xy[0] / WIDTH) * 100}%`, top: `${(xy[1] / HEIGHT) * 100}%` }}
+                style={{ left: `${(xy[0] / WIDTH) * 100}%`, top: `${(xy[1] / height) * 100}%` }}
               />
             )
           })}
@@ -392,7 +415,7 @@ export function SpotMap({
                 )}
                 style={{
                   left: `calc(${(xy[0] / WIDTH) * 100}% ${side === 'left' ? '-' : '+'} 12px)`,
-                  top: `${(xy[1] / HEIGHT) * 100}%`,
+                  top: `${(xy[1] / height) * 100}%`,
                 }}
               >
                 {shortName(spot.name)}

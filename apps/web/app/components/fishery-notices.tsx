@@ -25,15 +25,17 @@ export function fisheryNoticesOf(forecast: ForecastEnvelope): FisheryNotice[] {
  * Fisheries rule with its fishery, action and dates, linked to the full
  * notice. State waters can differ, and the card says so.
  */
-export function FisheryNotices({ forecast }: { forecast: ForecastEnvelope }) {
+export function FisheryNotices({ forecast, heading = true }: { forecast: ForecastEnvelope; heading?: boolean }) {
   const notices = fisheryNoticesOf(forecast)
   if (notices.length === 0) return null
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="section-label flex items-center gap-2"><SectionIcon title="Federal rule changes" />Federal rule changes</h3>
-        <span className="text-xs text-text-muted">NOAA Fisheries, last 60 days</span>
-      </div>
+      {heading && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 className="section-label flex items-center gap-2"><SectionIcon title="Federal rule changes" />Federal rule changes</h3>
+          <span className="text-xs text-text-muted">NOAA Fisheries, last 60 days</span>
+        </div>
+      )}
       <ul className="flex flex-col divide-y divide-border">
         {notices.map((notice) => (
           <li key={notice.url || notice.title} className="flex flex-col gap-0.5 py-2">

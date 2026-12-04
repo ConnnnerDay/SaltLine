@@ -981,6 +981,112 @@ textarea {
   animation: bar-grow 600ms var(--ease-smooth) both;
 }
 
+/* Charts come in once when shown (a tab opening replays it): lines
+ * draw left to right (paths with pathLength="1"), fills rise and fade
+ * in behind them, end dots pop in when the line gets there. */
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.chart-draw {
+  stroke-dasharray: 1;
+  animation: chart-draw 1100ms var(--ease-smooth) both;
+}
+/* For lines drawn with a non-scaling stroke (dashes ignore
+ * pathLength there): wipe the whole chart in from the left instead. */
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.chart-reveal {
+  animation: chart-reveal 1200ms var(--ease-smooth) both;
+}
+@keyframes chart-fill {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+.chart-fill {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chart-fill 900ms var(--ease-smooth) 200ms both;
+}
+@keyframes chart-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+.chart-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-pop 400ms var(--ease-smooth) 950ms both;
+}
+.bar-grow-x {
+  transform-origin: left;
+  animation: bar-grow-x 800ms var(--ease-smooth) 150ms both;
+}
+@keyframes bar-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Ongoing, gentle motion: only for people who haven't asked for less
+ * (an infinite loop at the global 0.01ms reduced-motion speed would
+ * flicker, so these are opted in rather than slowed down). */
+@media (prefers-reduced-motion: no-preference) {
+  /* A ring that swells out of "now" dots, like a ripple. */
+  .now-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: now-ripple 2.8s ease-out 1.2s infinite;
+  }
+  /* The sun's halo breathes. */
+  .sun-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sun-glow 4s ease-in-out infinite;
+  }
+  /* The wind arrow sways a few degrees, slower in light air. */
+  .wind-sway {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    animation: wind-sway var(--sway-speed, 4s) ease-in-out infinite;
+  }
+}
+@keyframes now-ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+@keyframes sun-glow {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+@keyframes wind-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
 /* Fish photos in cards ease in a little on hover. */
 .photo-zoom img:last-of-type {
   transition: transform 400ms var(--ease-smooth);

@@ -114,7 +114,7 @@ export function NextDays({
                 {day.score !== null && (
                   <span className="flex items-center gap-2">
                     <span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-                      <span className={cx('block h-full rounded-full', METER[day.verdict])} style={{ width: `${day.score}%` }} />
+                      <span className={cx('bar-grow-x block h-full rounded-full', METER[day.verdict])} style={{ width: `${day.score}%` }} />
                     </span>
                     <span className="text-xs font-semibold tabular-nums text-text">{day.score}</span>
                   </span>

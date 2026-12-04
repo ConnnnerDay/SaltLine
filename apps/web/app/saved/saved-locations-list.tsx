@@ -254,7 +254,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
         // The day's score as a bar in the verdict's color (the Week tab's
         // meter), so a row of saved spots compares at a glance.
         <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-border">
-          <span className={cx('block h-full rounded-full', SCORE_METER[verdict] ?? 'bg-text-muted')} style={{ width: `${score.score}%` }} />
+          <span className={cx('bar-grow-x block h-full rounded-full', SCORE_METER[verdict] ?? 'bg-text-muted')} style={{ width: `${score.score}%` }} />
         </span>
       )}
       {score?.style && <span className="-mt-1 text-xs font-semibold text-text-muted">For {score.style} fishing</span>}

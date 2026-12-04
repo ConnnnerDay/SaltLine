@@ -15,6 +15,7 @@ import { pickWarning } from '@/lib/fish-id'
 import { cx } from './ui/cx'
 import { SpeciesCalendar } from './species-calendar'
 import { HourlyChart } from './hourly-chart'
+import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RIGS, rigsFor, type RigId } from '@/lib/rigs'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
@@ -313,12 +314,22 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
   // a straight line: cosine-ease between each pair of turns.
   const ease = (from: number, to: number, f: number) => from + (to - from) * ((1 - Math.cos(Math.PI * f)) / 2)
   const curve: { x: number; y: number }[] = [coords[0]]
+  // The same curve with a time and a height at each step, for hover.
+  const scrub: ScrubPoint[] = [
+    { x: coords[0].x, y: coords[0].y, label: timeFormatter.format(new Date(times[0])), value: height(points[0].height_ft, requestUnits()) },
+  ]
   for (let i = 1; i < coords.length; i++) {
     const a = coords[i - 1]
     const b = coords[i]
     for (let step = 1; step <= 16; step++) {
       const f = step / 16
       curve.push({ x: a.x + (b.x - a.x) * f, y: ease(a.y, b.y, f) })
+      scrub.push({
+        x: a.x + (b.x - a.x) * f,
+        y: ease(a.y, b.y, f),
+        label: timeFormatter.format(new Date(times[i - 1] + (times[i] - times[i - 1]) * f)),
+        value: height(ease(a.prediction.height_ft, b.prediction.height_ft, f), requestUnits()),
+      })
     }
   }
   const line = curve.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(2)} ${c.y.toFixed(2)}`).join(' ')
@@ -340,12 +351,12 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
   const nowBelow = coords.some((c) => c.prediction.kind === 'high' && Math.abs(c.x - nowX) < 9)
 
   return (
-    <div aria-hidden="true" className="relative h-40 sm:h-44">
+    <ChartScrub points={scrub} dotClassName="bg-rain" className="h-40 sm:h-44">
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         role="presentation"
-        className="absolute inset-0 h-full w-full"
+        className="chart-reveal absolute inset-0 h-full w-full"
       >
         <defs>
           <linearGradient id="tide-fill" x1="0" y1="0" x2="0" y2="1">
@@ -378,7 +389,8 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
       </svg>
       {nowY !== null && (
         <div className="absolute -translate-x-1/2" style={{ left: `${nowX}%`, top: `${nowY}%` }}>
-          <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-accent ring-2 ring-surface" />
+          <span className="now-ripple absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
+          <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent ring-2 ring-surface" />
           <span
             className={cx(
               'absolute -translate-x-1/2 whitespace-nowrap text-xs font-bold text-accent',
@@ -414,7 +426,7 @@ function TideChart({ tides, timezone }: { tides: ForecastTides; timezone: string
           </div>
         )
       })}
-    </div>
+    </ChartScrub>
   )
 }
 

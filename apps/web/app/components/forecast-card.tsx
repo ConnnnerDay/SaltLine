@@ -790,7 +790,7 @@ function CollapsibleSection({
   )
 }
 
-const VERDICT_GLOW: Record<ForecastVerdict, string> = {
+export const VERDICT_GLOW: Record<ForecastVerdict, string> = {
   Excellent: 'var(--color-go-text)',
   Good: 'var(--color-go-text)',
   Fair: 'var(--color-marginal-text)',

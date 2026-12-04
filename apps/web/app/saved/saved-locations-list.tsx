@@ -9,9 +9,11 @@ import { cx } from '@/app/components/ui/cx'
 import {
   deriveBestWindow,
   formatBestWindowRange,
+  VERDICT_GLOW,
   VERDICT_TEXT,
   type ForecastEnvelope,
 } from '@/app/components/forecast-card'
+import { WeatherIcon } from '@/app/components/weather-icon'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import { BestBet } from './best-bet'
 
@@ -154,6 +156,11 @@ export function SavedLocationsList({
           <a
             href={`/forecast/${encodeURIComponent(location.location_id)}`}
             className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5 pr-12 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
+            // The day's mood as a soft glow from the corner, like the
+            // forecast's own hero.
+            style={{
+              backgroundImage: `radial-gradient(ellipse 70% 80% at 100% 100%, color-mix(in srgb, ${VERDICT_GLOW[location.forecast?.conditions?.score?.verdict ?? 'Unknown']} 14%, transparent), transparent 70%)`,
+            }}
           >
             <span>
               <span className="block text-lg font-bold leading-tight">
@@ -240,13 +247,26 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
     conditions?.wave_range_ft && `${heightRange(conditions.wave_range_ft, units)} waves`,
   ].filter(Boolean)
 
+  const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null } | null } | null } | null)
+    ?.weather?.now
+
   return (
     <span className="mt-auto flex flex-col gap-2">
-      <span className={cx('font-serif text-3xl leading-none', VERDICT_TEXT[verdict])}>
-        {verdict}
-        {score && score.score !== null && (
-          <span className="ml-2 text-base font-bold normal-case text-text-muted">
-            {score.score}/100
+      <span className="flex items-end justify-between gap-3">
+        <span className={cx('font-serif text-3xl leading-none', VERDICT_TEXT[verdict])}>
+          {verdict}
+          {score && score.score !== null && (
+            <span className="ml-2 text-base font-bold normal-case text-text-muted">
+              {score.score}/100
+            </span>
+          )}
+        </span>
+        {sky && (
+          <span className="-mb-1 flex shrink-0 items-center gap-1 text-text">
+            <WeatherIcon sky={sky.sky} className="h-10 w-10" />
+            {sky.temperature_f !== null && (
+              <span className="text-lg font-bold tabular-nums">{temp(sky.temperature_f, units)}</span>
+            )}
           </span>
         )}
       </span>

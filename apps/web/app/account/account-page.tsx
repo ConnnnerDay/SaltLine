@@ -84,20 +84,42 @@ export function AccountPage({
   return (
     // One column on phones; on wide screens who-you-are and the theme sit
     // left, sign-in, devices and your data right, in the same order.
+    <div className="flex flex-col gap-6">
+      <JumpLinks
+        links={[
+          { id: 'name', label: 'Name' },
+          { id: 'theme', label: 'Theme' },
+          ...(emailEnabled ? [{ id: 'email', label: 'Email' }] : []),
+          { id: 'password', label: 'Password' },
+          { id: 'devices', label: 'Devices' },
+          { id: 'your-data', label: 'Your data' },
+          { id: 'sign-out', label: 'Sign out' },
+        ]}
+      />
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col gap-6">
-        <ProfileCard name={name} email={email} />
-        <ThemeCard />
+        <Section id="name">
+          <ProfileCard name={name} email={email} />
+        </Section>
+        <Section id="theme">
+          <ThemeCard />
+        </Section>
       </div>
       <div className="flex flex-col gap-6">
-        {emailEnabled && <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />}
+        {emailEnabled && (
+          <Section id="email">
+            <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />
+          </Section>
+        )}
         {availableProviders.length > 0 && (
           <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />
         )}
         {hasPassword ? (
-          <PasswordCard />
+          <Section id="password">
+            <PasswordCard />
+          </Section>
         ) : (
-          <Card className="flex flex-col gap-1">
+          <Card id="password" className="flex scroll-mt-20 flex-col gap-1">
             <h2 className="font-semibold text-text">Password</h2>
             <p className="text-sm text-text-muted">
               You sign in with {linkedNames(linkedProviders).join(' or ') || 'Google or Apple'}, so this
@@ -107,9 +129,13 @@ export function AccountPage({
             </p>
           </Card>
         )}
-        <DevicesCard devices={devices} />
+        <Section id="devices">
+          <DevicesCard devices={devices} />
+        </Section>
 
-        <Card className="flex flex-col gap-3">
+        <SignOutCard />
+
+        <Card id="your-data" className="flex scroll-mt-20 flex-col gap-3">
           <div>
             <h2 className="font-semibold text-text">Export your data</h2>
             <p className="mt-1 text-sm text-text-muted">
@@ -183,6 +209,67 @@ export function AccountPage({
         </Card>
       </div>
     </div>
+    </div>
+  )
+}
+
+/** A card's anchor for the jump links; clears the sticky header. */
+function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <div id={id} className="scroll-mt-20">
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Phones only: the page runs three screens, so a row of chips at the top
+ * jumps to each card. On wide screens both columns fit, so no row.
+ */
+function JumpLinks({ links }: { links: { id: string; label: string }[] }) {
+  return (
+    <nav aria-label="On this page" className="-mx-4 overflow-x-auto px-4 lg:hidden">
+      <ul className="flex gap-2">
+        {links.map((link) => (
+          <li key={link.id}>
+            <a
+              href={`#${link.id}`}
+              className="flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-surface px-3.5 text-sm font-semibold text-text no-underline hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+/** Sign out of this device. Also in the header's account menu on wide
+ * screens; on phones this is where it lives (the "You" tab). */
+function SignOutCard() {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+
+  async function handleSignOut() {
+    setBusy(true)
+    // Offline copies of your pages go too (shared devices).
+    await clearOfflinePages()
+    await authClient.signOut()
+    router.push('/')
+    router.refresh()
+  }
+
+  return (
+    <Card id="sign-out" className="flex scroll-mt-20 flex-col gap-3">
+      <div>
+        <h2 className="font-semibold text-text">Sign out</h2>
+        <p className="mt-1 text-sm text-text-muted">Sign out of Saltline on this device.</p>
+      </div>
+      <Button variant="secondary" className="w-fit" onClick={handleSignOut} disabled={busy}>
+        {busy ? 'Signing out…' : 'Sign out'}
+      </Button>
+    </Card>
   )
 }
 

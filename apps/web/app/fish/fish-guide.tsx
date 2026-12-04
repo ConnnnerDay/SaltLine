@@ -115,10 +115,11 @@ export function FishGuide({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="flex flex-col gap-1.5 sm:flex-1">
+          <label className="relative flex flex-col gap-1.5 sm:flex-1">
             <span className="sr-only">Search fish</span>
             <input
               type="search"
+              aria-keyshortcuts="/"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value)
@@ -127,6 +128,15 @@ export function FishGuide({
               placeholder={`Search ${species.length} fish, e.g. "flounder"`}
               className="rounded-md border border-border bg-bg px-3 py-2.5 text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
+            {/* Keyboards only: "/" jumps here (search-shortcut.tsx). */}
+            {!query && (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 font-sans text-xs text-text-muted lg:block"
+              >
+                /
+              </kbd>
+            )}
           </label>
           <div className="flex flex-wrap items-center gap-1.5 sm:flex-none">
             <button

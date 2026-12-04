@@ -33,3 +33,19 @@ test('crowded dots group on the whole-country map, and a group zooms in', async 
   await expect(map).not.toHaveAttribute('viewBox', whole)
   await expect.poll(() => dots(page).count()).toBeGreaterThan(singlesBefore)
 })
+
+test('the account is a "You" tab on a phone, and re-tapping a tab goes to the top', async ({ page }) => {
+  await page.goto('/fish')
+  const tabs = page.getByRole('navigation', { name: 'Main' })
+  // No account icon up in the header corner on a phone.
+  await expect(page.getByRole('button', { name: /Account menu/ })).toBeHidden()
+  await page.mouse.wheel(0, 3000)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await tabs.getByRole('link', { name: 'Fish' }).tap()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+  await tabs.getByRole('link', { name: 'You' }).tap()
+  await expect(page).toHaveURL(/\/account$/)
+  await expect(tabs.getByRole('link', { name: 'You' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeAttached()
+})

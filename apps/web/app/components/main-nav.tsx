@@ -18,8 +18,9 @@ import { cx } from './ui/cx'
  *   shown as "Fishing profile"; the setup wizard is linked from there)
  *
  * The first four are header links on wider screens (`MainNavLinks`) and
- * an app-style bottom tab bar on phones (`MobileTabBar`); Account is the
- * header's account menu on both. A section with more than one page gets
+ * an app-style bottom tab bar on phones (`MobileTabBar`). Account is the
+ * header's account menu on wide screens and a fifth "You" tab on phones,
+ * where the top corner is out of thumb reach. A section with more than one page gets
  * a row of tabs under the header (`SectionTabs`). Anonymous visitors get
  * none of this -- the header's "Log in / Sign up" is their navigation.
  */
@@ -95,6 +96,20 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
 ]
+
+/** Phones only: the account, in thumb reach. Wide screens keep it as the
+ * header's account menu. */
+const YOU_TAB: NavItem = {
+  href: '/account',
+  label: 'You',
+  isActive: (path) => path.startsWith('/account') || path.startsWith('/preferences'),
+  icon: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
+    </>
+  ),
+}
 
 function NavIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -175,13 +190,21 @@ export function MobileTabBar() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-header-border bg-header/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       >
         <ul className="mx-auto flex h-16 max-w-md items-stretch">
-          {NAV_ITEMS.map((item) => {
+          {[...NAV_ITEMS, YOU_TAB].map((item) => {
             const active = item.isActive(path)
             return (
               <li key={item.href} className="flex-1">
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
+                  // Tapping the tab you're on goes back to its top, as in
+                  // phone apps -- the quick way out of a long list.
+                  onClick={(event) => {
+                    if (active && path === item.href) {
+                      event.preventDefault()
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }
+                  }}
                   className={cx(
                     'flex h-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
                     // White on the header's dark bar in every theme: the

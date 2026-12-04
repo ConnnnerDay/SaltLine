@@ -33,6 +33,10 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
+  // Phones: reports fold to one line so today's score stays on the first
+  // screen. Wide screens have the room and always show them in full.
+  const [expanded, setExpanded] = useState(false)
+  const folded = !expanded && !open
 
   const act = (url: string, init: RequestInit, after?: () => void) => {
     setError(null)
@@ -78,6 +82,30 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
 
   return (
     <section aria-labelledby="angler-reports" className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-4 py-3 shadow-card">
+      {reports.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={!folded}
+          aria-controls="angler-reports-body"
+          onClick={() => setExpanded((value) => !value)}
+          className="-my-1 flex min-h-9 items-center gap-2 text-left text-sm sm:hidden"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-marginal-text">
+            <path d="M12 3 2 20h20L12 3z" />
+            <path d="M12 10v4M12 17h.01" />
+          </svg>
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-semibold text-text">
+              {reports.length === 1 ? 'Angler report' : `${reports.length} angler reports`}:
+            </span>{' '}
+            <span className="text-text-muted">{reports[0].label}</span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx('shrink-0 text-text-muted transition-transform', !folded && 'rotate-180')}>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      )}
+      <div id="angler-reports-body" className={cx('flex flex-col gap-2', folded && reports.length > 0 && 'max-sm:hidden')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="angler-reports" className="section-label">
           Angler reports{reports.length > 0 && ` · ${reports.length}`}
@@ -205,6 +233,7 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
           {error}
         </p>
       )}
+      </div>
     </section>
   )
 }

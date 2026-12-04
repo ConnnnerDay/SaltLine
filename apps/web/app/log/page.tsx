@@ -74,9 +74,10 @@ export default async function LogPage({ searchParams }: Props) {
       <Container>
         <div className="flex flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Catch log</h1>
+            <h1 className="page-title">Catch log</h1>
             <p className="mt-3 text-text-muted">
-              Log what you caught. The conditions at that spot are saved with it.
+              Each fish you log keeps the tide, wind and water it came on. Give it a few trips and it starts
+              showing you when to go.
             </p>
           </header>
           <CatchLog

@@ -633,15 +633,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  text-wrap: balance;
+/* In the base layer so a heading's own utility classes (font-serif,
+ * font-normal, ...) win over these defaults. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
 }
 
 p {
@@ -679,6 +683,33 @@ time {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+/* Page titles: the serif, large. */
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--color-text);
+}
+@media (min-width: 640px) {
+  .page-title {
+    font-size: 3.5rem;
+  }
+}
+
+/* Section headings (an h2 with the label class) read as headings, not
+ * form labels: the serif from the landing page, sentence case, full
+ * color. The small uppercase style stays for sub-labels (h3/h4, dt). */
+h2.section-label {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
 }
 
 /* Interactive things ease the same way. */
@@ -810,8 +841,8 @@ textarea {
   animation-delay: 150ms;
 }
 
-/* Animated weather icons (app/components/weather-icon.tsx). Slow and
- * small on purpose: ambient, never distracting; reduced-motion users get
+/* Animated weather icons (app/components/weather-icon.tsx). Slow on
+ * purpose: ambient, never twitchy; reduced-motion users get
  * the still drawing (the global rule above stops every animation). */
 @keyframes wx-spin {
   to {
@@ -824,7 +855,7 @@ textarea {
     transform: translateX(0);
   }
   50% {
-    transform: translateX(1.2px);
+    transform: translateX(1.6px);
   }
 }
 @keyframes wx-drop {
@@ -890,35 +921,35 @@ textarea {
   }
 }
 .wx-spin {
-  animation: wx-spin 24s linear infinite;
+  animation: wx-spin 60s linear infinite;
 }
 .wx-drift {
-  animation: wx-drift 6s ease-in-out infinite;
+  animation: wx-drift 10s ease-in-out infinite;
 }
 .wx-drift-slow {
-  animation: wx-drift 9s ease-in-out infinite reverse;
+  animation: wx-drift 14s ease-in-out infinite reverse;
 }
 .wx-drop {
-  animation: wx-drop 1.1s linear infinite;
+  animation: wx-drop 2.4s linear infinite;
 }
 .wx-flake {
-  animation: wx-flake 2.6s ease-in infinite;
+  animation: wx-flake 5s ease-in infinite;
 }
 .wx-flash {
-  animation: wx-flash 3.5s linear infinite;
+  animation: wx-flash 8s linear infinite;
 }
 .wx-fog {
-  animation: wx-fog 5s ease-in-out infinite;
+  animation: wx-fog 9s ease-in-out infinite;
 }
 .wx-gust {
   stroke-dasharray: 24;
-  animation: wx-gust 2.8s ease-out infinite;
+  animation: wx-gust 5.5s ease-out infinite;
 }
 .wx-delay-1 {
-  animation-delay: 0.35s;
+  animation-delay: 0.8s;
 }
 .wx-delay-2 {
-  animation-delay: 0.7s;
+  animation-delay: 1.6s;
 }
 
 /* Hourly activity bars rise in once, staggered (hourly-chart.tsx). */

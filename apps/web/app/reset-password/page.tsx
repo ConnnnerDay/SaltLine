@@ -98,7 +98,7 @@ export default function ResetPasswordPage() {
       <Container>
         <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Set a new password</h1>
+            <h1 className="page-title">Set a new password</h1>
           </header>
           <Suspense fallback={null}>
             <ResetPasswordForm />

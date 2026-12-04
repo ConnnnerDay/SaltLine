@@ -24,7 +24,7 @@ export default function OfflinePage() {
       <Container>
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-20 text-center">
           <BrandMark className="h-9 w-9" />
-          <h1 className="text-3xl font-bold text-text sm:text-4xl">You&apos;re offline</h1>
+          <h1 className="page-title">You&apos;re offline</h1>
           <p className="max-w-sm text-text-muted">
             This page isn&apos;t available without a connection. Spots and forecasts
             you&apos;ve already opened recently may still work from the app menu.

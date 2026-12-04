@@ -35,7 +35,7 @@ export default async function PreferencesPage() {
       title="Fishing profile"
       intro={
         <>
-          Your fishing profile shapes every forecast you see.{' '}
+          How you fish changes the score. Tell us once and every forecast is rated for you.{' '}
           <a href="/onboarding?next=/preferences" className="font-semibold">
             Walk through setup again
           </a>

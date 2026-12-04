@@ -697,7 +697,7 @@ function YourWindowCallout({ window, timezone }: { window: YourWindow; timezone:
 function SectionHeader({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 className="section-label flex items-center gap-2"><SectionIcon title="" />
+      <h2 className="section-label flex items-center gap-2">
         <SectionIcon title={title} />
         {title}
       </h2>
@@ -777,6 +777,16 @@ const VERDICT_GLOW: Record<ForecastVerdict, string> = {
   Challenging: 'var(--color-accent)',
   Poor: 'var(--color-danger-text)',
   Unknown: 'transparent',
+}
+
+/** The day's call in a few plain words, under the verdict. */
+const VERDICT_LINE: Record<ForecastVerdict, string> = {
+  Excellent: 'Drop everything and go.',
+  Good: 'Worth the drive.',
+  Fair: 'Fishable if you work for it.',
+  Challenging: 'Tough going. Pick your hours.',
+  Poor: 'Better day to fix tackle.',
+  Unknown: 'Not enough data to call it.',
 }
 
 export const VERDICT_TEXT: Record<ForecastVerdict, string> = {
@@ -1560,6 +1570,29 @@ export function ForecastCard({
       rule: 'border-t-border',
     },
   ]
+  const weatherPanel = weatherNow ? (
+    <ShowIf option="show_weather">
+    <div className="mt-1 flex w-fit items-center gap-3 rounded-lg border border-border bg-surface-raised/60 py-2 pl-2 pr-4 text-text">
+      <WeatherIcon sky={weatherNow.sky} className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
+      {weatherNow.temperature_f !== null && (
+        <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(weatherNow.temperature_f, units)}</span>
+      )}
+      {/* Forecast on its own line, details under it: a wrapped
+          flex row left a "·" dangling at the start of a line. */}
+      <p className="flex min-w-0 flex-col border-l border-border pl-3">
+        <span className="font-semibold">{weatherNow.short_forecast}</span>
+        <span className="text-xs text-text-muted tabular-nums">
+          {[
+            weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
+            weatherNow.name.toLowerCase(),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+      </p>
+    </div>
+    </ShowIf>
+  ) : null
   const headlineStats = statCandidates.filter((stat): stat is StatTileData => Boolean(stat))
   const STAT_NAMES: Record<string, string> = {
     water: 'Water temp', wind: 'Wind', waves: 'Waves', confidence: 'Confidence', air: 'Air temp',
@@ -1589,7 +1622,15 @@ export function ForecastCard({
         <div className="flex flex-col gap-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
-              <h2 className="section-label">Today&apos;s forecast</h2>
+              <h2 className="text-xs font-semibold text-text-muted">
+                Today&apos;s call ·{' '}
+                {new Intl.DateTimeFormat('en-US', {
+                  weekday: 'long',
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: forecast.location.timezone,
+                }).format(new Date())}
+              </h2>
               <p
                 className={cx(
                   'text-[1.75rem] font-extrabold uppercase leading-none tracking-tight min-[400px]:text-4xl sm:text-5xl',
@@ -1601,6 +1642,7 @@ export function ForecastCard({
                   <span className="sr-only">, score {score.score} out of 100</span>
                 )}
               </p>
+              <p className="font-serif text-xl italic leading-tight text-text sm:text-2xl">{VERDICT_LINE[verdict]}</p>
               {score?.style && (
                 <p className="text-xs font-semibold text-text-muted">
                   Rated for {score.style} fishing ·{' '}
@@ -1622,9 +1664,14 @@ export function ForecastCard({
                 </p>
               )}
             </div>
-            {score && score.score !== null && (
-              <ScoreRing score={score.score} colorClass={VERDICT_TEXT[verdict]} />
-            )}
+            {/* Wide screens: the ring with the sky under it, filling the
+                hero's right side. */}
+            <div className="flex shrink-0 flex-col items-end gap-4">
+              {score && score.score !== null && (
+                <ScoreRing score={score.score} colorClass={VERDICT_TEXT[verdict]} />
+              )}
+              {weatherPanel && <div className="max-lg:hidden">{weatherPanel}</div>}
+            </div>
           </div>
           {score?.summary && (
             <ShowIf option="show_summary">
@@ -1658,27 +1705,7 @@ export function ForecastCard({
               <p className="mt-2 text-xs text-text-muted">Points up or down from an even 50.</p>
             </details>
           )}
-          {weatherNow && (
-            <ShowIf option="show_weather">
-            <div className="flex items-center gap-2 text-sm text-text">
-              <WeatherIcon sky={weatherNow.sky} className="h-7 w-7 shrink-0" />
-              {/* Forecast on its own line, details under it: a wrapped
-                  flex row left a "·" dangling at the start of a line. */}
-              <p className="flex min-w-0 flex-col">
-                <span className="font-semibold">{weatherNow.short_forecast}</span>
-                <span className="text-xs text-text-muted tabular-nums">
-                  {[
-                    weatherNow.temperature_f !== null ? temp(weatherNow.temperature_f, units) : null,
-                    weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
-                    weatherNow.name.toLowerCase(),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </p>
-            </div>
-            </ShowIf>
-          )}
+          {weatherPanel && <div className="lg:hidden">{weatherPanel}</div>}
         </div>
 
         <HeadlineStats stats={headlineStats} />

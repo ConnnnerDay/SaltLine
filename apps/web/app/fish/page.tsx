@@ -46,9 +46,9 @@ export default async function FishPage() {
       <Container>
         <div className="flex flex-col gap-6 py-10 pb-16 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Fish guide</h1>
+            <h1 className="page-title">Fish guide</h1>
             <p className="mt-3 max-w-2xl text-text-muted">
-              Every fish Saltline knows: where it lives, when it bites, and how to catch it.
+              What&apos;s out there, when it runs, and how to hook it, from spot and whiting to king mackerel.
             </p>
           </header>
           <FishGuide

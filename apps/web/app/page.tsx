@@ -5,9 +5,8 @@ import { homeLocationId, needsProfileSetup } from '@/lib/home-location'
 import { Button, Container } from './components/ui'
 
 /**
- * Landing page, in the original Saltline style: a centered deep-ocean
- * hero (bold wordmark over an Instrument Serif italic subtitle, coral
- * call to action) followed by a row of feature cards. No fabricated
+ * Landing page: a deep-ocean hero asking the one question people come
+ * with, in the serif, then what the forecast gives you in plain words. No fabricated
  * verdict badges on the "Popular spots" links below -- showing a
  * plausible-looking Good/Marginal status without a real, current
  * forecast behind it would be exactly the kind of invented data this
@@ -18,34 +17,19 @@ import { Button, Container } from './components/ui'
  * app, "/" is their dashboard -- their home spot's forecast
  * (`homeLocationId`), or search when they haven't picked one yet.
  */
+/** What the forecast tells you, in plain words (no icon cards). */
 const FEATURES = [
   {
-    title: 'A rating for today',
-    body: 'A score out of 100, from Poor to Excellent, with the wind, surf, water and moon behind it spelled out.',
-    color: 'text-[#4fd1b9]',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7 L12 12 L15.5 14" />
-      </>
-    ),
+    title: 'The score',
+    body: 'Out of 100, with every point explained: the wind against your stretch of shore, surf height, water temperature for what’s in season, the moon and the tide.',
   },
   {
-    title: 'Live data, with sources',
-    body: 'NWS marine forecasts, NOAA buoys and tide stations. Each source shows whether its data came through.',
-    color: 'text-[#ff7d5c]',
-    icon: <path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />,
+    title: 'The window',
+    body: 'The couple of hours most likely to produce, worked out from tide turns, low light and feeding times.',
   },
   {
-    title: 'When and what',
-    body: 'The best hours of the day, the fish that are biting, and the rig and bait to catch them.',
-    color: 'text-[#f2c46d]',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-      </>
-    ),
+    title: 'The fish',
+    body: 'What’s in season at today’s water temperature, the rig and bait for each, and whether you’re allowed to keep one.',
   },
 ]
 
@@ -64,74 +48,73 @@ export default async function Home() {
 
   return (
     <main>
-      <section className="ocean-hero px-4 pb-14 pt-14 text-center sm:pt-20">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-5">
-          <h1 className="flex flex-col leading-none">
-            <span className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
-              Saltline
-            </span>
-            <span className="mt-2 font-serif text-4xl font-normal italic tracking-normal text-white/85 sm:text-5xl">
-              Fishing Forecast
+      <section className="ocean-hero relative overflow-hidden px-4 pb-24 pt-12 sm:pb-28 sm:pt-20">
+        <div className="mx-auto flex max-w-5xl flex-col gap-6">
+          <h1 className="flex flex-col gap-3">
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#ff7d5c]">Saltline</span>
+            <span className="max-w-3xl font-serif text-5xl font-normal leading-[0.95] text-white sm:text-7xl">
+              Is it worth going <span className="italic text-[#4fd1b9]">today?</span>
             </span>
           </h1>
-          <p className="max-w-md font-serif text-lg italic leading-snug text-white/75">
-            Live tide, wind and wave data for your beach or pier, turned into a
-            rating for today and the best time to go.
+          <p className="max-w-xl text-lg leading-relaxed text-white/75">
+            Saltline checks the tide, wind, surf and water temperature at your beach or pier and gives it to you
+            straight: how good today is, the best hours to be there, and what&apos;s biting.
           </p>
-          <div className="mt-2 flex w-full flex-col gap-3">
+          <div className="flex w-full max-w-md flex-col gap-3 sm:flex-row">
             {/* Search and forecasts need an account (product-definition.md);
                 "Find your spot" used to bounce here straight to a login form. */}
-            <Button variant="primary" href="/register?next=/locations" className="w-full">
+            <Button variant="primary" href="/register?next=/locations" className="sm:flex-1">
               Create free account
             </Button>
             <Button
               variant="secondary"
               href="/login?next=/locations"
-              className="w-full border-white/20 bg-white/10 text-white hover:border-white/40"
+              className="border-white/20 bg-white/10 text-white hover:border-white/40 sm:flex-1"
             >
               Log in
             </Button>
           </div>
         </div>
-
-        <h2 className="sr-only">Why Saltline</h2>
-        <div className="mx-auto mt-14 grid max-w-4xl gap-3 text-left sm:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <div
-              key={feature.title}
-              className="flex gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm"
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className={`mt-0.5 shrink-0 ${feature.color}`}
-              >
-                {feature.icon}
-              </svg>
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest text-white">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/70">{feature.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* A line of surf along the bottom of the hero. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 80"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 bottom-0 h-16 w-full text-[#4fd1b9]/30 sm:h-20"
+        >
+          <path d="M0 50 C 100 20, 200 20, 300 45 S 500 70, 600 45 S 800 15, 900 40 S 1100 70, 1200 42" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M0 64 C 120 44, 240 44, 360 60 S 600 80, 720 60 S 960 40, 1080 58 L1200 56 L1200 80 L0 80 Z" fill="var(--color-bg)" />
+        </svg>
       </section>
 
       <Container>
-        <section aria-labelledby="popular-spots-heading" className="mx-auto flex max-w-xl flex-col gap-3 py-10 pb-16">
+        <section aria-labelledby="what-you-get" className="mx-auto max-w-5xl py-12">
+          <h2 id="what-you-get" className="font-serif text-3xl font-normal tracking-normal text-text sm:text-4xl">What you get for your spot</h2>
+          <dl className="mt-6 grid gap-x-10 gap-y-6 border-t border-border pt-6 sm:grid-cols-3">
+            {FEATURES.map((feature, index) => (
+              <div key={feature.title} className="flex flex-col gap-1.5">
+                <dt className="flex items-baseline gap-2 font-bold text-text">
+                  <span className="font-serif text-2xl font-normal text-accent">{index + 1}</span>
+                  {feature.title}
+                </dt>
+                <dd className="leading-relaxed text-text-muted">{feature.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 text-sm text-text-muted">
+            Straight from NOAA tide stations, NDBC buoys and the National Weather Service. When a source is down, the
+            forecast says so instead of guessing.
+          </p>
+        </section>
+      </Container>
+
+      <Container>
+        <section aria-labelledby="popular-spots-heading" className="mx-auto flex max-w-5xl flex-col gap-3 pb-16">
           <h2 id="popular-spots-heading" className="section-label">
-            See today&apos;s forecast, no account needed
+            Try it on a real beach first
           </h2>
-          <div className="flex flex-col gap-2.5">
+          <p className="-mt-1 text-sm text-text-muted">Today&apos;s forecast for these is open to everyone.</p>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {POPULAR_SPOTS.map((spot) => (
               <a
                 key={spot.id}

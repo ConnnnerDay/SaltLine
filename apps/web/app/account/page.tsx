@@ -39,7 +39,7 @@ export default async function AccountPage() {
   }).catch(() => null)
 
   return (
-    <YouPage title="Account" intro="Your name, how you sign in, and where you're signed in." wide>
+    <YouPage title="Account" intro="Your name, your password, and the phones and computers you're signed in on." wide>
       <ThemeSync theme={prefs?.theme} />
           <AccountPageBody
             name={session.user.name}

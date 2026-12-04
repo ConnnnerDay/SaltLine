@@ -19,7 +19,7 @@ export default async function YourDataPage() {
   const accounts = await auth.api.listUserAccounts({ headers: await headers() }).catch(() => null)
 
   return (
-    <YouPage title="Your data" intro="Everything Saltline holds for your account is yours to take or delete.">
+    <YouPage title="Your data" intro="Download everything you've logged and saved, or close your account for good.">
       {/* Unknown (lookup failed): assume a password, the usual case. */}
       <YourData hasPassword={accounts ? accounts.some((account) => account.providerId === 'credential') : true} />
     </YouPage>

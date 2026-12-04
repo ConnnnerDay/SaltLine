@@ -122,7 +122,7 @@ export function NextDays({
               </div>
               {day.short_forecast && (
                 <div className="flex items-center gap-2" title={day.short_forecast}>
-                  <WeatherIcon sky={day.sky} className="h-7 w-7" />
+                  <WeatherIcon sky={day.sky} className="h-10 w-10" />
                   <span className="flex flex-col text-xs leading-tight">
                     <span className="font-semibold tabular-nums text-text">
                       {day.high_f != null && day.low_f != null ? (
@@ -178,7 +178,7 @@ export function NextDays({
                 </span>
               )}
               <div className="flex items-center gap-2 border-t border-border pt-2.5">
-                <Moon ageDays={moonAge(day.moon_phase, day.illumination_pct)} className="h-7 w-7" />
+                <Moon ageDays={moonAge(day.moon_phase, day.illumination_pct)} className="h-10 w-10" />
                 <span className="flex flex-col text-xs leading-tight">
                   <span className="font-semibold text-text">{day.moon_phase}</span>
                   <span className="text-text-muted">Solunar {day.solunar_rating.toLowerCase()}</span>

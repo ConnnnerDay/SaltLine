@@ -19,7 +19,7 @@ export function YouPage({
       <Container className="lg:px-0">
         <div className={`flex flex-col gap-6 pb-10 pt-6 sm:pb-14 lg:pt-14 ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">{title}</h1>
+            <h1 className="page-title">{title}</h1>
             {intro && <p className="mt-2 text-text-muted">{intro}</p>}
           </header>
           {children}

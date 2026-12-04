@@ -294,7 +294,7 @@ export default async function FishDetailPage({ params }: Props) {
 
           <header className="flex flex-col gap-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="text-3xl font-bold text-text sm:text-4xl">{fish.name}</h1>
+              <h1 className="page-title">{fish.name}</h1>
               <FavoriteButton speciesId={fish.id} initial={prefs?.favorite_species ?? []} />
             </div>
             <p className="flex flex-wrap items-center gap-1.5 text-xs">

@@ -9,6 +9,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { toGuideFish, type FishSummary } from '@/lib/fish'
 import { FishGuide, type LegalNow } from './fish-guide'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
+import { thumbnailSrc } from '@/lib/thumbnail-src'
 
 export const metadata: Metadata = { title: 'Fish guide' }
 
@@ -52,7 +53,7 @@ export default async function FishPage() {
           </header>
           <FishGuide
             // Just each photo's URL: the full credits manifest stays on the server.
-            species={species.map((fish) => toGuideFish(fish, SPECIES_PHOTOS[fish.id]?.src ?? null, home?.season_zone))}
+            species={species.map((fish) => toGuideFish(fish, (SPECIES_PHOTOS[fish.id] ? thumbnailSrc(SPECIES_PHOTOS[fish.id].src) : null), home?.season_zone))}
             initialRegion={home?.conditions_region ?? null}
             homeZone={home?.season_zone || null}
             month={month}

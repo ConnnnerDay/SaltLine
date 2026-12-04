@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Fold } from './fold'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
+import { thumbnailSrc } from '@/lib/thumbnail-src'
 import { fishNotes } from '@/lib/fish-id'
 import { HandleArt, handleArtFor } from '@/app/components/how-art'
 
@@ -67,7 +68,7 @@ export function Identify({
                   {photo ? (
                     <Link href={`/fish/${look.id}`} className="shrink-0" aria-hidden="true" tabIndex={-1}>
                       <img
-                        src={photo.src}
+                        src={thumbnailSrc(photo.src)}
                         alt=""
                         loading="lazy"
                         title={`Photo: ${photo.credit} (${photo.license})`}

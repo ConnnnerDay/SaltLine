@@ -154,6 +154,18 @@ export function SavedLocationsList({
           )}
         </li>
       ))}
+      {/* The list's own way onward, so it doesn't end at the last card. */}
+      <li>
+        <a
+          href="/locations"
+          className="flex h-full min-h-24 items-center justify-center gap-2 rounded-lg border border-dashed border-border p-5 text-sm font-semibold text-primary no-underline transition-colors hover:border-primary/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add a spot
+        </a>
+      </li>
     </ul>
     </>
   )

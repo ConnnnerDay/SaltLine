@@ -142,10 +142,10 @@ export function CatchLog({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start">
       <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <Card>
-        <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <h2 className="section-label sm:col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
+        <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
+          <h2 className="section-label col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Spot</span>
             <select
               name="location_id"
@@ -176,7 +176,9 @@ export function CatchLog({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5">
+          {/* Species and When take the full row: in two columns the
+              date-time box clipped its own time ("07:53 P"). */}
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Species</span>
             <input
               name="species"
@@ -194,7 +196,7 @@ export function CatchLog({
             </datalist>
           </label>
 
-          <label className="flex flex-col gap-1.5">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>When</span>
             <input
               name="caught_at"
@@ -229,12 +231,12 @@ export function CatchLog({
             <span className={LABEL}>Kept it</span>
           </label>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="flex flex-col gap-1.5 col-span-2">
             <span className={LABEL}>Notes (optional)</span>
             <textarea name="notes" maxLength={1000} rows={2} className={INPUT} />
           </label>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <Button variant="primary" type="submit" disabled={saving} className="w-full sm:w-auto">
               {saving ? 'Saving…' : 'Log catch'}
             </Button>

@@ -66,6 +66,9 @@ export function FishGuide({
   const [kinds, setKinds] = useState<FishSummary['access'][]>(['shore', 'boat', 'tidal'])
   const [shown, setShown] = useState(PAGE)
   const [mineOnly, setMineOnly] = useState(false)
+  // Phones fold the region / season / kind chips behind one row that says
+  // what's picked; wider screens show them all.
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const mine = useMemo(() => new Set(favorites), [favorites])
 
   const order = useMemo(() => new Map(species.map((fish, index) => [fish.id, index])), [species])
@@ -124,7 +127,7 @@ export function FishGuide({
             className="rounded-md border border-border bg-bg px-3 py-2.5 text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </label>
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Region">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             aria-pressed={mineOnly}
@@ -139,47 +142,76 @@ export function FishGuide({
             </svg>
             My fish ({favorites.length})
           </button>
-          <span className="mr-1 text-xs font-semibold text-text-muted">Region</span>
-          {[{ key: 'all', label: 'All' }, ...REGIONS].map((option) => (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={region === option.key}
-              onClick={() => {
-                setRegion(option.key)
-                setShown(PAGE)
-              }}
-              className={chip(region === option.key)}
-            >
-              {option.label}
-            </button>
-          ))}
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="fish-filters"
+            onClick={() => setFiltersOpen((value) => !value)}
+            className="inline-flex min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-border px-3 py-1 text-left text-xs text-text-muted hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
+          >
+            <span className="truncate">
+              <span className="font-semibold text-text">Filters</span>
+              {' · '}
+              {[
+                mineOnly ? null : region === 'all' ? 'All regions' : REGIONS.find((option) => option.key === region)?.label,
+                season === 'all' ? null : SEASONS.find((option) => option.key === season)?.label,
+                // The usual three kinds go unsaid.
+                ['shore', 'boat', 'tidal'].every((kind) => kinds.includes(kind as FishSummary['access'])) && kinds.length === 3
+                  ? null
+                  : kinds.map((kind) => ACCESS_LABEL[kind]).join(', ') || 'No kinds',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx('shrink-0 transition-transform', filtersOpen && 'rotate-180')}>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Season">
-            <span className="mr-1 text-xs font-semibold text-text-muted">{MONTH_NAMES[month - 1]}</span>
-            {SEASONS.map((option) => (
+        <div id="fish-filters" className={cx('flex-col gap-3 sm:flex', filtersOpen ? 'flex' : 'hidden')}>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Region">
+            <span className="mr-1 text-xs font-semibold text-text-muted">Region</span>
+            {[{ key: 'all', label: 'All' }, ...REGIONS].map((option) => (
               <button
                 key={option.key}
                 type="button"
-                aria-pressed={season === option.key}
+                aria-pressed={region === option.key}
                 onClick={() => {
-                  setSeason(option.key)
+                  setRegion(option.key)
                   setShown(PAGE)
                 }}
-                className={chip(season === option.key)}
+                className={chip(region === option.key)}
               >
                 {option.label}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kind of fishing">
-            <span className="mr-1 text-xs font-semibold text-text-muted">Show</span>
-            {ACCESS_ORDER.map((kind) => (
-              <button key={kind} type="button" aria-pressed={kinds.includes(kind)} onClick={() => toggleKind(kind)} className={chip(kinds.includes(kind))}>
-                {ACCESS_LABEL[kind]}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Season">
+              <span className="mr-1 text-xs font-semibold text-text-muted">{MONTH_NAMES[month - 1]}</span>
+              {SEASONS.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={season === option.key}
+                  onClick={() => {
+                    setSeason(option.key)
+                    setShown(PAGE)
+                  }}
+                  className={chip(season === option.key)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kind of fishing">
+              <span className="mr-1 text-xs font-semibold text-text-muted">Show</span>
+              {ACCESS_ORDER.map((kind) => (
+                <button key={kind} type="button" aria-pressed={kinds.includes(kind)} onClick={() => toggleKind(kind)} className={chip(kinds.includes(kind))}>
+                  {ACCESS_LABEL[kind]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -82,100 +82,106 @@ export function AccountPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <ProfileCard name={name} email={email} />
-      <ThemeCard />
-      {emailEnabled && <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />}
-      {availableProviders.length > 0 && (
-        <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />
-      )}
-      {hasPassword ? (
-        <PasswordCard />
-      ) : (
-        <Card className="flex flex-col gap-1">
-          <h2 className="font-semibold text-text">Password</h2>
-          <p className="text-sm text-text-muted">
-            You sign in with {linkedNames(linkedProviders).join(' or ') || 'Google or Apple'}, so this
-            account has no password.
-            {/* A reset creates the missing password (Better Auth), but it's emailed. */}
-            {emailEnabled && <> To add one, log out and use “Forgot password?” with {email}.</>}
-          </p>
-        </Card>
-      )}
-      <DevicesCard devices={devices} />
-
-      <Card className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-semibold text-text">Export your data</h2>
-          <p className="mt-1 text-sm text-text-muted">
-            Download everything Saltline holds for your account as a JSON file: your
-            profile and preferences, saved spots, catch log and email alerts.
-          </p>
-        </div>
-        <Button variant="secondary" href="/api/account/export" className="w-fit">
-          Download my data
-        </Button>
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-semibold text-text">Delete your account</h2>
-          <p className="mt-1 text-sm text-text-muted">
-            Permanently deletes your account along with your preferences, saved spots,
-            catch log and email alerts. This can&apos;t be undone.
-          </p>
-        </div>
-
-        {!showConfirm ? (
-          <Button
-            variant="secondary"
-            className="w-fit"
-            onClick={() => setShowConfirm(true)}
-          >
-            Delete my account
-          </Button>
-        ) : (
-          <form method="post" onSubmit={handleDelete} className="flex flex-col gap-3" noValidate>
-            {hasPassword ? (
-              <Field
-                label="Confirm your password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                error={error ?? undefined}
-              />
-            ) : (
-              <>
-                <p className="text-sm text-text">Are you sure? Everything above goes with it.</p>
-                {error && (
-                  <p role="alert" className="text-sm text-text">
-                    {error}
-                  </p>
-                )}
-              </>
-            )}
-            <div className="flex gap-3">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setShowConfirm(false)
-                  setPassword('')
-                  setError(null)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="primary" disabled={isDeleting}>
-                {isDeleting ? 'Deleting…' : 'Yes, delete my account'}
-              </Button>
-            </div>
-          </form>
+    // One column on phones; on wide screens who-you-are and the theme sit
+    // left, sign-in, devices and your data right, in the same order.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-6">
+        <ProfileCard name={name} email={email} />
+        <ThemeCard />
+      </div>
+      <div className="flex flex-col gap-6">
+        {emailEnabled && <EmailCard email={email} verified={emailVerified} canChange={changeEmailEnabled} />}
+        {availableProviders.length > 0 && (
+          <SignInMethodsCard hasPassword={hasPassword} linked={linkedProviders} available={availableProviders} />
         )}
-      </Card>
+        {hasPassword ? (
+          <PasswordCard />
+        ) : (
+          <Card className="flex flex-col gap-1">
+            <h2 className="font-semibold text-text">Password</h2>
+            <p className="text-sm text-text-muted">
+              You sign in with {linkedNames(linkedProviders).join(' or ') || 'Google or Apple'}, so this
+              account has no password.
+              {/* A reset creates the missing password (Better Auth), but it's emailed. */}
+              {emailEnabled && <> To add one, log out and use “Forgot password?” with {email}.</>}
+            </p>
+          </Card>
+        )}
+        <DevicesCard devices={devices} />
+
+        <Card className="flex flex-col gap-3">
+          <div>
+            <h2 className="font-semibold text-text">Export your data</h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Download everything Saltline holds for your account as a JSON file: your
+              profile and preferences, saved spots, catch log and email alerts.
+            </p>
+          </div>
+          <Button variant="secondary" href="/api/account/export" className="w-fit">
+            Download my data
+          </Button>
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <div>
+            <h2 className="font-semibold text-text">Delete your account</h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Permanently deletes your account along with your preferences, saved spots,
+              catch log and email alerts. This can&apos;t be undone.
+            </p>
+          </div>
+
+          {!showConfirm ? (
+            <Button
+              variant="secondary"
+              className="w-fit"
+              onClick={() => setShowConfirm(true)}
+            >
+              Delete my account
+            </Button>
+          ) : (
+            <form method="post" onSubmit={handleDelete} className="flex flex-col gap-3" noValidate>
+              {hasPassword ? (
+                <Field
+                  label="Confirm your password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  error={error ?? undefined}
+                />
+              ) : (
+                <>
+                  <p className="text-sm text-text">Are you sure? Everything above goes with it.</p>
+                  {error && (
+                    <p role="alert" className="text-sm text-text">
+                      {error}
+                    </p>
+                  )}
+                </>
+              )}
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setShowConfirm(false)
+                    setPassword('')
+                    setError(null)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={isDeleting}>
+                  {isDeleting ? 'Deleting…' : 'Yes, delete my account'}
+                </Button>
+              </div>
+            </form>
+          )}
+        </Card>
+      </div>
     </div>
   )
 }
@@ -352,12 +358,22 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
 
 /** Your signed-in devices, each with its own sign-out, plus "Sign out
  * everywhere else": for a lost phone or a shared computer. */
+/** Devices listed before the rest fold behind "Show more". */
+const DEVICES_SHOWN = 5
+
 function DevicesCard({ devices: initial }: { devices: Device[] | null }) {
   const [devices, setDevices] = useState(initial)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   const others = devices?.filter((device) => !device.current) ?? null
+
+  // This device first, then the most recently active; a long tail of old
+  // sessions waits behind "Show more".
+  const sortedDevices = [...(devices ?? [])].sort(
+    (a, b) => Number(b.current) - Number(a.current) || Date.parse(b.lastActive) - Date.parse(a.lastActive),
+  )
 
   async function signOutOne(id: string) {
     setBusy(id)
@@ -398,7 +414,7 @@ function DevicesCard({ devices: initial }: { devices: Device[] | null }) {
       </div>
       {devices && devices.length > 0 && (
         <ul className="flex flex-col divide-y divide-border">
-          {devices.map((device) => (
+          {(showAll ? sortedDevices : sortedDevices.slice(0, DEVICES_SHOWN)).map((device) => (
             <li key={device.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-text">{device.label}</p>
@@ -419,6 +435,15 @@ function DevicesCard({ devices: initial }: { devices: Device[] | null }) {
             </li>
           ))}
         </ul>
+      )}
+      {sortedDevices.length > DEVICES_SHOWN && (
+        <button
+          type="button"
+          onClick={() => setShowAll((value) => !value)}
+          className="w-fit text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          {showAll ? 'Show fewer' : `Show ${sortedDevices.length - DEVICES_SHOWN} more`}
+        </button>
       )}
       {(others === null || others.length > 1) && (
         <Button variant="secondary" className="w-fit" onClick={signOutOthers} disabled={busy !== null}>

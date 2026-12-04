@@ -684,6 +684,11 @@ time {
   color: var(--color-text-muted);
 }
 
+/* Night hours on the hourly chart: a faint dusky band in any theme. */
+.bg-night {
+  background-color: color-mix(in srgb, var(--color-rain) 9%, transparent);
+}
+
 /* A faint wash of what the section is about, so the forecast isn't a
  * stack of identical white boxes: water rising from the bottom of the
  * tides card, a dusk glow behind sun and moon. Theme colors, so they

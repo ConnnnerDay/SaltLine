@@ -657,11 +657,11 @@ export function formatBestWindowRange(window: BestWindow, timezone: string): str
     hour: 'numeric',
     minute: '2-digit',
   })
-  const start = window.hours[0]
-  const end = window.hours[window.hours.length - 1]
-  return start.hour === end.hour
-    ? formatter.format(new Date(start.time))
-    : `${formatter.format(new Date(start.time))} – ${formatter.format(new Date(end.time))}`
+  // Each hour's time is when it starts, so the window ends an hour
+  // after its last hour starts: hours 4 and 5 PM are "4:00 – 6:00 PM".
+  const start = new Date(window.hours[0].time)
+  const end = new Date(new Date(window.hours[window.hours.length - 1].time).getTime() + 3_600_000)
+  return `${formatter.format(start)} – ${formatter.format(end)}`
 }
 
 function BestWindowCallout({ window, timezone }: { window: BestWindow; timezone: string }) {
@@ -1765,7 +1765,7 @@ export function ForecastCard({
                     )}
                     {forecast.hourly_outlook && (
                       <>
-                        <HourlyChart outlook={forecast.hourly_outlook} />
+                        <HourlyChart outlook={forecast.hourly_outlook} best={bestWindow?.hours.map((hour) => hour.hour)} />
                         <details className="collapsible group border-t border-border pt-3">
                           <summary className="flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary">
                             Hour by hour

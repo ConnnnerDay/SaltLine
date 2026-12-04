@@ -47,8 +47,19 @@ const LEGEND = [
   { tag: 'prime', swatch: 'bg-tier-prime' },
 ] as const
 
-export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
+export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; best?: number[] }) {
   const [picked, setPicked] = useState<number | null>(null)
+  const count = outlook.hours.length
+  // Dark hours sit on a faint night band (before sunrise, after sunset).
+  const sunrise = outlook.hours.findIndex((hour) => hour.sun_event === 'sunrise')
+  const sunset = outlook.hours.findIndex((hour) => hour.sun_event === 'sunset')
+  const isNight = (index: number) =>
+    sunrise >= 0 && sunset >= 0 && (index < sunrise || index > sunset)
+  // The day's best window (forecast-card's deriveBestWindow), as a band.
+  const bestIndexes = outlook.hours.flatMap((hour, index) => (best.includes(hour.hour) ? [index] : []))
+  const bestFrom = bestIndexes.length > 0 ? Math.min(...bestIndexes) : null
+  const bestTo = bestIndexes.length > 0 ? Math.max(...bestIndexes) : null
+  const centre = (index: number) => `${((index + 0.5) / count) * 100}%`
   const nowIndex = outlook.hours.findIndex((hour) => hour.is_now)
   const shown = picked ?? (nowIndex >= 0 ? nowIndex : null)
   const shownHour = shown === null ? null : outlook.hours[shown]
@@ -90,6 +101,16 @@ export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
         onPointerDown={pick}
         onPointerLeave={() => setPicked(null)}
       >
+        {bestFrom !== null && bestTo !== null && (
+          <span
+            className="absolute inset-y-0 rounded-md border border-dashed border-accent/50 bg-accent/[0.07]"
+            style={{ left: `${(bestFrom / count) * 100}%`, width: `${((bestTo - bestFrom + 1) / count) * 100}%` }}
+          >
+            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-semibold leading-4 text-white">
+              Best
+            </span>
+          </span>
+        )}
         {/* Hairline gridlines at 25/50/75/100, recessive. */}
         {[25, 50, 75, 100].map((level) => (
           <span
@@ -106,7 +127,7 @@ export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
                 key={hour.hour}
                 className={cx(
                   'relative flex h-full flex-1 items-end justify-center',
-                  hour.is_now && 'rounded-t-md bg-text/[0.06]',
+                  hour.is_now ? 'rounded-t-md bg-text/[0.08]' : isNight(index) && 'bg-night',
                 )}
               >
                 <div
@@ -126,6 +147,34 @@ export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
             )
           })}
         </div>
+      </div>
+
+      {/* What happens when: sunrise and sunset, and the tide turning. */}
+      <div className="relative -mt-1 h-5">
+        {outlook.hours.map((hour, index) =>
+          hour.sun_event || hour.tide_event ? (
+            <span
+              key={`event-${hour.hour}`}
+              className="absolute top-0 flex -translate-x-1/2 items-center gap-0.5"
+              style={{ left: centre(index) }}
+            >
+              {hour.sun_event && (
+                <svg viewBox="0 0 24 24" className="h-4 w-4 text-amber" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V4M5.6 10.6 4 9M18.4 10.6 20 9" />
+                  <path d={hour.sun_event === 'sunrise' ? 'M10 21.5l2-2 2 2' : 'M10 19.5l2 2 2-2'} />
+                </svg>
+              )}
+              {hour.tide_event && (
+                <span className="flex items-center text-[0.625rem] font-bold text-rain">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor">
+                    <path d={hour.tide_event === 'high' ? 'M12 5l7 10H5z' : 'M12 19 5 9h14z'} />
+                  </svg>
+                  {hour.tide_event === 'high' ? 'High' : 'Low'}
+                </span>
+              )}
+            </span>
+          ) : null,
+        )}
       </div>
 
       {/* Axis labels in HTML (crisp text at any width): every 6 hours on
@@ -162,6 +211,18 @@ export function HourlyChart({ outlook }: { outlook: HourlyOutlook }) {
           <span className="h-2 w-2 rounded-full bg-amber" />
           Day&apos;s peak
         </span>
+        {sunrise >= 0 && sunset >= 0 && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-night ring-1 ring-inset ring-border" />
+            Dark
+          </span>
+        )}
+        {bestFrom !== null && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-accent/60 bg-accent/10" />
+            Best window
+          </span>
+        )}
         <span className="ml-auto hidden sm:inline">Hover a column for details</span>
       </div>
     </div>

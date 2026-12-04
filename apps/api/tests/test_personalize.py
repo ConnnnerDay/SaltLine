@@ -713,3 +713,33 @@ def test_without_boat_release_keeps_shore_fish() -> None:
         "grass-porgy"
     ]
     assert recs["release_species"][0]["id"] == "golden-tilefish"  # not mutated
+
+
+def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
+    from app.api.v1.forecasts import personalized_with
+
+    base = _envelope()
+    envelope = base.model_copy(
+        update={
+            "conditions": {
+                **(base.conditions or {}),
+                "fishery_notices": [
+                    {"title": "Angling Category Quota Transfer",
+                     "fishery": "Atlantic Highly Migratory Species"},
+                    {"title": "Red Snapper Season",
+                     "fishery": "Snapper-Grouper Fishery of the South Atlantic Region"},
+                ],
+            }
+        }
+    )  # fmt: skip
+
+    def titles(out: ForecastEnvelope) -> list[str]:
+        return [n["title"] for n in (out.conditions or {})["fishery_notices"]]
+
+    shore = personalize(envelope, PreferencesOut(fishing_types=[FishingType.SURF]))
+    assert titles(shore) == ["Red Snapper Season"]
+    offshore = personalize(
+        envelope, PreferencesOut(fishing_types=[FishingType.OFFSHORE])
+    )
+    assert len(titles(offshore)) == 2
+    assert titles(personalized_with(envelope, None)) == ["Red Snapper Season"]

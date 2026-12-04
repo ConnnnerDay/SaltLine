@@ -95,6 +95,21 @@ def without_boat_release(recommendations: dict[str, Any]) -> dict[str, Any]:
     return {**recommendations, "release_species": reachable}
 
 
+def without_offshore_notices(conditions: dict[str, Any]) -> dict[str, Any]:
+    """*conditions* minus federal notices for highly migratory species
+    (tunas, billfish, pelagic sharks: quota transfers, permit categories),
+    which only offshore boats fish for. Reef-fish and other notices stay."""
+    notices = conditions.get("fishery_notices") or []
+    kept = [
+        notice
+        for notice in notices
+        if "highly migratory" not in str(notice.get("fishery", "")).lower()
+    ]
+    if len(kept) == len(notices):
+        return conditions
+    return {**conditions, "fishery_notices": kept}
+
+
 _TAG_RANK = {"low": 0, "med": 1, "high": 2, "prime": 3}
 
 _VERDICT_ORDER = ["Poor", "Challenging", "Fair", "Good", "Excellent"]
@@ -440,7 +455,12 @@ def legal_today(
     own date today. A cached forecast can outlive the day it was built
     (built at 11 PM, served after midnight) or a rules change; nothing is
     ever shown from yesterday's seasons. *shore_only* (no profile) also
-    drops boat-only fish from the release list."""
+    drops boat-only fish from the release list and offshore-only federal
+    notices."""
+    if shore_only and envelope.conditions:
+        kept = without_offshore_notices(envelope.conditions)
+        if kept is not envelope.conditions:
+            envelope = envelope.model_copy(update={"conditions": kept})
     basis = (envelope.recommendations or {}).get("basis") or {}
     if not envelope.recommendations or not basis.get("region"):
         return envelope  # nothing to check against: no spot basis
@@ -560,6 +580,8 @@ def personalize(
     # porgy are left out.
     if recommendations and not fishing_kinds & _BOAT_KINDS:
         recommendations = without_boat_release(recommendations)
+    if conditions is not None and "offshore" not in fishing_kinds:
+        conditions = without_offshore_notices(conditions)
 
     # Boat-only fish join the picks for anglers who fish from a boat
     # (app.domain.guidance keeps them in their own list). The "tidal" list

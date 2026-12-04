@@ -10,6 +10,7 @@ import { fromDisplay, heightRange, length, speedRange, temp, unitLabel, weight, 
 
 import { useId, useState, type FormEvent } from 'react'
 import { Button, Card } from '@/app/components/ui'
+import { cx } from '@/app/components/ui/cx'
 import type { CatchEntry } from '@/app/api/catches/route'
 import { compassLabel } from '@/app/components/forecast-card'
 import { CatchInsights } from './catch-insights'
@@ -56,8 +57,12 @@ export function CatchLog({
   fishIds = {},
   defaultLocationId,
   units = 'imperial',
+  startOnForm = false,
 }: {
   units?: Units
+  /** Phones open on the form (came from "Log a catch", or nothing logged
+   * yet) rather than on the log. */
+  startOnForm?: boolean
   initialCatches: CatchEntry[] | null
   initialError: string | null
   mySpots: LocationOption[]
@@ -68,6 +73,9 @@ export function CatchLog({
   defaultLocationId: string
 }) {
   const [catches, setCatches] = useState<CatchEntry[]>(initialCatches ?? [])
+  // Phones and tablets show one part at a time; wide screens show the
+  // form beside the patterns and log.
+  const [view, setView] = useState<CatchView>(startOnForm ? 'add' : 'log')
   // Typed in the reader's units; stored in inches / pounds.
   const inUs = (value: number | null, convert: (value: number, units: Units) => number) =>
     value === null ? null : convert(value, units)
@@ -111,6 +119,8 @@ export function CatchLog({
       setFormKey((key) => key + 1)
       setCaughtAt(wallClock(new Date(), zoneOf(defaultLocationId)))
       setTimeEdited(false)
+      // On a phone, show the new catch at the top of the log.
+      setView('log')
     } catch {
       setError('Could not save that catch.')
     } finally {
@@ -145,11 +155,23 @@ export function CatchLog({
       ...(entry.timezone ? { timeZone: entry.timezone } : {}),
     }).format(new Date(entry.caught_at))
 
+  const hiddenUnless = (part: CatchView) => (view === part ? undefined : 'max-lg:hidden')
+
   return (
-    // Wide screens: the form stays beside the log instead of above it.
+    <div className="flex flex-col gap-4">
+    <ViewSwitch
+      view={view}
+      onChange={setView}
+      options={[
+        { key: 'log', label: `Your log (${catches.length})` },
+        { key: 'add', label: 'Log a catch' },
+        { key: 'patterns', label: 'Patterns' },
+      ]}
+    />
+    {/* Wide screens: the form stays beside the log instead of above it. */}
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start">
       <div className="flex flex-col gap-6 lg:sticky lg:top-6">
-      <Card>
+      <Card className={hiddenUnless('add')}>
         <form key={formKey} onSubmit={handleSubmit} className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
           <h2 className="section-label col-span-2 flex items-center gap-2"><SectionIcon title="Log a catch" />Log a catch</h2>
 
@@ -260,16 +282,24 @@ export function CatchLog({
       </div>
 
       <div className="flex min-w-0 flex-col gap-6">
-      <CatchInsights catches={catches} units={units} />
+      <div className={hiddenUnless('patterns')}>
+        <CatchInsights catches={catches} units={units} />
+      </div>
 
-      <section aria-labelledby="log-heading" className="flex flex-col gap-3">
-        <h2 id="log-heading" className="section-label">
+      <section aria-labelledby="log-heading" className={cx('flex flex-col gap-3', hiddenUnless('log'))}>
+        <h2 id="log-heading" className="section-label max-lg:sr-only">
           Your log ({catches.length})
         </h2>
         {catches.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center">
             <EmptyScene />
-            <p className="text-sm text-text-muted">No catches yet. Log your first one with the form.</p>
+            <p className="text-sm text-text-muted">
+              No catches yet.{' '}
+              <button type="button" onClick={() => setView('add')} className="font-semibold text-primary lg:hidden">
+                Log your first one
+              </button>
+              <span className="max-lg:hidden">Log your first one with the form.</span>
+            </p>
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -378,6 +408,41 @@ export function CatchLog({
         )}
       </section>
       </div>
+    </div>
+    </div>
+  )
+}
+
+type CatchView = 'log' | 'add' | 'patterns'
+
+/** Phones and tablets: which part of the catch log is showing. A row of
+ * pressed/unpressed buttons, one screen per part instead of three
+ * stacked. Hidden on wide screens, which show every part. */
+function ViewSwitch({
+  view,
+  onChange,
+  options,
+}: {
+  view: CatchView
+  onChange: (view: CatchView) => void
+  options: { key: CatchView; label: string }[]
+}) {
+  return (
+    <div role="group" aria-label="Show" className="flex gap-1 rounded-lg border border-border bg-surface p-1 shadow-card lg:hidden">
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          aria-pressed={view === option.key}
+          onClick={() => onChange(option.key)}
+          className={cx(
+            'min-h-10 flex-1 rounded-md px-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+            view === option.key ? 'bg-primary-tint text-primary' : 'text-text-muted hover:text-text',
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   )
 }

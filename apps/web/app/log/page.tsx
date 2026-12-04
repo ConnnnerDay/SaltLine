@@ -88,6 +88,7 @@ export default async function LogPage({ searchParams }: Props) {
             speciesOptions={species}
             fishIds={fishIds}
             defaultLocationId={mine[0]?.id ?? others[0]?.id ?? ''}
+            startOnForm={Boolean(location) || (catches !== null && catches.length === 0)}
           />
         </div>
       </Container>

@@ -59,3 +59,22 @@ test('the You pages switch from a dropdown on a phone', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Your data' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^You Your data/ })).toBeVisible()
 })
+
+test('the catch log shows one part at a time on a phone', async ({ page }) => {
+  await page.goto('/log?location=wrightsville-beach-nc')
+  const show = page.getByRole('group', { name: 'Show' })
+  // Came from "Log a catch": the form first.
+  await expect(show.getByRole('button', { name: 'Log a catch' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Log catch' })).toBeVisible()
+  await show.getByRole('button', { name: /^Your log/ }).tap()
+  await expect(page.getByRole('button', { name: 'Log catch' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: /^Your log/ })).toBeVisible()
+})
+
+test('the fish guide shows a short first page on a phone', async ({ page }) => {
+  await page.goto('/fish')
+  const cards = page.locator('main ul li:visible a[href^="/fish/"]')
+  await expect(cards).toHaveCount(12)
+  await page.getByRole('button', { name: /^Show 12 more/ }).tap()
+  await expect(cards).toHaveCount(24)
+})

@@ -51,7 +51,11 @@ const COASTS: { key: string; label: string; match: (spot: MapSpot) => boolean }[
 ]
 
 const WIDTH = 960
-const NEAREST = 4
+const NEAREST = 3
+/** A tap this close to a dot (in px) picks it rather than dropping a pin. */
+const SNAP_PX = 24
+/** A tap farther than this from every spot drops no pin. */
+const FAR_MILES = 100
 const ZOOM_BUTTON =
   'flex h-9 w-9 items-center justify-center text-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring disabled:text-text-muted/50'
 /** How far in the map zooms past a coast or state's own fit. */
@@ -131,6 +135,7 @@ export function SpotMap({
   const [pinStatus, setPinStatus] = useState<'idle' | 'resolving' | 'error'>('idle')
   const [pinError, setPinError] = useState<string | null>(null)
   const [custom, setCustom] = useState<MapSpot | null>(null)
+  const [tooFar, setTooFar] = useState(false)
   // The selection this map last zoomed for (or picked itself): when the
   // selection changes from outside -- a search, a saved home spot -- the
   // map zooms to that spot's state, so it shows among its neighbors.
@@ -367,8 +372,28 @@ export function SpotMap({
   function dropPin(event: React.MouseEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return
     setHovered(null)
+    // A near miss on a dot picks the dot: they're small, and on a phone
+    // a pin you didn't mean to drop is just in the way.
+    const box = event.currentTarget.getBoundingClientRect()
+    let closest: { spot: MapSpot; px: number } | null = null
+    for (const spot of visible) {
+      const xy = points.get(spot.id)
+      if (!xy || !inWindow(xy)) continue
+      const [left, top] = toPercent(xy)
+      const px = Math.hypot(box.left + (left / 100) * box.width - event.clientX, box.top + (top / 100) * box.height - event.clientY)
+      if (!closest || px < closest.px) closest = { spot, px }
+    }
+    if (closest && closest.px <= SNAP_PX) {
+      pick(closest.spot)
+      return
+    }
     const lngLat = projection.invert?.(toMap(event.clientX, event.clientY))
-    movePin(lngLat ? { lng: lngLat[0], lat: lngLat[1] } : null)
+    const next = lngLat ? { lng: lngLat[0], lat: lngLat[1] } : null
+    // Far out to sea (or off the map's projection) a pin has nothing near
+    // it worth listing, and can't even be drawn: say so instead.
+    const far = !next || spots.every((spot) => milesBetween(next, spot) > FAR_MILES)
+    movePin(far ? null : next)
+    setTooFar(far)
   }
 
   const nearest = pin
@@ -415,14 +440,19 @@ export function SpotMap({
             {c.label}
           </button>
         ))}
-        <span className="ml-auto min-h-5 text-sm" aria-live="polite">
-          {label ? (
-            <>
+        {/* The hint and the hovered spot's name share one grid cell, the
+            hint kept (invisible) under the name: swapping them used to
+            change the line's height, which moved the map between a tap's
+            press and release and dropped a pin instead of picking the dot. */}
+        <span className="ml-auto grid min-h-5 text-sm" aria-live="polite">
+          <span className={cx('col-start-1 row-start-1 text-text-muted', label && 'invisible')} aria-hidden={label ? true : undefined}>
+            Tap a dot or anywhere for the closest · pinch or + to zoom
+          </span>
+          {label && (
+            <span className="col-start-1 row-start-1">
               <span className="font-semibold text-text">{label.name}</span>
               {label.state && <span className="text-text-muted">, {label.state}</span>}
-            </>
-          ) : (
-            <span className="text-text-muted">Tap a dot or anywhere for the closest · pinch or + to zoom</span>
+            </span>
           )}
         </span>
       </div>
@@ -598,10 +628,16 @@ export function SpotMap({
         </div>
       </div>
 
+      {tooFar && !pin && (
+        <p className="text-sm text-text-muted" role="status">
+          That&apos;s far from any spot. Tap nearer the coast, or zoom in first.
+        </p>
+      )}
+
       {nearest.length > 0 && (
         <div className="flex flex-col gap-2" aria-live="polite">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-sm font-semibold text-text">Closest spots to your pin</h3>
+            <h3 className="text-sm font-semibold text-text">The 3 closest spots to your pin</h3>
             <button
               type="button"
               onClick={() => movePin(null)}
@@ -610,7 +646,7 @@ export function SpotMap({
               Clear pin
             </button>
           </div>
-          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
             {nearest.map(({ spot, miles }) => (
               <li key={spot.id}>
                 <button

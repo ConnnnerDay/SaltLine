@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { milesBetween } from '@/lib/geo'
 import { geoAlbersUsa, geoPath, type GeoProjection, type GeoStreamWrapper } from 'd3-geo'
 import { feature, mesh } from 'topojson-client'
@@ -122,6 +122,16 @@ export function SpotMap({
   // selection changes from outside -- a search, a saved home spot -- the
   // map zooms to that spot's state, so it shows among its neighbors.
   const [zoomedFor, setZoomedFor] = useState<string | null>(null)
+  // The map's on-screen width, to place the spot names without overlaps.
+  const frame = useRef<HTMLDivElement>(null)
+  const [mapWidth, setMapWidth] = useState(0)
+  useEffect(() => {
+    const node = frame.current
+    if (!node) return
+    const observer = new ResizeObserver(([entry]) => setMapWidth(entry.contentRect.width))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   if (selectedId && selectedId !== zoomedFor) {
     const spot = spots.find((s) => s.id === selectedId)
     if (spot) {
@@ -133,15 +143,19 @@ export function SpotMap({
   }
   const coasts = COASTS.filter((c) => c.key === 'all' || spots.some(c.match))
   const onCoast = spots.filter(COASTS.find((c) => c.key === coast)!.match)
-  // States on this coast, in coast order (north to south / west to east).
-  const states = coast === 'all' ? [] : [...new Set(onCoast.map((spot) => spot.state))]
+  // States on this coast in the order you'd drive the coast: north to
+  // south on the Atlantic and Pacific, east to west along the Gulf (the
+  // data's own order jumped around: NY, NJ ... then ME, MA).
+  const states = coast === 'all' ? [] : statesAlong(onCoast, coast === 'gulf')
   const visible = state ? onCoast.filter((spot) => spot.state === state) : onCoast
 
   const { path, points, projection } = useMemo(() => {
+    const coastMatch = COASTS.find((c) => c.key === coast)!.match
+    const inView = spots.filter((spot) => coastMatch(spot) && (!state || spot.state === state))
     const projection = geoAlbersUsa()
     // Fit the visible spots, each padded by ~0.25 degrees so a state
     // with one spot (or a tight cluster) doesn't zoom in absurdly far.
-    const around = visible.flatMap((s) => [
+    const around = inView.flatMap((s) => [
       [s.lng - 0.25, s.lat - 0.25],
       [s.lng + 0.25, s.lat + 0.25],
     ])
@@ -169,7 +183,7 @@ export function SpotMap({
       if (xy) points.set(spot.id, [Math.round(xy[0] * 10) / 10, Math.round(xy[1] * 10) / 10])
     }
     return { path: geoPath(thinned(projection, 1)).digits(1), points, projection }
-  }, [coast, spots, visible])
+  }, [coast, state, spots])
 
   function movePin(next: { lat: number; lng: number } | null) {
     setPin(next)
@@ -238,6 +252,8 @@ export function SpotMap({
 
   const selected =
     spots.find((spot) => spot.id === selectedId) ?? (custom?.id === selectedId ? custom : null)
+  // Zoomed in far enough to tell spots apart: name them on the map.
+  const labels = coast !== 'all' && (state !== null || visible.length <= 12) ? placeLabels(visible, points, mapWidth) : new Map()
   const label = hovered ?? selected
 
   return (
@@ -293,7 +309,7 @@ export function SpotMap({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-md border border-border bg-water">
+      <div ref={frame} className="overflow-hidden rounded-md border border-border bg-water">
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="block h-auto w-full">
           <title>Map of Saltline&apos;s fishing spots</title>
           {/* Land is drawn in the browser, after load: ~250 KB of path
@@ -359,6 +375,28 @@ export function SpotMap({
                 className="absolute h-7 w-7 cursor-pointer -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 style={{ left: `${(xy[0] / WIDTH) * 100}%`, top: `${(xy[1] / HEIGHT) * 100}%` }}
               />
+            )
+          })}
+          {[...labels].map(([id, side]) => {
+            const spot = visible.find((s) => s.id === id)
+            const xy = points.get(id)
+            if (!spot || !xy) return null
+            return (
+              <span
+                key={id}
+                aria-hidden="true"
+                className={cx(
+                  'pointer-events-none absolute -translate-y-1/2 whitespace-nowrap rounded bg-surface/85 px-1 text-[0.6875rem] font-semibold leading-4 text-text shadow-sm',
+                  id === selectedId && 'text-accent',
+                  side === 'left' ? '-translate-x-full' : '',
+                )}
+                style={{
+                  left: `calc(${(xy[0] / WIDTH) * 100}% ${side === 'left' ? '-' : '+'} 12px)`,
+                  top: `${(xy[1] / HEIGHT) * 100}%`,
+                }}
+              >
+                {shortName(spot.name)}
+              </span>
             )
           })}
         </div>
@@ -434,4 +472,59 @@ export function SpotMap({
       )}
     </div>
   )
+}
+
+/** "Outer Banks (Nags Head)" -> "Outer Banks", "Destin / Fort Walton
+ * Beach" -> "Destin": the first name is enough on the map. */
+function shortName(name: string): string {
+  return name.split(/\s*[/(]/)[0].trim()
+}
+
+/** The coast's states in order along it: by average latitude, north
+ * first, or for the Gulf by average longitude, east first. */
+function statesAlong(spots: MapSpot[], westward: boolean): string[] {
+  const where = new Map<string, number[]>()
+  for (const spot of spots) {
+    where.set(spot.state, [...(where.get(spot.state) ?? []), westward ? spot.lng : spot.lat])
+  }
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length
+  return [...where.keys()].sort((a, b) => mean(where.get(b)!) - mean(where.get(a)!))
+}
+
+/**
+ * Which side of its dot each spot's name goes on, skipping names that
+ * would overlap one already placed (the dot is still there to tap). The
+ * name goes inland first -- left of dots on the right half of the map --
+ * so it covers land, not the water around the next spot.
+ */
+function placeLabels(
+  spots: MapSpot[],
+  points: Map<string, [number, number]>,
+  width: number,
+): Map<string, 'left' | 'right'> {
+  const placed = new Map<string, 'left' | 'right'>()
+  if (width === 0) return placed
+  const scale = width / WIDTH
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = []
+  const ordered = [...spots].sort((a, b) => (points.get(a.id)?.[1] ?? 0) - (points.get(b.id)?.[1] ?? 0))
+  for (const spot of ordered) {
+    const xy = points.get(spot.id)
+    if (!xy) continue
+    const x = xy[0] * scale
+    const y = xy[1] * scale
+    const w = shortName(spot.name).length * 6.4 + 10
+    const sides: ('left' | 'right')[] = x > width / 2 ? ['left', 'right'] : ['right', 'left']
+    for (const side of sides) {
+      const x0 = side === 'left' ? x - 12 - w : x + 12
+      const box = { x0, x1: x0 + w, y0: y - 9, y1: y + 9 }
+      const fits = box.x0 >= 2 && box.x1 <= width - 2
+      const clear = boxes.every((o) => box.x1 < o.x0 || box.x0 > o.x1 || box.y1 < o.y0 || box.y0 > o.y1)
+      if (fits && clear) {
+        boxes.push(box)
+        placed.set(spot.id, side)
+        break
+      }
+    }
+  }
+  return placed
 }

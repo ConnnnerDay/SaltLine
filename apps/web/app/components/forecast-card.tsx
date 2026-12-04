@@ -661,7 +661,7 @@ function BestWindowCallout({ window, timezone }: { window: BestWindow; timezone:
           window.tag === 'prime' ? 'text-accent!' : 'text-primary!',
         )}
       >
-        Best today · {capitalize(window.tag)}
+        {window.tag === 'prime' ? 'Best window today · prime time' : 'Best window today'}
       </span>
       <span className="text-xl font-bold tabular-nums text-text">{rangeLabel}</span>
       {reasons.length > 0 && (
@@ -681,7 +681,7 @@ function YourWindowCallout({ window, timezone }: { window: YourWindow; timezone:
   const end = formatter.format(new Date(window.end))
   return (
     <div className="flex flex-col gap-1 rounded-md border border-border border-l-4 border-l-primary bg-surface-raised px-4 py-3.5">
-      <span className="section-label text-primary!">Your window · {capitalize(window.tag)}</span>
+      <span className="section-label text-primary!">Your window{window.tag === 'prime' ? ' · prime time' : window.tag === 'high' ? ' · good hours' : ''}</span>
       <span className="text-xl font-bold tabular-nums text-text">
         {start === end ? start : `${start} – ${end}`}
       </span>
@@ -1619,8 +1619,9 @@ export function ForecastCard({
           backgroundImage: `radial-gradient(ellipse 55% 90% at 100% 0%, color-mix(in srgb, ${VERDICT_GLOW[verdict]} 16%, transparent), transparent 70%)`,
         }}
       >
-        <div className="flex flex-col gap-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
-          <div className="flex items-start justify-between gap-4">
+        {/* A grid, not stacked rows: on wide screens the summary sits
+            beside the ring and the sky instead of under an empty gap. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 px-5 pb-5 pt-5 sm:px-6 sm:pt-6 lg:gap-x-10">
             <div className="flex min-w-0 flex-col gap-2">
               <h2 className="text-xs font-semibold text-text-muted">
                 Today&apos;s call ·{' '}
@@ -1666,13 +1667,13 @@ export function ForecastCard({
             </div>
             {/* Wide screens: the ring with the sky under it, filling the
                 hero's right side. */}
-            <div className="flex shrink-0 flex-col items-end gap-4">
+            <div className="flex shrink-0 flex-col items-end gap-4 lg:row-span-2">
               {score && score.score !== null && (
                 <ScoreRing score={score.score} colorClass={VERDICT_TEXT[verdict]} />
               )}
               {weatherPanel && <div className="max-lg:hidden">{weatherPanel}</div>}
             </div>
-          </div>
+          <div className="col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1">
           {score?.summary && (
             <ShowIf option="show_summary">
               <p className="max-w-3xl text-sm leading-relaxed text-text-muted sm:text-base">{score.summary}</p>
@@ -1706,6 +1707,7 @@ export function ForecastCard({
             </details>
           )}
           {weatherPanel && <div className="lg:hidden">{weatherPanel}</div>}
+          </div>
         </div>
 
         <HeadlineStats stats={headlineStats} />
@@ -2049,7 +2051,7 @@ export function ForecastCard({
                             key={cam.id}
                             className="flex flex-col gap-1 rounded-md border border-border bg-surface-raised px-4 py-3"
                           >
-                            <span className="section-label text-primary!">{cam.cam_type} cam</span>
+                            <span className="section-label text-primary!">{capitalize(cam.cam_type)} cam</span>
                             <span className="font-bold text-text">{cam.name}</span>
                             <span className="text-xs text-text-muted">{distance(cam.distance_miles, units)} away</span>
                             <a

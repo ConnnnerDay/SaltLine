@@ -669,19 +669,18 @@ time {
  *   hero figure  text-4xl/5xl extrabold   (the verdict, once per page)
  *   value        text-2xl bold            (stat tiles)
  *   body         text-base / text-sm      (copy, list items)
- *   label        .section-label 0.75rem   (uppercase section + field labels)
+ *   label        .section-label 0.8125rem (small field labels)
  * plus text-xs for captions and credits.
  */
 
-/* The legacy app's small uppercase, letter-spaced section label
- * ("TODAY'S FORECAST", "WHEN TO FISH", ...). */
+/* Small labels over a value or a list ("Water temp", "How to tie it").
+ * Sentence case: spaced-out capitals everywhere read like a template. */
 .section-label {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--color-text-muted);
 }
 
@@ -701,7 +700,7 @@ time {
 
 /* Section headings (an h2 with the label class) read as headings, not
  * form labels: the serif from the landing page, sentence case, full
- * color. The small uppercase style stays for sub-labels (h3/h4, dt). */
+ * color. The small label style stays for sub-labels (h3/h4, dt). */
 h2.section-label {
   font-family: var(--font-serif);
   font-size: 1.5rem;

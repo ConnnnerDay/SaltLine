@@ -95,7 +95,7 @@ function AccountMenu({ name }: { name: string }) {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`Account menu, ${name}`}
-        className="flex items-center gap-1.5 rounded-sm text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
+        className="-m-1.5 flex items-center gap-1.5 rounded-sm p-1.5 text-sm font-semibold text-white/85 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
       >
         <svg
           width="18"

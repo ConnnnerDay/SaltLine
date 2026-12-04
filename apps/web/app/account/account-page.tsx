@@ -440,7 +440,7 @@ function DevicesCard({ devices: initial }: { devices: Device[] | null }) {
         <button
           type="button"
           onClick={() => setShowAll((value) => !value)}
-          className="w-fit text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="-my-1 w-fit py-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {showAll ? 'Show fewer' : `Show ${sortedDevices.length - DEVICES_SHOWN} more`}
         </button>

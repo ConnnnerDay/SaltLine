@@ -363,7 +363,7 @@ export function CatchLog({
                         <button
                           type="button"
                           onClick={() => setConfirmingId(entry.id)}
-                          className="text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          className="-m-1 min-h-6 p-1 text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           aria-label={`Delete ${entry.species} catch from ${when(entry)}`}
                         >
                           Delete

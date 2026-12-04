@@ -578,7 +578,7 @@ export function SpotMap({
               aria-pressed={state === code}
               onClick={() => setState(state === code ? null : code)}
               className={cx(
-                'rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+                'min-h-6 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
                 state === code
                   ? 'border-primary bg-primary-tint text-primary'
                   : 'border-border text-text-muted hover:border-primary hover:text-text',

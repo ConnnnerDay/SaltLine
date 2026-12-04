@@ -60,7 +60,7 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
         </p>
       )}
       <p className="text-xs text-text-muted">
-        The best-rated day across your saved spots{style ? `, rated for ${style} fishing` : ''}.
+        The top day of the week across all your spots{style ? `, for ${style} fishing` : ''}.
         {spots.length < 2 && ' Save more spots to compare them.'}
       </p>
     </Card>

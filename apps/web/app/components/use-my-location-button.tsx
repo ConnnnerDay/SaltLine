@@ -136,7 +136,7 @@ export function UseMyLocationButton({ spots = [], units = 'imperial' }: { spots?
           ? 'Finding you…'
           : status === 'resolving'
             ? 'Loading forecast…'
-            : 'Use my current location'}
+            : 'Use where I am now'}
       </Button>
       {error && (
         <p className="text-sm text-danger-text" role="alert">

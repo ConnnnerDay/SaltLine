@@ -869,7 +869,7 @@ function WhatsBiting({
         aside={
           guidance.basis.water_temp_is_fallback
             ? 'Based on the monthly average water temperature'
-            : `Ranked for ${temp(guidance.basis.water_temp_f, requestUnits())} water`
+            : `Best bets in ${temp(guidance.basis.water_temp_f, requestUnits())} water`
         }
       />
 
@@ -896,7 +896,7 @@ function WhatsBiting({
 
       {guidance.species.length > 1 && (
         <p className="-mt-2 text-xs text-text-muted sm:hidden">
-          Swipe for more picks →
+          Swipe for more →
         </p>
       )}
       {guidance.species.length === 0 ? (
@@ -1702,7 +1702,7 @@ export function ForecastCard({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-text-muted">Points up or down from an even 50.</p>
+              <p className="mt-2 text-xs text-text-muted">Every day starts at 50; each line above moved it up or down.</p>
             </details>
           )}
           {weatherPanel && <div className="lg:hidden">{weatherPanel}</div>}
@@ -1727,7 +1727,7 @@ export function ForecastCard({
               <>
                 {(bestWindow || forecast.hourly_outlook) && (
                   <Card className="flex flex-col gap-4">
-                    <SectionHeader title="When to fish" aside={forecast.hourly_outlook ? 'Activity 0–100, by hour' : undefined} />
+                    <SectionHeader title="When to fish" aside={forecast.hourly_outlook ? 'How active the fish should be, hour by hour' : undefined} />
                     {(bestWindow || forecast.hourly_outlook?.your_window) && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {bestWindow && (

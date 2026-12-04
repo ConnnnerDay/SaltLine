@@ -31,7 +31,7 @@ export function AuthStatus() {
         </Link>
         <Link
           href="/register"
-          className="whitespace-nowrap rounded-md bg-[#c2410c] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
+          className="whitespace-nowrap rounded-md bg-[#c2410c] px-3 py-1.5 text-sm font-semibold text-white no-underline hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-header"
         >
           Sign up
         </Link>

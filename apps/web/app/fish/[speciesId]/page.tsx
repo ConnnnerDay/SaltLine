@@ -365,7 +365,6 @@ export default async function FishDetailPage({ params }: Props) {
                   Best at {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)}
                 </dd>
               </dl>
-              <p className="text-xs text-text-muted">Tap a section below for the details.</p>
             </Card>
           </div>
 

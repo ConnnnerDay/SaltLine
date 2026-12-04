@@ -653,3 +653,63 @@ def test_a_cached_forecast_is_rechecked_against_todays_rules() -> None:
         p["id"] for p in served.recommendations["species"]
     }
     assert served.recommendations["legal_now"]["southern-flounder"] == "closed"
+
+
+def test_release_list_drops_boat_fish_for_shore_anglers() -> None:
+    def release(species_id: str) -> dict[str, object]:
+        return {
+            "id": species_id,
+            "name": species_id,
+            "score": 60,
+            "tier": "fair",
+            "reasons": [],
+            "explanation": "",
+            "bait": "",
+            "rig": "",
+            "hook_size": "",
+            "lures": "",
+            "sinker": "",
+        }
+
+    envelope = _envelope().model_copy(
+        update={
+            "recommendations": {
+                "species": [],
+                "release_species": [
+                    release("blueline-tilefish"),
+                    release("red-porgy"),
+                    release("grass-porgy"),
+                ],
+            },
+        }
+    )
+    shore = personalize(
+        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.PIER])
+    )
+    assert shore.recommendations is not None
+    assert [p["id"] for p in shore.recommendations["release_species"]] == [
+        "grass-porgy"
+    ]
+    boat = personalize(
+        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.OFFSHORE])
+    )
+    assert boat.recommendations is not None
+    assert len(boat.recommendations["release_species"]) == 3
+    unset = personalize(envelope, PreferencesOut())
+    assert unset.recommendations is not None
+    assert [p["id"] for p in unset.recommendations["release_species"]] == [
+        "grass-porgy"
+    ]
+
+
+def test_without_boat_release_keeps_shore_fish() -> None:
+    from app.domain.personalize import without_boat_release
+
+    recs = {
+        "species": [],
+        "release_species": [{"id": "golden-tilefish"}, {"id": "grass-porgy"}],
+    }
+    assert [p["id"] for p in without_boat_release(recs)["release_species"]] == [
+        "grass-porgy"
+    ]
+    assert recs["release_species"][0]["id"] == "golden-tilefish"  # not mutated

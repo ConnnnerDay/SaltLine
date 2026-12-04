@@ -117,7 +117,7 @@ def personalized_with(
     personalization never costs anyone the forecast."""
     if prefs is None:
         try:
-            return legal_today(envelope)
+            return legal_today(envelope, shore_only=True)
         except Exception:
             _logger.warning("could not re-check today's rules", exc_info=True)
             return envelope

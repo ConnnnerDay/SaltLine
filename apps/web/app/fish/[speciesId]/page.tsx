@@ -365,6 +365,40 @@ export default async function FishDetailPage({ params }: Props) {
                   Best at {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)}
                 </dd>
               </dl>
+              {/* The year at a glance: taller bars for better months,
+                  this month outlined. Words for it are in "Season" above. */}
+              <div aria-hidden="true" className="mt-auto pt-2">
+                <div className="flex h-10 max-w-md items-end gap-1.5">
+                  {MONTH_NAMES.map((name, index) => {
+                    const level = seasonOf(fish, index + 1, seasonFrom)
+                    return (
+                      <span
+                        key={name}
+                        className={cx(
+                          'bar-grow flex-1 rounded-full',
+                          level === 'peak' && 'h-full bg-tier-prime',
+                          level === 'good' && 'h-3/5 bg-tier-high',
+                          level === 'off' && 'h-1/5 bg-tier-low',
+                          index + 1 === month && 'ring-2 ring-text ring-offset-2 ring-offset-surface',
+                        )}
+                        style={{ animationDelay: `${index * 40}ms` }}
+                      />
+                    )
+                  })}
+                </div>
+                <div className="mt-1.5 flex max-w-md gap-1.5 text-center text-[0.625rem] text-text-muted">
+                  {MONTH_NAMES.map((name, index) => (
+                    <span key={name} className={cx('flex-1', index + 1 === month && 'font-bold text-text')}>
+                      {name[0]}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-2 flex gap-3 text-xs text-text-muted">
+                  <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-tier-prime" /> Peak</span>
+                  <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-tier-high" /> Good</span>
+                  <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-tier-low" /> Off season</span>
+                </p>
+              </div>
             </Card>
           </div>
 

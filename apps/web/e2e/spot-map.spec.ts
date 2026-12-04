@@ -48,4 +48,20 @@ test.describe('spot map', () => {
     await page.getByRole('button', { name: 'Show the whole view' }).click()
     await expect(map).toHaveAttribute('viewBox', before!)
   })
+
+  test('the keyboard zooms and pans the map', async ({ page }) => {
+    const map = await openNorthCarolinaMap(page)
+    const whole = (await map.getAttribute('viewBox'))!
+    const frame = page.getByRole('group', { name: /^Spot map\./ })
+    await frame.focus()
+    await page.keyboard.press('+')
+    await expect(map).not.toHaveAttribute('viewBox', whole)
+    const zoomed = (await map.getAttribute('viewBox'))!
+    await page.keyboard.press('ArrowLeft')
+    await expect(map).not.toHaveAttribute('viewBox', zoomed)
+    const [x1] = (await map.getAttribute('viewBox'))!.split(' ').map(Number)
+    expect(x1).toBeLessThan(Number(zoomed.split(' ')[0]))
+    await page.keyboard.press('0')
+    await expect(map).toHaveAttribute('viewBox', whole)
+  })
 })

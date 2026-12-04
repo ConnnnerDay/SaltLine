@@ -242,6 +242,32 @@ export function SpotMap({
     const ratio = view.k / nextK
     setView(nextK, px - (px - view.x) * ratio, py - (py - view.y) * ratio)
   }
+  /** Keyboard, with focus anywhere in the map: arrows pan a quarter of
+   * the view, + and - zoom, 0 shows the whole view. */
+  function onMapKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const step = 0.25
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const move = moves[event.key]
+    if (move) {
+      if (view.k <= 1) return // nothing to pan: let the page scroll
+      setView(view.k, view.x + move[0] * viewW, view.y + move[1] * viewH)
+    } else if (event.key === '+' || event.key === '=') {
+      zoomAt(2)
+    } else if (event.key === '-' || event.key === '_') {
+      zoomAt(0.5)
+    } else if (event.key === '0') {
+      setView(1, 0, 0)
+    } else {
+      return
+    }
+    event.preventDefault()
+  }
   // Coastline detail to match the zoom (thinned less as it grows).
   const detail = view.k >= 4 ? 4 : view.k >= 2 ? 2 : 1
   const path = useMemo(() => geoPath(thinned(projection, 1 / detail)).digits(1), [projection, detail])
@@ -479,7 +505,14 @@ export function SpotMap({
         </div>
       )}
 
-      <div ref={frame} className="relative overflow-hidden rounded-md border border-border bg-water">
+      <div
+        ref={frame}
+        tabIndex={0}
+        role="group"
+        aria-label="Spot map. Arrow keys move it, plus and minus zoom, 0 shows the whole view."
+        onKeyDown={onMapKey}
+        className="relative overflow-hidden rounded-md border border-border bg-water focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
         <svg
           viewBox={`${view.x} ${view.y} ${viewW} ${viewH}`}
           preserveAspectRatio="none"

@@ -52,6 +52,10 @@ const COASTS: { key: string; label: string; match: (spot: MapSpot) => boolean }[
 
 const WIDTH = 960
 const NEAREST = 4
+const ZOOM_BUTTON =
+  'flex h-9 w-9 items-center justify-center text-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring disabled:text-text-muted/50'
+/** How far in the map zooms past a coast or state's own fit. */
+const MAX_ZOOM = 8
 
 
 function coastOf(spot: MapSpot): string {
@@ -158,7 +162,7 @@ export function SpotMap({
   const states = coast === 'all' ? [] : statesAlong(onCoast, coast === 'gulf')
   const visible = state ? onCoast.filter((spot) => spot.state === state) : onCoast
 
-  const { path, points, projection, height } = useMemo(() => {
+  const { points, projection, height } = useMemo(() => {
     const coastMatch = COASTS.find((c) => c.key === coast)!.match
     const inView = spots.filter((spot) => coastMatch(spot) && (!state || spot.state === state))
     const projection = geoAlbersUsa()
@@ -205,8 +209,113 @@ export function SpotMap({
       // digit, which React reports as a hydration mismatch.
       if (xy) points.set(spot.id, [Math.round(xy[0] * 10) / 10, Math.round(xy[1] * 10) / 10])
     }
-    return { path: geoPath(thinned(projection, 1)).digits(1), points, projection, height }
+    return { points, projection, height }
   }, [coast, state, spots, mapWidth])
+
+  // Zoom and pan inside the current view: the visible window's top-left
+  // (x, y) in map units and its zoom k. A new coast, state or map shape
+  // starts back at the whole view.
+  const viewKey = `${coast}|${state}|${height}`
+  const [viewState, setViewState] = useState({ key: '', k: 1, x: 0, y: 0 })
+  const view = viewState.key === viewKey ? viewState : { key: viewKey, k: 1, x: 0, y: 0 }
+  const viewW = WIDTH / view.k
+  const viewH = height / view.k
+  function setView(k: number, x: number, y: number) {
+    const nextK = Math.min(MAX_ZOOM, Math.max(1, k))
+    const w = WIDTH / nextK
+    const h = height / nextK
+    setViewState({
+      key: viewKey,
+      k: nextK,
+      x: Math.min(WIDTH - w, Math.max(0, x)),
+      y: Math.min(height - h, Math.max(0, y)),
+    })
+  }
+  /** Zoom by `factor`, keeping the map point (px, py) where it is. */
+  function zoomAt(factor: number, px = view.x + viewW / 2, py = view.y + viewH / 2) {
+    const nextK = Math.min(MAX_ZOOM, Math.max(1, view.k * factor))
+    const ratio = view.k / nextK
+    setView(nextK, px - (px - view.x) * ratio, py - (py - view.y) * ratio)
+  }
+  // Coastline detail to match the zoom (thinned less as it grows).
+  const detail = view.k >= 4 ? 4 : view.k >= 2 ? 2 : 1
+  const path = useMemo(() => geoPath(thinned(projection, 1 / detail)).digits(1), [projection, detail])
+  /** A map point as a percentage of the visible window, for the overlay. */
+  const toPercent = (xy: [number, number]): [number, number] => [
+    ((xy[0] - view.x) / viewW) * 100,
+    ((xy[1] - view.y) / viewH) * 100,
+  ]
+  const inWindow = (xy: [number, number]) => {
+    const [left, top] = toPercent(xy)
+    return left >= 0 && left <= 100 && top >= 0 && top <= 100
+  }
+
+  // Drag to pan (once zoomed in), pinch to zoom: pointer positions by id.
+  const overlay = useRef<HTMLDivElement>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef<{ moved: boolean; suppressClick: boolean }>({ moved: false, suppressClick: false })
+  /** Screen coordinates to map units. */
+  function toMap(clientX: number, clientY: number): [number, number] {
+    const box = overlay.current!.getBoundingClientRect()
+    return [view.x + ((clientX - box.left) / box.width) * viewW, view.y + ((clientY - box.top) / box.height) * viewH]
+  }
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (pointers.current.size === 1) gesture.current.moved = false
+  }
+  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const last = pointers.current.get(event.pointerId)
+    if (!last) return
+    const box = overlay.current!.getBoundingClientRect()
+    if (pointers.current.size === 2) {
+      // Pinch: zoom by the change in finger spread, about their midpoint.
+      const [a, b] = [...pointers.current.entries()]
+      const other = a[0] === event.pointerId ? b[1] : a[1]
+      const before = Math.hypot(last.x - other.x, last.y - other.y)
+      const after = Math.hypot(event.clientX - other.x, event.clientY - other.y)
+      if (before > 0) {
+        const [mx, my] = toMap((event.clientX + other.x) / 2, (event.clientY + other.y) / 2)
+        zoomAt(after / before, mx, my)
+      }
+      gesture.current.moved = true
+    } else if (view.k > 1) {
+      const dx = event.clientX - last.x
+      const dy = event.clientY - last.y
+      if (gesture.current.moved || Math.abs(dx) + Math.abs(dy) > 4) {
+        if (!gesture.current.moved) event.currentTarget.setPointerCapture(event.pointerId)
+        gesture.current.moved = true
+        setView(view.k, view.x - (dx / box.width) * viewW, view.y - (dy / box.height) * viewH)
+      } else {
+        return // under the drag threshold: keep the start point
+      }
+    }
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
+  function onPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    pointers.current.delete(event.pointerId)
+    if (gesture.current.moved) gesture.current.suppressClick = true
+  }
+  // Ctrl/Cmd + wheel (and a trackpad pinch, which arrives as one) zooms;
+  // a plain wheel still scrolls the page. A native listener, since React's
+  // wheel events can't stop the page from zooming too.
+  const zoomAtRef = useRef(zoomAt)
+  const toMapRef = useRef(toMap)
+  useEffect(() => {
+    zoomAtRef.current = zoomAt
+    toMapRef.current = toMap
+  })
+  useEffect(() => {
+    const node = overlay.current
+    if (!node) return
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      const [mx, my] = toMapRef.current(event.clientX, event.clientY)
+      zoomAtRef.current(Math.exp(-event.deltaY / 200), mx, my)
+    }
+    node.addEventListener('wheel', onWheel, { passive: false })
+    return () => node.removeEventListener('wheel', onWheel)
+  }, [])
 
   function movePin(next: { lat: number; lng: number } | null) {
     setPin(next)
@@ -258,10 +367,7 @@ export function SpotMap({
   function dropPin(event: React.MouseEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return
     setHovered(null)
-    const box = event.currentTarget.getBoundingClientRect()
-    const x = ((event.clientX - box.left) / box.width) * WIDTH
-    const y = ((event.clientY - box.top) / box.height) * height
-    const lngLat = projection.invert?.([x, y])
+    const lngLat = projection.invert?.(toMap(event.clientX, event.clientY))
     movePin(lngLat ? { lng: lngLat[0], lat: lngLat[1] } : null)
   }
 
@@ -276,7 +382,18 @@ export function SpotMap({
   const selected =
     spots.find((spot) => spot.id === selectedId) ?? (custom?.id === selectedId ? custom : null)
   // Zoomed in far enough to tell spots apart: name them on the map.
-  const labels = coast !== 'all' && (state !== null || visible.length <= 24) ? placeLabels(visible, points, mapWidth) : new Map()
+  // Zooming in names the spots too, once few enough are in the window.
+  const inWindowSpots = visible.filter((spot) => {
+    const xy = points.get(spot.id)
+    return xy && inWindow(xy)
+  })
+  const labels =
+    (coast !== 'all' || view.k >= 3) && (state !== null || inWindowSpots.length <= 24)
+      ? placeLabels(inWindowSpots, (id) => {
+          const xy = points.get(id)
+          return xy ? [(toPercent(xy)[0] / 100) * mapWidth, (toPercent(xy)[1] / 100) * mapWidth * (height / WIDTH)] : null
+        }, mapWidth)
+      : new Map()
   const label = hovered ?? selected
 
   return (
@@ -305,7 +422,7 @@ export function SpotMap({
               {label.state && <span className="text-text-muted">, {label.state}</span>}
             </>
           ) : (
-            <span className="text-text-muted">Tap a dot, or anywhere to find the closest</span>
+            <span className="text-text-muted">Tap a dot or anywhere for the closest · pinch or + to zoom</span>
           )}
         </span>
       </div>
@@ -332,8 +449,13 @@ export function SpotMap({
         </div>
       )}
 
-      <div ref={frame} className="overflow-hidden rounded-md border border-border bg-water">
-        <svg viewBox={`0 0 ${WIDTH} ${height}`} className="block h-auto w-full">
+      <div ref={frame} className="relative overflow-hidden rounded-md border border-border bg-water">
+        <svg
+          viewBox={`${view.x} ${view.y} ${viewW} ${viewH}`}
+          preserveAspectRatio="none"
+          className="block h-auto w-full"
+          style={{ aspectRatio: `${WIDTH} / ${height}` }}
+        >
           <title>Map of Saltline&apos;s fishing spots</title>
           {/* Land is drawn in the browser, after load: ~250 KB of path
               data would otherwise sit in every setup/Find-a-spot page's
@@ -342,22 +464,24 @@ export function SpotMap({
           {drawLand && (
             <>
               <path d={path(LAND_FOR[coast] ?? STATES) ?? ''} className="fill-surface" />
-              <path d={path(BORDERS) ?? ''} fill="none" strokeWidth={0.8} className="stroke-border" />
+              <path d={path(BORDERS) ?? ''} fill="none" strokeWidth={0.8} vectorEffect="non-scaling-stroke" className="stroke-border" />
             </>
           )}
           {spots.map((spot) => {
             const xy = points.get(spot.id)
             if (!xy || !visible.includes(spot)) return null
             const isSelected = spot.id === selectedId
-            const r = coast === 'all' ? 6 : state ? 11 : 8
+            // Dots are a fixed size on screen (in px), whatever the map's
+            // width or zoom: they were 3 px on a phone when sized in map units.
+            const px = viewW / (mapWidth || WIDTH)
+            const r = (coast === 'all' ? 4 : state ? 7 : 5.5) * px
             return (
               <g key={spot.id}>
-                <circle cx={xy[0]} cy={xy[1]} r={r + 10} fill="transparent" />
                 <circle
                   cx={xy[0]}
                   cy={xy[1]}
-                  r={isSelected ? r + 3 : r}
-                  strokeWidth={2.5}
+                  r={isSelected ? r + 2.5 * px : r}
+                  strokeWidth={2 * px}
                   className={cx(
                     'pointer-events-none transition-[r]',
                     isSelected ? 'fill-accent stroke-white' : 'fill-primary stroke-surface',
@@ -368,7 +492,7 @@ export function SpotMap({
             )
           })}
           {pinXY && (
-            <g className="pointer-events-none" transform={`translate(${pinXY[0]} ${pinXY[1]})`}>
+            <g className="pointer-events-none" transform={`translate(${pinXY[0]} ${pinXY[1]}) scale(${1 / view.k})`}>
               {/* A map pin whose point sits on the tapped spot. */}
               <path
                 d="M0 0 C -4 -10 -14 -16 -14 -26 A 14 14 0 1 1 14 -26 C 14 -16 4 -10 0 0 Z"
@@ -382,14 +506,38 @@ export function SpotMap({
         {/* Accessible hit targets, laid over the drawn dots: a box the
             map's own shape (its height follows the view), pulled up over it. */}
         <div
-          className="relative cursor-crosshair"
-          style={{ marginTop: `-${(height / WIDTH) * 100}%`, paddingBottom: `${(height / WIDTH) * 100}%` }}
+          ref={overlay}
+          className={cx('relative', view.k > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair')}
+          style={{
+            marginTop: `-${(height / WIDTH) * 100}%`,
+            paddingBottom: `${(height / WIDTH) * 100}%`,
+            // Unzoomed, a one-finger swipe still scrolls the page; zoomed
+            // in, it moves the map. Pinch always zooms the map.
+            touchAction: view.k > 1 ? 'none' : 'pan-y',
+          }}
           onClick={dropPin}
+          onClickCapture={(event) => {
+            // The click that ends a drag or pinch isn't a tap.
+            if (gesture.current.suppressClick) {
+              gesture.current.suppressClick = false
+              event.stopPropagation()
+              event.preventDefault()
+            }
+          }}
+          onDoubleClick={(event) => {
+            const [mx, my] = toMap(event.clientX, event.clientY)
+            zoomAt(2, mx, my)
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
           onMouseLeave={() => setHovered(null)}
         >
           {spots.map((spot) => {
             const xy = points.get(spot.id)
-            if (!xy || !visible.includes(spot)) return null
+            if (!xy || !visible.includes(spot) || !inWindow(xy)) return null
+            const [left, top] = toPercent(xy)
             return (
               <button
                 key={spot.id}
@@ -402,7 +550,7 @@ export function SpotMap({
                 onFocus={() => setHovered(spot)}
                 onBlur={() => setHovered(null)}
                 className="absolute h-7 w-7 cursor-pointer -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                style={{ left: `${(xy[0] / WIDTH) * 100}%`, top: `${(xy[1] / height) * 100}%` }}
+                style={{ left: `${left}%`, top: `${top}%` }}
               />
             )
           })}
@@ -420,14 +568,33 @@ export function SpotMap({
                   side === 'left' ? '-translate-x-full' : '',
                 )}
                 style={{
-                  left: `calc(${(xy[0] / WIDTH) * 100}% ${side === 'left' ? '-' : '+'} 12px)`,
-                  top: `${(xy[1] / height) * 100}%`,
+                  left: `calc(${toPercent(xy)[0]}% ${side === 'left' ? '-' : '+'} 12px)`,
+                  top: `${toPercent(xy)[1]}%`,
                 }}
               >
                 {shortName(spot.name)}
               </span>
             )
           })}
+        </div>
+        <div className="absolute right-2 top-2 flex flex-col overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <button type="button" onClick={() => zoomAt(2)} disabled={view.k >= MAX_ZOOM} aria-label="Zoom in" className={ZOOM_BUTTON}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <button type="button" onClick={() => zoomAt(0.5)} disabled={view.k <= 1} aria-label="Zoom out" className={cx(ZOOM_BUTTON, 'border-t border-border')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+          {view.k > 1 && (
+            <button type="button" onClick={() => setView(1, 0, 0)} aria-label="Show the whole view" className={cx(ZOOM_BUTTON, 'border-t border-border')}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
 
@@ -528,19 +695,18 @@ function statesAlong(spots: MapSpot[], westward: boolean): string[] {
  */
 function placeLabels(
   spots: MapSpot[],
-  points: Map<string, [number, number]>,
+  /** A spot's on-screen position in px within the map. */
+  screen: (id: string) => [number, number] | null,
   width: number,
 ): Map<string, 'left' | 'right'> {
   const placed = new Map<string, 'left' | 'right'>()
   if (width === 0) return placed
-  const scale = width / WIDTH
   const boxes: { x0: number; x1: number; y0: number; y1: number }[] = []
-  const ordered = [...spots].sort((a, b) => (points.get(a.id)?.[1] ?? 0) - (points.get(b.id)?.[1] ?? 0))
+  const ordered = [...spots].sort((a, b) => (screen(a.id)?.[1] ?? 0) - (screen(b.id)?.[1] ?? 0))
   for (const spot of ordered) {
-    const xy = points.get(spot.id)
+    const xy = screen(spot.id)
     if (!xy) continue
-    const x = xy[0] * scale
-    const y = xy[1] * scale
+    const [x, y] = xy
     const w = shortName(spot.name).length * 6.4 + 10
     const sides: ('left' | 'right')[] = x > width / 2 ? ['left', 'right'] : ['right', 'left']
     for (const side of sides) {

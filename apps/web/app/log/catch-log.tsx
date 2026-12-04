@@ -53,6 +53,7 @@ export function CatchLog({
   mySpots,
   otherSpots,
   speciesOptions,
+  fishIds = {},
   defaultLocationId,
   units = 'imperial',
 }: {
@@ -62,6 +63,8 @@ export function CatchLog({
   mySpots: LocationOption[]
   otherSpots: LocationOption[]
   speciesOptions: string[]
+  /** Catalogue fish ids by lower-cased name, to link a catch to its page. */
+  fishIds?: Record<string, string>
   defaultLocationId: string
 }) {
   const [catches, setCatches] = useState<CatchEntry[]>(initialCatches ?? [])
@@ -115,7 +118,12 @@ export function CatchLog({
     }
   }
 
+  // Deleting asks once ("Delete this catch? Yes / Cancel"): there's no
+  // undo, and the button sits under a thumb on a phone.
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
+
   async function handleDelete(id: number) {
+    setConfirmingId(null)
     setError(null)
     const response = await fetch(`/api/catches/${id}`, { method: 'DELETE' }).catch(() => null)
     if (!response || !response.ok) {
@@ -279,11 +287,26 @@ export function CatchLog({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-bold text-text">
-                          {entry.species}
+                          {fishIds[entry.species.trim().toLowerCase()] ? (
+                            <a
+                              href={`/fish/${encodeURIComponent(fishIds[entry.species.trim().toLowerCase()])}`}
+                              className="text-text no-underline hover:underline"
+                            >
+                              {entry.species}
+                            </a>
+                          ) : (
+                            entry.species
+                          )}
                           {size && <span className="font-normal text-text-muted"> · {size}</span>}
                         </p>
                         <p className="text-sm text-text-muted">
-                          {entry.location_name} · {when(entry)}
+                          <a
+                            href={`/forecast/${encodeURIComponent(entry.location_id)}`}
+                            className="text-text-muted no-underline hover:text-text hover:underline"
+                          >
+                            {entry.location_name}
+                          </a>{' '}
+                          · {when(entry)}
                         </p>
                       </div>
                       <span
@@ -317,16 +340,36 @@ export function CatchLog({
                         ))}
                       </ul>
                     )}
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(entry.id)}
-                        className="text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        aria-label={`Delete ${entry.species} catch from ${when(entry)}`}
-                      >
-                        Delete
-                      </button>
-                    </div>
+                    {confirmingId === entry.id ? (
+                      <div className="flex flex-wrap items-center gap-3 text-xs" role="group" aria-label="Confirm delete">
+                        <span className="font-semibold text-text">Delete this catch? This can&apos;t be undone.</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(entry.id)}
+                          className="rounded-md border border-danger-text px-2.5 py-1 font-semibold text-danger-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                          Yes, delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(null)}
+                          className="font-semibold text-text-muted hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(entry.id)}
+                          className="text-xs font-semibold text-danger-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          aria-label={`Delete ${entry.species} catch from ${when(entry)}`}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
                   </Card>
                 </li>
               )

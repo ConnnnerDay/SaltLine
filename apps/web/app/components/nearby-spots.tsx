@@ -56,7 +56,7 @@ async function NearbyList({
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="section-label flex items-center gap-2"><SectionIcon title="Nearby spots today" />Nearby spots today</h2>
-        <span className="text-xs text-text-muted">Closest curated spots within {distance(60, requestUnits())}</span>
+        <span className="text-xs text-text-muted">Other spots we cover, within {distance(60, requestUnits())}</span>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {rows.map(({ spot, forecast }) => {

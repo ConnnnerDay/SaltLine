@@ -24,19 +24,16 @@ const MAX_BODY_BYTES = 64 * 1024
 const HEAVY = new FixedWindow(60, 60_000) // forecasts and lookups
 const API = new FixedWindow(120, 60_000)
 const PAGES = new FixedWindow(240, 60_000)
-// Link prefetches: the Fish guide alone shows hundreds of links, and the
-// router prefetches the visible ones. A prefetch only renders up to the
-// route's loading boundary (no forecast assembly), so it gets its own,
-// much larger allowance instead of counting as a heavy page view.
-const PREFETCH = new FixedWindow(1000, 60_000)
+// Link prefetches never reach the proxy (see `config.matcher`).
 
-function tierFor(path: string, prefetch: boolean): FixedWindow | null {
+function tierFor(path: string): FixedWindow | null {
   if (path.startsWith('/api/auth/')) return null
-  if (prefetch) return PREFETCH
   if (
     path.startsWith('/forecast/') ||
     path.startsWith('/share/') ||
-    path.startsWith('/fish/') ||
+    // Fish pages fetch the catalogue and regulations; the rig guide
+    // (/fish/rigs) is static how-to content, an ordinary page.
+    (path.startsWith('/fish/') && !path.startsWith('/fish/rigs')) ||
     path.startsWith('/api/locations/')
   ) {
     return HEAVY
@@ -69,7 +66,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const tier = tierFor(path, request.headers.has('next-router-prefetch'))
+  const tier = tierFor(path)
   const wait = tier?.hit(`${ip}`)
   if (wait) return tooMany(path, wait)
 
@@ -79,8 +76,35 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build assets and static files.
+  // Everything except build assets, static files and the router's link
+  // prefetches. Next strips the prefetch headers from `request.headers`
+  // here, so the proxy can't tell a prefetch from a page view; only a
+  // matcher can. A genuine prefetch carries both `rsc` and
+  // `next-router-prefetch` and renders only up to the route's loading
+  // boundary (no forecast assembly). Without this, every link on screen
+  // (the nav bars, a saved spot's forecast) counted as a full page view
+  // and ate the visitor's forecast allowance.
+  //
+  // A request that sends `next-router-prefetch` without `rsc` is served
+  // as a full page by Next, so it still goes through the limits (B), and
+  // nothing under /api ever skips the proxy (C).
   matcher: [
-    '/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|map|txt|json)$).*)',
+    // A: not a prefetch.
+    {
+      source:
+        '/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|map|txt|json)$).*)',
+      missing: [{ type: 'header', key: 'next-router-prefetch' }],
+    },
+    // B: claims to be a prefetch but isn't a router (RSC) request.
+    {
+      source:
+        '/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|map|txt|json)$).*)',
+      has: [{ type: 'header', key: 'next-router-prefetch' }],
+      missing: [{ type: 'header', key: 'rsc' }],
+    },
+    // C: the API, always, whatever headers a request claims: its limits,
+    // the body cap and the trusted client IP (Better Auth's sign-in
+    // limits key on it) must never be skippable.
+    '/api/:path*',
   ],
 }

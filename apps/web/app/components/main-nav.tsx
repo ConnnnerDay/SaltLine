@@ -14,7 +14,7 @@ import { cx } from './ui/cx'
  * - Forecast: today's call (/, /forecast/*)
  * - Spots: the ones you saved first, then finding a new one (/saved,
  *   /locations)
- * - Fish: the fish guide (/fish)
+ * - Fish: the fish guide (/fish) and rigs & knots (/fish/rigs)
  * - Catch log: logging catches and your patterns (/log), a top-level
  *   section because it's one of the main things people come to do
  * - You: account, fishing profile, permits, appearance and your data
@@ -47,6 +47,13 @@ const SECTIONS: { title: string; pages: SubPage[] }[] = [
     pages: [
       { href: '/saved', label: 'Saved spots', isActive: (path) => path.startsWith('/saved') },
       { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
+    ],
+  },
+  {
+    title: 'Fish',
+    pages: [
+      { href: '/fish', label: 'Fish guide', isActive: (path) => path.startsWith('/fish') && !path.startsWith('/fish/rigs') },
+      { href: '/fish/rigs', label: 'Rigs & knots', isActive: (path) => path.startsWith('/fish/rigs') },
     ],
   },
   {

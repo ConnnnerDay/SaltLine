@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { SectionIcon } from '@/app/components/section-icon'
 import { BaitText } from './bait-term'
 import { Suspense } from 'react'
@@ -17,8 +18,7 @@ import { SpeciesCalendar } from './species-calendar'
 import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
-import { RIGS, rigsFor, type RigId } from '@/lib/rigs'
-import { KNOTS, RIG_KNOTS } from '@/lib/knots'
+import { RIGS, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_NOUN, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
@@ -765,14 +765,17 @@ function ScoreRing({ score, colorClass }: { score: number; colorClass: string })
 function CollapsibleSection({
   title,
   aside,
+  open = false,
   children,
 }: {
   title: string
   aside?: React.ReactNode
+  /** Start open: the main thing on its tab (Gear, Rules). */
+  open?: boolean
   children: React.ReactNode
 }) {
   return (
-    <details className="collapsible group min-w-0 border-t border-border first:border-t-0">
+    <details open={open} className="collapsible group min-w-0 border-t border-border first:border-t-0">
       <summary className="flex min-h-14 items-center justify-between gap-3 px-5 py-3.5 in-data-[density=compact]:min-h-11 in-data-[density=compact]:py-2 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring sm:px-6">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <span className="section-label flex items-center gap-2 text-text!"><SectionIcon title="" />
@@ -1008,29 +1011,8 @@ function WhatsBiting({
         </p>
       )}
 
-      {(guidance.release_species?.length ?? 0) > 0 && (
-        <div className="flex flex-col gap-2 border-t border-border pt-3">
-          <h3 className="text-sm font-semibold text-text">Catch and release only right now</h3>
-          <p className="-mt-1 text-xs text-text-muted">Biting here, but you can’t keep them in this state today.</p>
-          <ul className="flex flex-col gap-1.5">
-            {guidance.release_species!.slice(0, 4).map((pick) => (
-              <li key={pick.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                {linkFish ? (
-                  <a href={`/fish/${pick.id}`} className="font-semibold text-text no-underline hover:underline">
-                    {pick.name}
-                  </a>
-                ) : (
-                  <span className="font-semibold text-text">{pick.name}</span>
-                )}
-                <span className="text-text-muted">
-                  {pick.regulation?.season_note ?? 'Closed to harvest now'}
-                  {pick.regulation?.season ? ` (${pick.regulation.season})` : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* Fish that are closed to harvest (guidance.release_species) aren't
+          listed: no point steering anglers toward fish they can't keep. */}
     </Card>
   )
 }
@@ -1088,18 +1070,6 @@ function RigsAndTips({
     )
     .map(({ entry }) => entry)
 
-  // Each knot is taught once, under the first rig that uses it; later
-  // rigs just name it.
-  const knotsTaught = new Set<string>()
-  const knotPlan = new Map(
-    ordered.map(([id]) => {
-      const fresh = RIG_KNOTS[id].filter((knotId) => !knotsTaught.has(knotId))
-      const repeat = RIG_KNOTS[id].filter((knotId) => knotsTaught.has(knotId))
-      fresh.forEach((knotId) => knotsTaught.add(knotId))
-      return [id, { fresh, repeat }]
-    }),
-  )
-
   const fittingWater = (id: RigId) => waters.find((water) => RIG_FIT[water].includes(id))
   const waterTips = (id: RigId) =>
     waters
@@ -1139,7 +1109,6 @@ function RigsAndTips({
           // A fish's hook and sinker go under its main rig only; under an
           // alternative rig it's just named in "For today".
           const fish = group.main.length > 0 ? group.main : group.also
-          const knots = knotPlan.get(id) ?? { fresh: [], repeat: [] }
           return (
             <li
               key={id}
@@ -1193,77 +1162,15 @@ function RigsAndTips({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <section className="flex flex-col gap-2">
-                    <h4 className="section-label">How to tie it</h4>
-                    <ul className="flex flex-col gap-2 text-sm text-text">
-                      {rig.tie.map((step, index) => (
-                        <li key={step} className="flex gap-2.5">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-border text-[0.6875rem] font-bold tabular-nums text-text">
-                            {index + 1}
-                          </span>
-                          <span className="leading-relaxed">{localizeText(step, requestUnits())}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                  <section className="flex flex-col gap-2">
-                    <h4 className="section-label">Fishing it</h4>
-                    <ul className="flex flex-col gap-2 text-sm text-text">
-                      {rig.tips.map((tip) => (
-                        <li key={tip} className="flex gap-2.5">
-                          <span aria-hidden="true" className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                          <span className="leading-relaxed">{localizeText(tip, requestUnits())}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                </div>
-
-                <section className="flex flex-col gap-2 border-t border-border pt-3">
-                  <h4 className="section-label">Knots for this rig</h4>
-                  {knots.repeat.length > 0 && (
-                    <p className="text-xs text-text-muted">
-                      {knots.fresh.length > 0 ? 'Also ' : ''}
-                      {knots.repeat.map((knotId) => KNOTS[knotId].name).join(' and ')}, shown with the rig above.
-                    </p>
-                  )}
-                  <ul className="flex flex-col gap-1.5">
-                    {knots.fresh.map((knotId) => {
-                      const knot = KNOTS[knotId]
-                      return (
-                        <li key={knotId}>
-                          <details className="group rounded-md border border-border bg-surface">
-                            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring [&::-webkit-details-marker]:hidden">
-                              <span className="min-w-0">
-                                <span className="font-semibold text-text">{knot.name}</span>
-                                <span className="text-text-muted"> · {knot.use}</span>
-                              </span>
-                              <span className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
-                                <span>
-                                  {knot.strength}
-                                </span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open:rotate-180">
-                                  <path d="M6 9 L12 15 L18 9" />
-                                </svg>
-                              </span>
-                            </summary>
-                            <ol className="flex flex-col gap-1.5 border-t border-border px-3 py-2.5 text-sm text-text">
-                              {knot.steps.map((step, index) => (
-                                <li key={step} className="flex gap-2.5">
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-border text-[0.6875rem] font-bold tabular-nums">
-                                    {index + 1}
-                                  </span>
-                                  <span className="leading-relaxed">{localizeText(step, requestUnits())}</span>
-                                </li>
-                              ))}
-                            </ol>
-                          </details>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </section>
+                <Link
+                  href={rigHref(id)}
+                  className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary"
+                >
+                  How to tie it, fish it and its knots
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 6 L15 12 L9 18" />
+                  </svg>
+                </Link>
 
                 <section className="flex flex-col gap-2 border-t border-border pt-3">
                   <h4 className="section-label">Hook &amp; sinker for today&apos;s fish</h4>
@@ -1737,7 +1644,9 @@ export function ForecastCard({
         tabs={[
           { key: 'today', label: 'Today', hint: 'When to go' },
           { key: 'conditions', label: 'Conditions', hint: 'Water, wind, tides, cams' },
-          { key: 'fish', label: 'Biting', hint: 'Species, rigs, limits' },
+          { key: 'fish', label: 'Biting', hint: 'Species, seasons, runs' },
+          { key: 'gear', label: 'Gear', hint: 'Where to fish, rigs, bait' },
+          { key: 'rules', label: 'Rules', hint: 'Size, bag, seasons' },
           { key: 'week', label: 'Week', hint: 'Days ahead, nearby spots' },
         ]}
         sections={[
@@ -1877,13 +1786,14 @@ export function ForecastCard({
           {
             id: 'rigs',
             label: 'Rigs & tips',
-            tab: 'fish',
+            tab: 'gear',
             content: (
               <>
                 {((forecast.recommendations && forecast.recommendations.species.length > 0) ||
                   watersFor(profile).length > 0) && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection
+                      open
                       title="Rigs & tips"
                       aside={
                         watersFor(profile).length > 0 ? (
@@ -1911,12 +1821,13 @@ export function ForecastCard({
           {
             id: 'pack',
             label: 'Pack for today',
-            tab: 'fish',
+            tab: 'gear',
             content: (
               <>
                 {forecast.recommendations?.pack && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection
+                      open
                       title="Pack for today"
                       aside={
                         <span className="text-sm text-text-muted">
@@ -1950,12 +1861,12 @@ export function ForecastCard({
           {
             id: 'limits',
             label: 'Size & bag limits',
-            tab: 'fish',
+            tab: 'rules',
             content: (
               <>
                 {forecast.recommendations?.species.some((pick) => pick.regulation) && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
-                    <CollapsibleSection title="Size & bag limits">
+                    <CollapsibleSection open title="Size & bag limits">
                       <SizeAndBagLimits guidance={forecast.recommendations} profile={profile} />
                     </CollapsibleSection>
                   </Card>

@@ -332,7 +332,7 @@ export function ForecastTabs({
                 onClick={startEditing}
                 aria-label="Customize the forecast: move or hide sections"
                 title="Customize: move or hide sections"
-                className="flex shrink-0 items-center gap-1.5 px-2 text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                className="hidden shrink-0 items-center gap-1.5 px-2 text-sm font-semibold text-text-muted sm:flex hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
@@ -346,6 +346,24 @@ export function ForecastTabs({
           </div>,
           slot,
         )}
+
+      {canCustomize && !editing && (
+        // Phones: the bar's row is full with six tabs, so Customize sits
+        // under it.
+        <button
+          type="button"
+          onClick={startEditing}
+          className="-mb-1 flex items-center gap-1 self-end text-xs font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+            <circle cx="16" cy="6" r="2" />
+            <circle cx="10" cy="12" r="2" />
+            <circle cx="18" cy="18" r="2" />
+          </svg>
+          Customize this page
+        </button>
+      )}
 
       {editing && (
         <div

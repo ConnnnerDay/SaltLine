@@ -63,3 +63,22 @@ test('each catch in the log shows its fish photo', async ({ page }) => {
   await expect(photo).toBeVisible()
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 })
+
+test('the Gear tab links each rig to its own how-to page', async ({ page }) => {
+  await page.goto('/forecast/wrightsville-beach-nc#gear', { timeout: 120_000 })
+  const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
+  await expect(tabs.getByRole('tab', { name: 'Gear' })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+  await expect(tabs.getByRole('tab', { name: 'Rules' })).toBeVisible()
+  const howTo = page.getByRole('link', { name: 'How to tie it, fish it and its knots' }).first()
+  await howTo.click()
+  await expect(page).toHaveURL(/\/fish\/rigs\/[a-z-]+$/)
+  await expect(page.getByRole('heading', { name: 'How to tie it' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Fish' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('a rig page only exists for a real rig', async ({ page }) => {
+  for (const slug of ['constructor', '__proto__', 'not-a-rig']) {
+    const response = await page.goto(`/fish/rigs/${slug}`)
+    expect(response?.status(), slug).toBe(404)
+  }
+})

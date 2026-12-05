@@ -148,6 +148,10 @@ jobs:
       INTERNAL_API_BASE_URL: http://127.0.0.1:8000
       INTERNAL_SIGNING_KEY_ID: ci
       INTERNAL_SIGNING_KEY_SECRET: ci-signing-placeholder-not-a-real-secret
+      # Seals permit numbers at rest (apps/api app/infra/field_crypto.py).
+      # A CI-only placeholder (32 zero-ish bytes), never used anywhere real.
+      PERMIT_ENCRYPTION_KEY_ID: ci
+      PERMIT_ENCRYPTION_KEY: Y2ktcGVybWl0LWtleS1wbGFjZWhvbGRlci0wMDAwMDA=
       BETTER_AUTH_SECRET: ci-auth-placeholder-not-a-real-secret
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       ALERTS_ENABLED: "0"

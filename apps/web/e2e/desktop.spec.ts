@@ -82,3 +82,18 @@ test('a rig page only exists for a real rig', async ({ page }) => {
     expect(response?.status(), slug).toBe(404)
   }
 })
+
+test('a permit number is masked until its owner asks, and can be removed', async ({ page }) => {
+  await page.goto('/preferences/permits')
+  await page.getByLabel('Permit, tag or license').selectOption('tx-red-drum-tag')
+  await page.getByLabel('Number on the license, tag or permit').fill('TX-24681357')
+  const nextYear = new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10)
+  await page.getByLabel('Expires').fill(nextYear)
+  await page.getByRole('button', { name: 'Add permit' }).click()
+  const number = page.getByRole('button', { name: 'Show full number' })
+  await expect(number).toHaveText('•••• 1357')
+  await number.click()
+  await expect(page.getByRole('button', { name: 'Hide number' })).toHaveText('TX-24681357')
+  await page.getByRole('button', { name: /Remove/ }).first().click()
+  await expect(page.getByRole('button', { name: /Show full number|Hide number/ })).toHaveCount(0)
+})

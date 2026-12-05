@@ -94,7 +94,7 @@ export function PermitsSection({
         <h2 className="text-xl font-bold text-text">Permits, tags &amp; licenses</h2>
         <p className="mt-1 text-sm text-text-muted">
           Add the ones you hold, with the number printed on each and when it expires. Your rules then show what they
-          let you keep and which required ones you have. Only you can see these numbers. We can’t check them with the
+          let you keep and which required ones you have. Only you can see these numbers, and we store them encrypted. We can’t check them with the
           state, so always carry the license or tag itself.
         </p>
       </div>
@@ -110,14 +110,18 @@ export function PermitsSection({
                 </span>
                 <span className="text-sm text-text">
                   No.{' '}
-                  <button
-                    type="button"
-                    className="font-mono underline-offset-2 hover:underline"
-                    onClick={() => setShown(shown === permit.id ? null : permit.id)}
-                    aria-label={shown === permit.id ? 'Hide number' : 'Show full number'}
-                  >
-                    {shown === permit.id ? permit.number : masked(permit.number)}
-                  </button>
+                  {permit.number === null ? (
+                    <span className="text-text-muted">unavailable right now</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="font-mono underline-offset-2 hover:underline"
+                      onClick={() => setShown(shown === permit.id ? null : permit.id)}
+                      aria-label={shown === permit.id ? 'Hide number' : 'Show full number'}
+                    >
+                      {shown === permit.id ? permit.number : masked(permit.number)}
+                    </button>
+                  )}
                   {' · '}
                   {permit.expired || permit.expires_on < today ? (
                     <span className="font-semibold text-nogo-text">Expired {expiresText(permit.expires_on)}: no longer counts</span>

@@ -23,8 +23,10 @@ from app.domain.permits import (
     PermitOut,
     UserPermit,
     held_permit_ids,
+    open_number,
     permit_out,
 )
+from app.infra.field_crypto import FieldCipher, get_permit_cipher, permit_context
 
 _logger = logging.getLogger(__name__)
 
@@ -47,6 +49,7 @@ async def list_permit_catalog() -> list[CatalogPermit]:
 async def list_my_permits(
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
 ) -> list[PermitOut]:
     today = _today().date()
     rows = (
@@ -60,7 +63,7 @@ async def list_my_permits(
         .scalars()
         .all()
     )
-    return [permit_out(row, today) for row in rows]
+    return [permit_out(row, open_number(row, cipher), today) for row in rows]
 
 
 @router.post("/v1/me/permits", status_code=201)
@@ -68,12 +71,23 @@ async def add_permit(
     body: PermitIn,
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
 ) -> PermitOut:
+    # Never store a number in plain text: no key, no save.
+    if cipher is None:
+        _logger.error(
+            "PERMIT_ENCRYPTION_KEY is not configured; refusing to store a permit"
+        )
+        raise HTTPException(
+            status_code=503, detail="permits can't be saved right now: try again later"
+        )
     await ensure_under_cap(session, UserPermit, user_id, MAX_PERMITS, "permits")
     row = UserPermit(
         user_id=user_id,
         permit_id=body.permit_id,
-        number=body.number,
+        number_sealed=cipher.seal(
+            body.number, context=permit_context(user_id, body.permit_id)
+        ),
         expires_on=body.expires_on,
         added_at=_today(),
     )
@@ -87,7 +101,7 @@ async def add_permit(
             detail="that permit is already on file: remove it to replace it",
         ) from exc
     await session.refresh(row)
-    return permit_out(row, _today().date())
+    return permit_out(row, body.number, _today().date())
 
 
 @router.delete("/v1/me/permits/{permit_row_id}", status_code=204)

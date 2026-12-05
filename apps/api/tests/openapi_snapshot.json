@@ -895,8 +895,15 @@
             "type": "string"
           },
           "number": {
-            "title": "Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
           },
           "permit_id": {
             "title": "Permit Id",
@@ -1556,8 +1563,15 @@
             "type": "string"
           },
           "number": {
-            "title": "Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
           },
           "permit_id": {
             "title": "Permit Id",

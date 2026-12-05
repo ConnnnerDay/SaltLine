@@ -1152,6 +1152,33 @@ against Postgres (`migrations/versions/
 this reason). Always review the generated (or written) migration before
 committing, not just run it once successfully.
 
+### Permit numbers are encrypted at rest
+
+Permit, tag and license numbers identify a person, so the API never stores
+them in plain text. `app/infra/field_crypto.py` seals each one with
+AES-256-GCM before it's written to `user_permit.number_sealed`; the key
+lives only in the API's environment, so a database dump or backup on its
+own doesn't reveal any numbers. Each sealed value is bound to its owner and
+permit, so copying it onto another row fails to decrypt.
+
+| Variable | Notes |
+|---|---|
+| `PERMIT_ENCRYPTION_KEY_ID` | Short label for the key, e.g. `2026-12` (no `:`) |
+| `PERMIT_ENCRYPTION_KEY` | 32 random bytes, base64: `python -c "import base64,os; print(base64.b64encode(os.urandom(32)).decode())"` |
+| `PERMIT_ENCRYPTION_KEY_ID_PREVIOUS` / `PERMIT_ENCRYPTION_KEY_PREVIOUS` | Optional: the old key while rotating, so existing numbers still open |
+
+Set it in production as a secret (Render's dashboard, never in the repo)
+and keep a copy somewhere safe: **losing the key makes the stored numbers
+unreadable** (anglers would re-enter them; the permits themselves still
+count). Without a key the API refuses to save permits (503) rather than
+store a number in plain text, and shows existing numbers as unavailable.
+The `c3f7a1e9b852` migration seals any numbers stored before this change
+and needs the key set when it runs if there are any permits on file.
+
+To rotate: move the current pair to the `*_PREVIOUS` variables, set a new
+active pair and redeploy. New and re-added numbers use the new key; old
+ones keep opening with the previous key.
+
 ### Backup and restore
 
 ```bash

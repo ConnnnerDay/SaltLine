@@ -37,10 +37,11 @@ from app.api.internal_auth import require_internal_signature
 from app.domain.alerts import AlertRule
 from app.domain.analytics import AnalyticsEvent
 from app.domain.catches import CatchEntry
-from app.domain.permits import UserPermit
+from app.domain.permits import UserPermit, open_number
 from app.domain.preferences import PreferencesOut, UserPreferences
 from app.domain.saved_locations import SavedLocation
 from app.domain.spot_reports import SpotReport, SpotReportVote
+from app.infra.field_crypto import FieldCipher, get_permit_cipher
 
 router = APIRouter(
     prefix="/v1/me",
@@ -83,7 +84,9 @@ class ExportedSpotReport(BaseModel):
 
 class ExportedPermit(BaseModel):
     permit_id: str
-    number: str
+    number: str | None
+    """Decrypted for the owner's own export; None if this server can't
+    open it (no key configured)."""
     expires_on: date
     added_at: datetime
 
@@ -107,6 +110,7 @@ class AccountExport(BaseModel):
 async def export_account_data(
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
 ) -> AccountExport:
     prefs = await session.get(UserPreferences, user_id)
     saved_rows = (
@@ -209,7 +213,7 @@ async def export_account_data(
         permits=[
             ExportedPermit(
                 permit_id=row.permit_id,
-                number=row.number,
+                number=open_number(row, cipher),
                 expires_on=row.expires_on,
                 added_at=row.added_at,
             )

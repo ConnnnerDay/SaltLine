@@ -2,6 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+import { ContextBar, ContextTitle } from './context-bar'
+import { CONTEXT_ROW_CLASS, contextItemClass } from './context-bar-style'
 import { useSession } from '@/lib/auth-client'
 import { cx } from './ui/cx'
 
@@ -15,25 +18,47 @@ import { cx } from './ui/cx'
  * - Catch log: logging catches and your patterns (/log), a top-level
  *   section because it's one of the main things people come to do
  * - You: account, fishing profile, permits, appearance and your data
- *   (/account/*, /preferences/*), with its own menu (you-nav.tsx): a
- *   sidebar on wide screens, a dropdown on phones
+ *   (/account/*, /preferences/*)
  *
  * The first four are header links on wider screens (`MainNavLinks`) and
  * an app-style bottom tab bar on phones (`MobileTabBar`). Account is the
  * header's account menu on wide screens and a fifth "You" tab on phones,
- * where the top corner is out of thumb reach. A section with more than one page gets
- * a row of tabs under the header (`SectionTabs`). Anonymous visitors get
+ * where the top corner is out of thumb reach. A section with more than
+ * one page gets the bar under the header (`SectionTabs`, context-bar.tsx),
+ * the same bar the forecast uses for its spot and its tabs. Anonymous visitors get
  * none of this -- the header's "Log in / Sign up" is their navigation.
  */
 
-type SubPage = { href: string; label: string; isActive: (path: string) => boolean }
+type SubPage = {
+  href: string
+  label: string
+  /** Phones, so the whole row fits without scrolling. */
+  short?: string
+  hint?: string
+  isActive: (path: string) => boolean
+}
 
-/** The pages inside each multi-page section, in tab order. */
-const SECTION_PAGES: SubPage[][] = [
-  [
-    { href: '/saved', label: 'Saved spots', isActive: (path) => path.startsWith('/saved') },
-    { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
-  ],
+/** The pages inside each multi-page section, in bar order. The forecast's
+ * own parts (Today, Conditions, ...) are tabs in its bar instead
+ * (location-bar.tsx). */
+const SECTIONS: { title: string; pages: SubPage[] }[] = [
+  {
+    title: 'Spots',
+    pages: [
+      { href: '/saved', label: 'Saved spots', isActive: (path) => path.startsWith('/saved') },
+      { href: '/locations', label: 'Find a spot', isActive: (path) => path.startsWith('/locations') },
+    ],
+  },
+  {
+    title: 'You',
+    pages: [
+      { href: '/account', label: 'Account', hint: 'Name, sign-in, devices', isActive: (path) => path === '/account' },
+      { href: '/preferences', label: 'Fishing profile', short: 'Profile', hint: 'How, when and where you fish', isActive: (path) => path === '/preferences' },
+      { href: '/preferences/permits', label: 'Permits & licenses', short: 'Permits', hint: 'What you hold', isActive: (path) => path === '/preferences/permits' },
+      { href: '/account/theme', label: 'Appearance', short: 'Theme', hint: 'Colors', isActive: (path) => path === '/account/theme' },
+      { href: '/account/data', label: 'Your data', short: 'Data', hint: 'Export or delete', isActive: (path) => path === '/account/data' },
+    ],
+  },
 ]
 
 type NavItem = {
@@ -224,39 +249,59 @@ export function MobileTabBar() {
   )
 }
 
-/** Tabs for the pages inside the current section (Spots; the "You"
- * pages have their own menu, you-nav.tsx),
- * under the header. Nothing on single-page sections. */
+/** The bar under the header for a section with several pages (Spots,
+ * You), in the same bar the forecast uses for its spot and tabs
+ * (context-bar.tsx). Nothing on single-page sections. */
 export function SectionTabs() {
   const path = usePathname() ?? '/'
   const { data: session, isPending, error } = useSession()
+  const listRef = useRef<HTMLUListElement>(null)
+  // A row wider than the screen: keep the current page in view.
+  useEffect(() => {
+    const row = listRef.current
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (row && current && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = current.offsetLeft - row.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+    }
+  }, [path, session])
   if (isPending || error || !session) return null
-  const pages = SECTION_PAGES.find((section) => section.some((page) => page.isActive(path)))
-  if (!pages) return null
+  const section = SECTIONS.find((candidate) => candidate.pages.some((page) => page.isActive(path)))
+  if (!section) return null
 
   return (
-    <nav aria-label="Section" className="border-b border-border bg-surface/60">
-      <ul className="mx-auto flex w-full max-w-[96rem] gap-1 overflow-x-auto px-4 sm:px-6 lg:px-10">
-        {pages.map((page) => {
-          const active = page.isActive(path)
-          return (
-            <li key={page.href}>
-              <Link
-                href={page.href}
-                aria-current={active ? 'page' : undefined}
-                className={cx(
-                  'relative block whitespace-nowrap px-3 py-2.5 text-sm font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-                  active
-                    ? 'text-text after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary'
-                    : 'text-text-muted hover:text-text',
-                )}
-              >
-                {page.label}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+    <ContextBar
+      title={<ContextTitle>{section.title}</ContextTitle>}
+      // Phones: the bottom bar already says which section this is.
+      titleOnPhone={false}
+      nav={
+        <nav aria-label={section.title}>
+          <ul ref={listRef} className={CONTEXT_ROW_CLASS}>
+            {section.pages.map((page) => {
+              const active = page.isActive(path)
+              return (
+                <li key={page.href} className="shrink-0">
+                  <Link
+                    href={page.href}
+                    title={page.hint}
+                    aria-label={page.short ? page.label : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    className={contextItemClass(active)}
+                  >
+                    {page.short ? (
+                      <>
+                        <span className="sm:hidden">{page.short}</span>
+                        <span className="hidden sm:inline">{page.label}</span>
+                      </>
+                    ) : (
+                      page.label
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      }
+    />
   )
 }

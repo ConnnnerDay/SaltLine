@@ -10,7 +10,7 @@ test('"/" jumps to the fish search, but not while typing elsewhere', async ({ pa
   await expect(search).toHaveValue('drum/')
 })
 
-test('the You pages have a sidebar on a wide screen', async ({ page }) => {
+test('the You pages move through the bar under the header', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/preferences')
   const sidebar = page.getByRole('navigation', { name: 'You' })

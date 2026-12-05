@@ -50,14 +50,14 @@ test('the account is a "You" tab on a phone, and re-tapping a tab goes to the to
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeAttached()
 })
 
-test('the You pages switch from a dropdown on a phone', async ({ page }) => {
+test('the You pages switch from the bar under the header on a phone', async ({ page }) => {
   await page.goto('/account')
-  const menu = page.getByRole('button', { name: /^You Account/ })
-  await menu.tap()
-  await page.getByRole('navigation', { name: 'You' }).getByRole('link', { name: /Your data/ }).tap()
+  const bar = page.getByRole('navigation', { name: 'You' })
+  await expect(bar.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
+  await bar.getByRole('link', { name: /Your data/ }).tap()
   await expect(page).toHaveURL(/\/account\/data$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Your data' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^You Your data/ })).toBeVisible()
+  await expect(bar.getByRole('link', { name: /Your data/ })).toHaveAttribute('aria-current', 'page')
 })
 
 test('the catch log shows one part at a time on a phone', async ({ page }) => {
@@ -84,6 +84,19 @@ test('the forecast tabs stay pinned under the header while scrolling', async ({ 
   const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
   await expect(tabs).toBeVisible({ timeout: 60_000 })
   await page.mouse.wheel(0, 2500)
-  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeLessThan(80)
-  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeGreaterThan(40)
+  // Pinned in the bar under the header, on the line below the spot's name.
+  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeLessThan(130)
+  await expect.poll(async () => (await tabs.boundingBox())?.y ?? -1).toBeGreaterThan(56)
+})
+
+test('re-tapping the open forecast tab goes back to the top of its panel', async ({ page }) => {
+  await page.goto('/forecast/wrightsville-beach-nc#conditions', { timeout: 120_000 })
+  const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
+  await expect(tabs).toBeVisible({ timeout: 60_000 })
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const deep = await page.evaluate(() => window.scrollY)
+  expect(deep).toBeGreaterThan(1000)
+  await tabs.getByRole('tab', { name: /Conditions/ }).tap()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(deep - 500)
+  await expect(tabs.getByRole('tab', { name: /Conditions/ })).toHaveAttribute('aria-selected', 'true')
 })

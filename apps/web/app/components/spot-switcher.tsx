@@ -49,10 +49,10 @@ export function SpotSwitcher({
           aria-expanded={open}
           aria-controls="spot-switcher-list"
           onClick={() => setOpen((value) => !value)}
-          className="flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-base font-bold tracking-tight text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          className="flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-base font-bold tracking-tight text-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <span className="truncate">{label}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx('shrink-0 text-white/70 transition-transform', open && 'rotate-180')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx('shrink-0 text-text-muted transition-transform', open && 'rotate-180')}>
             <path d="M6 9 L12 15 L18 9" />
           </svg>
           <span className="sr-only">, switch spot</span>

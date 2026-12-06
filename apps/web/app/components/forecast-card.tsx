@@ -19,7 +19,7 @@ import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RigJump } from './rig-jump'
-import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
+import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
@@ -134,6 +134,10 @@ export type SpeciesPick = {
   targets?: string[]
   /** How the rig advice was changed to follow this spot's gear rules. */
   tackle_notes?: string[]
+  /** The most hooks allowed on a line for this fish here (apps/api). */
+  max_hooks?: number | null
+  /** That limit is only with natural bait (Florida's). */
+  max_hooks_bait_only?: boolean
   matches_profile?: boolean
 }
 
@@ -865,7 +869,10 @@ const GUIDANCE_TIER_PILL: Record<GuidanceTier, string> = {
 /** A pick's rigs, the best fit for how this angler fishes first, minus
  * the ones their bait choices rule out (rig-fit.ts). */
 function pickRigs(pick: SpeciesPick, fit: RigFit): RigId[] {
-  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id])
+  // Not a rig with more hooks than the spot allows for this fish
+  // (Florida: one hook with bait for redfish, trout and pompano).
+  const limit = { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }
+  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id] && rigAllowed(id, limit))
 }
 
 function WhatsBiting({
@@ -1105,6 +1112,9 @@ function RigsAndTips({
   const offSeason = fit.catchesBait && !bait.luresOnly
     ? baitOutOfSeason(guidance.species, { coast, month, zone }).filter((method) => !bait.leftOut[method.id])
     : []
+  // A hook limit on every line here (Alaska's two, SF Bay's three): a
+  // sabiki has to be cut down to fit.
+  const lineLimit = lineLimitAt(guidance.species)
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
   const skipped = new Set<RigId>()
   for (const pick of guidance.species) {
@@ -1226,6 +1236,14 @@ function RigsAndTips({
               <div className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <p className="text-sm leading-relaxed text-text-muted">{localizeText(rig.summary, requestUnits())}</p>
+                  {(() => {
+                    // A deep-drop rig or sabiki allowed only cut down to
+                    // the spot's hook limit for one of these fish.
+                    const note = [...group.main, ...group.also]
+                      .map((pick) => cutDownNote(id, { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }))
+                      .find(Boolean)
+                    return note && <p className="text-xs font-semibold text-marginal-text">{note}</p>
+                  })()}
                   <p className="text-xs text-text-muted">
                     <span className="font-semibold text-text">Line: </span>
                     {localizeText(rig.line.main, requestUnits())}
@@ -1335,6 +1353,9 @@ function RigsAndTips({
                 <span className="text-text">
                   {localizeText(baitTipsFor(method.id, fit.places)[0]?.tip ?? method.how[0], requestUnits())}
                 </span>
+                {method.id === 'sabiki' && cutDownNote('sabiki', lineLimit) && (
+                  <span className="text-xs font-semibold text-marginal-text">{cutDownNote('sabiki', lineLimit)}</span>
+                )}
                 <Link href={`/fish/bait#${baitAnchor(method.id)}`} className="w-fit text-xs font-semibold text-primary">
                   How to catch and keep them
                 </Link>

@@ -66,6 +66,7 @@ export const RIGS: Record<RigId, Rig> = {
       'Tie a snap at the bottom for a pyramid or bank sinker.',
     ],
     tips: [
+      'Check the hook limit first: Florida allows only one hook with natural bait for redfish, trout, flounder, sheepshead, black drum and pompano, and Alaska two on any line. Where a limit applies, fish a fish-finder rig or a single dropper loop instead.',
       'Use small pieces of bait. Spot, croaker and whiting have small mouths.',
       'Expect quick taps. Lift the rod smoothly rather than swinging hard.',
       'Fish the first trough and the edges of sandbars, where small fish feed.',
@@ -85,6 +86,7 @@ export const RIGS: Record<RigId, Rig> = {
       'Clip a 2–4 oz pyramid sinker to the bottom snap.',
     ],
     tips: [
+      'Check the hook limit first: in Florida a pompano, redfish or drum rig can carry only one baited hook, so fish a fish-finder rig with a float bead above the hook there.',
       'Fish the near trough and the wash, where waves churn up sand fleas.',
       'Bait with sand fleas (mole crabs), clams or Fishbites.',
       'Rolling, sandy surf is pompano weather. Moving water beats slack water.',
@@ -215,6 +217,7 @@ export const RIGS: Record<RigId, Rig> = {
       'Keep it on its card until it’s in the water. The little hooks tangle and grab everything.',
     ],
     tips: [
+      'Count the hooks against the local limit: Alaska allows two on a line and San Francisco Bay three. Cut the sabiki down by snipping off droppers from the bottom.',
       'Drop it to where bait flickers around the pilings or shows on the fish finder, then jig a few inches at a time.',
       'Feel one fish, then wait a moment: the others often load up.',
       'Shake bait straight into the live well or bucket and handle it as little as possible.',
@@ -234,6 +237,7 @@ export const RIGS: Record<RigId, Rig> = {
       'Clip a deep-drop light just above the top hook, and a 2–5 lb sinker to a snap at the bottom with a lighter breakaway line so a snag costs only the lead.',
     ],
     tips: [
+      'Count the hooks against the local limit: Alaska and California’s groundfish rules allow two on a line. Tie only as many droppers as the limit allows.',
       'Bait every hook with squid or fish strips, and drop on the up-current side of the ledge or wreck so the drift carries you over it.',
       'Once the sinker hits, reel up a few turns and wait for steady thumps; let several fish hook up before you start up.',
       'Keep the line close to vertical: the more line out, the more the current bows it. Add weight if it won’t.',
@@ -320,4 +324,54 @@ export function rigAnchor(id: RigId) {
 export function rigFromSlug(slug: string): RigId | null {
   const id = slug.replace(/-/g, '_')
   return Object.hasOwn(RIGS, id) ? (id as RigId) : null
+}
+
+/** Hooks on each rig as drawn: a hi-lo and a pompano rig carry two, a
+ * sabiki six or more, a deep-drop rig three. */
+export const RIG_HOOKS: Record<RigId, number> = {
+  fish_finder: 1,
+  hi_lo: 2,
+  pompano: 2,
+  knocker: 1,
+  drift: 1,
+  deep_drop: 3,
+  shark: 1,
+  float: 1,
+  popping_cork: 1,
+  jig: 1,
+  trolling: 1,
+  sabiki: 6,
+}
+
+/** Rigs that can be cut down to fewer hooks and still work. */
+const CUT_DOWN = new Set<RigId>(['sabiki', 'deep_drop'])
+/** Rigs fished without natural bait, which a bait-only limit leaves alone
+ * (a sabiki is fished bare). */
+const NO_BAIT = new Set<RigId>(['jig', 'trolling', 'sabiki'])
+
+/** A spot's hook limit for a fish (apps/api `max_hooks`): Florida's one
+ * hook with natural bait for redfish and pompano, Alaska's two. */
+export type HookLimit = { max: number | null; baitOnly: boolean }
+
+/** Whether *id* can be fished under *limit*: as drawn, or cut down. */
+export function rigAllowed(id: RigId, limit: HookLimit | null | undefined): boolean {
+  if (!limit || limit.max === null) return true
+  if (limit.baitOnly && NO_BAIT.has(id)) return true
+  return RIG_HOOKS[id] <= limit.max || CUT_DOWN.has(id)
+}
+
+/** "Cut it down to 2 hooks": for a rig that's allowed only cut down. */
+export function cutDownNote(id: RigId, limit: HookLimit | null | undefined): string | null {
+  if (!limit || limit.max === null || !CUT_DOWN.has(id) || RIG_HOOKS[id] <= limit.max) return null
+  if (limit.baitOnly && NO_BAIT.has(id)) return null
+  return `Local rule: no more than ${limit.max === 1 ? 'one hook' : `${limit.max} hooks`} on a line here. Cut the ${id === 'sabiki' ? 'sabiki' : 'rig'} down to fit.`
+}
+
+/** The limit on every line at a spot (not just with bait for some fish),
+ * from its fish: Alaska's two hooks, San Francisco Bay's three. */
+export function lineLimitAt(picks: { max_hooks?: number | null; max_hooks_bait_only?: boolean }[]): HookLimit | null {
+  const limits = picks
+    .filter((pick) => typeof pick.max_hooks === 'number' && !pick.max_hooks_bait_only)
+    .map((pick) => pick.max_hooks as number)
+  return limits.length ? { max: Math.min(...limits), baitOnly: false } : null
 }

@@ -210,6 +210,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Drop the sabiki into them and jig gently a few inches at a time; wait for more than one to load up.',
       'Shake them straight into the well without handling them.',
       'In the Pacific Northwest and Alaska the same rig is sold as a herring jig: jig it around docks and piers for herring. In New England, a mackerel tree loads up on mackerel the same way.',
+      'Count the hooks first: Alaska’s sport-fishing rules allow two hooks on a line and San Francisco Bay three. Where a limit applies, snip droppers off the bottom of the sabiki to fit, or ask the state if bait jigs are exempt.',
     ],
     keep: 'A live well or aerated bucket with fresh salt water. Round tanks keep baitfish from bruising.',
     places: ['pier', 'bridge', 'jetty', 'kayak', 'inshore', 'offshore'],

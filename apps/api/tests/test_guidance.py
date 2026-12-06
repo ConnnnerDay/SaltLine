@@ -1404,6 +1404,51 @@ def test_tackle_advice_follows_local_gear_rules() -> None:
     assert "barbless" in sculpin["hook_size"]
 
 
+def test_rigs_follow_hook_limits() -> None:
+    from app.domain.guidance import _fit_hooks, fit_tackle, hook_limit
+    from app.domain.regulation_areas import regulation_areas
+
+    # Florida: one hook with natural bait, but lures and sabikis are fine;
+    # a "two treble hooks per lure" rule isn't a line limit.
+    assert hook_limit(
+        ["No multiple hooks with live or dead natural bait; no snatching"]
+    ) == (1, True)
+    assert hook_limit(
+        ["One closely attended line with no more than two hooks, or one plug"]
+    ) == (2, False)
+    assert hook_limit(["No more than two treble hooks per lure"]) == (None, False)
+    assert hook_limit(["Only one line with no more than three hooks"]) == (3, False)
+    assert _fit_hooks("Hi-lo rig or fish finder rig", 1, True) == (
+        "Fish finder rig",
+        True,
+    )
+    assert "jig" in _fit_hooks("Hi-lo rig or jig", 1, True)[0]
+    assert "dropper loop (one hook)" in _fit_hooks("Hi-lo rig or jig", 1, True)[0]
+    assert _fit_hooks("Sabiki rig or cast net", 1, True) == (
+        "Sabiki rig or cast net",
+        False,
+    )
+    assert _fit_hooks("Multi-hook Sabiki rig", 2, False)[0].endswith(
+        "(cut down to 2 hooks)"
+    )
+    assert _fit_hooks("Hi-lo rig with small hooks", 2, False) == (
+        "Hi-lo rig with small hooks",
+        False,
+    )
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    today = date(2026, 12, 6)
+    cocoa = regulation_areas("FL", 28.32, -80.61)
+    pompano = fit_tackle(
+        catalogue["pompano"], regulation_for("pompano", "FL", today, cocoa)
+    )
+    assert "pompano rig" not in pompano["rig"].lower() and pompano["tackle_notes"]
+    assert pompano["max_hooks"] == 1 and pompano["max_hooks_bait_only"]
+    # North Carolina has no such rule: the pompano rig stays.
+    nc = fit_tackle(catalogue["pompano"], regulation_for("pompano", "NC", today))
+    assert nc["rig"] == catalogue["pompano"]["rig"] and nc["max_hooks"] is None
+
+
 def test_residents_and_nonresidents_get_their_own_limits() -> None:
     from app.domain.guidance import apply_residency, has_residency_rules
 

@@ -75,7 +75,7 @@ test('the Gear tab links each rig to its own how-to page', async ({ page }) => {
   await howTo.click()
   await expect(page).toHaveURL(/\/fish\/rigs\/[a-z-]+$/)
   await expect(page.getByRole('heading', { name: 'How to tie it' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Fish' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', { name: 'Guide' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('a rig page only exists for a real rig', async ({ page }) => {

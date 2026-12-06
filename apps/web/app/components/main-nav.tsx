@@ -14,8 +14,11 @@ import { cx } from './ui/cx'
  * - Forecast: today's call (/, /forecast/*)
  * - Spots: the ones you saved first, then finding a new one (/saved,
  *   /locations)
- * - Fish: the fish guide (/fish) and rigs & knots (/fish/rigs)
- * - Catch log: logging catches and your patterns (/log), a top-level
+ * - Guide: reference that doesn't change day to day, the fish guide
+ *   (/fish) and rigs & knots (/fish/rigs). Called "Guide", not "Fish",
+ *   so it isn't confused with the forecast's "Biting" tab (what's biting
+ *   at this spot today) or with your own catches.
+ * - My catches: logging catches and your patterns (/log), a top-level
  *   section because it's one of the main things people come to do
  * - You: account, fishing profile, permits, appearance and your data
  *   (/account/*, /preferences/*)
@@ -50,7 +53,7 @@ const SECTIONS: { title: string; pages: SubPage[] }[] = [
     ],
   },
   {
-    title: 'Fish',
+    title: 'Guide',
     pages: [
       { href: '/fish', label: 'Fish guide', isActive: (path) => path.startsWith('/fish') && !path.startsWith('/fish/rigs') },
       { href: '/fish/rigs', label: 'Rigs & knots', isActive: (path) => path.startsWith('/fish/rigs') },
@@ -103,7 +106,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     href: '/fish',
-    label: 'Fish',
+    label: 'Guide',
     isActive: (path) => path.startsWith('/fish'),
     icon: (
       <>
@@ -114,8 +117,8 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     href: '/log',
-    label: 'Catch log',
-    short: 'Log',
+    label: 'My catches',
+    short: 'Catches',
     isActive: (path) => path.startsWith('/log'),
     icon: (
       <>

@@ -1644,7 +1644,7 @@ export function ForecastCard({
         tabs={[
           { key: 'today', label: 'Today', hint: 'When to go' },
           { key: 'conditions', label: 'Conditions', hint: 'Water, wind, tides, cams' },
-          { key: 'fish', label: 'Biting', hint: 'Species, seasons, runs' },
+          { key: 'fish', label: 'Biting', hint: 'What’s biting here today' },
           { key: 'gear', label: 'Gear', hint: 'Where to fish, rigs, bait' },
           { key: 'rules', label: 'Rules', hint: 'Size, bag, seasons' },
           { key: 'week', label: 'Week', hint: 'Days ahead, nearby spots' },

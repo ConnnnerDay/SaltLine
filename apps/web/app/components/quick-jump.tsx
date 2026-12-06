@@ -12,7 +12,7 @@ const PAGES: Item[] = [
   { href: '/saved', label: 'Saved spots', kind: 'Page' },
   { href: '/locations', label: 'Find a spot', kind: 'Page' },
   { href: '/fish', label: 'Fish guide', kind: 'Page' },
-  { href: '/log', label: 'Catch log', kind: 'Page' },
+  { href: '/log', label: 'My catches', kind: 'Page' },
   { href: '/account', label: 'Account', kind: 'Page' },
   { href: '/preferences', label: 'Fishing profile', kind: 'Page' },
   { href: '/preferences/permits', label: 'Permits & licenses', kind: 'Page' },

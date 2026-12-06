@@ -41,7 +41,7 @@ test('the account is a "You" tab on a phone, and re-tapping a tab goes to the to
   await expect(page.getByRole('button', { name: /Account menu/ })).toBeHidden()
   await page.mouse.wheel(0, 3000)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
-  await tabs.getByRole('link', { name: 'Fish' }).tap()
+  await tabs.getByRole('link', { name: 'Guide' }).tap()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 
   await tabs.getByRole('link', { name: 'You' }).tap()

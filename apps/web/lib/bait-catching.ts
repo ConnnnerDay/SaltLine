@@ -18,7 +18,12 @@ import type { BaitArtId } from '@/lib/bait-info'
 export type Coast = 'atlantic' | 'gulf' | 'pacific' | 'alaska' | 'hawaii'
 
 /** Parts of a coast with their own bait seasons (`seasonZone`). */
-export type Zone = 'florida' | 'south_texas' | 'mid_atlantic' | 'northeast' | 'pacific_north'
+export type Zone = 'florida' | 'south_texas' | 'mid_atlantic' | 'northeast' | 'maine' | 'pacific_north' | 'washington'
+
+/** A zone inside another, with its own gear rules but the same seasons
+ * unless a method says otherwise: Maine allows no cast nets or seines,
+ * Washington takes forage fish only by jig or dip net. */
+const ZONE_PARENT: Partial<Record<Zone, Zone>> = { maine: 'northeast', washington: 'pacific_north' }
 
 export const COAST_LABEL: Record<Coast, string> = {
   atlantic: 'Atlantic',
@@ -167,13 +172,14 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Mullet run the beach and inlets in late summer and fall; menhaden pod up in sounds and off the beach.',
       'Take only what your well can keep alive, and cut the rest for chunk bait.',
       'In New York and New England, bunker are usually snagged instead: cast a weighted treble hook into the school and reel it back in sharp sweeps (where snagging bait is allowed).',
+      'Let river herring go: most Atlantic states ban keeping alewives and blueback herring, even for bait. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
     ],
     keep: 'A round, aerated tank or bucket with fresh salt water; menhaden need lots of oxygen.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade', 'kayak', 'inshore'],
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (the mullet run is Aug–Nov)',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England (bunker; finger mullet Aug–Oct)' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' }, mid_atlantic: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in the Mid-Atlantic (bunker; the mullet run is Sep–Oct)' } },
+    zones: { maine: { months: [], season: 'Not legal gear in Maine: recreational fishing there is hook and line, minnow traps, hand dip nets and spears only' }, florida: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England (bunker; finger mullet Aug–Oct)' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' }, mid_atlantic: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in the Mid-Atlantic (bunker; the mullet run is Sep–Oct)' } },
     matches: /mullet|menhaden|pog(y|ies)|bunker/i,
     castNet: true,
   },
@@ -210,6 +216,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Drop the sabiki into them and jig gently a few inches at a time; wait for more than one to load up.',
       'Shake them straight into the well without handling them.',
       'In the Pacific Northwest and Alaska the same rig is sold as a herring jig: jig it around docks and piers for herring. In New England, a mackerel tree loads up on mackerel the same way.',
+      'Let river herring go: most Atlantic states ban keeping alewives and blueback herring, even for bait. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
       'Count the hooks first: Alaska’s sport-fishing rules allow two hooks on a line and San Francisco Bay three. Where a limit applies, snip droppers off the bottom of the sabiki to fit, or ask the state if bait jigs are exempt.',
     ],
     keep: 'A live well or aerated bucket with fresh salt water. Round tanks keep baitfish from bruising.',
@@ -429,7 +436,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'pacific', 'alaska'],
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct',
-    zones: { florida: { months: [], season: 'Not found in Florida' } },
+    zones: { washington: { months: [], season: 'Not legal gear in Washington: forage fish like sand lance are taken only with a forage fish jig or dip net' }, maine: { months: [], season: 'Not legal gear in Maine: recreational fishing there is hook and line, minnow traps, hand dip nets and spears only' }, florida: { months: [], season: 'Not found in Florida' } },
     monthsByCoast: { alaska: [5, 6, 7, 8, 9] },
     matches: /sand eel|sand lance|sandeel/i,
   },
@@ -450,7 +457,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (spearing)' } },
+    zones: { maine: { months: [], season: 'Not legal gear in Maine: recreational fishing there is hook and line, minnow traps, hand dip nets and spears only' }, florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (spearing)' } },
     matches: /silverside|spearing|glass minnow|bay anchov/i,
   },
   grunion: {
@@ -614,8 +621,12 @@ export function seasonZone(lat: number | undefined, lng: number | undefined): Zo
   const coast = coastFor(lat, lng)
   if ((coast === 'atlantic' || coast === 'gulf') && lat < 29.5 && lng > -83.5 && lng < -79.5) return 'florida'
   if (coast === 'gulf' && lat < 28.5 && lng < -96) return 'south_texas'
+  // Maine starts across the Piscataqua from Portsmouth, NH.
+  if (coast === 'atlantic' && lat >= 43.08 && (lng > -70.82 || lat >= 43.35)) return 'maine'
   if (coast === 'atlantic' && lat >= 40.5) return 'northeast'
   if (coast === 'atlantic' && lat >= 36.5) return 'mid_atlantic'
+  // Washington starts across the Columbia from Astoria, OR.
+  if (coast === 'pacific' && lat >= 46.24) return 'washington'
   if (coast === 'pacific' && lat >= 34.5) return 'pacific_north'
   return null
 }
@@ -645,8 +656,8 @@ const AREA_ZONE: Record<string, Zone> = {
   bay_area: 'pacific_north',
   north_coast: 'pacific_north',
   oregon: 'pacific_north',
-  washington_coast: 'pacific_north',
-  puget_sound: 'pacific_north',
+  washington_coast: 'washington',
+  puget_sound: 'washington',
 }
 
 export function zoneForArea(area: string | null | undefined): Zone | null {
@@ -663,13 +674,14 @@ export function howToCatch(name: string): BaitMethodId | undefined {
 
 /** A bait's months in a zone, when the zone changes them. */
 export function zoneMonths(id: BaitMethodId, zone: Zone | null): number[] | null {
-  const months = zone ? BAIT_METHODS[id].zones?.[zone]?.months : undefined
+  const months = zoneSeason(BAIT_METHODS[id], zone)?.months
   if (!months) return null
   return months === 'all' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : months
 }
 
-function zoneSeason(method: BaitMethod, zone: Zone | null) {
-  return zone ? method.zones?.[zone] : undefined
+function zoneSeason(method: BaitMethod, zone: Zone | null): { months: number[] | 'all'; season: string } | undefined {
+  if (!zone) return undefined
+  return method.zones?.[zone] ?? zoneSeason(method, ZONE_PARENT[zone] ?? null)
 }
 
 export function inSeason(method: BaitMethod, month: number, coast: Coast | null = null, zone: Zone | null = null) {

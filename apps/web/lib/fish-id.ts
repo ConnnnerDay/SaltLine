@@ -266,7 +266,7 @@ const NOTES: Record<string, FishNotes> = {
     lookalikes: [
       { id: 'remora-sharksucker', tell: 'Remoras have a ridged sucking disc on top of the head. Cobia have a flat head with no disc. In the water, young cobia and remoras look very alike.' },
     ],
-    handle: ['A cobia brought aboard green will thrash hard enough to break things. Tire it out before you gaff it.'],
+    handle: ['A cobia brought aboard green will thrash hard enough to break things. Tire it out before you land it, and use a big net where gaffing is banned (Virginia bans gaffing cobia).'],
     table: 'Excellent. Firm, white and rich.',
   },
   'remora-sharksucker': {

@@ -261,6 +261,7 @@ export const RIGS: Record<RigId, Rig> = {
       'Fish at night or dusk away from swimmers, and let the circle hook set itself: tighten up, don’t jerk.',
       'Keep big sharks in the water for the release, cut the leader close to the hook if you can’t reach it, and never drag one up a dry beach by the tail.',
       'Know the protected species (sand tiger, dusky and others can’t be kept): if in doubt, release it.',
+      'Shark fishing from a Florida beach, pier or bridge takes FWC’s free shore-based shark permit and online course, and Florida and Alabama ban chumming from the beach. Florida and Maryland also require carrying bolt cutters or another tool that cuts the leader or hook fast.',
     ],
   },
 }

@@ -1114,7 +1114,9 @@ function RigsAndTips({
     : []
   // A hook limit on every line here (Alaska's two, SF Bay's three): a
   // sabiki has to be cut down to fit.
-  const lineLimit = lineLimitAt(guidance.species)
+  // Washington exempts forage fish jigs (a sabiki is one) from its limits.
+  const sabikiFree = zone === 'washington'
+  const lineLimit = sabikiFree ? null : lineLimitAt(guidance.species)
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
   const skipped = new Set<RigId>()
   for (const pick of guidance.species) {
@@ -1239,7 +1241,7 @@ function RigsAndTips({
                   {(() => {
                     // A deep-drop rig or sabiki allowed only cut down to
                     // the spot's hook limit for one of these fish.
-                    const note = [...group.main, ...group.also]
+                    const note = (id === 'sabiki' && sabikiFree ? [] : [...group.main, ...group.also])
                       .map((pick) => cutDownNote(id, { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }))
                       .find(Boolean)
                     return note && <p className="text-xs font-semibold text-marginal-text">{note}</p>

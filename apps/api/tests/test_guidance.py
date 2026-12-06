@@ -1444,6 +1444,32 @@ def test_rigs_follow_hook_limits() -> None:
     )
     assert "pompano rig" not in pompano["rig"].lower() and pompano["tackle_notes"]
     assert pompano["max_hooks"] == 1 and pompano["max_hooks_bait_only"]
+    # Descriptions stay; only rig choices are dropped or cut down.
+    assert _fit_hooks(
+        "Deep-drop rig with multiple dropper loops; heavy leaders; electric reels",
+        2,
+        False,
+    )[0] == (
+        "Deep-drop rig with multiple dropper loops (cut down to 2 hooks); "
+        "heavy leaders; electric reels"
+    )
+    assert _fit_hooks("Sabiki rig at 5-30 ft from pier or boat", 3, False)[0] == (
+        "Sabiki rig at 5-30 ft from pier or boat (cut down to 3 hooks)"
+    )
+    assert _fit_hooks("Small jig or shrimp fly under a bobber", 2, False)[1] is False
+    assert _fit_hooks("Multi-hook Sabiki rig", 2, False, sabiki_ok=True)[1] is False
+    # Oregon's "once a salmon is aboard" limit isn't a bottomfish rule.
+    assert hook_limit(
+        ["Once a salmon is aboard: no more than 2 single-point barbless hooks"]
+    ) == (None, False)
+    assert hook_limit(["One line with up to 2 hooks unless noted"]) == (2, False)
+    newport = regulation_areas("OR", 44.6, -124.06)
+    rockfish = fit_tackle(
+        catalogue["blue-rockfish"],
+        regulation_for("blue-rockfish", "OR", today, newport),
+    )
+    assert "barbless" not in rockfish["hook_size"].lower()
+    assert rockfish["max_hooks"] == 3
     # North Carolina has no such rule: the pompano rig stays.
     nc = fit_tackle(catalogue["pompano"], regulation_for("pompano", "NC", today))
     assert nc["rig"] == catalogue["pompano"]["rig"] and nc["max_hooks"] is None

@@ -55,8 +55,13 @@ const SECTIONS: { title: string; pages: SubPage[] }[] = [
   {
     title: 'Guide',
     pages: [
-      { href: '/fish', label: 'Fish guide', isActive: (path) => path.startsWith('/fish') && !path.startsWith('/fish/rigs') },
+      {
+        href: '/fish',
+        label: 'Fish guide',
+        isActive: (path) => path.startsWith('/fish') && !path.startsWith('/fish/rigs') && !path.startsWith('/fish/bait'),
+      },
       { href: '/fish/rigs', label: 'Rigs & knots', isActive: (path) => path.startsWith('/fish/rigs') },
+      { href: '/fish/bait', label: 'Bait', hint: 'Catch your own', isActive: (path) => path.startsWith('/fish/bait') },
     ],
   },
   {

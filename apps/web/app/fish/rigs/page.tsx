@@ -13,7 +13,6 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { KnotLevelBadge } from '@/app/components/knot-level-badge'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import { KNOT_LEVEL, METHOD_LABEL, PLACE_LABEL, knotsFor, rigFit, type RigFit } from '@/lib/rig-fit'
-import { BAIT_METHODS, BAIT_ORDER, COAST_LABEL, baitAnchor } from '@/lib/bait-catching'
 import { localizeText } from '@/lib/units'
 
 export const metadata: Metadata = { title: 'Rigs & knots' }
@@ -36,7 +35,7 @@ const GROUPS: { title: string; blurb: string; rigs: RigId[] }[] = [
   { title: 'Under a float', blurb: 'The bait hangs at a set depth and drifts, for fish feeding up in the water.', rigs: ['float', 'popping_cork'] },
   { title: 'Lures & trolling', blurb: 'No bait: you make it move, by hand or behind a moving boat or kayak.', rigs: ['jig', 'trolling'] },
   { title: 'Heavy tackle', blurb: 'For deep water and big fish: tied heavy, often crimped instead of knotted.', rigs: ['deep_drop', 'shark'] },
-  { title: 'Catching bait', blurb: 'The one rig for catching bait; the other ways (rakes, nets, traps, by hand) are under Catch your own bait.', rigs: ['sabiki'] },
+  { title: 'Catching bait', blurb: 'The one rig for catching bait; rakes, nets, traps and the rest are on the Bait page.', rigs: ['sabiki'] },
 ]
 
 /** Knots in the order the guide teaches them: the everyday hook knots,
@@ -80,16 +79,9 @@ export default async function RigsPage() {
   const chips = [
     ...(fit.yours.length ? ['Your rigs'] : []),
     ...groups.map((group) => group.title),
-    'Catch your own bait',
     ...(yourKnots.length ? ['Your knots'] : []),
     'Knots',
   ]
-  // Bait you can catch where you fish first.
-  const baitMethods = [...BAIT_ORDER].sort(
-    (a, b) =>
-      Number(BAIT_METHODS[b].places.some((place) => fit.places.includes(place))) -
-      Number(BAIT_METHODS[a].places.some((place) => fit.places.includes(place))),
-  )
 
   return (
     <main>
@@ -155,74 +147,16 @@ export default async function RigsPage() {
             </section>
           ))}
 
-          <section aria-labelledby="catch-your-own-bait" className="flex flex-col gap-4">
-            <div>
-              <h2 id="catch-your-own-bait" className="scroll-mt-32 font-serif text-3xl font-normal text-text">
-                Catch your own bait
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm text-text-muted">
-                Fresh bait you catch yourself beats anything from the shop. What&apos;s around depends on the coast and
-                the season{fit.places.length ? ', so the ones where you fish come first' : ''}. Bait collecting rules
-                (licenses, cast-net size, limits, closed shellfish areas) vary by state: check yours before you go.
-              </p>
-            </div>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {baitMethods.map((id) => {
-                const method = BAIT_METHODS[id]
-                const yours = method.places.filter((place) => fit.places.includes(place))
-                return (
-                  <li
-                    key={id}
-                    id={baitAnchor(id)}
-                    className="flex scroll-mt-32 flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card target:border-primary target:ring-2 target:ring-primary/40"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <h3 className="font-bold text-text">{method.name}</h3>
-                      <p className="text-xs font-semibold text-text-muted">{method.tool}</p>
-                      {yours.length > 0 && (
-                        <p className="text-xs font-semibold text-go-text">
-                          Where you fish: {yours.map((place) => PLACE_LABEL[place]).join(', ')}
-                        </p>
-                      )}
-                    </div>
-                    <p className="text-sm leading-relaxed text-text-muted">{t(method.summary)}</p>
-                    <p className="flex flex-wrap gap-1.5 text-xs">
-                      {method.coasts.map((coast) => (
-                        <span key={coast} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
-                          {COAST_LABEL[coast]}
-                        </span>
-                      ))}
-                      <span className="rounded-full border border-border px-2 py-0.5 font-semibold text-text">
-                        {method.season}
-                      </span>
-                    </p>
-                    <ol className="flex flex-col gap-1.5 text-sm text-text">
-                      {method.how.map((step, index) => (
-                        <li key={step} className="flex gap-2.5">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-border text-[0.6875rem] font-bold tabular-nums">
-                            {index + 1}
-                          </span>
-                          <span className="leading-relaxed">{t(step)}</span>
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="mt-auto border-t border-border pt-3 text-xs text-text-muted">
-                      <span className="font-semibold text-text">Keeping it: </span>
-                      {t(method.keep)}
-                      {method.rig && (
-                        <>
-                          {' '}
-                          <Link href={rigHref(method.rig)} className="font-semibold text-primary">
-                            How to tie the {RIGS[method.rig].name.toLowerCase()}
-                          </Link>
-                        </>
-                      )}
-                    </p>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+          <Link
+            href="/fish/bait"
+            className="flex max-w-2xl flex-col gap-1 rounded-lg border border-border bg-surface p-4 no-underline shadow-card hover:border-primary"
+          >
+            <span className="font-serif text-2xl font-normal text-text">Catch your own bait →</span>
+            <span className="text-sm text-text-muted">
+              Sand fleas, fiddler crabs, shrimp, minnows and more: how to catch them from where you fish, and how to keep
+              them alive.
+            </span>
+          </Link>
 
           {yourKnots.length > 0 && (
             <section aria-labelledby="your-knots" className="flex flex-col gap-4">

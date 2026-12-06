@@ -97,6 +97,18 @@ test('a rig page only exists for a real rig', async ({ page }) => {
   }
 })
 
+test('the bait guide is its own Guide page, and a link to a folded bait opens it', async ({ page }) => {
+  await page.goto('/fish/bait#bait-sand-fleas', { timeout: 120_000 })
+  await expect(page.getByRole('heading', { name: 'Catch your own bait', level: 1 })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Guide' }).getByRole('link', { name: 'Bait' })).toHaveAttribute('aria-current', 'page')
+  const card = page.locator('#bait-sand-fleas')
+  await expect(card.getByText('Set the rake just below them', { exact: false })).toBeVisible()
+  // Rigs & knots points here rather than repeating it.
+  await page.goto('/fish/rigs')
+  await page.getByRole('link', { name: /Catch your own bait/ }).click()
+  await expect(page).toHaveURL(/\/fish\/bait$/)
+})
+
 test('a permit number is masked until its owner asks, and can be removed', async ({ page }) => {
   await page.goto('/preferences/permits')
   await page.getByLabel('Permit, tag or license').selectOption('tx-red-drum-tag')

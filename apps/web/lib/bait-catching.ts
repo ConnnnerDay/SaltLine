@@ -13,6 +13,7 @@
  */
 import type { Place } from '@/lib/rig-fit'
 import type { RigId } from '@/lib/rigs'
+import type { BaitArtId } from '@/lib/bait-info'
 
 export type Coast = 'atlantic' | 'gulf' | 'pacific' | 'alaska' | 'hawaii'
 
@@ -40,9 +41,15 @@ export type BaitMethodId =
   | 'pinfish_trap'
   | 'squid'
   | 'sand_eels'
+  | 'silversides'
+  | 'grunion'
+  | 'oama'
+  | 'opae'
 
 export type BaitMethod = {
   id: BaitMethodId
+  /** Its drawing (bait-portrait.tsx). */
+  art: BaitArtId
   /** "Sand fleas". */
   name: string
   /** The tool: "Sand flea rake". */
@@ -64,6 +71,11 @@ export type BaitMethod = {
   matches: RegExp
   /** When it's done with a rig on the rig pages (the sabiki). */
   rig?: RigId
+  /** Caught with a cast net: beginners get the how-to-throw steps. */
+  castNet?: boolean
+  /** Only any good alive (pinfish, mud minnows): left out for someone
+   * who doesn't fish live bait. */
+  liveOnly?: boolean
 }
 
 const SHORE: Place[] = ['surf', 'pier', 'jetty', 'bridge', 'wade']
@@ -71,6 +83,7 @@ const SHORE: Place[] = ['surf', 'pier', 'jetty', 'bridge', 'wade']
 export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   sand_fleas: {
     id: 'sand_fleas',
+    art: 'sand-flea',
     name: 'Sand fleas (mole crabs)',
     tool: 'Sand flea rake',
     summary:
@@ -89,6 +102,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   fiddler_crabs: {
     id: 'fiddler_crabs',
+    art: 'fiddler',
     name: 'Fiddler crabs',
     tool: 'By hand, or a bucket sunk in the mud',
     summary:
@@ -108,6 +122,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   cast_net_shrimp: {
     id: 'cast_net_shrimp',
+    art: 'shrimp',
     name: 'Live shrimp',
     tool: 'Cast net, 3/8 in mesh, 5–8 ft',
     summary:
@@ -123,9 +138,11 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (fall is best)',
     matches: /(?<!(ghost|mud|sand|grass|gulp!?|plastic|artificial) )shrimp/i,
+    castNet: true,
   },
   cast_net_baitfish: {
     id: 'cast_net_baitfish',
+    art: 'baitfish',
     name: 'Finger mullet and menhaden',
     tool: 'Cast net, 3/8–1/2 in mesh',
     summary:
@@ -141,9 +158,11 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (the mullet run is Aug–Nov)',
     matches: /mullet|menhaden|pog(y|ies)|bunker/i,
+    castNet: true,
   },
   mud_minnows: {
     id: 'mud_minnows',
+    art: 'baitfish',
     name: 'Mud minnows',
     tool: 'Minnow trap',
     summary:
@@ -159,9 +178,11 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: 'all',
     season: 'Year-round (best Mar–Nov)',
     matches: /mud ?minnow|mummichog|killifish|cocahoe|bull minnow|(small|live) (live )?minnows?/i,
+    liveOnly: true,
   },
   sabiki: {
     id: 'sabiki',
+    art: 'baitfish',
     name: 'Baitfish on a sabiki',
     tool: 'Sabiki rig',
     summary:
@@ -176,11 +197,12 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf', 'pacific', 'alaska', 'hawaii'],
     months: 'all',
     season: 'Year-round where bait schools',
-    matches: /cigar minnow|sardine|pilchard|threadfin|herring|goggle[- ]?eye|blue runner|pinfish|scad|anchov|mackerel(?! rig)|ballyhoo|akule|opelu/i,
+    matches: /cigar minnow|sardine|pilchard|threadfin|herring|goggle[- ]?eye|blue runner|pinfish|scad|anchov|mackerel(?! rig)|ballyhoo|akule|halalu|opelu|(live|cut|small) (spot|croaker)/i,
     rig: 'sabiki',
   },
   bait_pump: {
     id: 'bait_pump',
+    art: 'ghost-shrimp',
     name: 'Ghost shrimp',
     tool: 'Bait pump (yabby pump)',
     summary:
@@ -199,6 +221,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   shellfish: {
     id: 'shellfish',
+    art: 'clam',
     name: 'Mussels, clams and barnacles',
     tool: 'Hands and a putty knife, or a clam rake',
     summary:
@@ -217,6 +240,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   blue_crabs: {
     id: 'blue_crabs',
+    art: 'blue-crab',
     name: 'Blue crabs',
     tool: 'Crab trap or a chicken neck on a string, and a dip net',
     summary:
@@ -235,6 +259,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   rock_crabs: {
     id: 'rock_crabs',
+    art: 'blue-crab',
     name: 'Green and rock crabs',
     tool: 'By hand at low tide, or a small crab trap',
     summary:
@@ -253,6 +278,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   worms: {
     id: 'worms',
+    art: 'worm',
     name: 'Bloodworms and sandworms',
     tool: 'Clam hoe or garden fork, on a low tide',
     summary:
@@ -272,6 +298,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   grass_shrimp: {
     id: 'grass_shrimp',
+    art: 'shrimp',
     name: 'Grass shrimp',
     tool: 'Fine-mesh dip net',
     summary:
@@ -287,9 +314,11 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
     matches: /grass shrimp/i,
+    liveOnly: true,
   },
   pinfish_trap: {
     id: 'pinfish_trap',
+    art: 'baitfish',
     name: 'Pinfish and pigfish',
     tool: 'Pinfish trap, or a tiny hook and shrimp',
     summary:
@@ -305,9 +334,11 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
     matches: /pinfish|pigfish|piggy perch|grunt/i,
+    liveOnly: true,
   },
   squid: {
     id: 'squid',
+    art: 'squid',
     name: 'Squid under the lights',
     tool: 'Squid jig, at night',
     summary:
@@ -327,6 +358,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   sand_eels: {
     id: 'sand_eels',
+    art: 'baitfish',
     name: 'Sand eels (sand lance)',
     tool: 'Rake or seine net on a sandy beach',
     summary:
@@ -342,6 +374,83 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct',
     matches: /sand eel|sand lance|sandeel/i,
+  },
+  silversides: {
+    id: 'silversides',
+    art: 'baitfish',
+    name: 'Silversides and glass minnows',
+    tool: 'Small seine net, or a fine-mesh cast net',
+    summary:
+      'Finger-length baitfish schooling in the surf and along sandy shores: weakfish, fluke, bluefish, striped bass and Spanish mackerel feed on them.',
+    how: [
+      'Look for small silver flashes and dimples in the shallows along a sandy beach or sound shore.',
+      'With a partner, walk a small seine out knee-deep and sweep it back to the beach in a half-circle.',
+      'Hook one or two through the eyes, or tip a small jig with one.',
+    ],
+    keep: 'An aerated bucket for a few hours, or on ice; they don’t live long.',
+    places: ['surf', 'wade', 'jetty', 'pier'],
+    coasts: ['atlantic', 'gulf'],
+    months: [4, 5, 6, 7, 8, 9, 10, 11],
+    season: 'Apr–Nov',
+    matches: /silverside|spearing|glass minnow|bay anchov/i,
+  },
+  grunion: {
+    id: 'grunion',
+    art: 'baitfish',
+    name: 'Grunion',
+    tool: 'Bare hands only, on posted run nights',
+    summary:
+      'Small California smelt that spawn on the beach on spring and summer nights after the highest tides: a top live or fresh bait for halibut and bass.',
+    how: [
+      'Check the state’s grunion run schedule: runs come for a few nights after the new and full moons, just after high tide.',
+      'They may be taken only by hand (no nets, no digging holes), and a fishing license is needed over age 16; part of the season is look-only.',
+      'Walk the wet sand as the waves retreat and pick them up as they land; take only what you’ll use.',
+    ],
+    keep: 'A bucket of sea water for the night, or on ice.',
+    places: ['surf'],
+    coasts: ['pacific'],
+    months: [3, 4, 5, 6, 7, 8],
+    season: 'Mar–Aug, posted nights only',
+    matches: /grunion/i,
+  },
+  oama: {
+    id: 'oama',
+    art: 'baitfish',
+    name: 'ʻOama (juvenile goatfish)',
+    tool: 'Tiny hooks with bread or ʻopae, on an ultralight rod',
+    summary:
+      'The summer run of young goatfish over Hawaii’s sandy shallows: the premier live bait for papio and other jacks.',
+    how: [
+      'In late summer, look for schools over sandy bottom in calm, shallow water inside the reef.',
+      'Fish a size 16–20 hook under a tiny float with a bit of bread, fish or ʻopae, and lift gently when the float dips.',
+      'Hawaii sets a bag limit and minimum size for ʻoama: check the state’s rules before you keep any.',
+    ],
+    keep: 'A bucket with an aerator, changing the water often; they’re delicate.',
+    places: ['surf', 'pier', 'jetty', 'wade'],
+    coasts: ['hawaii'],
+    months: [6, 7, 8, 9, 10],
+    season: 'Jun–Oct',
+    matches: /ʻ?oama|weke/i,
+    liveOnly: true,
+  },
+  opae: {
+    id: 'opae',
+    art: 'shrimp',
+    name: 'ʻOpae (small shrimp)',
+    tool: 'Fine-mesh hand net',
+    summary:
+      'Small shrimp from tide pools, brackish ponds and harbor rocks: a deadly bait for papio and ʻoʻio (bonefish), and the bait for catching ʻoama.',
+    how: [
+      'At low tide, work a small hand net along the edges of tide pools, seaweed and harbor rocks.',
+      'Herd them toward the net with a hand or a stick rather than chasing them.',
+      'Hook through the tail on a small hook, or several on a slightly larger one.',
+    ],
+    keep: 'A small bucket of cool sea water with a little seaweed, in the shade.',
+    places: ['surf', 'pier', 'jetty', 'wade'],
+    coasts: ['hawaii'],
+    months: 'all',
+    season: 'Year-round',
+    matches: /ʻ?opae/i,
   },
 }
 
@@ -359,7 +468,11 @@ export const BAIT_ORDER: BaitMethodId[] = [
   'sand_eels',
   'shellfish',
   'pinfish_trap',
+  'silversides',
+  'grunion',
   'sabiki',
+  'oama',
+  'opae',
   'squid',
 ]
 

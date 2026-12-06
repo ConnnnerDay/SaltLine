@@ -23,6 +23,7 @@ import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor } from '@/lib/bait-catching'
+import { baitFit, baitTipsFor } from '@/lib/bait-fit'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
@@ -1081,11 +1082,19 @@ function RigsAndTips({
   const month = spot
     ? Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: spot.timezone }).format(new Date(spot.at)))
     : new Date().getMonth() + 1
-  const catchBait = fit.catchesBait
-    ? baitToCatch(guidance.species, { coast: spot ? coastFor(spot.lat, spot.lng) : null, month, places: fit.places }).slice(0, 4)
+  const coast = spot ? coastFor(spot.lat, spot.lng) : null
+  // Their bait (bait-fit.ts: where, how, live bait) first; a bait today's
+  // fish want that isn't "theirs" still shows if they can catch it here.
+  const bait = baitFit(profile, coast)
+  const baitRank = (id: (typeof bait.yours)[number]) => (bait.yours.includes(id) ? bait.yours.indexOf(id) : Infinity)
+  const catchBait = fit.catchesBait && !bait.luresOnly
+    ? baitToCatch(guidance.species, { coast, month, places: fit.places })
+        .filter(({ method }) => !bait.leftOut[method.id])
+        .sort((a, b) => baitRank(a.method.id) - baitRank(b.method.id))
+        .slice(0, 4)
     : []
-  const offSeason = fit.catchesBait
-    ? baitOutOfSeason(guidance.species, { coast: spot ? coastFor(spot.lat, spot.lng) : null, month })
+  const offSeason = fit.catchesBait && !bait.luresOnly
+    ? baitOutOfSeason(guidance.species, { coast, month }).filter((method) => !bait.leftOut[method.id])
     : []
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
   const skipped = new Set<RigId>()
@@ -1302,8 +1311,10 @@ function RigsAndTips({
                   For {fish.slice(0, 4).join(', ')}
                   {fish.length > 4 ? ` and ${fish.length - 4} more` : ''}
                 </span>
-                <span className="text-text">{localizeText(method.how[0], requestUnits())}</span>
-                <Link href={`/fish/rigs#${baitAnchor(method.id)}`} className="w-fit text-xs font-semibold text-primary">
+                <span className="text-text">
+                  {localizeText(baitTipsFor(method.id, fit.places)[0]?.tip ?? method.how[0], requestUnits())}
+                </span>
+                <Link href={`/fish/bait#${baitAnchor(method.id)}`} className="w-fit text-xs font-semibold text-primary">
                   How to catch and keep them
                 </Link>
               </li>

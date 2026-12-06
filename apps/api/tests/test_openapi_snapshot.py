@@ -28,3 +28,11 @@ def test_openapi_schema_matches_snapshot() -> None:
         "deliberate route or model change, run `python -m scripts.generate_openapi_snapshot` "
         "from apps/api, review the diff, and commit it."
     )
+
+
+def test_docs_are_off_by_default() -> None:
+    from fastapi.testclient import TestClient
+
+    client = TestClient(app)
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404, path

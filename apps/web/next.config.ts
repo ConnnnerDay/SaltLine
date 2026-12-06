@@ -94,6 +94,12 @@ const nextConfig: NextConfig = {
           },
           { key: 'Content-Security-Policy', value: CSP_DIRECTIVES.join('; ') },
           { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+          // Another site can't hold a handle to our window (no
+          // window.opener tricks, no cross-window leaks) or pull our
+          // responses into its pages. Sign-in redirects rather than
+          // opening popups, so nothing here needs a cross-origin window.
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
           // Safe to send unconditionally: browsers ignore HSTS response
           // headers received over plain HTTP (dev), so this has no
           // effect until the app is actually served over TLS.

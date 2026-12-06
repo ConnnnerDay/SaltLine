@@ -1101,7 +1101,9 @@ curl -i http://localhost:8000/v1/locations/search?q=wrightsville
 See `apps/web/README.md` for the matching `apps/web` env vars and the
 `/forecast/demo` page that exercises this end-to-end.
 
-Interactive docs: http://localhost:8000/docs
+Interactive docs: http://localhost:8000/docs (start the API with
+`API_DOCS=1`; they're off by default so a public deploy doesn't publish
+its route map)
 
 ### `/v1/me/preferences` locally
 

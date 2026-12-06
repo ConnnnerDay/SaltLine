@@ -97,3 +97,13 @@ test('a permit number is masked until its owner asks, and can be removed', async
   await page.getByRole('button', { name: /Remove/ }).first().click()
   await expect(page.getByRole('button', { name: /Show full number|Hide number/ })).toHaveCount(0)
 })
+
+test('pages send the security headers that keep other sites out', async ({ request }) => {
+  const res = await request.get('/login')
+  const h = res.headers()
+  expect(h['x-frame-options']).toBe('DENY')
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'")
+  expect(h['cross-origin-opener-policy']).toBe('same-origin')
+  expect(h['cross-origin-resource-policy']).toBe('same-origin')
+  expect(h['x-content-type-options']).toBe('nosniff')
+})

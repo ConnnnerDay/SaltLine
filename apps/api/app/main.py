@@ -180,7 +180,19 @@ if not _error_logger.handlers:
     _error_logger.addHandler(_handler)
 
 
-app = FastAPI(title="Saltline API", version="0.1.0", lifespan=lifespan)
+# The interactive docs and schema list every route and field: handy
+# locally, a free map for anyone probing the public API host. Off unless
+# API_DOCS=1 (tests read the schema from app.openapi(), which still works).
+_DOCS = os.environ.get("API_DOCS") == "1"
+
+app = FastAPI(
+    title="Saltline API",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _DOCS else None,
+    redoc_url="/redoc" if _DOCS else None,
+    openapi_url="/openapi.json" if _DOCS else None,
+)
 
 
 @app.exception_handler(Exception)

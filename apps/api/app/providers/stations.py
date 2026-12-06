@@ -290,51 +290,97 @@ async def fetch_ndbc_catalog(
 
 
 _NDBC_LATEST_URL = "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt"
+_LATEST_MISSING = frozenset({"MM", "99.0", "99.00", "999", "999.0", "9999.0"})
 
 
-def parse_ndbc_watertemp_catalog(text: str) -> list[NdbcStationCatalogEntry]:
-    """NDBC stations whose latest observation includes water temperature,
-    from `latest_obs.txt` (one row per station). Many are inshore: bay
-    buoys, NERRS sites and pier stations in sounds and inlets, which the
-    CO-OPS water-temperature catalog doesn't cover."""
+class NdbcLatestObservation(BaseModel):
+    """One station's row in NDBC's `latest_obs.txt`: what it's measuring
+    right now, so a dropped pin is matched to stations that actually
+    report wind, waves or water temperature (many NDBC shore stations
+    report only air temperature or tide)."""
+
+    id: str
+    lat: float
+    lng: float
+    observed_at: datetime | None = None
+    reports_wind: bool = False
+    reports_waves: bool = False
+    water_temp_f: float | None = None
+
+
+def _value(fields: list[str], col: dict[str, int], name: str) -> str | None:
+    index = col.get(name)
+    if index is None or index >= len(fields) or fields[index] in _LATEST_MISSING:
+        return None
+    return fields[index]
+
+
+def parse_ndbc_latest(text: str) -> list[NdbcLatestObservation]:
+    """Parse `latest_obs.txt` (one row per reporting station)."""
     lines = text.splitlines()
     if not lines:
         return []
     header = lines[0].lstrip("#").split()
     col = {name: idx for idx, name in enumerate(header)}
-    if not {"STN", "LAT", "LON", "WTMP"} <= col.keys():
+    if not {"STN", "LAT", "LON"} <= col.keys():
         return []
-    out: list[NdbcStationCatalogEntry] = []
+    out: list[NdbcLatestObservation] = []
     for line in lines[1:]:
         if line.startswith("#"):
             continue
         fields = line.split()
-        if len(fields) <= col["WTMP"] or fields[col["WTMP"]] == "MM":
-            continue
         try:
+            observed_at: datetime | None = datetime(
+                int(fields[col["YYYY"]]),
+                int(fields[col["MM"]]),
+                int(fields[col["DD"]]),
+                int(fields[col["hh"]]),
+                int(fields[col["mm"]]),
+                tzinfo=UTC,
+            )
+        except (KeyError, ValueError, IndexError):
+            observed_at = None
+        try:
+            wtmp = _value(fields, col, "WTMP")
             out.append(
-                NdbcStationCatalogEntry(
+                NdbcLatestObservation(
                     id=fields[col["STN"]].lower(),
                     lat=float(fields[col["LAT"]]),
                     lng=float(fields[col["LON"]]),
-                    has_met=True,
+                    observed_at=observed_at,
+                    reports_wind=_value(fields, col, "WSPD") is not None,
+                    reports_waves=_value(fields, col, "WVHT") is not None,
+                    water_temp_f=(
+                        None if wtmp is None else round(float(wtmp) * 9 / 5 + 32, 1)
+                    ),
                 )
             )
-        except ValueError:
+        except (ValueError, IndexError):
             continue
     return out
 
 
-async def fetch_ndbc_watertemp_catalog(
+async def fetch_ndbc_latest(
     client: BoundedHTTPClient,
-) -> list[NdbcStationCatalogEntry]:
-    """Fetch `parse_ndbc_watertemp_catalog`'s list. Degrades to `[]`."""
+) -> list[NdbcLatestObservation]:
+    """Fetch `parse_ndbc_latest`'s list. Degrades to `[]`."""
     try:
         text = await client.get_text(_NDBC_LATEST_URL, max_bytes=CATALOG_MAX_BYTES)
     except ProviderError:
         logger.warning("NDBC latest observations unavailable", exc_info=True)
         return []
-    return parse_ndbc_watertemp_catalog(text)
+    return parse_ndbc_latest(text)
+
+
+# Latest observations change hourly: refreshed every 30 minutes, shared by
+# location resolution and forecast assembly.
+NDBC_LATEST_CACHE: StationCatalogCache[NdbcLatestObservation] = StationCatalogCache(
+    ttl_seconds=1800
+)
+
+
+async def ndbc_latest(client: BoundedHTTPClient) -> list[NdbcLatestObservation]:
+    return await NDBC_LATEST_CACHE.get_or_refresh(lambda: fetch_ndbc_latest(client))
 
 
 # A moored buoy (a five-digit id) is often miles offshore, where the water
@@ -345,25 +391,81 @@ _OFFSHORE_BUOY_PENALTY = 1.5
 _SWITCH_MARGIN_MILES = 2.0
 
 
+def _water_temp_miles(station: NdbcLatestObservation, lat: float, lng: float) -> float:
+    miles = _haversine_miles(lat, lng, station.lat, station.lng)
+    return miles * _OFFSHORE_BUOY_PENALTY if station.id.isdigit() else miles
+
+
 def pick_water_temp_buoy(
     coops_watertemp_stations: list[CoopsStationCatalogEntry],
-    ndbc_watertemp_stations: list[NdbcStationCatalogEntry],
+    ndbc_latest_stations: list[NdbcLatestObservation],
     lat: float,
     lng: float,
 ) -> str | None:
     """The NDBC station to read water temperature from, when one is
-    closer to the point than the nearest CO-OPS water-temperature station
-    (a sound, bay or inlet the CO-OPS network misses); else None."""
-    best: tuple[float, str] | None = None
-    for station in ndbc_watertemp_stations:
-        miles = _haversine_miles(lat, lng, station.lat, station.lng)
-        if station.id.isdigit():
-            miles *= _OFFSHORE_BUOY_PENALTY
-        if best is None or miles < best[0]:
-            best = (miles, station.id)
-    if best is None:
+    meaningfully closer to the point than the nearest CO-OPS
+    water-temperature station (a sound, bay or inlet the CO-OPS network
+    misses); else None."""
+    ranked = sorted(
+        (
+            (_water_temp_miles(station, lat, lng), station.id)
+            for station in ndbc_latest_stations
+            if station.water_temp_f is not None
+        ),
+    )
+    if not ranked:
         return None
     coops = nearest_coops_station(coops_watertemp_stations, lat, lng)
-    if coops is not None and coops.distance_miles <= best[0] + _SWITCH_MARGIN_MILES:
+    if (
+        coops is not None
+        and coops.distance_miles <= ranked[0][0] + _SWITCH_MARGIN_MILES
+    ):
         return None
-    return best[1]
+    return ranked[0][1]
+
+
+# Beyond this, another station's water isn't this spot's water.
+MAX_WATER_TEMP_MILES = 30.0
+
+
+def nearest_live_water_temp(
+    ndbc_latest_stations: list[NdbcLatestObservation],
+    lat: float,
+    lng: float,
+    now: datetime,
+    *,
+    max_age: float = 6 * 3600,
+) -> tuple[NdbcLatestObservation, float, float] | None:
+    """The nearest station reading water temperature right now (within
+    `MAX_WATER_TEMP_MILES`, offshore buoys counted farther), its reading
+    (°F) and its real distance: the fallback when the spot's own sensor
+    is down."""
+    best: tuple[float, NdbcLatestObservation, float] | None = None
+    for station in ndbc_latest_stations:
+        if station.water_temp_f is None or station.observed_at is None:
+            continue
+        if (now - station.observed_at).total_seconds() > max_age:
+            continue
+        miles = _water_temp_miles(station, lat, lng)
+        if miles <= MAX_WATER_TEMP_MILES and (best is None or miles < best[0]):
+            best = (miles, station, station.water_temp_f)
+    if best is None:
+        return None
+    _, station, reading = best
+    return station, reading, _haversine_miles(lat, lng, station.lat, station.lng)
+
+
+def reporting_buoys(
+    candidates: list[NdbcStationCatalogEntry],
+    ndbc_latest_stations: list[NdbcLatestObservation],
+) -> list[NdbcStationCatalogEntry]:
+    """*candidates* that are reporting wind or waves right now; all of them
+    when the latest observations are unavailable."""
+    live = {
+        station.id
+        for station in ndbc_latest_stations
+        if station.reports_wind or station.reports_waves
+    }
+    if not live:
+        return candidates
+    return [station for station in candidates if station.id.lower() in live]

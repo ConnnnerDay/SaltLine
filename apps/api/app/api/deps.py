@@ -24,7 +24,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -51,7 +51,7 @@ from app.providers.stations import (
     fetch_coops_tide_catalog,
     fetch_coops_watertemp_catalog,
     fetch_ndbc_catalog,
-    fetch_ndbc_watertemp_catalog,
+    ndbc_latest,
 )
 
 _logger = logging.getLogger(__name__)
@@ -71,10 +71,6 @@ class AppState:
     # needs it, rather than every other route paying for a connection
     # they never use.
     db_sessionmaker: async_sessionmaker[AsyncSession] | None = None
-    # NDBC stations reporting water temperature (bays, sounds, inlets).
-    ndbc_watertemp_cache: StationCatalogCache[NdbcStationCatalogEntry] = field(
-        default_factory=StationCatalogCache
-    )
 
 
 def get_app_state(request: Request) -> AppState:
@@ -130,7 +126,7 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
         raise HTTPException(status_code=404, detail="unknown location_id")
     lat, lng = point
 
-    coops_tide, coops_watertemp, ndbc, ndbc_watertemp = await asyncio.gather(
+    coops_tide, coops_watertemp, ndbc, latest = await asyncio.gather(
         state.coops_tide_cache.get_or_refresh(
             lambda: fetch_coops_tide_catalog(state.http_client)
         ),
@@ -138,9 +134,7 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
             lambda: fetch_coops_watertemp_catalog(state.http_client)
         ),
         state.ndbc_cache.get_or_refresh(lambda: fetch_ndbc_catalog(state.http_client)),
-        state.ndbc_watertemp_cache.get_or_refresh(
-            lambda: fetch_ndbc_watertemp_catalog(state.http_client)
-        ),
+        ndbc_latest(state.http_client),
     )
 
     gate = gate_coastal_point(lat, lng, coops_tide, ndbc)
@@ -150,7 +144,7 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
         )
 
     location, _anchor_miles = resolve_dynamic_location(
-        lat, lng, curated, coops_tide, coops_watertemp, ndbc, ndbc_watertemp
+        lat, lng, curated, coops_tide, coops_watertemp, ndbc, latest
     )
     # The nearest curated spot's zone (inherited up to 75 mi away) is often
     # the next zone along the coast; ask NWS which zone covers this point.

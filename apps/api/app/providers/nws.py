@@ -44,7 +44,12 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.infra.http_client import BoundedHTTPClient, ProviderError, ProviderParseError
+from app.infra.http_client import (
+    BoundedHTTPClient,
+    ProviderError,
+    ProviderHTTPStatusError,
+    ProviderParseError,
+)
 from app.providers.surf_zone import SurfZoneForecast, fetch_surf_zone
 
 logger = logging.getLogger(__name__)
@@ -924,5 +929,52 @@ async def find_marine_zone(
                 if zone not in found or miles < found[zone][1]:
                     found[zone] = (name, miles)
         if found:
-            break
-    return pick_marine_zone(found)
+            pick = await _pick_forecast_zone(client, found)
+            if pick:
+                return pick
+    return None
+
+
+_ZONE_HAS_FORECAST: dict[str, bool] = {}
+
+
+async def _zone_has_forecast(client: BoundedHTTPClient, zone: str) -> bool:
+    """Whether NWS issues a forecast for *zone*: some zones have none at
+    all (Humboldt Bay, PZZ415). CWF-covered zones count; a failure other
+    than a 404 counts too (a blip shouldn't drop a real zone)."""
+    if zone in _ZONE_HAS_FORECAST:
+        return _ZONE_HAS_FORECAST[zone]
+    if zone[:3] in _CWF_LOCATIONS:
+        return True
+    try:
+        data: Any = await client.get_json(
+            f"https://api.weather.gov/zones/forecast/{zone}/forecast",
+            headers=_NWS_HEADERS,
+        )
+    except ProviderHTTPStatusError as exc:
+        if exc.status_code != 404:
+            return True
+        has = False
+    except ProviderError:
+        return True
+    else:
+        has = bool(isinstance(data, dict) and data.get("periods"))
+    if len(_ZONE_HAS_FORECAST) >= 4096:
+        _ZONE_HAS_FORECAST.clear()
+    _ZONE_HAS_FORECAST[zone] = has
+    return has
+
+
+async def _pick_forecast_zone(
+    client: BoundedHTTPClient, found: dict[str, tuple[str, float]]
+) -> str | None:
+    """`pick_marine_zone`'s choice, passing over zones with no forecast."""
+    candidates = dict(found)
+    while candidates:
+        zone = pick_marine_zone(candidates)
+        if zone is None:
+            return None
+        if await _zone_has_forecast(client, zone):
+            return zone
+        del candidates[zone]
+    return None

@@ -57,10 +57,12 @@ from pydantic import BaseModel
 from app.providers.coastal_bounds import is_valid_coordinate
 from app.providers.stations import (
     CoopsStationCatalogEntry,
+    NdbcLatestObservation,
     NdbcStationCatalogEntry,
     nearest_coops_station,
     nearest_ndbc_stations,
     pick_water_temp_buoy,
+    reporting_buoys,
 )
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -364,7 +366,7 @@ def resolve_dynamic_location(
     coops_tide_stations: list[CoopsStationCatalogEntry],
     coops_watertemp_stations: list[CoopsStationCatalogEntry],
     ndbc_stations: list[NdbcStationCatalogEntry],
-    ndbc_watertemp_stations: list[NdbcStationCatalogEntry] | None = None,
+    ndbc_latest: list[NdbcLatestObservation] | None = None,
 ) -> tuple[ResolvedLocation, float]:
     """Assemble a dynamic location and report its nearest-anchor
     distance in miles (the smallest of: nearest curated location,
@@ -379,7 +381,11 @@ def resolve_dynamic_location(
     nearest_miles = nearest.distance_miles if nearest else float("inf")
 
     coops = nearest_coops_station(coops_tide_stations, lat, lng)
-    ndbc = nearest_ndbc_stations(ndbc_stations, lat, lng, n=2)
+    # Only stations reporting wind or waves now: many NDBC shore stations
+    # in bays report air temperature alone (Mobile Bay's EFLA1, MBPA1).
+    ndbc = nearest_ndbc_stations(
+        reporting_buoys(ndbc_stations, ndbc_latest or []), lat, lng, n=3
+    )
     watertemp = nearest_coops_station(coops_watertemp_stations, lat, lng)
 
     coops_id = (
@@ -453,7 +459,7 @@ def resolve_dynamic_location(
         is_dynamic=True,
         anchor_miles=anchor_miles if anchor_miles != float("inf") else None,
         water_temp_buoy=pick_water_temp_buoy(
-            coops_watertemp_stations, ndbc_watertemp_stations or [], lat, lng
+            coops_watertemp_stations, ndbc_latest or [], lat, lng
         ),
     )
     return location, anchor_miles

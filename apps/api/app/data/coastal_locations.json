@@ -2018,7 +2018,7 @@
     "lng": -134.411,
     "timezone": "America/Juneau",
     "coops_station": "9452210",
-    "ndbc_stations": [],
+    "ndbc_stations": ["JNEA2", "JLXA2"],
     "nws_zone": "PKZ031",
     "temp_region": "alaska_southeast",
     "conditions_region": "alaska",

@@ -315,7 +315,29 @@ export function CatchLog({
                 <li key={entry.id}>
                   <Card className="flex flex-col gap-1.5">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
+                      <div className="flex min-w-0 items-start gap-3.5">
+                      {fishIds[entry.species.trim().toLowerCase()] && (
+                        // The fish's guide photo (credited on its fish page,
+                        // which this links to); hides itself if there's none.
+                        <a
+                          href={`/fish/${encodeURIComponent(fishIds[entry.species.trim().toLowerCase()])}`}
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          className="photo-zoom relative h-12 w-16 shrink-0 overflow-hidden rounded-md bg-bg ring-1 ring-inset ring-border sm:h-16 sm:w-24"
+                        >
+                          <img
+                            src={`/api/fish-photo/${encodeURIComponent(fishIds[entry.species.trim().toLowerCase()])}`}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              const frame = event.currentTarget.parentElement
+                              if (frame) frame.hidden = true
+                            }}
+                            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                          />
+                        </a>
+                      )}
+                      <div className="min-w-0">
                         <p className="font-bold text-text">
                           {fishIds[entry.species.trim().toLowerCase()] ? (
                             <a
@@ -330,18 +352,23 @@ export function CatchLog({
                           {size && <span className="font-normal text-text-muted"> · {size}</span>}
                         </p>
                         <p className="text-sm text-text-muted">
-                          <a
-                            href={`/forecast/${encodeURIComponent(entry.location_id)}`}
-                            className="text-text-muted no-underline hover:text-text hover:underline"
-                          >
-                            {entry.location_name}
-                          </a>{' '}
+                          {entry.location_id ? (
+                            <a
+                              href={`/forecast/${encodeURIComponent(entry.location_id)}`}
+                              className="text-text-muted no-underline hover:text-text hover:underline"
+                            >
+                              {entry.location_name}
+                            </a>
+                          ) : (
+                            entry.location_name
+                          )}{' '}
                           · {when(entry)}
                         </p>
                       </div>
+                      </div>
                       <span
                         className={
-                          'shrink-0 rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wide ' +
+                          'shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold ' +
                           (entry.kept
                             ? 'border-marginal-border bg-marginal-bg text-marginal-text'
                             : 'border-go-border bg-go-bg text-go-text')

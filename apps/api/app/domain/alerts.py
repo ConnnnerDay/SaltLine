@@ -31,7 +31,9 @@ from sqlalchemy import Boolean, DateTime, Integer, String, UniqueConstraint, sel
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.domain.location_refs import open_location
 from app.infra.database import Base
+from app.infra.field_crypto import FieldCipher, get_field_cipher
 from app.infra.timezones import safe_zone
 
 _logger = logging.getLogger(__name__)
@@ -49,17 +51,23 @@ class AlertThreshold(str, Enum):
 
 class AlertRule(Base):
     __tablename__ = "alert_rule"
-    __table_args__ = (UniqueConstraint("user_id", "location_id"),)
+    __table_args__ = (UniqueConstraint("user_id", "location_index"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(String, index=True)
-    location_id: Mapped[str] = mapped_column(String)
+    location_sealed: Mapped[str] = mapped_column(String)
+    """The spot, sealed (`app.domain.location_refs`)."""
+    location_index: Mapped[str] = mapped_column(String)
+    """Keyed fingerprint of the spot: one rule per user per spot."""
     min_verdict: Mapped[str] = mapped_column(String)
     email: Mapped[str] = mapped_column(String)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     last_sent_on: Mapped[str | None] = mapped_column(String, nullable=True)
     """Local date ("YYYY-MM-DD") of the last email, for once-a-day dedupe."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+ALERT_TABLE = "alert_rule"
 
 
 class AlertRuleIn(BaseModel):
@@ -285,9 +293,14 @@ async def run_alert_check(
     now: datetime,
     site_url: str,
     send: Sender = send_email_smtp,
+    cipher: FieldCipher | None = None,
 ) -> int:
     """One pass over every enabled rule; returns how many emails were sent.
-    A failure for one location or one send never stops the others."""
+    A failure for one location or one send never stops the others. Rules
+    whose spot can't be opened (no *cipher*, defaulting to the
+    environment's key) are skipped."""
+    if cipher is None:
+        cipher = get_field_cipher()
     sent = 0
     async with sessionmaker() as session:
         rules = (
@@ -301,15 +314,20 @@ async def run_alert_check(
         )
         forecasts: dict[str, tuple[str, str, dict[str, Any]] | None] = {}
         for rule in rules:
-            if rule.location_id not in forecasts:
+            location_id = open_location(
+                cipher, ALERT_TABLE, rule.user_id, rule.location_sealed
+            )
+            if location_id is None:
+                continue
+            if location_id not in forecasts:
                 try:
-                    forecasts[rule.location_id] = await lookup(rule.location_id)
+                    forecasts[location_id] = await lookup(location_id)
                 except Exception:
                     _logger.warning(
-                        "alert forecast failed for %s", rule.location_id, exc_info=True
+                        "alert forecast failed for rule %s", rule.id, exc_info=True
                     )
-                    forecasts[rule.location_id] = None
-            found = forecasts[rule.location_id]
+                    forecasts[location_id] = None
+            found = forecasts[location_id]
             if found is None:
                 continue
             name, tz_name, envelope = found
@@ -331,7 +349,7 @@ async def run_alert_check(
                 continue
             subject, body = compose_alert(
                 location_name=name,
-                location_id=rule.location_id,
+                location_id=location_id,
                 envelope=envelope,
                 site_url=site_url,
                 units=units,

@@ -16,11 +16,15 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.api.deps import AppState, get_app_state
 from app.api.internal_auth import require_internal_signature
+from app.domain.catches import CatchEntry
 from app.infra.database import Base, create_sessionmaker
+from app.infra.field_crypto import FieldCipher, FieldKey, get_field_cipher
 from app.infra.http_client import BoundedHTTPClient
 from app.infra.snapshot_cache import SnapshotCache
 from app.main import app
 from app.providers.stations import StationCatalogCache
+
+_CIPHER = FieldCipher((FieldKey(key_id="test", key=b"k" * 32),))
 
 
 def _unexpected_request(request: httpx.Request) -> httpx.Response:
@@ -49,11 +53,13 @@ async def db_state() -> AsyncIterator[AppState]:
 def client(db_state: AppState) -> Iterator[TestClient]:
     app.dependency_overrides[get_app_state] = lambda: db_state
     app.dependency_overrides[require_internal_signature] = lambda: "user-1"
+    app.dependency_overrides[get_field_cipher] = lambda: _CIPHER
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.pop(get_app_state, None)
         app.dependency_overrides.pop(require_internal_signature, None)
+        app.dependency_overrides.pop(get_field_cipher, None)
 
 
 _CATCH = {
@@ -172,3 +178,57 @@ def test_backlogged_catch_gets_no_snapshot_of_todays_conditions(
 def test_species_is_trimmed(client: TestClient) -> None:
     resp = client.post("/v1/me/catches", json=_CATCH | {"species": "  Red drum "})
     assert resp.json()["species"] == "Red drum"
+
+
+async def _stored_rows(state: AppState) -> list[CatchEntry]:
+    from sqlalchemy import select
+
+    assert state.db_sessionmaker is not None
+    async with state.db_sessionmaker() as session:
+        return list((await session.execute(select(CatchEntry))).scalars().all())
+
+
+async def test_spot_and_notes_are_never_stored_in_plain_text(
+    client: TestClient, db_state: AppState
+) -> None:
+    # A dropped pin (pt_<lat>_<lng>) is sealed the same way; resolving one
+    # needs the station catalogues, which are offline here.
+    pin = str(_CATCH["location_id"])
+    resp = client.post("/v1/me/catches", json=_CATCH)
+    assert resp.status_code == 201, resp.text
+    (row,) = await _stored_rows(db_state)
+    for stored in (row.location_sealed, row.notes_sealed):
+        assert stored is not None and stored.startswith("enc1:test:")
+    assert "wrightsville" not in row.location_sealed
+    assert "pier" not in (row.notes_sealed or "")
+    # The owner still reads them back.
+    (listed,) = client.get("/v1/me/catches").json()
+    assert listed["location_id"] == pin
+    assert listed["notes"] == _CATCH["notes"]
+    export = client.get("/v1/me/export").json()
+    assert export["catches"][0]["notes"] == _CATCH["notes"]
+
+
+def test_no_key_refuses_to_log_rather_than_store_plain_text(
+    client: TestClient,
+) -> None:
+    app.dependency_overrides[get_field_cipher] = lambda: None
+    resp = client.post("/v1/me/catches", json=_CATCH)
+    assert resp.status_code == 503
+
+
+async def test_a_sealed_spot_moved_to_another_account_does_not_open(
+    client: TestClient, db_state: AppState
+) -> None:
+    client.post("/v1/me/catches", json=_CATCH)
+    assert db_state.db_sessionmaker is not None
+    async with db_state.db_sessionmaker() as session:
+        from sqlalchemy import update
+
+        await session.execute(update(CatchEntry).values(user_id="user-2"))
+        await session.commit()
+    app.dependency_overrides[require_internal_signature] = lambda: "user-2"
+    (listed,) = client.get("/v1/me/catches").json()
+    assert listed["location_id"] is None
+    assert listed["notes"] is None
+    assert listed["location_name"] == "Spot unavailable"

@@ -1348,6 +1348,20 @@ documented for cold-path latency — further bundle-splitting work would
 be premature before Phase 3 itself is complete. Screenshot-budget and
 tap-target sub-items are not attempted here.
 
+**Update — strict nonce CSP.** The CSP is no longer in `next.config.ts`
+and no longer allows `'unsafe-inline'` scripts. `proxy.ts` builds it per
+page view (`lib/csp.ts`) with a fresh random nonce. Next.js stamps that
+nonce on its own scripts, and the root layout stamps it on the theme
+script. Any other script is refused: an injected `<script>`, an
+`onerror=`/`onload=` handler, or a `javascript:` link. `'strict-dynamic'`
+lets stamped scripts load their chunks. `worker-src 'self'` keeps the
+service worker. Style attributes stay allowed (`style-src-attr`), but
+`<style>`/`<link>` need the nonce. API responses get `default-src 'none'`.
+Every page renders per request; almost all already did.
+`e2e/csp.spec.ts` checks every page for blocked resources and injects
+attacker markup into a real page's HTML to prove it can't run. The
+paragraph below is the original, now superseded, design.
+
 Sprint 44's remaining "security hardening" piece, CSP and security
 headers: `next.config.ts`'s `headers()` attaches `Content-Security-Policy`,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
@@ -1736,6 +1750,27 @@ yet, `docs/CANONICAL_ROADMAP.md`'s Phase 1 blockers 9/10). Used as
 OpenGraph URL (sprint 49) resolves correctly. Never needs setting for
 local dev or `next build`.
 
+## Two-step sign-in and passkeys
+
+- **Two-step sign-in** (Better Auth `twoFactor`, `lib/auth.ts`). After the
+  password comes a 6-digit code from an authenticator app
+  (`/login/two-step`), or one of 10 one-time backup codes. Set up, turn
+  off and new backup codes live on Account and need the current password.
+  The secret and backup codes are stored encrypted with
+  `BETTER_AUTH_SECRET`. Wrong codes are limited: 5 per minute per IP, and
+  the account locks for 15 minutes after 10 wrong codes in a row.
+  "Don't ask again on this device" lasts 30 days.
+- **Passkeys** (`@better-auth/passkey`): Face ID, fingerprint or a
+  security key, added on Account. "Log in with a passkey" is on the login
+  page. They're bound to the hostname of `NEXT_PUBLIC_SITE_URL` and need
+  https (or localhost). Only the public key is stored.
+- Every change to how an account signs in (password, two-step, backup
+  codes, passkeys) emails the owner (`SECURITY_NOTICES`).
+- `npm run migrate:auth` adds the `twoFactor` and `passkey` tables.
+- Google/Apple sign-ins skip Saltline's two-step; that's on the provider.
+- Tests: `e2e/account-security.spec.ts` (setup, wrong code, single-use
+  backup code, passkey sign-in through a virtual authenticator).
+
 ## Abuse protection
 
 What the app itself does (`proxy.ts`, `lib/auth.ts`, apps/api
@@ -1769,8 +1804,15 @@ stopped before they reach the app, by the network in front of it:
   (they append the real address to `x-forwarded-for`, which the default
   reads). Exposed directly, a client can still fake its IP to the
   per-IP limits; the per-account limits hold regardless.
-- The limits are per server process; several instances need a shared
-  store (or the platform firewall) to enforce them together.
+- The limits are counted in Postgres (`lib/shared-limit.ts`, table
+  `auth.request_limit`; Better Auth's own in `auth."rateLimit"`), so
+  every server instance shares one count and a restart doesn't reset
+  it. Each hit is one atomic upsert, so parallel requests can't race
+  past a limit. Keys (emails, IPs) are stored as SHA-256 hashes.
+  Without a database, or if it's unreachable, limits count in memory
+  rather than switching off. `npm run migrate:auth` creates both tables.
+  Locally, limits now outlast a server restart: clear them with
+  `TRUNCATE auth.request_limit, auth."rateLimit"`.
 
 Still open: a CAPTCHA on sign-up (roadmap sprint 28) needs a Turnstile
 or hCaptcha site key.

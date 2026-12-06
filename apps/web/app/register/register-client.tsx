@@ -218,9 +218,9 @@ export function RegisterPageClient({ socialProviders }: { socialProviders: Socia
       <Container>
         <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Create your account</h1>
+            <h1 className="page-title">Create your account</h1>
             <p className="mt-3 text-text-muted">
-              Save a home spot and it opens to that forecast every time.
+              Free. Pick your home beach and Saltline opens straight to its forecast.
             </p>
           </header>
 

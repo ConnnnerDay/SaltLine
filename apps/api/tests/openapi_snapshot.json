@@ -540,8 +540,15 @@
             "title": "Length In"
           },
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "location_name": {
             "title": "Location Name",
@@ -775,8 +782,15 @@
             "type": "boolean"
           },
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "min_verdict": {
             "title": "Min Verdict",
@@ -838,8 +852,15 @@
             "title": "Length In"
           },
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "notes": {
             "anyOf": [
@@ -895,8 +916,15 @@
             "type": "string"
           },
           "number": {
-            "title": "Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
           },
           "permit_id": {
             "title": "Permit Id",
@@ -915,8 +943,15 @@
       "ExportedSavedLocation": {
         "properties": {
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "saved_at": {
             "format": "date-time",
@@ -1556,8 +1591,15 @@
             "type": "string"
           },
           "number": {
-            "title": "Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
           },
           "permit_id": {
             "title": "Permit Id",

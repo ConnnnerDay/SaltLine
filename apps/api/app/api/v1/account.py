@@ -34,13 +34,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db_session, require_authenticated_user_id
 from app.api.internal_auth import require_internal_signature
-from app.domain.alerts import AlertRule
+from app.domain.alerts import ALERT_TABLE, AlertRule
 from app.domain.analytics import AnalyticsEvent
-from app.domain.catches import CatchEntry
-from app.domain.permits import UserPermit
+from app.domain.catches import CatchEntry, open_catch_field
+from app.domain.location_refs import open_location
+from app.domain.permits import UserPermit, open_number
 from app.domain.preferences import PreferencesOut, UserPreferences
+from app.domain.saved_locations import TABLE as SAVED_TABLE
 from app.domain.saved_locations import SavedLocation
 from app.domain.spot_reports import SpotReport, SpotReportVote
+from app.infra.field_crypto import FieldCipher, get_field_cipher
 
 router = APIRouter(
     prefix="/v1/me",
@@ -50,12 +53,12 @@ router = APIRouter(
 
 
 class ExportedSavedLocation(BaseModel):
-    location_id: str
+    location_id: str | None
     saved_at: datetime
 
 
 class ExportedCatch(BaseModel):
-    location_id: str
+    location_id: str | None
     species: str
     caught_at: datetime
     length_in: float | None
@@ -67,7 +70,7 @@ class ExportedCatch(BaseModel):
 
 
 class ExportedAlert(BaseModel):
-    location_id: str
+    location_id: str | None
     min_verdict: str
     email: str
     enabled: bool
@@ -83,7 +86,9 @@ class ExportedSpotReport(BaseModel):
 
 class ExportedPermit(BaseModel):
     permit_id: str
-    number: str
+    number: str | None
+    """Decrypted for the owner's own export; None if this server can't
+    open it (no key configured)."""
     expires_on: date
     added_at: datetime
 
@@ -107,6 +112,7 @@ class AccountExport(BaseModel):
 async def export_account_data(
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> AccountExport:
     prefs = await session.get(UserPreferences, user_id)
     saved_rows = (
@@ -170,26 +176,33 @@ async def export_account_data(
             else None
         ),
         saved_locations=[
-            ExportedSavedLocation(location_id=row.location_id, saved_at=row.saved_at)
+            ExportedSavedLocation(
+                location_id=open_location(
+                    cipher, SAVED_TABLE, user_id, row.location_sealed
+                ),
+                saved_at=row.saved_at,
+            )
             for row in saved_rows
         ],
         catches=[
             ExportedCatch(
-                location_id=row.location_id,
+                location_id=open_catch_field(row, "location", cipher),
                 species=row.species,
                 caught_at=row.caught_at,
                 length_in=row.length_in,
                 weight_lb=row.weight_lb,
                 kept=row.kept,
                 bait=row.bait,
-                notes=row.notes,
+                notes=open_catch_field(row, "notes", cipher),
                 conditions=row.conditions,
             )
             for row in catch_rows
         ],
         alerts=[
             ExportedAlert(
-                location_id=row.location_id,
+                location_id=open_location(
+                    cipher, ALERT_TABLE, user_id, row.location_sealed
+                ),
                 min_verdict=row.min_verdict,
                 email=row.email,
                 enabled=row.enabled,
@@ -209,7 +222,7 @@ async def export_account_data(
         permits=[
             ExportedPermit(
                 permit_id=row.permit_id,
-                number=row.number,
+                number=open_number(row, cipher),
                 expires_on=row.expires_on,
                 added_at=row.added_at,
             )

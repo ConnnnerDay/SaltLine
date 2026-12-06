@@ -86,7 +86,7 @@ function Compass({ windFrom, seaBearing }: { windFrom: number | null; seaBearing
         )
       })}
       {arrow && (
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round" className="stroke-text">
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" className="wind-sway stroke-text">
           <path d={arrow.tail} strokeWidth={4} />
           <path d={arrow.head} strokeWidth={4} />
         </g>

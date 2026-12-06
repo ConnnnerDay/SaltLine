@@ -9,6 +9,11 @@ on:
     paths: ["v2/**", ".github/workflows/v2-ci.yml"]
   workflow_dispatch:
 
+# Least privilege: CI only reads the code. A compromised step or
+# dependency gets a token that can't push, tag, or touch releases.
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest

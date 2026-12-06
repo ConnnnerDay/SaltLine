@@ -79,6 +79,7 @@ export function ForecastPageBody({
           forecast && switcherSpots ? { currentId: forecast.location.id, spots: switcherSpots } : undefined
         }
         actions={forecast ? barActions : undefined}
+        tabs={Boolean(forecast)}
       />
 
       <Container>

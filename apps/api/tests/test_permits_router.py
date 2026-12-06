@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.api.deps import AppState, get_app_state
@@ -17,6 +18,13 @@ from app.api.internal_auth import require_internal_signature
 from app.domain.guidance import regulation_for
 from app.domain.permits import UserPermit, held_permit_ids
 from app.infra.database import Base, create_sessionmaker
+from app.infra.field_crypto import (
+    CipherError,
+    FieldCipher,
+    FieldKey,
+    get_field_cipher,
+    permit_context,
+)
 from app.infra.http_client import BoundedHTTPClient
 from app.infra.snapshot_cache import SnapshotCache
 from app.main import app
@@ -45,9 +53,13 @@ async def db_state() -> AsyncIterator[AppState]:
     await engine.dispose()
 
 
+_CIPHER = FieldCipher((FieldKey(key_id="test", key=b"k" * 32),))
+
+
 @pytest.fixture
 def as_user(db_state: AppState) -> Iterator[object]:
     app.dependency_overrides[get_app_state] = lambda: db_state
+    app.dependency_overrides[get_field_cipher] = lambda: _CIPHER
 
     def sign_in(user: str) -> TestClient:
         app.dependency_overrides[require_internal_signature] = lambda: user
@@ -58,6 +70,7 @@ def as_user(db_state: AppState) -> Iterator[object]:
     finally:
         app.dependency_overrides.pop(get_app_state, None)
         app.dependency_overrides.pop(require_internal_signature, None)
+        app.dependency_overrides.pop(get_field_cipher, None)
 
 
 def _next_year() -> str:
@@ -162,3 +175,73 @@ def test_export_includes_permits_and_deletion_removes_them(as_user) -> None:  # 
     assert [p["number"] for p in exported["permits"]] == ["TX-1234567"]
     assert client.delete("/v1/me").status_code == 204
     assert client.get("/v1/me/permits").json() == []
+
+
+async def _stored(db_state: AppState) -> list[UserPermit]:
+    assert db_state.db_sessionmaker is not None
+    async with db_state.db_sessionmaker() as session:
+        return list((await session.execute(select(UserPermit))).scalars().all())
+
+
+async def test_numbers_are_never_stored_in_plain_text(
+    as_user, db_state: AppState
+) -> None:  # type: ignore[no-untyped-def]
+    client = as_user("angler-a")
+    assert (
+        client.post(
+            "/v1/me/permits", json=_TAG | {"expires_on": _next_year()}
+        ).status_code
+        == 201
+    )
+    (row,) = await _stored(db_state)
+    assert "1234567" not in row.number_sealed
+    assert row.number_sealed.startswith("enc1:test:")
+    # The owner still reads it back.
+    assert client.get("/v1/me/permits").json()[0]["number"] == "TX-1234567"
+
+
+async def test_no_key_means_no_save(as_user, db_state: AppState) -> None:  # type: ignore[no-untyped-def]
+    client = as_user("angler-a")
+    app.dependency_overrides[get_field_cipher] = lambda: None
+    response = client.post("/v1/me/permits", json=_TAG | {"expires_on": _next_year()})
+    assert response.status_code == 503
+    assert await _stored(db_state) == []
+
+
+async def test_a_sealed_number_moved_to_another_angler_does_not_open(
+    as_user, db_state: AppState
+) -> None:  # type: ignore[no-untyped-def]
+    as_user("angler-a").post("/v1/me/permits", json=_TAG | {"expires_on": _next_year()})
+    (row,) = await _stored(db_state)
+    with pytest.raises(CipherError):
+        _CIPHER.open(
+            row.number_sealed, context=permit_context("angler-b", row.permit_id)
+        )
+    with pytest.raises(CipherError):
+        _CIPHER.open(
+            row.number_sealed, context=permit_context(row.user_id, "al-tarpon-tag")
+        )
+
+
+def test_seal_round_trips_and_rejects_tampering() -> None:
+    sealed = _CIPHER.seal("FL-998877", context="ctx")
+    assert _CIPHER.open(sealed, context="ctx") == "FL-998877"
+    # A fresh nonce each time: the same number never seals the same way.
+    assert _CIPHER.seal("FL-998877", context="ctx") != sealed
+    prefix, key_id, body = sealed.split(":")
+    flipped = body[:-2] + ("A" if body[-2] != "A" else "B") + body[-1]
+    with pytest.raises(CipherError):
+        _CIPHER.open(f"{prefix}:{key_id}:{flipped}", context="ctx")
+    with pytest.raises(CipherError):
+        _CIPHER.open("FL-998877", context="ctx")
+
+
+def test_keys_rotate() -> None:
+    old = FieldCipher((FieldKey(key_id="old", key=b"o" * 32),))
+    sealed = old.seal("TX-1", context="ctx")
+    rotated = FieldCipher(
+        (FieldKey(key_id="new", key=b"n" * 32), FieldKey(key_id="old", key=b"o" * 32))
+    )
+    assert rotated.open(sealed, context="ctx") == "TX-1"
+    assert rotated.needs_reseal(sealed)
+    assert not rotated.needs_reseal(rotated.seal("TX-1", context="ctx"))

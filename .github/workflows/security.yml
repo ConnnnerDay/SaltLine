@@ -5,6 +5,16 @@ on:
     branches: ["main", "master", "claude/**"]
   pull_request:
     branches: ["main", "master"]
+  # New vulnerabilities are published every day, including in packages
+  # nobody touched: check weekly even when no one is pushing.
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+# Least privilege: CI only reads the code. A compromised step or
+# dependency gets a token that can't push, tag, or touch releases.
+permissions:
+  contents: read
 
 jobs:
   # Repo-wide, no path filter — secrets aren't confined to any one

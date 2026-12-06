@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test('"/" jumps to the fish search, but not while typing elsewhere', async ({ page }) => {
   await page.goto('/fish')
   const search = page.getByRole('searchbox', { name: 'Search fish' })
+  // Keyboard shortcuts exist once the page's scripts have run.
+  await page.waitForLoadState('networkidle')
   await page.keyboard.press('/')
   await expect(search).toBeFocused()
   await page.keyboard.type('drum/')
@@ -10,7 +12,7 @@ test('"/" jumps to the fish search, but not while typing elsewhere', async ({ pa
   await expect(search).toHaveValue('drum/')
 })
 
-test('the You pages have a sidebar on a wide screen', async ({ page }) => {
+test('the You pages move through the bar under the header', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/preferences')
   const sidebar = page.getByRole('navigation', { name: 'You' })
@@ -43,4 +45,67 @@ test('the quick-jump fish list needs a session', async ({ playwright, baseURL })
   const anonymous = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
   expect((await anonymous.get('/api/fish-index')).status()).toBe(401)
   await anonymous.dispose()
+})
+
+test('fish photos resolve only for catalogue ids, and only to their own image', async ({ request }) => {
+  const known = await request.get('/api/fish-photo/red-drum', { maxRedirects: 0 })
+  expect(known.status()).toBe(302)
+  expect(known.headers().location).toMatch(/\/species\/red-drum\.jpg$/)
+  for (const id of ['constructor', '__proto__', 'not-a-fish', '..%2F..%2Fetc']) {
+    expect((await request.get(`/api/fish-photo/${id}`, { maxRedirects: 0 })).status()).toBe(404)
+  }
+})
+
+test('each catch in the log shows its fish photo', async ({ page }) => {
+  // A fresh test account: log one first.
+  await page.goto('/log?location=wrightsville-beach-nc')
+  await page.getByLabel('Species').fill('Red drum')
+  await page.getByRole('button', { name: 'Log catch' }).click()
+  const photo = page.locator('main img[src^="/api/fish-photo/"]').first()
+  await expect(photo).toBeVisible()
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+})
+
+test('the Gear tab links each rig to its own how-to page', async ({ page }) => {
+  await page.goto('/forecast/wrightsville-beach-nc#gear', { timeout: 120_000 })
+  const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
+  await expect(tabs.getByRole('tab', { name: 'Gear' })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+  await expect(tabs.getByRole('tab', { name: 'Rules' })).toBeVisible()
+  const howTo = page.getByRole('link', { name: 'How to tie it, fish it and its knots' }).first()
+  await howTo.click()
+  await expect(page).toHaveURL(/\/fish\/rigs\/[a-z-]+$/)
+  await expect(page.getByRole('heading', { name: 'How to tie it' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Fish' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('a rig page only exists for a real rig', async ({ page }) => {
+  for (const slug of ['constructor', '__proto__', 'not-a-rig']) {
+    const response = await page.goto(`/fish/rigs/${slug}`)
+    expect(response?.status(), slug).toBe(404)
+  }
+})
+
+test('a permit number is masked until its owner asks, and can be removed', async ({ page }) => {
+  await page.goto('/preferences/permits')
+  await page.getByLabel('Permit, tag or license').selectOption('tx-red-drum-tag')
+  await page.getByLabel('Number on the license, tag or permit').fill('TX-24681357')
+  const nextYear = new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10)
+  await page.getByLabel('Expires').fill(nextYear)
+  await page.getByRole('button', { name: 'Add permit' }).click()
+  const number = page.getByRole('button', { name: 'Show full number' })
+  await expect(number).toHaveText('•••• 1357')
+  await number.click()
+  await expect(page.getByRole('button', { name: 'Hide number' })).toHaveText('TX-24681357')
+  await page.getByRole('button', { name: /Remove/ }).first().click()
+  await expect(page.getByRole('button', { name: /Show full number|Hide number/ })).toHaveCount(0)
+})
+
+test('pages send the security headers that keep other sites out', async ({ request }) => {
+  const res = await request.get('/login')
+  const h = res.headers()
+  expect(h['x-frame-options']).toBe('DENY')
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'")
+  expect(h['cross-origin-opener-policy']).toBe('same-origin')
+  expect(h['cross-origin-resource-policy']).toBe('same-origin')
+  expect(h['x-content-type-options']).toBe('nosniff')
 })

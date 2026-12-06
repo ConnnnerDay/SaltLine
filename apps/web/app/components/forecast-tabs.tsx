@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
+import { CONTEXT_ROW_CLASS, contextItemClass } from './context-bar-style'
+import { FORECAST_NAV_ID } from './location-bar'
 import { cx } from './ui/cx'
 import type { ForecastLayout } from '@/app/api/preferences/route'
 import { chosenStats, EMPTY_LAYOUT, MAX_STATS, useForecastLayout } from './forecast-layout'
@@ -81,6 +84,12 @@ export function ForecastTabs({
     () => window.location.hash.slice(1),
     () => '',
   )
+  // The bar under the header the tabs render into (location-bar.tsx).
+  const slot = useSyncExternalStore(
+    noop,
+    () => document.getElementById(FORECAST_NAV_ID),
+    () => null,
+  )
   const { layout, setLayout, editing, setEditing, canCustomize, statOptions } = useForecastLayout()
   // The built-in tabs plus any the user added, with any names they gave.
   const labels = layout.labels ?? {}
@@ -127,11 +136,21 @@ export function ForecastTabs({
     // from deep in a panel scrolls back so the new one starts at its top,
     // right under the pinned row.
     const anchor = anchorRef.current
-    const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0
+    const header = navBottom()
     if (anchor) {
       const offset = anchor.getBoundingClientRect().top - header - 4
       if (offset < 0) window.scrollBy({ top: offset })
     }
+  }
+
+  /** Re-tapping the open tab goes back to the top of its panel, the
+   * same as re-tapping a tab in the bottom bar. */
+  function toTop() {
+    const anchor = anchorRef.current
+    const header = navBottom()
+    if (!anchor) return
+    const offset = anchor.getBoundingClientRect().top - header - 4
+    if (offset < 0) window.scrollBy({ top: offset, behavior: 'smooth' })
   }
 
   function onKeyDown(event: React.KeyboardEvent, index: number) {
@@ -279,74 +298,69 @@ export function ForecastTabs({
       {/* Pinned under the sticky header (h-14) so another section is one tap
           away from anywhere in a long panel; not while customizing, whose
           own bar pins there instead. */}
-      <div className={cx('flex min-w-0 items-stretch gap-2', !editing && 'sticky top-[3.75rem] z-10')}>
-        <div
-          ref={listRef}
-          role="tablist"
-          aria-label="Forecast sections"
-          className={cx(
-            'min-w-0 flex-1 scroll-mt-20 gap-1 rounded-lg border border-border bg-surface p-1 shadow-card',
-            // More than four tabs: a row that scrolls sideways on narrow screens.
-            crowded ? 'no-scrollbar flex overflow-x-auto' : 'grid',
-          )}
-          style={crowded ? undefined : { gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-        >
-          {tabs.map((tab, index) => {
-            const selected = tab.key === active
-            return (
+      {/* The tabs live in the bar under the header, beside the spot's
+          name (location-bar.tsx): the same bar every section uses. */}
+      {slot &&
+        createPortal(
+          <div className="flex min-w-0 items-stretch gap-1">
+            <div ref={listRef} role="tablist" aria-label="Forecast sections" className={cx(CONTEXT_ROW_CLASS, 'flex-1')}>
+              {tabs.map((tab, index) => {
+                const selected = tab.key === active
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    id={`${id}-tab-${tab.key}`}
+                    data-tab={tab.key}
+                    aria-selected={selected}
+                    aria-controls={`${id}-panel-${tab.key}`}
+                    tabIndex={selected ? 0 : -1}
+                    title={tab.hint}
+                    onClick={() => (selected ? toTop() : open(tab.key))}
+                    onKeyDown={(event) => onKeyDown(event, index)}
+                    className={contextItemClass(selected)}
+                  >
+                    {tab.label}
+                  </button>
+                )
+              })}
+            </div>
+            {canCustomize && !editing && (
               <button
-                key={tab.key}
                 type="button"
-                role="tab"
-                id={`${id}-tab-${tab.key}`}
-                data-tab={tab.key}
-                aria-selected={selected}
-                aria-controls={`${id}-panel-${tab.key}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => open(tab.key)}
-                onKeyDown={(event) => onKeyDown(event, index)}
-                className={cx(
-                  crowded && 'min-w-[5.5rem] flex-none px-3! sm:flex-1',
-                  'flex min-h-11 min-w-0 flex-col items-center justify-center rounded-md px-0.5 py-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                  selected ? 'bg-surface-raised text-text shadow-[inset_0_-2px_0_var(--color-primary)]' : 'text-text-muted hover:bg-surface-raised hover:text-text',
-                )}
+                onClick={startEditing}
+                aria-label="Customize the forecast: move or hide sections"
+                title="Customize: move or hide sections"
+                className="hidden shrink-0 items-center gap-1.5 px-2 text-sm font-semibold text-text-muted sm:flex hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
               >
-                <span className="max-w-full truncate text-sm font-bold">{tab.label}</span>
-                {tab.hint && (
-                  <span className={cx('hidden max-w-full truncate text-[0.6875rem] sm:block', selected ? 'opacity-85' : 'opacity-75')}>
-                    {tab.hint}
-                  </span>
-                )}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+                  <circle cx="16" cy="6" r="2" />
+                  <circle cx="10" cy="12" r="2" />
+                  <circle cx="18" cy="18" r="2" />
+                </svg>
+                <span className="hidden md:inline">Customize</span>
               </button>
-            )
-          })}
-        </div>
-        {canCustomize && !editing && (
-          <button
-            type="button"
-            onClick={startEditing}
-            aria-label="Customize the forecast: move or hide sections"
-            title="Customize: move or hide sections"
-            className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-text-muted shadow-card hover:border-primary hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:flex"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
-              <circle cx="16" cy="6" r="2" />
-              <circle cx="10" cy="12" r="2" />
-              <circle cx="18" cy="18" r="2" />
-            </svg>
-            <span className="hidden md:inline">Customize</span>
-          </button>
+            )}
+          </div>,
+          slot,
         )}
-      </div>
 
       {canCustomize && !editing && (
-        // Phones: the tab bar needs the full width, so Customize sits below it.
+        // Phones: the bar's row is full with six tabs, so Customize sits
+        // under it.
         <button
           type="button"
           onClick={startEditing}
-          className="-mt-2 self-end text-xs font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
+          className="-mb-1 flex items-center gap-1 self-end text-xs font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
         >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+            <circle cx="16" cy="6" r="2" />
+            <circle cx="10" cy="12" r="2" />
+            <circle cx="18" cy="18" r="2" />
+          </svg>
           Customize this page
         </button>
       )}
@@ -355,7 +369,7 @@ export function ForecastTabs({
         <div
           role="region"
           aria-label="Customize the forecast"
-          className="z-20 flex flex-wrap sm:sticky sm:top-16 items-center gap-x-3 gap-y-2 rounded-lg border border-primary bg-surface px-4 py-3 shadow-card"
+          className="z-20 flex flex-wrap sm:sticky sm:top-28 items-center gap-x-3 gap-y-2 rounded-lg border border-primary bg-surface px-4 py-3 shadow-card"
         >
           <p className="min-w-0 flex-1 text-sm text-text">
             <span className="font-semibold">Customizing.</span>{' '}
@@ -676,4 +690,15 @@ export function ForecastTabs({
       })}
     </div>
   )
+}
+
+
+function noop() {
+  return () => {}
+}
+
+/** Where the pinned navigation (header plus section row) ends. */
+function navBottom() {
+  const row = document.getElementById(FORECAST_NAV_ID)?.closest('.sticky')
+  return row?.getBoundingClientRect().bottom ?? document.querySelector('header')?.getBoundingClientRect().height ?? 0
 }

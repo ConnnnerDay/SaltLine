@@ -15,7 +15,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.api.deps import AppState, get_app_state
 from app.api.internal_auth import require_internal_signature
+from app.domain.location_refs import seal_location
 from app.infra.database import Base, create_sessionmaker
+from app.infra.field_crypto import get_field_cipher
 from app.infra.http_client import BoundedHTTPClient
 from app.infra.snapshot_cache import SnapshotCache
 from app.main import app
@@ -58,6 +60,7 @@ def client(db_state: AppState) -> Iterator[TestClient]:
 from datetime import UTC, date, datetime
 
 from app.domain.alerts import (
+    ALERT_TABLE,
     AlertRule,
     compose_alert,
     run_alert_check,
@@ -162,7 +165,13 @@ async def _add_rule(state: AppState, **overrides: object) -> None:
             "created_at": _NOW,
         }
         fields.update(overrides)
-        session.add(AlertRule(**fields))
+        # Stored sealed, as the API stores it (app.domain.location_refs).
+        cipher = get_field_cipher()
+        assert cipher is not None
+        sealed, index = seal_location(
+            cipher, ALERT_TABLE, str(fields["user_id"]), str(fields.pop("location_id"))
+        )
+        session.add(AlertRule(**fields, location_sealed=sealed, location_index=index))
         await session.commit()
 
 

@@ -114,6 +114,15 @@ export function FishGuide({
       .sort((a, b) => SEASON_RANK[seasonNow(a)] - SEASON_RANK[seasonNow(b)] || order.get(a.id)! - order.get(b.id)!)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [species, order, query, region, season, kinds, month, mineOnly, mine, zoneKey, legal, rulesApply])
+  // The browsing view opens on the fish running hardest right now, big,
+  // with their photos; they leave the grid below so nothing repeats.
+  // Searching or filtering by season goes straight to the plain list.
+  const featured =
+    !query.trim() && season === 'all' && !mineOnly
+      ? results.filter((fish) => fish.photo && seasonNow(fish) === 'peak').slice(0, 4)
+      : []
+  const featuredIds = new Set(featured.map((fish) => fish.id))
+  const listed = featured.length > 0 ? results.filter((fish) => !featuredIds.has(fish.id)) : results
 
   function toggleKind(kind: FishSummary['access']) {
     setKinds((current) => (current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind]))
@@ -252,6 +261,40 @@ export function FishGuide({
           : season !== 'all' && (season === 'peak' ? ', at their peak now' : ', in season now')}
       </p>
 
+      {featured.length > 0 && (
+        <section aria-labelledby="running-now" className="flex flex-col gap-3">
+          <h2 id="running-now" className="font-serif text-2xl font-normal leading-tight tracking-normal text-text sm:text-3xl">
+            Running right now
+          </h2>
+          <ol className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {featured.map((fish) => (
+              <li key={fish.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
+                <Link
+                  href={`/fish/${encodeURIComponent(fish.id)}`}
+                  className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-bg text-white no-underline shadow-card ring-1 ring-inset ring-border"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={fish.photo!}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-black/80 via-black/45 to-transparent p-4 pt-12">
+                    <span className="w-fit rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">Peak now</span>
+                    <span className="font-serif text-2xl leading-tight drop-shadow">{fish.name}</span>
+                    <span className="text-xs text-white/85">
+                      Best in {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)} water
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <h2 className="font-serif text-2xl font-normal leading-tight tracking-normal text-text sm:text-3xl">Everything else</h2>
+        </section>
+      )}
+
       {results.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
           <EmptyScene />
@@ -263,7 +306,7 @@ export function FishGuide({
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {results.slice(0, Math.max(shown, phoneShown)).map((fish, index) => {
+          {listed.slice(0, Math.max(shown, phoneShown)).map((fish, index) => {
             const now = seasonOf(fish, month, regionKey, zoneKey)
             const blocked = cantKeep(fish)
             return (
@@ -330,22 +373,22 @@ export function FishGuide({
           })}
         </ul>
       )}
-      {results.length > phoneShown && (
+      {listed.length > phoneShown && (
         <button
           type="button"
           onClick={() => setPhoneShown((count) => count + PHONE_PAGE)}
           className="min-h-11 self-stretch rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
         >
-          Show {Math.min(PHONE_PAGE, results.length - phoneShown)} more ({results.length - phoneShown} left)
+          Show {Math.min(PHONE_PAGE, listed.length - phoneShown)} more ({listed.length - phoneShown} left)
         </button>
       )}
-      {results.length > shown && (
+      {listed.length > shown && (
         <button
           type="button"
           onClick={() => setShown((count) => count + PAGE)}
           className="self-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring max-sm:hidden"
         >
-          Show more ({results.length - shown} left)
+          Show more ({listed.length - shown} left)
         </button>
       )}
     </div>

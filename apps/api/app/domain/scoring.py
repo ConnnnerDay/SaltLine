@@ -444,6 +444,28 @@ def _sentence(parts: list[str]) -> str:
     return f"{body}."
 
 
+def _summary(top: list[ScoreFactor]) -> str:
+    """The day in two short sentences instead of one long list: what's
+    going for it, then "But ..." what's against it -- or the other way
+    round when the biggest factor is a minus ("Gale Warning in effect.
+    On the plus side, ..."). Every one of *top* appears, the biggest
+    first, so the summary still starts with the factor that moved the
+    score most."""
+    if not top:
+        return ""
+    helps = [f.description for f in top if f.impact >= 0]
+    hurts = [f.description for f in top if f.impact < 0]
+    first, second, joiner = (
+        (helps, hurts, "But ")
+        if top[0].impact >= 0
+        else (hurts, helps, "On the plus side, ")
+    )
+    text = _sentence(first)
+    if second:
+        text += f" {joiner}{_decapitalize(_sentence(second))}"
+    return text
+
+
 def _range_label(
     values: tuple[float, float] | list[float], unit: str, step: float
 ) -> str:
@@ -941,7 +963,7 @@ def score_conditions(
         verdict = ScoreVerdict.POOR
 
     factors.sort(key=lambda f: -abs(f.impact))
-    summary = _sentence([f.description for f in factors[:4]])
+    summary = _summary(factors[:4])
 
     return ForecastScore(
         score=round(score), verdict=verdict, factors=factors, summary=summary

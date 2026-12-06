@@ -183,3 +183,18 @@ export function rigsFor(rigText: string): RigId[] {
   }
   return hits.sort((a, b) => a.at - b.at).map((hit) => hit.id)
 }
+
+/** The rigs in the order the Rigs & knots guide lists them: bottom rigs,
+ * then floats and lures. */
+export const RIG_ORDER: RigId[] = ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'float', 'popping_cork', 'jig']
+
+/** A rig's page: /fish/rigs/fish-finder. */
+export function rigHref(id: RigId) {
+  return `/fish/rigs/${id.replace(/_/g, '-')}`
+}
+
+/** The rig a page's slug names, or null for anything else. */
+export function rigFromSlug(slug: string): RigId | null {
+  const id = slug.replace(/-/g, '_')
+  return Object.hasOwn(RIGS, id) ? (id as RigId) : null
+}

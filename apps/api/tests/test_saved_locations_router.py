@@ -9,6 +9,7 @@ outbound HTTP call; a dynamic point needs the CO-OPS/NDBC catalog mocks).
 
 from __future__ import annotations
 
+import base64
 from collections.abc import AsyncIterator, Iterator
 
 import httpx
@@ -180,3 +181,109 @@ def test_delete_without_a_session_is_401(db_state: AppState) -> None:
     finally:
         app.dependency_overrides.pop(get_app_state, None)
         app.dependency_overrides.pop(require_internal_signature, None)
+
+
+# --- Sealed at rest (app.domain.location_refs) ----------------------------
+
+
+async def _raw(state: AppState, sql: str) -> list[tuple[object, ...]]:
+    from sqlalchemy import text
+
+    assert state.db_sessionmaker is not None
+    async with state.db_sessionmaker() as session:
+        return [tuple(row) for row in (await session.execute(text(sql))).all()]
+
+
+async def test_saved_spots_alerts_and_home_are_never_stored_readable(
+    client: TestClient, db_state: AppState
+) -> None:
+    spot = "wrightsville-beach-nc"
+    assert (
+        client.post("/v1/me/locations", json={"location_id": spot}).status_code == 201
+    )
+    assert (
+        client.put(
+            "/v1/me/alerts",
+            json={"location_id": spot, "min_verdict": "Good", "email": "a@example.com"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            "/v1/me/preferences", json={"default_location_id": spot}
+        ).status_code
+        == 200
+    )
+    stored = [
+        *await _raw(
+            db_state, "select location_sealed, location_index from saved_location"
+        ),
+        *await _raw(db_state, "select location_sealed, location_index from alert_rule"),
+        *await _raw(db_state, "select default_location_sealed from user_preferences"),
+    ]
+    assert len(stored) == 3
+    for row in stored:
+        for value in row:
+            assert "wrightsville" not in str(value)
+    # The owner still reads every one back.
+    assert client.get("/v1/me/locations").json()[0]["location_id"] == spot
+    assert client.get("/v1/me/alerts").json()["rules"][0]["location_id"] == spot
+    assert client.get("/v1/me/preferences").json()["default_location_id"] == spot
+    export = client.get("/v1/me/export").json()
+    assert export["saved_locations"][0]["location_id"] == spot
+    assert export["alerts"][0]["location_id"] == spot
+
+
+async def test_the_same_spot_fingerprints_differently_per_user(
+    client: TestClient, db_state: AppState
+) -> None:
+    spot = {"location_id": "wrightsville-beach-nc"}
+    client.post("/v1/me/locations", json=spot)
+    app.dependency_overrides[require_internal_signature] = lambda: "user-2"
+    assert client.post("/v1/me/locations", json=spot).status_code == 201
+    indexes = await _raw(db_state, "select location_index from saved_location")
+    assert len({row[0] for row in indexes}) == 2
+
+
+def test_still_a_duplicate_after_a_key_rotation(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    from app.infra import field_crypto
+
+    spot = {"location_id": "wrightsville-beach-nc"}
+    assert client.post("/v1/me/locations", json=spot).status_code == 201
+    # Rotate: the old key becomes the previous one, a new key is active.
+    monkeypatch.setenv(
+        "FIELD_ENCRYPTION_KEY_ID_PREVIOUS", os.environ["FIELD_ENCRYPTION_KEY_ID"]
+    )
+    monkeypatch.setenv(
+        "FIELD_ENCRYPTION_KEY_PREVIOUS", os.environ["FIELD_ENCRYPTION_KEY"]
+    )
+    monkeypatch.setenv("FIELD_ENCRYPTION_KEY_ID", "rotated")
+    monkeypatch.setenv(
+        "FIELD_ENCRYPTION_KEY", base64.b64encode(os.urandom(32)).decode()
+    )
+    field_crypto._env_cipher.cache_clear()
+    assert client.post("/v1/me/locations", json=spot).status_code == 409
+    assert (
+        client.get("/v1/me/locations").json()[0]["location_id"] == spot["location_id"]
+    )
+
+
+def test_no_key_refuses_to_save_a_spot(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.infra import field_crypto
+
+    monkeypatch.delenv("FIELD_ENCRYPTION_KEY")
+    field_crypto._env_cipher.cache_clear()
+    spot = {"location_id": "wrightsville-beach-nc"}
+    assert client.post("/v1/me/locations", json=spot).status_code == 503
+    assert (
+        client.patch(
+            "/v1/me/preferences", json={"default_location_id": spot["location_id"]}
+        ).status_code
+        == 503
+    )

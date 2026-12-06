@@ -48,7 +48,7 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
           {localizeText(spot.name, units)}
         </Link>
         {': '}
-        <span className={cx('uppercase', VERDICT_TEXT[day.verdict])}>{day.verdict}</span>{' '}
+        <span className={cx(VERDICT_TEXT[day.verdict])}>{day.verdict}</span>{' '}
         <span className="text-base font-semibold text-text-muted">{day.score}/100</span>
       </p>
       {window && (
@@ -60,7 +60,7 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
         </p>
       )}
       <p className="text-xs text-text-muted">
-        The best-rated day across your saved spots{style ? `, rated for ${style} fishing` : ''}.
+        The top day of the week across all your spots{style ? `, for ${style} fishing` : ''}.
         {spots.length < 2 && ' Save more spots to compare them.'}
       </p>
     </Card>

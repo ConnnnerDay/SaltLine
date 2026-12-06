@@ -22,7 +22,7 @@ export default async function PermitsPage() {
   ])
 
   return (
-    <YouPage title="Permits & licenses" intro="What you hold, so the rules on every fish page fit you.">
+    <YouPage title="Permits & licenses" intro="Add your licenses and tags, and the keep-or-release rules on every fish will count them.">
       <PermitsSection catalog={catalog} initialPermits={permits} />
     </YouPage>
   )

@@ -13,7 +13,7 @@ export default function HookItSteps({ hows, units }: { hows: BaitHow[]; units: U
       <div className="mt-3 flex flex-col gap-4">
         {hows.map((how) => (
           <section key={how.id} className="flex flex-col gap-2">
-            {hows.length > 1 && <h4 className="text-xs font-bold uppercase tracking-wide text-text-muted">{how.title}</h4>}
+            {hows.length > 1 && <h4 className="text-xs font-semibold text-text-muted">{how.title}</h4>}
             <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3">
               {how.steps.map((step, index) => {
                 const badge = (

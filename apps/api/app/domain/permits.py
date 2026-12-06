@@ -7,7 +7,9 @@ on file or still needed.
 Same ownership model as saved locations and the catch log: rows keyed by
 Better Auth's opaque `user_id` (ADR-006), only ever readable by that user,
 included in account export and removed by account deletion. A permit
-number identifies a person, so it's never logged and never leaves the
+number identifies a person, so it's never logged, never stored in plain
+text (it's sealed with AES-256-GCM under a key that lives only in the
+API's environment, see `app.infra.field_crypto`) and never leaves the
 owner's own requests; the forecast and fish pages only ever learn which
 permit *ids* are held, never the numbers.
 
@@ -20,6 +22,7 @@ app always tells anglers to carry the license or tag itself.
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import UTC, date, datetime, timedelta
 
@@ -29,6 +32,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.domain.guidance import load_permit_catalog
 from app.infra.database import Base
+from app.infra.field_crypto import (
+    CipherError,
+    CipherUnavailable,
+    FieldCipher,
+    permit_context,
+)
+
+_logger = logging.getLogger(__name__)
 
 MAX_PERMIT_YEARS = 5
 """No license, tag or permit we list runs longer than this; lifetime
@@ -44,7 +55,9 @@ class UserPermit(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(String, index=True)
     permit_id: Mapped[str] = mapped_column(String)
-    number: Mapped[str] = mapped_column(String)
+    number_sealed: Mapped[str] = mapped_column(String)
+    """The permit number, encrypted (`app.infra.field_crypto`): never the
+    number itself."""
     expires_on: Mapped[date] = mapped_column(Date)
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -90,7 +103,8 @@ class PermitOut(BaseModel):
     issuer: str
     url: str
     states: list[str]
-    number: str
+    number: str | None
+    """None when it can't be decrypted (no key configured on this server)."""
     expires_on: date
     expired: bool
     added_at: datetime
@@ -109,7 +123,7 @@ def held_permit_ids(rows: list[UserPermit], today: date) -> frozenset[str]:
     return frozenset(row.permit_id for row in rows if row.expires_on >= today)
 
 
-def permit_out(row: UserPermit, today: date) -> PermitOut:
+def permit_out(row: UserPermit, number: str | None, today: date) -> PermitOut:
     permit = load_permit_catalog().get(row.permit_id) or {}
     return PermitOut(
         id=row.id,
@@ -118,8 +132,22 @@ def permit_out(row: UserPermit, today: date) -> PermitOut:
         issuer=permit.get("issuer", ""),
         url=permit.get("url", ""),
         states=permit.get("states", []),
-        number=row.number,
+        number=number,
         expires_on=row.expires_on,
         expired=row.expires_on < today,
         added_at=row.added_at,
     )
+
+
+def open_number(row: UserPermit, cipher: FieldCipher | None) -> str | None:
+    """*row*'s permit number, or None when it can't be opened here. Never
+    logs the value."""
+    if cipher is None:
+        return None
+    try:
+        return cipher.open(
+            row.number_sealed, context=permit_context(row.user_id, row.permit_id)
+        )
+    except (CipherError, CipherUnavailable):
+        _logger.warning("could not open permit number for row %s", row.id)
+        return None

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button, Card, Container, Field } from '@/app/components/ui'
@@ -49,12 +49,31 @@ function LoginForm({ socialProviders }: { socialProviders: SocialProviderId[] })
     event.preventDefault()
     setError(null)
     setIsSubmitting(true)
-    const { error: signInError } = await signIn.email({ email, password })
+    const { data, error: signInError } = await signIn.email({ email, password })
     setIsSubmitting(false)
     if (signInError) {
       setUnverified(signInError.code === 'EMAIL_NOT_VERIFIED')
       setResent('idle')
       setError(authErrorMessage(signInError, 'Could not log you in.'))
+      return
+    }
+    // Two-step sign-in is on: the password was right, now the code.
+    if (data && 'twoFactorRedirect' in data && data.twoFactorRedirect) {
+      router.push(`/login/two-step?next=${encodeURIComponent(next)}`)
+      return
+    }
+    router.push(next)
+    router.refresh()
+  }
+
+  async function passkeySignIn() {
+    setError(null)
+    const { error: passkeyError } = await signIn.passkey()
+    if (passkeyError) {
+      // Cancelled in the browser's own dialog: nothing to say.
+      if (!('code' in passkeyError) || !String(passkeyError.code).includes('CANCEL')) {
+        setError('That passkey didn’t work here. Try again, or log in with your password.')
+      }
       return
     }
     router.push(next)
@@ -85,6 +104,7 @@ function LoginForm({ socialProviders }: { socialProviders: SocialProviderId[] })
           newUserCallbackURL={`/onboarding?next=${encodeURIComponent(next === '/' ? '/locations' : next)}`}
           errorCallbackURL={next === '/' ? '/login' : `/login?next=${encodeURIComponent(next)}`}
         />
+        <PasskeyButton onClick={passkeySignIn} />
         <form method="post" onSubmit={handleSubmit} noValidate className={socialProviders.length ? 'mt-4' : undefined}>
           <Field
             label="Email"
@@ -155,14 +175,32 @@ function LoginForm({ socialProviders }: { socialProviders: SocialProviderId[] })
   )
 }
 
+const noop = () => () => {}
+
+/** "Log in with a passkey", where the browser can do passkeys (they need
+ * https, or localhost). */
+function PasskeyButton({ onClick }: { onClick: () => void }) {
+  const supported = useSyncExternalStore(
+    noop,
+    () => typeof window.PublicKeyCredential === 'function' && window.isSecureContext,
+    () => false,
+  )
+  if (!supported) return null
+  return (
+    <Button type="button" variant="secondary" className="mb-4 w-full" onClick={onClick}>
+      Log in with a passkey
+    </Button>
+  )
+}
+
 export function LoginPageClient({ socialProviders }: { socialProviders: SocialProviderId[] }) {
   return (
     <main>
       <Container>
         <div className="mx-auto flex max-w-md flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Log in</h1>
-            <p className="mt-3 text-text-muted">Welcome back to Saltline.</p>
+            <h1 className="page-title">Log in</h1>
+            <p className="mt-3 text-text-muted">Let&apos;s see how the water looks.</p>
           </header>
 
           <Suspense fallback={null}>

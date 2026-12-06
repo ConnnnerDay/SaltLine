@@ -103,18 +103,18 @@ export function NextDays({
                 </span>
               </div>
               {isBest && (
-                <span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-primary-contrast">
+                <span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-contrast">
                   {topCount > 1 ? 'Tied best' : 'Best day'}
                 </span>
               )}
               <div className="flex flex-col gap-1">
-                <span className={cx('text-lg font-extrabold uppercase leading-none', VERDICT_TEXT[day.verdict])}>
+                <span className={cx('font-serif text-2xl leading-none', VERDICT_TEXT[day.verdict])}>
                   {day.verdict}
                 </span>
                 {day.score !== null && (
                   <span className="flex items-center gap-2">
                     <span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-                      <span className={cx('block h-full rounded-full', METER[day.verdict])} style={{ width: `${day.score}%` }} />
+                      <span className={cx('bar-grow-x block h-full rounded-full', METER[day.verdict])} style={{ width: `${day.score}%` }} />
                     </span>
                     <span className="text-xs font-semibold tabular-nums text-text">{day.score}</span>
                   </span>
@@ -122,7 +122,7 @@ export function NextDays({
               </div>
               {day.short_forecast && (
                 <div className="flex items-center gap-2" title={day.short_forecast}>
-                  <WeatherIcon sky={day.sky} className="h-7 w-7" />
+                  <WeatherIcon sky={day.sky} className="h-10 w-10" />
                   <span className="flex flex-col text-xs leading-tight">
                     <span className="font-semibold tabular-nums text-text">
                       {day.high_f != null && day.low_f != null ? (
@@ -178,7 +178,7 @@ export function NextDays({
                 </span>
               )}
               <div className="flex items-center gap-2 border-t border-border pt-2.5">
-                <Moon ageDays={moonAge(day.moon_phase, day.illumination_pct)} className="h-7 w-7" />
+                <Moon ageDays={moonAge(day.moon_phase, day.illumination_pct)} className="h-10 w-10" />
                 <span className="flex flex-col text-xs leading-tight">
                   <span className="font-semibold text-text">{day.moon_phase}</span>
                   <span className="text-text-muted">Solunar {day.solunar_rating.toLowerCase()}</span>

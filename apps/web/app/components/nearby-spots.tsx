@@ -56,7 +56,7 @@ async function NearbyList({
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="section-label flex items-center gap-2"><SectionIcon title="Nearby spots today" />Nearby spots today</h2>
-        <span className="text-xs text-text-muted">Closest curated spots within {distance(60, requestUnits())}</span>
+        <span className="text-xs text-text-muted">Other spots we cover, within {distance(60, requestUnits())}</span>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {rows.map(({ spot, forecast }) => {
@@ -77,7 +77,7 @@ async function NearbyList({
                   <span className="shrink-0 text-xs text-text-muted">{distance(Math.round(spot.distance_miles), requestUnits())}</span>
                 </span>
                 <span className="flex items-baseline gap-2">
-                  <span className={cx('text-lg font-extrabold uppercase leading-none', VERDICT_TEXT[score.verdict])}>
+                  <span className={cx('font-serif text-2xl leading-none', VERDICT_TEXT[score.verdict])}>
                     {score.verdict}
                   </span>
                   {score.score !== null && (

@@ -1,10 +1,12 @@
 import { betterAuth } from 'better-auth'
-import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { CLIENT_IP_HEADER } from './client-ip'
-import { FixedWindow } from './fixed-window'
+import { SharedWindow } from './shared-limit'
+import { databaseConfigured, dbPool } from './db-pool'
 import { nextCookies } from 'better-auth/next-js'
+import { twoFactor } from 'better-auth/plugins/two-factor'
+import { passkey } from '@better-auth/passkey'
 import { PostgresDialect } from 'kysely'
-import { Pool } from 'pg'
 import {
   sendChangeEmailConfirmation,
   sendResetPasswordEmail,
@@ -75,7 +77,7 @@ import { internalApiFetch } from './internal-api-client'
  * against" case.
  */
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+const pool = dbPool()
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -104,18 +106,54 @@ function notify(to: string | undefined, what: string, advice: string) {
   })
 }
 
+/** Changes to how an account signs in, each emailed to its owner: an
+ * attacker who got in would want to make exactly these. */
+const SECURITY_NOTICES: Record<string, string> = {
+  '/change-password': 'your password was changed',
+  '/two-factor/enable': 'two-step sign-in was set up',
+  '/two-factor/disable': 'two-step sign-in was turned off',
+  '/two-factor/generate-backup-codes': 'new backup codes were made (the old ones no longer work)',
+  '/passkey/verify-registration': 'a passkey was added',
+  '/passkey/delete-passkey': 'a passkey was removed',
+}
+
 const IF_NOT_YOU_RESET =
   'If this wasn’t you, use “Forgot password?” on the log-in page right away: a reset signs out every device.'
 
-// Per-account limits (any number of IPs): Better Auth's limits are per
-// IP, which a botnet or a forged-IP client spreads thin.
-/** Failed password sign-ins per account. A correct password clears it;
- * "Forgot password?" always works, so this can't lock anyone out for
- * good. */
-const SIGN_IN_FAILURES = new FixedWindow(10, 15 * 60_000)
+// Limits counted in the database (lib/shared-limit.ts): shared by every
+// server instance, kept across restarts, and atomic, so parallel
+// requests can't race past them.
+//
+// Per account (any number of IPs): IP limits alone are spread thin by a
+// botnet or a forged-IP client.
+/** Password sign-in attempts per account. Counted *before* the password
+ * is checked (so parallel guesses can't all get in under the limit); a
+ * correct password clears it. "Forgot password?" always works, so this
+ * can't lock anyone out for good. */
+const SIGN_IN_ATTEMPTS = new SharedWindow('sign-in-account', 10, 15 * 60_000)
 /** Emails sent *to* one address (reset, confirmation, email change), so
  * Saltline can't be used to flood someone's inbox. */
-const EMAILS_TO_ADDRESS = new FixedWindow(3, 60 * 60_000)
+const EMAILS_TO_ADDRESS = new SharedWindow('emails-to-address', 3, 60 * 60_000)
+/** Per IP, on the endpoints that check a password or a code. Better
+ * Auth's own limits below cover the same paths, but read-then-write;
+ * these are exact under parallel requests. */
+const GUESSES_PER_IP: Record<string, SharedWindow> = {
+  '/sign-in/email': new SharedWindow('sign-in-ip', 5, 60_000),
+  '/sign-up/email': new SharedWindow('sign-up-ip', 5, 60_000),
+  '/change-password': new SharedWindow('change-password-ip', 5, 60_000),
+  '/reset-password': new SharedWindow('reset-password-ip', 5, 300_000),
+  // Second-step codes: 6 digits is a million guesses, so few per minute.
+  // Better Auth also locks the account after 10 wrong codes in a row.
+  '/two-factor/verify-totp': new SharedWindow('2fa-totp-ip', 5, 60_000),
+  '/two-factor/verify-backup-code': new SharedWindow('2fa-backup-ip', 5, 60_000),
+  // Enabling/disabling checks the password.
+  '/two-factor/enable': new SharedWindow('2fa-enable-ip', 5, 60_000),
+  '/two-factor/disable': new SharedWindow('2fa-disable-ip', 5, 60_000),
+  '/two-factor/generate-backup-codes': new SharedWindow('2fa-codes-ip', 5, 60_000),
+}
+
+/** Passkeys are tied to this site's hostname (WebAuthn's "relying party"). */
+const RP_ID = new URL(SITE_URL).hostname
 const EMAIL_FIELD: Record<string, 'email' | 'newEmail'> = {
   '/request-password-reset': 'email',
   '/send-verification-email': 'email',
@@ -271,8 +309,13 @@ export const auth = betterAuth({
     // Known-breached passwords are refused wherever a password is set.
     before: createAuthMiddleware(async (ctx) => {
       const input = ctx.body as Record<string, unknown> | undefined
+      const perIp = GUESSES_PER_IP[ctx.path]
+      const ip = ctx.headers?.get(CLIENT_IP_HEADER)
+      if (perIp && ip && (await perIp.hit(ip))) {
+        throw tooManyFor('Too many tries. Wait a minute and try again.')
+      }
       if (ctx.path === '/sign-in/email' && typeof input?.email === 'string') {
-        if (SIGN_IN_FAILURES.blocked(input.email.trim().toLowerCase())) {
+        if (await SIGN_IN_ATTEMPTS.hit(input.email.trim().toLowerCase())) {
           throw tooManyFor(
             'Too many wrong passwords for this account. Wait 15 minutes, or use “Forgot password?”.',
           )
@@ -280,7 +323,7 @@ export const auth = betterAuth({
       }
       const emailField = EMAIL_FIELD[ctx.path]
       const target = emailField ? input?.[emailField] : undefined
-      if (typeof target === 'string' && EMAILS_TO_ADDRESS.hit(target.trim().toLowerCase())) {
+      if (typeof target === 'string' && (await EMAILS_TO_ADDRESS.hit(target.trim().toLowerCase()))) {
         throw tooManyFor('We’ve sent several emails to that address already. Check your inbox (and spam), or try again in an hour.')
       }
       // Names: no invisible/control characters, no 20,000-character names
@@ -316,15 +359,14 @@ export const auth = betterAuth({
         const email = (ctx.body as { email?: unknown } | undefined)?.email
         if (typeof email === 'string') {
           const key = email.trim().toLowerCase()
-          const returned = ctx.context.returned
-          if (isAPIError(returned) && returned.statusCode === 401) SIGN_IN_FAILURES.hit(key)
-          else if (!(returned instanceof Error)) SIGN_IN_FAILURES.reset(key)
+          // Signed in: the attempts so far were the owner's.
+          if (!(ctx.context.returned instanceof Error)) await SIGN_IN_ATTEMPTS.reset(key)
         }
         return
       }
-      if (ctx.path !== '/change-password') return
-      if (ctx.context.returned instanceof Error) return
-      notify(ctx.context.session?.user.email, 'your password was changed', IF_NOT_YOU_RESET)
+      const notice = SECURITY_NOTICES[ctx.path]
+      if (!notice || ctx.context.returned instanceof Error) return
+      notify(ctx.context.session?.user.email, notice, IF_NOT_YOU_RESET)
     }),
   },
   databaseHooks: {
@@ -393,6 +435,9 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
+    // Shared by every server instance (its own `rateLimit` table, from
+    // `npm run migrate:auth`); memory only without a database.
+    storage: databaseConfigured ? 'database' : 'memory',
     window: 60,
     max: 30,
     customRules: {
@@ -411,7 +456,21 @@ export const auth = betterAuth({
       '/reset-password': { window: 300, max: 5 },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    // Two-step sign-in: after the password, a code from an authenticator
+    // app (or a one-time backup code). The secret and backup codes are
+    // stored encrypted with BETTER_AUTH_SECRET.
+    twoFactor({
+      issuer: 'Saltline',
+      backupCodeOptions: { amount: 10, length: 10, storeBackupCodes: 'encrypted' },
+      accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
+    }),
+    // Passkeys (Face ID, fingerprint, a security key): phishing-proof,
+    // since a passkey only ever answers this site.
+    passkey({ rpID: RP_ID, rpName: 'Saltline', origin: TRUSTED_ORIGINS }),
+    // Last: sets cookies from the endpoints above in Server Actions.
+    nextCookies(),
+  ],
   advanced: {
     // The client IP proxy.ts resolved (lib/client-ip.ts); never the raw
     // x-forwarded-for, which clients can fill with any address.

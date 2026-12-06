@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
+import { NONCE_HEADER } from '@/lib/csp'
 import './globals.css'
 import { OfflineBanner } from './offline-banner'
 import { ServiceWorkerRegistration } from './service-worker-registration'
@@ -52,21 +54,25 @@ export const viewport: Viewport = {
   themeColor: '#0a0e11',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  // This request's script nonce (proxy.ts, lib/csp.ts). Reading it renders
+  // every page per request, which a nonce needs anyway.
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         {/*
           Applies the saved theme (lib/themes.ts) before first paint so
           the page never flashes the default first. The default needs no
-          attribute -- it's globals.css's @theme. Inline is allowed by next.config.ts's
-          script-src 'unsafe-inline'.
+          attribute -- it's globals.css's @theme. Runs because it carries
+          this request's nonce.
         */}
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: THEME_BOOTSTRAP_SCRIPT,
           }}

@@ -21,7 +21,7 @@ export function ForecastLoadingBody({
     <main role="status" aria-live="polite">
       <span className="sr-only">Loading forecast…</span>
 
-      <LocationBar backHref={backHref} backLabel={backLabel} label={null} />
+      <LocationBar backHref={backHref} backLabel={backLabel} label={null} tabs />
 
       <Container>
         {/* Mirrors ForecastCard's layout (headline + stat strip, activity

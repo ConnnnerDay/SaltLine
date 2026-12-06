@@ -65,10 +65,10 @@ export function LocationsSearchPage({
       <Container>
         <div className="mx-auto flex max-w-7xl flex-col gap-6 py-10 pb-16 sm:py-14">
           <header>
-            <h1 className="text-3xl font-bold text-text sm:text-4xl">Find your spot</h1>
+            <h1 className="page-title">Find your spot</h1>
             <p className="mt-3 text-text-muted">
-              Search {locations.length || 101} curated beaches, piers, and inlets on the
-              Atlantic, Gulf, Pacific, Alaska, and Hawaii coasts, or use your current location.
+              Pick a beach, pier or inlet from {locations.length || 101} we know well, tap the map anywhere on the
+              coast, or use where you&apos;re standing.
             </p>
           </header>
 

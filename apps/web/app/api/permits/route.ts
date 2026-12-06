@@ -12,7 +12,8 @@ export type UserPermit = {
   issuer: string
   url: string
   states: string[]
-  number: string
+  /** null when the server can't decrypt it (its key isn't configured). */
+  number: string | null
   expires_on: string
   expired: boolean
   added_at: string

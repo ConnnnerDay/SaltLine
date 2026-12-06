@@ -227,7 +227,12 @@ from app.providers.federal_register import (
 )
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
-from app.providers.ndbc import BuoyObservation, fetch_buoy_observation
+from app.providers.ndbc import (
+    BuoyObservation,
+    BuoyWaterTemperature,
+    fetch_buoy_observation,
+    fetch_buoy_water_temperature,
+)
 from app.providers.nhc import (
     TropicalSystem,
     fetch_tropical_systems,
@@ -408,6 +413,20 @@ async def _fetch_marine_zone(
         _logger.exception("unexpected provider failure")
         return _FetchResult(value=None, error=f"unexpected {type(exc).__name__}")
     return _FetchResult(value=value, error=None)
+
+
+async def _bay_water_temp(
+    client: BoundedHTTPClient, station_id: str, now: datetime
+) -> BuoyWaterTemperature | None:
+    """The closer NDBC station's water temperature; None on any failure
+    (the CO-OPS station is the fallback)."""
+    try:
+        return await fetch_buoy_water_temperature(client, station_id, now=now)
+    except ProviderError:
+        return None
+    except Exception:
+        _logger.exception("bay water temperature lookup failed")
+        return None
 
 
 async def _fetch_water_temp(
@@ -669,6 +688,13 @@ async def assemble_forecast(
     water_temp_change_task = asyncio.create_task(
         fetch_water_temperature_change(client, location.water_temp_station)
     )
+    # A sound, bay or inlet whose nearest water-temperature sensor is an
+    # NDBC station rather than a CO-OPS one (ResolvedLocation.water_temp_buoy).
+    bay_temp_task = (
+        asyncio.create_task(_bay_water_temp(client, location.water_temp_buoy, now))
+        if location.water_temp_buoy
+        else None
+    )
     local_today = now.astimezone(safe_zone(location.timezone)).date()
     currents_task = asyncio.create_task(
         _currents_or_none(client, location, local_today)
@@ -822,7 +848,17 @@ async def assemble_forecast(
     buoy_water_f = (
         buoy_result.value.water_temp_f if buoy_result.value is not None else None
     )
-    if water_temp_result.value is not None:
+    bay_temp = await bay_temp_task if bay_temp_task is not None else None
+    if bay_temp is not None and location.water_temp_buoy:
+        water_temperature = Observation(
+            value=bay_temp.value_f,
+            unit="degF",
+            provider="ndbc",
+            station_id=location.water_temp_buoy,
+            observed_at=bay_temp.observed_at,
+        )
+        water_temp_change = bay_temp.change_24h_f
+    elif water_temp_result.value is not None:
         water_temperature = normalize_water_temperature(
             water_temp_result.value, station_id=location.water_temp_station
         )

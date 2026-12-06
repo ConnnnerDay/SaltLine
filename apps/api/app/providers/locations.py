@@ -60,6 +60,7 @@ from app.providers.stations import (
     NdbcStationCatalogEntry,
     nearest_coops_station,
     nearest_ndbc_stations,
+    pick_water_temp_buoy,
 )
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -171,6 +172,10 @@ class ResolvedLocation(BaseModel):
     season_zone: str = ""
     anchor_miles: float | None = None
     shore_facing_deg: int | None = None
+    water_temp_buoy: str | None = None
+    """An NDBC station to read water temperature from instead of the
+    CO-OPS one, when it's closer to the point (a sound, bay or inlet the
+    CO-OPS network misses; `pick_water_temp_buoy`)."""
 
 
 @lru_cache(maxsize=1)
@@ -359,6 +364,7 @@ def resolve_dynamic_location(
     coops_tide_stations: list[CoopsStationCatalogEntry],
     coops_watertemp_stations: list[CoopsStationCatalogEntry],
     ndbc_stations: list[NdbcStationCatalogEntry],
+    ndbc_watertemp_stations: list[NdbcStationCatalogEntry] | None = None,
 ) -> tuple[ResolvedLocation, float]:
     """Assemble a dynamic location and report its nearest-anchor
     distance in miles (the smallest of: nearest curated location,
@@ -446,6 +452,9 @@ def resolve_dynamic_location(
         temp_offset=temp_offset,
         is_dynamic=True,
         anchor_miles=anchor_miles if anchor_miles != float("inf") else None,
+        water_temp_buoy=pick_water_temp_buoy(
+            coops_watertemp_stations, ndbc_watertemp_stations or [], lat, lng
+        ),
     )
     return location, anchor_miles
 

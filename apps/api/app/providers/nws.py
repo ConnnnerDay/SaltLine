@@ -876,6 +876,26 @@ async def _zones_at_point(
     ]
 
 
+async def find_point_state(
+    client: BoundedHTTPClient, lat: float, lng: float
+) -> str | None:
+    """The state whose county contains (lat, lng), from NWS's county
+    zones: the real line, where the nearest tide station can be across it
+    (Seaford, Delaware's nearest station is in Maryland). None out on open
+    water, where no county covers the point. Raises `ProviderError` when
+    NWS can't be reached (so callers don't cache a blip as "no state")."""
+    data: Any = await client.get_json(
+        f"https://api.weather.gov/zones?type=county&point={lat:.4f},{lng:.4f}",
+        headers={**_NWS_HEADERS, "Accept": "application/geo+json"},
+    )
+    for feature in data.get("features", []) if isinstance(data, dict) else []:
+        props = feature.get("properties") if isinstance(feature, dict) else None
+        state = props.get("state") if isinstance(props, dict) else None
+        if isinstance(state, str) and len(state) == 2 and state.isalpha():
+            return state.upper()
+    return None
+
+
 async def find_marine_zone(
     client: BoundedHTTPClient, lat: float, lng: float
 ) -> str | None:

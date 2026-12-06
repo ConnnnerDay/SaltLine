@@ -52,6 +52,14 @@ def _handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=_COOPS_CATALOG)
     if "activestations.xml" in url:
         return httpx.Response(200, text=_NDBC_CATALOG)
+    if "latest_obs.txt" in url:
+        return httpx.Response(200, text="#STN LAT LON WTMP\n#text deg deg degC\n")
+    if "type=county" in url:
+        return httpx.Response(
+            200, json={"features": [{"properties": {"id": "NCC129", "state": "NC"}}]}
+        )
+    if "type=marine" in url:
+        return httpx.Response(200, json={"features": []})
     raise AssertionError(f"unexpected URL: {url}")
 
 

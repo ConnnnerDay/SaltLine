@@ -313,3 +313,35 @@ async def test_tide_catalog_larger_than_the_default_limit_still_loads() -> None:
         catalog = await fetch_coops_tide_catalog(client)
 
     assert len(catalog) == 5000
+
+
+def test_bay_water_temperature_comes_from_the_closer_station() -> None:
+    """A bay the CO-OPS temperature network misses reads the NDBC station
+    in it; a moored buoy offshore has to be clearly closer to win."""
+    from app.providers.stations import (
+        CoopsStationCatalogEntry,
+        parse_ndbc_watertemp_catalog,
+        pick_water_temp_buoy,
+    )
+
+    catalog = parse_ndbc_watertemp_catalog(
+        "#STN       LAT      LON  YYYY MM DD hh mm WTMP\n"
+        "#text      deg      deg   yr mo day hr mn degC\n"
+        "44069    40.69   -73.17  2026 12 06 22 00  8.1\n"
+        "44091    39.77   -73.77  2026 12 06 22 00 11.0\n"
+        "BRND1    38.97   -75.10  2026 12 06 22 00   MM\n"
+    )
+    assert [s.id for s in catalog] == ["44069", "44091"]
+    # Great South Bay: the CO-OPS sensor is 30+ miles off; the bay buoy is in it.
+    sandy_hook = CoopsStationCatalogEntry(
+        id="8531680", name="Sandy Hook", lat=40.47, lng=-74.01, state="NJ"
+    )
+    assert pick_water_temp_buoy([sandy_hook], catalog, 40.68, -73.15) == "44069"
+    # Next to the CO-OPS station: keep it.
+    assert pick_water_temp_buoy([sandy_hook], catalog, 40.46, -74.0) is None
+    # The offshore buoy ~19 mi out against a CO-OPS station ~25 mi inland:
+    # too close a call for an ocean buoy to win.
+    inland = CoopsStationCatalogEntry(
+        id="0000001", name="Inland", lat=39.8, lng=-74.6, state="NJ"
+    )
+    assert pick_water_temp_buoy([inland], catalog, 39.8, -74.13) is None

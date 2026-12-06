@@ -2477,6 +2477,17 @@
             "title": "Timezone",
             "type": "string"
           },
+          "water_temp_buoy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Temp Buoy"
+          },
           "water_temp_station": {
             "title": "Water Temp Station",
             "type": "string"

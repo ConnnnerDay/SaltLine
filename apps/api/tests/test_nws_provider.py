@@ -652,3 +652,24 @@ def test_cwf_issuers_look_in_the_likeliest_bulletin_first() -> None:
     assert _cwf_issuers("PKZ740")[0] == "AER"  # Cook Inlet
     assert set(_cwf_issuers("PKZ740")) == {"AER", "ALU", "AJK", "AEG", "YAK"}
     assert _cwf_issuers("ANZ250") == ()
+
+
+@pytest.mark.asyncio
+async def test_find_point_state_reads_the_county() -> None:
+    """The county decides the state, not the nearest tide station."""
+    from app.providers.nws import find_point_state
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["type"] == "county"
+        lat = float(str(request.url.params["point"]).split(",")[0])
+        if lat > 38.0:
+            features = [{"properties": {"id": "DEC005", "state": "DE"}}]
+        else:  # open water: no county
+            features = []
+        return httpx.Response(200, json={"features": features})
+
+    async with BoundedHTTPClient(
+        transport=httpx.MockTransport(handler), max_retries=0, backoff_base_seconds=0.0
+    ) as client:
+        assert await find_point_state(client, 38.64, -75.61) == "DE"
+        assert await find_point_state(client, 35.3, -75.9) is None

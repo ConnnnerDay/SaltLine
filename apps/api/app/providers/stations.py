@@ -287,3 +287,83 @@ async def fetch_ndbc_catalog(
         except (TypeError, ValueError):
             continue
     return out
+
+
+_NDBC_LATEST_URL = "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt"
+
+
+def parse_ndbc_watertemp_catalog(text: str) -> list[NdbcStationCatalogEntry]:
+    """NDBC stations whose latest observation includes water temperature,
+    from `latest_obs.txt` (one row per station). Many are inshore: bay
+    buoys, NERRS sites and pier stations in sounds and inlets, which the
+    CO-OPS water-temperature catalog doesn't cover."""
+    lines = text.splitlines()
+    if not lines:
+        return []
+    header = lines[0].lstrip("#").split()
+    col = {name: idx for idx, name in enumerate(header)}
+    if not {"STN", "LAT", "LON", "WTMP"} <= col.keys():
+        return []
+    out: list[NdbcStationCatalogEntry] = []
+    for line in lines[1:]:
+        if line.startswith("#"):
+            continue
+        fields = line.split()
+        if len(fields) <= col["WTMP"] or fields[col["WTMP"]] == "MM":
+            continue
+        try:
+            out.append(
+                NdbcStationCatalogEntry(
+                    id=fields[col["STN"]].lower(),
+                    lat=float(fields[col["LAT"]]),
+                    lng=float(fields[col["LON"]]),
+                    has_met=True,
+                )
+            )
+        except ValueError:
+            continue
+    return out
+
+
+async def fetch_ndbc_watertemp_catalog(
+    client: BoundedHTTPClient,
+) -> list[NdbcStationCatalogEntry]:
+    """Fetch `parse_ndbc_watertemp_catalog`'s list. Degrades to `[]`."""
+    try:
+        text = await client.get_text(_NDBC_LATEST_URL, max_bytes=CATALOG_MAX_BYTES)
+    except ProviderError:
+        logger.warning("NDBC latest observations unavailable", exc_info=True)
+        return []
+    return parse_ndbc_watertemp_catalog(text)
+
+
+# A moored buoy (a five-digit id) is often miles offshore, where the water
+# can run several degrees off a bay's: it wins only when clearly closer.
+_OFFSHORE_BUOY_PENALTY = 1.5
+# Many NDBC shore stations are the CO-OPS sensor itself under another id:
+# switch only for one meaningfully closer.
+_SWITCH_MARGIN_MILES = 2.0
+
+
+def pick_water_temp_buoy(
+    coops_watertemp_stations: list[CoopsStationCatalogEntry],
+    ndbc_watertemp_stations: list[NdbcStationCatalogEntry],
+    lat: float,
+    lng: float,
+) -> str | None:
+    """The NDBC station to read water temperature from, when one is
+    closer to the point than the nearest CO-OPS water-temperature station
+    (a sound, bay or inlet the CO-OPS network misses); else None."""
+    best: tuple[float, str] | None = None
+    for station in ndbc_watertemp_stations:
+        miles = _haversine_miles(lat, lng, station.lat, station.lng)
+        if station.id.isdigit():
+            miles *= _OFFSHORE_BUOY_PENALTY
+        if best is None or miles < best[0]:
+            best = (miles, station.id)
+    if best is None:
+        return None
+    coops = nearest_coops_station(coops_watertemp_stations, lat, lng)
+    if coops is not None and coops.distance_miles <= best[0] + _SWITCH_MARGIN_MILES:
+        return None
+    return best[1]

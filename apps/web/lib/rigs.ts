@@ -193,6 +193,12 @@ export function rigHref(id: RigId) {
   return `/fish/rigs/${id.replace(/_/g, '-')}`
 }
 
+/** The id of a rig's folded entry in the forecast's "Rigs & tips"
+ * (app/components/rig-jump.tsx opens it). */
+export function rigAnchor(id: RigId) {
+  return `rig-${id}`
+}
+
 /** The rig a page's slug names, or null for anything else. */
 export function rigFromSlug(slug: string): RigId | null {
   const id = slug.replace(/-/g, '_')

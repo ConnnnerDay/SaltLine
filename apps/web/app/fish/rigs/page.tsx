@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Rigs & knots' }
 /**
  * Rigs & knots: every rig the forecast recommends, each opening its own
  * page with how to tie it, how to fish it and its knots. The forecast's
- * Gear tab shows today's rigs briefly and links here for the how-to,
+ * Biting tab (Rigs & tips) shows today's rigs briefly and links here for the how-to,
  * which is the same every day.
  */
 export default async function RigsPage() {

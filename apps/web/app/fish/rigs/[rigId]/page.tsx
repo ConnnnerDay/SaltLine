@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * One rig, start to finish: what it is, the line to use, how to tie it,
  * how to fish it from each kind of water, and every knot it needs with
- * steps. Linked from the forecast's Gear tab and the Rigs & knots list.
+ * steps. Linked from the forecast's Biting tab (Rigs & tips) and the Rigs & knots list.
  */
 export default async function RigPage({ params }: Props) {
   const session = await auth.api.getSession({ headers: await headers() })

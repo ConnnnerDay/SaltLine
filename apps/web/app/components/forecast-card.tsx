@@ -18,7 +18,8 @@ import { SpeciesCalendar } from './species-calendar'
 import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
-import { RIGS, rigHref, rigsFor, type RigId } from '@/lib/rigs'
+import { RigJump } from './rig-jump'
+import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_NOUN, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
@@ -770,7 +771,7 @@ function CollapsibleSection({
 }: {
   title: string
   aside?: React.ReactNode
-  /** Start open: the main thing on its tab (Gear, Rules). */
+  /** Start open: the main thing on its tab (Rigs & tips, Rules). */
   open?: boolean
   children: React.ReactNode
 }) {
@@ -977,6 +978,19 @@ function WhatsBiting({
                   <span className="text-text-muted">Bait: </span>
                   <BaitText text={pick.bait} />
                 </p>
+                {rigsFor(pick.rig)[0] && (
+                  // The rig's name opens its full entry in "Rigs & tips" below.
+                  <p className="text-sm text-text">
+                    <span className="text-text-muted">Rig: </span>
+                    <RigJump id={rigsFor(pick.rig)[0]} name={RIGS[rigsFor(pick.rig)[0]].name} href={rigHref(rigsFor(pick.rig)[0])} />
+                    {pick.hook_size && (
+                      <>
+                        <span className="text-text-muted"> · Hook </span>
+                        {pick.hook_size}
+                      </>
+                    )}
+                  </p>
+                )}
                 {pick.regulation && (
                   <p className="text-sm text-text">
                     <span className="text-text-muted">{pick.regulation.state} limits: </span>
@@ -1103,47 +1117,57 @@ function RigsAndTips({
           </ul>
         </section>
       )}
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-2.5">
         {ordered.map(([id, group]) => {
           const rig = RIGS[id]
           // A fish's hook and sinker go under its main rig only; under an
           // alternative rig it's just named in "For today".
           const fish = group.main.length > 0 ? group.main : group.also
           return (
-            <li
-              key={id}
-              className="grid grid-cols-1 gap-5 rounded-md border border-border bg-surface-raised p-4 sm:p-5 md:grid-cols-[minmax(0,22rem)_1fr]"
-            >
-              <div className="flex flex-col gap-3">
-                <div className="rounded-md border border-border bg-bg/60 p-2">
-                  <RigDiagram id={id} className="h-auto w-full" />
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-text-muted">For today:</span>
-                  {group.main.map((pick) => (
-                    <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
-                      {pick.name}
+            <li key={id}>
+              {/* Folded to its name and today's fish; a rig name on a
+                  "What's biting" card opens it (rig-jump.tsx). */}
+              <details id={rigAnchor(id)} className="group/rig scroll-mt-36 rounded-md border border-border bg-surface-raised">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 flex-col gap-1.5">
+                    <span className="flex flex-wrap items-center gap-2 text-base font-bold text-text">
+                      {rig.name}
+                      {fittingWater(id) && (
+                        <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
+                          Suits your {WATER_NOUN[fittingWater(id)!]} fishing
+                        </span>
+                      )}
                     </span>
-                  ))}
-                  {group.also.length > 0 && (
-                    <span className="text-text-muted">
-                      {group.main.length > 0 ? 'also ' : ''}
-                      {group.also.map((pick) => pick.name).join(', ')}
+                    <span className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-text-muted">For today:</span>
+                      {group.main.map((pick) => (
+                        <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
+                          {pick.name}
+                        </span>
+                      ))}
+                      {group.also.length > 0 && (
+                        <span className="text-text-muted">
+                          {group.main.length > 0 ? 'also ' : ''}
+                          {group.also.map((pick) => pick.name).join(', ')}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </div>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted group-hover/rig:text-text">
+                    <span className="group-open/rig:hidden">Details</span>
+                    <span className="hidden group-open/rig:inline">Hide</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/rig:rotate-180">
+                      <path d="M6 9 L12 15 L18 9" />
+                    </svg>
+                  </span>
+                </summary>
+              <div className="grid grid-cols-1 gap-5 border-t border-border p-4 sm:p-5 md:grid-cols-[minmax(0,22rem)_1fr]">
+              <div className="rounded-md border border-border bg-bg/60 p-2 self-start">
+                <RigDiagram id={id} className="h-auto w-full" />
               </div>
 
               <div className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold text-text">
-                    {rig.name}
-                    {fittingWater(id) && (
-                      <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
-                        Suits your {WATER_NOUN[fittingWater(id)!]} fishing
-                      </span>
-                    )}
-                  </h3>
                   <p className="text-sm leading-relaxed text-text-muted">{localizeText(rig.summary, requestUnits())}</p>
                   <p className="text-xs text-text-muted">
                     <span className="font-semibold text-text">Line: </span>
@@ -1200,6 +1224,8 @@ function RigsAndTips({
                   </ul>
                 </section>
               </div>
+              </div>
+              </details>
             </li>
           )
         })}
@@ -1644,8 +1670,7 @@ export function ForecastCard({
         tabs={[
           { key: 'today', label: 'Today', hint: 'When to go' },
           { key: 'conditions', label: 'Conditions', hint: 'Water, wind, tides, cams' },
-          { key: 'fish', label: 'Biting', hint: 'What’s biting here today' },
-          { key: 'gear', label: 'Gear', hint: 'Where to fish, rigs, bait' },
+          { key: 'fish', label: 'Biting', hint: 'What’s biting, and how to rig for it' },
           { key: 'rules', label: 'Rules', hint: 'Size, bag, seasons' },
           { key: 'week', label: 'Week', hint: 'Days ahead, nearby spots' },
         ]}
@@ -1786,7 +1811,7 @@ export function ForecastCard({
           {
             id: 'rigs',
             label: 'Rigs & tips',
-            tab: 'gear',
+            tab: 'fish',
             content: (
               <>
                 {((forecast.recommendations && forecast.recommendations.species.length > 0) ||
@@ -1821,13 +1846,12 @@ export function ForecastCard({
           {
             id: 'pack',
             label: 'Pack for today',
-            tab: 'gear',
+            tab: 'fish',
             content: (
               <>
                 {forecast.recommendations?.pack && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection
-                      open
                       title="Pack for today"
                       aside={
                         <span className="text-sm text-text-muted">

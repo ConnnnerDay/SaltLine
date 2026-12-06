@@ -8,6 +8,11 @@ on:
     branches: ["main", "master"]
     paths: ["apps/**", ".github/workflows/apps-ci.yml"]
 
+# Least privilege: CI only reads the code. A compromised step or
+# dependency gets a token that can't push, tag, or touch releases.
+permissions:
+  contents: read
+
 jobs:
   # Runs pytest only, in its own job, so a lint/type failure can never mask
   # a real test result (see docs/R2_CI_BASELINE.md for why that matters).

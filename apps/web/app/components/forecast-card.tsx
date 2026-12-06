@@ -20,7 +20,8 @@ import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RigJump } from './rig-jump'
 import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
-import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_NOUN, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
+import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
+import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
@@ -858,13 +859,21 @@ const GUIDANCE_TIER_PILL: Record<GuidanceTier, string> = {
  * cards. Each card shows apps/api's own `reasons` (the exact numbers the
  * pick was scored on) so no recommendation appears without its "why".
  */
+/** A pick's rigs, the best fit for how this angler fishes first, minus
+ * the ones their bait choices rule out (rig-fit.ts). */
+function pickRigs(pick: SpeciesPick, fit: RigFit): RigId[] {
+  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id])
+}
+
 function WhatsBiting({
   guidance,
   linkFish = false,
   dayVerdict = null,
+  profile = null,
 }: {
   guidance: FishingGuidance
   linkFish?: boolean
+  profile?: Preferences | null
   /** The day's own rating: apps/api holds every pick to Fair on a Poor
    * day and drops each a step on a Challenging one, and says so here. */
   dayVerdict?: ForecastVerdict | null
@@ -886,6 +895,7 @@ function WhatsBiting({
           guidance.species.every((pick) => pick.reasons.includes(reason)),
         )
       : []
+  const fit = rigFit(profile)
   return (
     <Card className="flex flex-col gap-4">
       <SectionHeader
@@ -978,11 +988,13 @@ function WhatsBiting({
                   <span className="text-text-muted">Bait: </span>
                   <BaitText text={pick.bait} />
                 </p>
-                {rigsFor(pick.rig)[0] && (
-                  // The rig's name opens its full entry in "Rigs & tips" below.
+                {pickRigs(pick, fit)[0] && (
+                  // The rig's name opens its full entry in "Rigs & tips"
+                  // below; the one that suits how they fish when the fish
+                  // takes more than one.
                   <p className="text-sm text-text">
                     <span className="text-text-muted">Rig: </span>
-                    <RigJump id={rigsFor(pick.rig)[0]} name={RIGS[rigsFor(pick.rig)[0]].name} href={rigHref(rigsFor(pick.rig)[0])} />
+                    <RigJump id={pickRigs(pick, fit)[0]} name={RIGS[pickRigs(pick, fit)[0]].name} href={rigHref(pickRigs(pick, fit)[0])} />
                     {pick.hook_size && (
                       <>
                         <span className="text-text-muted"> · Hook </span>
@@ -1056,45 +1068,57 @@ function RigsAndTips({
 }) {
   const waters = watersFor(profile)
   const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
-  // Lure-only rigs are skipped for someone who never fishes lures.
-  const skipJig = profile?.uses_lures === 'no'
+  // Where, how and with what they fish (rig-fit.ts): a pick's main rig
+  // is the one that suits them, and rigs their bait choices rule out
+  // (lures, live bait) are left off with a note.
+  const fit = rigFit(profile)
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
+  const skipped = new Set<RigId>()
   for (const pick of guidance.species) {
-    rigsFor(pick.rig).forEach((id, index) => {
+    for (const id of rigsFor(pick.rig)) if (fit.leftOut[id]) skipped.add(id)
+    pickRigs(pick, fit).forEach((id, index) => {
       const group = groups.get(id) ?? { main: [], also: [] }
       ;(index === 0 ? group.main : group.also).push(pick)
       groups.set(id, group)
     })
   }
-  if (skipJig) groups.delete('jig')
-  // Rigs that suit the user's kind of water come first, then rigs that
-  // are some pick's main rig, then alternatives; otherwise pick order.
-  const fit = (id: RigId) => {
-    const ranks = waters.map((water) => RIG_FIT[water].indexOf(id)).filter((rank) => rank >= 0)
-    return ranks.length ? Math.min(...ranks) : Infinity
-  }
+  // Some pick's main rig before alternatives, then the rigs that suit
+  // how they fish, best first; otherwise pick order.
+  const rank = (id: RigId) => (fit.yours.includes(id) ? fit.yours.indexOf(id) : Infinity)
   const entries = [...groups.entries()]
   const ordered = entries
     .map((entry, index) => ({ entry, index }))
     .sort(
       (a, b) =>
         Number(a.entry[1].main.length === 0) - Number(b.entry[1].main.length === 0) ||
-        fit(a.entry[0]) - fit(b.entry[0]) ||
+        rank(a.entry[0]) - rank(b.entry[0]) ||
         a.index - b.index,
     )
     .map(({ entry }) => entry)
 
-  const fittingWater = (id: RigId) => waters.find((water) => RIG_FIT[water].includes(id))
-  const waterTips = (id: RigId) =>
-    waters
-      .map((water) => ({ water, tip: RIG_WATER_TIPS[id]?.[water] }))
-      .filter((entry): entry is { water: (typeof waters)[number]; tip: string } => Boolean(entry.tip))
+  // Tips for where they fish: by place (kayak, bridge), else by the
+  // kind of water it falls into.
+  const rigTips = (id: RigId): { key: string; label: string; tip: string }[] => {
+    const byPlace = tipsFor(id, fit.places)
+      .filter((entry) => entry.yours)
+      .slice(0, 2)
+      .map(({ place, tip }) => ({ key: place, label: PLACE_PHRASE[place], tip }))
+    if (byPlace.length) return byPlace
+    return waters
+      .map((water) => ({ key: water, label: WATER_PHRASE[water], tip: RIG_WATER_TIPS[id]?.[water] ?? '' }))
+      .filter((entry) => entry.tip)
+  }
 
   return (
     <>
-      {skipJig && guidance.species.some((pick) => rigsFor(pick.rig).includes('jig')) && (
+      {[...skipped].filter((id) => !groups.has(id)).length > 0 && (
         <p className="text-xs text-text-muted">
-          Jig rigs are hidden because your profile says you don&apos;t fish lures.
+          Left out because of your profile:{' '}
+          {[...skipped]
+            .filter((id) => !groups.has(id))
+            .map((id) => `${RIGS[id].name} (${fit.leftOut[id]?.toLowerCase()})`)
+            .join(', ')}
+          .
         </p>
       )}
       {sinkers.length > 0 && (
@@ -1132,9 +1156,9 @@ function RigsAndTips({
                   <span className="flex min-w-0 flex-col gap-1.5">
                     <span className="flex flex-wrap items-center gap-2 text-base font-bold text-text">
                       {rig.name}
-                      {fittingWater(id) && (
+                      {fit.why[id] && (
                         <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
-                          Suits your {WATER_NOUN[fittingWater(id)!]} fishing
+                          Suits you: {fit.why[id]}
                         </span>
                       )}
                     </span>
@@ -1175,13 +1199,13 @@ function RigsAndTips({
                     <span className="font-semibold text-text"> · Leader: </span>
                     {localizeText(rig.line.leader, requestUnits())}
                   </p>
-                  {waterTips(id).map(({ water, tip }) => (
+                  {rigTips(id).map(({ key, label, tip }) => (
                     <p
-                      key={water}
+                      key={key}
                       className="rounded-md border-l-4 border-l-primary bg-primary-tint px-3 py-2 text-sm text-text"
                     >
-                      <span className="font-semibold">{WATER_PHRASE[water]}: </span>
-                      {localizeText(tip ?? '', requestUnits())}
+                      <span className="font-semibold">{label}: </span>
+                      {localizeText(tip, requestUnits())}
                     </p>
                   ))}
                 </div>
@@ -1230,6 +1254,25 @@ function RigsAndTips({
           )
         })}
       </ol>
+      {/* Their own rigs (a kayak troller's trolling rig) when today's fish
+          don't call for them: linked, not claimed for a fish. */}
+      {fit.yours.some((id) => !groups.has(id)) && (
+        <p className="flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="text-text-muted">Also for how you fish:</span>
+          {fit.yours
+            .filter((id) => !groups.has(id))
+            .slice(0, 4)
+            .map((id) => (
+              <Link
+                key={id}
+                href={rigHref(id)}
+                className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-text no-underline hover:border-primary"
+              >
+                {RIGS[id].name}
+              </Link>
+            ))}
+        </p>
+      )}
       {hooksFor(guidance.species.map((pick) => pick.bait).join('; ')).length > 0 && (
         <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4 sm:p-5">
           <h4 className="section-label">Today&apos;s baits</h4>
@@ -1803,6 +1846,7 @@ export function ForecastCard({
                 {forecast.recommendations && <WhatsBiting
                     guidance={forecast.recommendations}
                     linkFish={profile !== null}
+                    profile={profile}
                     dayVerdict={forecast.conditions?.score?.verdict ?? null}
                   />}
               </>

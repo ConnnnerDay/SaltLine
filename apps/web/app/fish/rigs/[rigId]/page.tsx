@@ -3,12 +3,16 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { Container } from '@/app/components/ui'
+import { KnotDiagram } from '@/app/components/knot-diagram'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { auth } from '@/lib/auth'
-import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, type Water } from '@/lib/fishing-style'
-import { KNOTS, RIG_KNOTS } from '@/lib/knots'
+import type { Preferences } from '@/app/api/preferences/route'
+import { internalApiFetch } from '@/lib/internal-api-client'
+import { KNOT_LEVEL, PLACE_LABEL, PLACE_PHRASE, knotsFor, placesFor, rigFit, tipsFor } from '@/lib/rig-fit'
+import { KNOTS } from '@/lib/knots'
 import { requestUnits } from '@/lib/request-units'
-import { RIG_ORDER, RIGS, rigFromSlug, rigHref } from '@/lib/rigs'
+import { RIGS, rigFromSlug, rigHref } from '@/lib/rigs'
+import { KnotLevelBadge } from '@/app/components/knot-level-badge'
 import { localizeText } from '@/lib/units'
 
 type Props = { params: Promise<{ rigId: string }> }
@@ -32,9 +36,15 @@ export default async function RigPage({ params }: Props) {
   const rig = RIGS[id]
   const units = requestUnits()
   const t = (text: string) => localizeText(text, units)
-  const suits = (Object.keys(RIG_FIT) as Water[]).filter((water) => RIG_FIT[water].includes(id))
-  const tips = Object.entries(RIG_WATER_TIPS[id] ?? {}) as [Water, string][]
-  const others = RIG_ORDER.filter((other) => other !== id)
+  // Their profile: which places and ways of fishing this rig suits for
+  // them, their places' tips first, and the knots easiest first for a
+  // beginner (rig-fit.ts).
+  const prefs = await internalApiFetch<Preferences>('/v1/me/preferences', { userId: session.user.id }).catch(() => null)
+  const fit = rigFit(prefs)
+  const suits = placesFor(id)
+  const tips = tipsFor(id, fit.places)
+  const knots = knotsFor([id], prefs?.experience)
+  const others = [...fit.yours, ...fit.others].filter((other) => other !== id)
 
   return (
     <main>
@@ -51,11 +61,24 @@ export default async function RigPage({ params }: Props) {
               <header className="flex flex-col gap-3">
                 <h1 className="page-title">{rig.name}</h1>
                 <p className="max-w-2xl leading-relaxed text-text-muted">{t(rig.summary)}</p>
+                {(fit.why[id] || fit.leftOut[id]) && (
+                  <p className="w-fit rounded-md bg-go-bg px-3 py-1.5 text-sm font-semibold text-go-text">
+                    {fit.why[id] ? `Suits how you fish: ${fit.why[id]}` : `Not in your rigs: ${fit.leftOut[id]?.toLowerCase()}`}
+                  </p>
+                )}
                 {suits.length > 0 && (
-                  <p className="flex flex-wrap gap-1.5 text-xs">
-                    {suits.map((water) => (
-                      <span key={water} className="rounded-full bg-primary-tint px-2.5 py-0.5 font-semibold text-primary">
-                        {WATER_LABEL[water]}
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-text-muted">Used from:</span>
+                    {suits.map((place) => (
+                      <span
+                        key={place}
+                        className={
+                          fit.places.includes(place)
+                            ? 'rounded-full bg-primary px-2.5 py-0.5 font-semibold text-primary-contrast'
+                            : 'rounded-full bg-primary-tint px-2.5 py-0.5 font-semibold text-primary'
+                        }
+                      >
+                        {PLACE_LABEL[place]}
                       </span>
                     ))}
                   </p>
@@ -96,9 +119,12 @@ export default async function RigPage({ params }: Props) {
                     </li>
                   ))}
                 </ul>
-                {tips.map(([water, tip]) => (
-                  <p key={water} className="max-w-2xl rounded-md border-l-4 border-l-primary bg-primary-tint px-3 py-2 text-sm text-text">
-                    <span className="font-semibold">{WATER_PHRASE[water]}: </span>
+                {tips.map(({ place, tip, yours }) => (
+                  <p
+                    key={place}
+                    className={`max-w-2xl rounded-md border-l-4 px-3 py-2 text-sm text-text ${yours ? 'border-l-go-text bg-go-bg' : 'border-l-primary bg-primary-tint'}`}
+                  >
+                    <span className="font-semibold">{PLACE_PHRASE[place]}{yours ? ' (you)' : ''}: </span>
                     {t(tip)}
                   </p>
                 ))}
@@ -107,11 +133,17 @@ export default async function RigPage({ params }: Props) {
               <section className="flex flex-col gap-3">
                 <h2 className="font-serif text-2xl font-normal text-text">Knots</h2>
                 <ul className="grid max-w-3xl grid-cols-1 gap-3 md:grid-cols-2">
-                  {RIG_KNOTS[id].map((knotId) => {
+                  {knots.map((knotId) => {
                     const knot = KNOTS[knotId]
                     return (
                       <li key={knotId} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
-                        <h3 className="font-bold text-text">{knot.name}</h3>
+                        <div className="rounded-md border border-border bg-bg/60 p-1.5">
+                          <KnotDiagram id={knotId} className="h-auto w-full" />
+                        </div>
+                        <h3 className="flex flex-wrap items-center gap-2 font-bold text-text">
+                          {knot.name}
+                          <KnotLevelBadge level={KNOT_LEVEL[knotId]} />
+                        </h3>
                         <p className="text-xs text-text-muted">
                           {knot.use} · {knot.strength}
                         </p>

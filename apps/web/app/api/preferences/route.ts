@@ -15,6 +15,8 @@ export type Preferences = {
   surf_threshold_ft: number | null
   default_location_id: string | null
   fishing_types: string[] | null
+  /** How they fish there: bottom, float, casting, jigging, trolling, drifting. */
+  fishing_methods?: string[] | null
   uses_lures: 'yes' | 'sometimes' | 'no' | null
   uses_live_bait: 'yes' | 'sometimes' | 'no' | null
   uses_cut_bait: 'yes' | 'sometimes' | 'no' | null

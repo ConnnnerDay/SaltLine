@@ -10,6 +10,7 @@ import type { LocationSearchResult } from '@/app/api/locations/search/route'
 import {
   COMFORT_PRESETS,
   FISHING_TIMES,
+  FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
   TIDE_PREFERENCES,
@@ -107,6 +108,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
   const [times, setTimes] = useState<string[]>([])
   const [tide, setTide] = useState<string | null>(null)
   const [types, setTypes] = useState<string[]>([])
+  const [methods, setMethods] = useState<string[]>([])
   const [lures, setLures] = useState<Gear | null>(null)
   const [liveBait, setLiveBait] = useState<Gear | null>(null)
   const [cutBait, setCutBait] = useState<Gear | null>(null)
@@ -151,6 +153,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
         // land after they've already tapped choices, and must never undo them.
         setSavedHomeId(saved.default_location_id)
         setTypes((current) => (current.length ? current : (saved.fishing_types ?? [])))
+        setMethods((current) => (current.length ? current : (saved.fishing_methods ?? [])))
         setTargets((current) => (current.length ? current : (saved.target_groups ?? [])))
         setTimes((current) => (current.length ? current : (saved.fishing_times ?? [])))
         setTide((current) => current ?? saved.tide_preference)
@@ -196,6 +199,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
     save({
       ...(home ? { default_location_id: home.id } : {}),
       fishing_types: types.length ? types : null,
+      fishing_methods: methods.length ? methods : null,
       target_groups: targets.length ? targets : null,
       fishing_times: times.length ? times : null,
       tide_preference: tide,
@@ -351,6 +355,26 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               </p>
             </div>
           )}
+          <div className="mt-2 flex flex-col gap-2">
+            <p className="text-sm font-semibold text-text" aria-hidden="true">
+              How do you fish there?
+            </p>
+            <div role="group" aria-label="How do you fish there?" className="flex flex-wrap gap-2">
+              {FISHING_METHODS.map((method) => (
+                <Chip
+                  key={method.value}
+                  selected={methods.includes(method.value)}
+                  onClick={() => setMethods((current) => toggle(current, method.value))}
+                >
+                  {method.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="text-xs text-text-muted">
+              Picks the rigs and knots you&apos;re shown: someone trolling from a kayak needs different gear
+              than someone soaking bait off a jetty.
+            </p>
+          </div>
         </div>
       )}
 

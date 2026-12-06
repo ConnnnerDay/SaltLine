@@ -1008,6 +1008,19 @@
         "title": "ExportedSpotReport",
         "type": "object"
       },
+      "FishingMethod": {
+        "description": "How someone fishes once they're there (where is `FishingType`):\npicks the rigs and knots they're shown. A kayak angler who trolls and\none who drifts bait need different rigs.",
+        "enum": [
+          "bottom",
+          "float",
+          "casting",
+          "jigging",
+          "trolling",
+          "drifting"
+        ],
+        "title": "FishingMethod",
+        "type": "string"
+      },
       "FishingTime": {
         "description": "The original profile's \"When do you typically go fishing?\".",
         "enum": [
@@ -1672,6 +1685,20 @@
             ],
             "title": "Favorite Species"
           },
+          "fishing_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FishingMethod"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fishing Methods"
+          },
           "fishing_style": {
             "anyOf": [
               {
@@ -1859,6 +1886,21 @@
               }
             ],
             "title": "Favorite Species"
+          },
+          "fishing_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FishingMethod"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fishing Methods"
           },
           "fishing_style": {
             "anyOf": [

@@ -15,6 +15,9 @@ export type RigId =
   | 'popping_cork'
   | 'float'
   | 'jig'
+  | 'trolling'
+  | 'drift'
+  | 'sabiki'
 
 export type Rig = {
   id: RigId
@@ -160,12 +163,71 @@ export const RIGS: Record<RigId, Rig> = {
       'Vary speed and color until the fish tell you what they want.',
     ],
   },
+  trolling: {
+    id: 'trolling',
+    line: { main: '20–30 lb braid or mono', leader: '6–15 ft of 30–50 lb fluorocarbon, with a short wire bite leader for mackerel' },
+    name: 'Trolling rig',
+    summary:
+      'A spoon, plug or rigged bait pulled behind a moving boat or kayak, held at depth by an inline trolling sinker or a planer. It covers miles of water to find scattered, moving fish: Spanish and king mackerel, bluefish, stripers.',
+    tie: [
+      'Tie the main line to one end of an inline trolling sinker (or a planer) with an improved clinch knot.',
+      'Tie 6–15 ft of leader to the other end.',
+      'Add 6–12 in of single-strand wire ahead of the lure for mackerel and bluefish (haywire twist).',
+      'Finish with a trolling spoon or a diving plug, and let out line until it runs at the depth you want.',
+    ],
+    tips: [
+      'Spoons and plugs: 3–6 knots. Live or dead bait: slow-troll at 1–3 knots.',
+      'Troll in S-turns. The lure speeds up and rises on the outside of the turn and slows and sinks on the inside, and strikes often come in the turn.',
+      'Follow birds, bait schools, tide lines and color changes.',
+      'Set the drag light enough that a strike can’t pull the rod out of the holder.',
+    ],
+  },
+  drift: {
+    id: 'drift',
+    line: { main: '15–20 lb braid', leader: '24–36 in of 20–30 lb fluorocarbon, plus a 6–12 in sinker dropper of lighter line' },
+    name: 'Drift rig (three-way)',
+    summary:
+      'A three-way swivel with a short dropper to the sinker and a longer leader to the hook. The sinker ticks the bottom while the boat or kayak drifts, and the bait swims just above it. The classic flounder rig.',
+    tie: [
+      'Tie the main line to one eye of a three-way swivel.',
+      'Tie 6–12 in of lighter line to the second eye and a bank sinker to that, so a snagged sinker breaks off and you keep the rest.',
+      'Tie 24–36 in of leader to the third eye and a wide-gap hook or a bucktail jig to the end.',
+      'Bait with a strip of squid or fish, or a live mud minnow.',
+    ],
+    tips: [
+      'Use just enough weight to tick the bottom as you drift. Lift and drop it every few seconds.',
+      'Drift with the wind or tide over channel edges, sloughs and drop-offs.',
+      'When you feel weight, drop the rod tip and count to five before you reel tight. Flounder chew before they swallow.',
+      'A drift sock slows the boat or kayak when wind and tide run fast.',
+    ],
+  },
+  sabiki: {
+    id: 'sabiki',
+    line: { main: '10–20 lb mono or braid', leader: 'Bought pre-tied: 6 tiny hooks on short droppers' },
+    name: 'Sabiki rig',
+    summary:
+      'A string of tiny flies on short droppers with a sinker at the bottom. Jigged gently, it catches live bait (cigar minnows, sardines, pinfish, menhaden) for the float, fish-finder and slow-troll rigs.',
+    tie: [
+      'Tie or clip the sabiki’s top swivel to the main line.',
+      'Clip a 1–2 oz sinker to the snap at the bottom.',
+      'Keep it on its card until it’s in the water. The little hooks tangle and grab everything.',
+    ],
+    tips: [
+      'Drop it to where bait flickers around the pilings or shows on the fish finder, then jig a few inches at a time.',
+      'Feel one fish, then wait a moment: the others often load up.',
+      'Shake bait straight into the live well or bucket and handle it as little as possible.',
+      'Use the smallest hooks the bait will take (size 6–10 for most).',
+    ],
+  },
 }
 
 // Keyword -> rig. The earliest match in a species' rig text is its main
 // rig; later matches are alternatives ("Hi-lo rig or fish finder rig").
 const KEYWORDS: [RegExp, RigId][] = [
   [/pompano rig/i, 'pompano'],
+  [/sabiki/i, 'sabiki'],
+  [/troll/i, 'trolling'],
+  [/drift rig|three[- ]way|fluke rig/i, 'drift'],
   [/knocker/i, 'knocker'],
   [/popping[- ]cork/i, 'popping_cork'],
   [/hi-lo|dropper loop|double dropper/i, 'hi_lo'],
@@ -185,8 +247,19 @@ export function rigsFor(rigText: string): RigId[] {
 }
 
 /** The rigs in the order the Rigs & knots guide lists them: bottom rigs,
- * then floats and lures. */
-export const RIG_ORDER: RigId[] = ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'float', 'popping_cork', 'jig']
+ * then floats, lures and trolling, then catching bait. */
+export const RIG_ORDER: RigId[] = [
+  'fish_finder',
+  'hi_lo',
+  'pompano',
+  'knocker',
+  'drift',
+  'float',
+  'popping_cork',
+  'jig',
+  'trolling',
+  'sabiki',
+]
 
 /** A rig's page: /fish/rigs/fish-finder. */
 export function rigHref(id: RigId) {

@@ -84,6 +84,12 @@ function Defs({ p }: P) {
         <stop offset="0.7" stopColor="#d9b48a" />
         <stop offset="1" stopColor="#f3e6d2" />
       </linearGradient>
+      <linearGradient id={`${p}-chrome`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="0.3" stopColor="#a6b1b9" />
+        <stop offset="0.55" stopColor="#eef2f4" />
+        <stop offset="1" stopColor="#5e6a73" />
+      </linearGradient>
       <linearGradient id={`${p}-mullet`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#47596a" />
         <stop offset="0.45" stopColor="#a9b8c4" />
@@ -145,7 +151,7 @@ function Surface({ p, box, surface }: P & { box: Box; surface: number }) {
 
 // ----------------------------------------------------------------- line
 
-function Label({
+export function Label({
   x,
   y,
   children,
@@ -201,7 +207,7 @@ function Pointer({ d }: { d: string }) {
 // ------------------------------------------------------------- hardware
 
 /** Draws `d` as polished wire: a dark edge, steel body and a highlight. */
-function Wire({ d, width, color = STEEL }: { d: string; width: number; color?: typeof STEEL }) {
+export function Wire({ d, width, color = STEEL }: { d: string; width: number; color?: typeof STEEL }) {
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d={d} strokeWidth={width + 0.9} stroke={color.dark} />
@@ -218,7 +224,7 @@ function Wire({ d, width, color = STEEL }: { d: string; width: number; color?: t
  * of the mouth as the fish swims off, so circle hooks are set by
  * reeling, not jerking).
  */
-function Hook({ x, y, kind = 'j' }: { x: number; y: number; kind?: 'j' | 'circle' }) {
+export function Hook({ x, y, kind = 'j' }: { x: number; y: number; kind?: 'j' | 'circle' }) {
   const eye = <Wire d={`M ${x} ${y + 3.4} a 3.4 3.4 0 1 1 0.01 0`} width={1.5} />
   if (kind === 'circle') {
     return (
@@ -601,6 +607,175 @@ function Jig({ p, box }: P & { box: Box }) {
   )
 }
 
+
+/** Bank sinker: a rounded teardrop of lead hanging from its eye at (cx, y). */
+function BankSinker({ p, cx, y, size = 1 }: P & { cx: number; y: number; size?: number }) {
+  const k = size
+  return (
+    <g>
+      <Wire d={`M ${cx} ${y + 3} a 3 3 0 1 1 0.01 0`} width={1.2} />
+      <path
+        d={`M ${cx} ${y + 5} C ${cx + 5 * k} ${y + 9 * k} ${cx + 10 * k} ${y + 20 * k} ${cx + 6 * k} ${y + 27 * k} C ${cx + 3 * k} ${y + 31 * k} ${cx - 3 * k} ${y + 31 * k} ${cx - 6 * k} ${y + 27 * k} C ${cx - 10 * k} ${y + 20 * k} ${cx - 5 * k} ${y + 9 * k} ${cx} ${y + 5} Z`}
+        fill={url(p, 'lead')}
+        stroke="#2f3439"
+        strokeWidth={0.7}
+      />
+    </g>
+  )
+}
+
+/** Brass three-way swivel centered at (cx, cy): eyes up-left, down and right. */
+function ThreeWay({ p, cx, cy }: P & { cx: number; cy: number }) {
+  return (
+    <g>
+      <Wire d={`M ${cx - 9} ${cy - 7} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
+      <Wire d={`M ${cx} ${cy + 9} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
+      <Wire d={`M ${cx + 10} ${cy} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
+      <circle cx={cx} cy={cy} r={5.4} fill={url(p, 'brass')} stroke={BRASS.dark} strokeWidth={0.6} />
+      <circle cx={cx - 1.6} cy={cy - 1.8} r={1.6} fill="#ffffff" opacity={0.55} />
+    </g>
+  )
+}
+
+/** Inline trolling sinker: a torpedo of lead with an eye at each end,
+ * from (x1, y1) to (x2, y2). */
+function TrollingSinker({ p, x1, y1, x2, y2 }: P & { x1: number; y1: number; x2: number; y2: number }) {
+  const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
+  const length = Math.hypot(x2 - x1, y2 - y1)
+  return (
+    <g transform={`translate(${x1} ${y1}) rotate(${angle.toFixed(1)})`}>
+      <Wire d="M 0 0 h 4" width={1.2} />
+      <Wire d={`M ${length - 4} 0 h 4`} width={1.2} />
+      <path d={`M 4 0 C 8 -6 ${length * 0.6} -6.5 ${length - 4} 0 C ${length * 0.6} 6.5 8 6 4 0 Z`} fill={url(p, 'lead')} stroke="#2f3439" strokeWidth={0.7} />
+      <path d={`M 10 -3 C ${length * 0.35} -4.6 ${length * 0.6} -4.4 ${length * 0.75} -3`} fill="none" stroke="#ffffff" strokeWidth={0.9} opacity={0.4} strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** A chrome trolling spoon, nose at (x, y), trailing a J hook. */
+function Spoon({ p, x, y }: P & { x: number; y: number }) {
+  return (
+    <g>
+      <Wire d={`M ${x - 3} ${y} a 2.6 2.6 0 1 0 5.2 0 a 2.6 2.6 0 1 0 -5.2 0`} width={1} />
+      <path
+        d={`M ${x + 2} ${y} C ${x + 10} ${y - 8} ${x + 34} ${y - 10} ${x + 42} ${y - 2} C ${x + 44} ${y + 2} ${x + 40} ${y + 7} ${x + 32} ${y + 8} C ${x + 20} ${y + 9} ${x + 8} ${y + 5} ${x + 2} ${y} Z`}
+        fill={url(p, 'chrome')}
+        stroke="#4b565e"
+        strokeWidth={0.7}
+      />
+      <path d={`M ${x + 8} ${y - 1} C ${x + 18} ${y - 6} ${x + 30} ${y - 6} ${x + 38} ${y - 2}`} fill="none" stroke="#ffffff" strokeWidth={1.4} opacity={0.75} strokeLinecap="round" />
+      {/* Split ring at the tail, and a single hook trailing from it */}
+      <Wire d={`M ${x + 41} ${y - 1} a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0`} width={0.9} />
+      <g transform={`translate(${x + 45} ${y - 1}) rotate(-62) scale(0.62) translate(${-(x + 45)} ${-(y - 1)})`}>
+        <Hook x={x + 45} y={y - 4.4} />
+      </g>
+    </g>
+  )
+}
+
+/** A strip of squid trailing from a hook, from (x, y) to the right. */
+function SquidStrip({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      d={`M ${x} ${y - 3} C ${x + 14} ${y - 5} ${x + 26} ${y - 1} ${x + 40} ${y + 3} C ${x + 28} ${y + 2} ${x + 30} ${y + 6} ${x + 40} ${y + 8} C ${x + 26} ${y + 7} ${x + 12} ${y + 5} ${x} ${y + 3} Z`}
+      fill="#f4e3dc"
+      stroke="#b38f84"
+      strokeWidth={0.6}
+      strokeLinejoin="round"
+    />
+  )
+}
+
+/** A sabiki fly: a tiny gold hook dressed with pink and white fish skin,
+ * hanging from its dropper at (x, y). */
+function SabikiFly({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path d={`M ${x - 1} ${y + 4} C ${x - 4} ${y + 9} ${x - 3} ${y + 15} ${x + 1} ${y + 17} C ${x + 2} ${y + 12} ${x + 2} ${y + 8} ${x - 1} ${y + 4} Z`} fill="#ffc8dc" stroke="#c77b98" strokeWidth={0.4} />
+      <path d={`M ${x + 1} ${y + 4} C ${x + 4} ${y + 9} ${x + 4} ${y + 13} ${x + 2} ${y + 16}`} fill="none" stroke="#ffffff" strokeWidth={1.2} opacity={0.8} />
+      <Wire d={`M ${x} ${y} V ${y + 12} a 3 3 0 0 0 6 0 V ${y + 9}`} width={0.9} color={BRASS} />
+      <circle cx={x} cy={y + 3} r={1.4} fill="#e5483a" />
+    </g>
+  )
+}
+
+function Trolling({ p, box }: P & { box: Box }) {
+  return (
+    <>
+      <Surface p={p} box={box} surface={28} />
+      {/* The boat or kayak is off to the left, moving away */}
+      <MainLine d="M 0 6 C 40 24 80 60 112 86" />
+      <TrollingSinker p={p} x1={112} y1={86} x2={146} y2={98} />
+      <Leader d="M 146 98 C 176 108 204 114 222 116" />
+      <Wire d="M 222 116 L 246 118" width={1.1} />
+      <Spoon p={p} x={248} y={118} />
+      <path d="M 196 16 H 150" fill="none" strokeWidth={1.4} className="stroke-text-muted" />
+      <path d="M 146 16 l 6 -3.5 v 7 Z" className="fill-text-muted" />
+      <Label x={202} y={20}>Boat or kayak, 3–6 kt</Label>
+      <Label x={8} y={64}>Main line</Label>
+      <Label x={58} y={120}>Inline trolling sinker</Label>
+      <Label x={188} y={98} anchor="middle">6–15 ft leader</Label>
+      <Label x={234} y={138} anchor="middle">Wire</Label>
+      <Label x={268} y={102} anchor="middle">Spoon</Label>
+      <Label x={10} y={170}>Runs deep and steady; strikes come in the turns</Label>
+    </>
+  )
+}
+
+function Drift({ p, box }: P & { box: Box }) {
+  return (
+    <>
+      <Bottom p={p} box={box} floor={150} />
+      <MainLine d="M 20 0 C 50 30 82 74 101 97" />
+      <ThreeWay p={p} cx={110} cy={104} />
+      <MainLine d="M 110 116 V 120" />
+      <BankSinker p={p} cx={110} y={120} />
+      <Leader d="M 122 104 C 160 106 200 112 236 114" />
+      <SquidStrip x={250} y={130} />
+      <Hook x={238} y={112} />
+      <path d="M 196 20 H 246" fill="none" strokeWidth={1.4} className="stroke-text-muted" />
+      <path d="M 250 20 l -6 -3.5 v 7 Z" className="fill-text-muted" />
+      <Label x={192} y={24} anchor="end">Drifting with wind or tide</Label>
+      <Label x={124} y={86}>Three-way swivel</Label>
+      <Label x={98} y={124} anchor="end">Light dropper</Label>
+      <Label x={98} y={141} anchor="end">Sinker on bottom</Label>
+      <Label x={180} y={124} anchor="middle">24–36 in leader</Label>
+      <Label x={312} y={104} anchor="end">Squid strip</Label>
+    </>
+  )
+}
+
+function Sabiki({ p, box }: P & { box: Box }) {
+  const droppers = [30, 52, 74, 96, 118, 140]
+  return (
+    <>
+      <Bottom p={p} box={box} floor={176} />
+      <MainLine d="M 110 0 V 6" />
+      <Swivel p={p} x={110} y={6} vertical />
+      <MainLine d="M 110 30 V 150" />
+      {droppers.map((y, index) => (
+        <g key={y}>
+          <MainLine d={`M 110 ${y} q 6 1 10 5`} />
+          {index === 1 || index === 4 ? (
+            <g transform={`translate(${118} ${y + 10}) scale(0.42)`}>
+              <Baitfish p={p} x={0} y={0} />
+            </g>
+          ) : (
+            <SabikiFly x={120} y={y + 4} />
+          )}
+        </g>
+      ))}
+      <Wire d="M 110 150 c -3.5 0 -4 3 -4 6 V 160 c 0 3 4 3 4 0 V 154" width={1} />
+      <BankSinker p={p} cx={110} y={158} size={0.6} />
+      <Label x={128} y={14}>Swivel to main line</Label>
+      <Label x={176} y={64}>6 tiny flies on</Label>
+      <Label x={176} y={78}>short droppers</Label>
+      <Label x={176} y={124}>Bait loads up</Label>
+      <Label x={96} y={170} anchor="end">1–2 oz sinker</Label>
+    </>
+  )
+}
+
 const DESCRIPTIONS: Record<RigId, string> = {
   fish_finder:
     'Fish-finder rig on a sand bottom: a pyramid sinker on a slide moves freely on the main line, above a bead, a swivel, a long leader and a circle hook with cut bait.',
@@ -614,6 +789,12 @@ const DESCRIPTIONS: Record<RigId, string> = {
     'Popping-cork rig: a cork floating at the surface with clacker beads below it, a swivel, a fluorocarbon leader and a hook with a live shrimp.',
   float:
     'Float rig: bobber stop and bead, a red and white slip float at the surface, split shot, swivel, leader and a hook with a live finger mullet.',
+  trolling:
+    'Trolling rig: the main line runs down from a moving boat to an inline trolling sinker, then a long leader and a short wire bite leader to a chrome spoon.',
+  drift:
+    'Drift rig: a three-way swivel, a short light dropper to a bank sinker on the bottom, and a long leader to a hook with a squid strip, drifting with the wind or tide.',
+  sabiki:
+    'Sabiki rig: a swivel at the top, six tiny flies on short droppers, two with baitfish on them, and a small sinker clipped to the bottom.',
   jig: 'Jig: a leader tied with a loop knot to a painted jig head with a paddle-tail soft plastic, the hook point riding up, hopped along the bottom.',
 }
 
@@ -628,6 +809,9 @@ const VIEWBOX: Record<RigId, Box> = {
   popping_cork: [20, 0, 320, 180],
   float: [20, 0, 320, 180],
   jig: [0, 8, 320, 180],
+  trolling: [0, 0, 320, 180],
+  drift: [0, 0, 320, 180],
+  sabiki: [12, 0, 320, 180],
 }
 
 const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
@@ -638,6 +822,9 @@ const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
   popping_cork: (props) => <PoppingCork {...props} />,
   float: (props) => <Float {...props} />,
   jig: (props) => <Jig {...props} />,
+  trolling: (props) => <Trolling {...props} />,
+  drift: (props) => <Drift {...props} />,
+  sabiki: (props) => <Sabiki {...props} />,
 }
 
 export function RigDiagram({ id, className }: { id: RigId; className?: string }) {

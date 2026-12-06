@@ -57,6 +57,19 @@ class FishingType(str, Enum):
     OFFSHORE = "offshore"
 
 
+class FishingMethod(str, Enum):
+    """How someone fishes once they're there (where is `FishingType`):
+    picks the rigs and knots they're shown. A kayak angler who trolls and
+    one who drifts bait need different rigs."""
+
+    BOTTOM = "bottom"  # bait on the bottom
+    FLOAT = "float"  # bait under a float, or live-lined
+    CASTING = "casting"  # casting lures
+    JIGGING = "jigging"  # jigging, vertical or hopped
+    TROLLING = "trolling"
+    DRIFTING = "drifting"  # drifting bait from a boat or kayak
+
+
 class TargetGroup(str, Enum):
     """The original profile's "What are you mostly fishing for?"."""
 
@@ -215,6 +228,7 @@ class UserPreferences(Base):
     # product owner asked for it back, which supersedes the narrower field
     # list above). Used to personalize forecasts: app.domain.personalize.
     fishing_types: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    fishing_methods: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     uses_lures: Mapped[str | None] = mapped_column(String, nullable=True)
     uses_live_bait: Mapped[str | None] = mapped_column(String, nullable=True)
     uses_cut_bait: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -245,6 +259,7 @@ class PreferencesOut(BaseModel):
     surf_threshold_ft: float | None = None
     default_location_id: str | None = None
     fishing_types: list[FishingType] | None = None
+    fishing_methods: list[FishingMethod] | None = None
     uses_lures: GearUse | None = None
     uses_live_bait: GearUse | None = None
     uses_cut_bait: GearUse | None = None
@@ -274,6 +289,7 @@ class PreferencesUpdate(BaseModel):
     surf_threshold_ft: float | None = Field(default=None, ge=0, le=60)
     default_location_id: str | None = None
     fishing_types: list[FishingType] | None = Field(default=None, max_length=8)
+    fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=6)
     uses_lures: GearUse | None = None
     uses_live_bait: GearUse | None = None
     uses_cut_bait: GearUse | None = None

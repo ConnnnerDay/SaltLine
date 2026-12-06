@@ -21,7 +21,7 @@ import { RIG_KNOTS, type KnotId } from '@/lib/knots'
 import { RIG_ORDER, type RigId } from '@/lib/rigs'
 
 export type Place = 'surf' | 'pier' | 'bridge' | 'jetty' | 'wade' | 'kayak' | 'inshore' | 'offshore'
-export type Method = 'bottom' | 'float' | 'casting' | 'jigging' | 'trolling' | 'drifting'
+export type Method = 'bottom' | 'float' | 'casting' | 'jigging' | 'trolling' | 'drifting' | 'bait'
 
 /** "Kayak", "Inshore boat": as the profile names them. */
 export const PLACE_LABEL: Record<Place, string> = {
@@ -54,28 +54,30 @@ export const METHOD_LABEL: Record<Method, string> = {
   jigging: 'Jigging',
   trolling: 'Trolling',
   drifting: 'Drifting',
+  bait: 'Catching bait',
 }
 
 /** The rigs each place calls for, best first. */
 export const PLACE_RIGS: Record<Place, RigId[]> = {
-  surf: ['fish_finder', 'hi_lo', 'pompano'],
+  surf: ['fish_finder', 'hi_lo', 'pompano', 'shark'],
   pier: ['hi_lo', 'knocker', 'float', 'fish_finder', 'sabiki', 'jig'],
   bridge: ['knocker', 'hi_lo', 'jig', 'float', 'sabiki'],
-  jetty: ['knocker', 'jig', 'fish_finder', 'float'],
+  jetty: ['knocker', 'jig', 'fish_finder', 'float', 'sabiki', 'shark'],
   wade: ['popping_cork', 'jig', 'float'],
-  kayak: ['popping_cork', 'jig', 'drift', 'trolling', 'float', 'knocker'],
-  inshore: ['drift', 'popping_cork', 'jig', 'float', 'trolling', 'knocker', 'sabiki'],
-  offshore: ['jig', 'trolling', 'hi_lo', 'drift', 'sabiki'],
+  kayak: ['popping_cork', 'jig', 'drift', 'trolling', 'float', 'knocker', 'sabiki'],
+  inshore: ['drift', 'popping_cork', 'jig', 'float', 'trolling', 'knocker', 'sabiki', 'shark'],
+  offshore: ['jig', 'trolling', 'hi_lo', 'drift', 'sabiki', 'deep_drop', 'shark'],
 }
 
 /** The rigs each way of fishing uses. */
 export const METHOD_RIGS: Record<Method, RigId[]> = {
-  bottom: ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'drift'],
+  bottom: ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'drift', 'deep_drop', 'shark'],
   float: ['float', 'popping_cork'],
   casting: ['jig', 'popping_cork'],
   jigging: ['jig', 'sabiki'],
   trolling: ['trolling'],
   drifting: ['drift', 'float'],
+  bait: ['sabiki'],
 }
 
 const LURE_RIGS: RigId[] = ['jig', 'trolling']
@@ -97,6 +99,9 @@ export type RigFit = {
   leftOut: Partial<Record<RigId, string>>
   places: Place[]
   methods: Method[]
+  /** They catch their own bait (said so, or fish live bait most of the
+   * time): show them how, for today's baits. */
+  catchesBait: boolean
 }
 
 type Profile = Pick<Preferences, 'fishing_types' | 'fishing_methods' | 'uses_lures' | 'uses_live_bait'> | null
@@ -104,7 +109,11 @@ type Profile = Pick<Preferences, 'fishing_types' | 'fishing_methods' | 'uses_lur
 export function rigFit(profile: Profile): RigFit {
   const places = (profile?.fishing_types ?? []).filter(isPlace)
   const methods = (profile?.fishing_methods ?? []).filter(isMethod)
-  const byMethod = new Set(methods.flatMap((method) => METHOD_RIGS[method]))
+  // Someone who fishes live bait most of the time often catches it
+  // themselves: the sabiki counts as theirs wherever it's used, whatever
+  // way they fish.
+  const catchesBait = methods.includes('bait') || (profile?.uses_live_bait === 'yes' && methods.length > 0)
+  const byMethod = new Set([...methods.flatMap((method) => METHOD_RIGS[method]), ...(catchesBait ? METHOD_RIGS.bait : [])])
 
   // Rank: the main place's order first, then the others' (a rig the main
   // place doesn't use comes after every rig it does).
@@ -142,11 +151,11 @@ export function rigFit(profile: Profile): RigFit {
   const why: RigFit['why'] = {}
   for (const rig of yours) {
     const place = places.find((candidate) => PLACE_RIGS[candidate].includes(rig))
-    const method = methods.find((candidate) => METHOD_RIGS[candidate].includes(rig))
+    const method = methods.find((candidate) => METHOD_RIGS[candidate].includes(rig)) ?? (rig === 'sabiki' && catchesBait ? 'bait' : undefined)
     why[rig] = [place && PLACE_LABEL[place], method && METHOD_LABEL[method]].filter(Boolean).join(' · ')
   }
 
-  return { yours, others: RIG_ORDER.filter((rig) => !yours.includes(rig)), why, leftOut, places, methods }
+  return { yours, others: RIG_ORDER.filter((rig) => !yours.includes(rig)), why, leftOut, places, methods, catchesBait }
 }
 
 /** A species' rigs ("Hi-lo rig or Carolina rig"), the best fit for this
@@ -250,7 +259,18 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
     inshore: 'Pull spoons along tide lines and inlet edges at 4–6 knots for Spanish and blues.',
     offshore: 'Pull a spread of spoons and plugs, or slow-troll live bait, along weed lines and temperature breaks.',
   },
+  deep_drop: {
+    offshore: 'Drop on the up-current side of ledges and wrecks in 300–1,500 ft; mark them on the fish finder first and keep the drift slow.',
+  },
+  shark: {
+    surf: 'Fish at night past the first bar, well away from swimmers, and check whether the beach allows shark fishing and chumming.',
+    jetty: 'Cast a big chunk off the tip into the channel edge; plan how you’ll land and release a shark from the rocks before you hook one.',
+    inshore: 'Anchor up-current of a channel edge or inlet with a chum bag over the side, and fish one bait on the bottom.',
+    offshore: 'Drift or anchor near wrecks and reefs; release big sharks at the boat without lifting them aboard.',
+  },
   sabiki: {
+    kayak: 'Jig it around channel markers and bridge pilings and keep the catch in a bait tube or bucket beside you.',
+    jetty: 'Jig it along the rocks at first light, where small baitfish hide in the gaps.',
     pier: 'Jig it beside the pilings at first light, when bait schools stack up.',
     bridge: 'Drop it around the bridge lights at night, where bait gathers.',
     inshore: 'Mark bait on the fish finder or under birds, then drop and jig gently.',

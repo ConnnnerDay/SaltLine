@@ -776,6 +776,93 @@ function Sabiki({ p, box }: P & { box: Box }) {
   )
 }
 
+/** A crimp sleeve, centred on (x, y), lying along the line. */
+function Crimp({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x - 4.5} y={y - 2.6} width={9} height={5.2} rx={1.2} fill={STEEL.mid} stroke={STEEL.dark} strokeWidth={0.6} />
+      <path d={`M ${x - 1.5} ${y - 2.4} V ${y + 2.4} M ${x + 1.5} ${y - 2.4} V ${y + 2.4}`} stroke={STEEL.dark} strokeWidth={0.5} />
+      <rect x={x - 3.6} y={y - 1.9} width={7.2} height={1.1} rx={0.5} fill="#ffffff" opacity={0.55} />
+    </g>
+  )
+}
+
+/** A deep-drop light: a battery strobe that clips on above the hooks. */
+function DropLight({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y + 11} r={11} fill="#7dffb0" opacity={0.14} />
+      <circle cx={x} cy={y + 11} r={6.5} fill="#7dffb0" opacity={0.22} />
+      <rect x={x - 4.2} y={y} width={8.4} height={22} rx={4} fill="#1d2a24" stroke="#0c120f" strokeWidth={0.6} />
+      <rect x={x - 3} y={y + 7} width={6} height={9} rx={2.5} fill="#8dffb9" />
+      <rect x={x - 2.2} y={y + 1.5} width={1.4} height={18} rx={0.7} fill="#ffffff" opacity={0.25} />
+    </g>
+  )
+}
+
+function DeepDrop({ p, box }: P & { box: Box }) {
+  const droppers = [70, 98, 126]
+  return (
+    <>
+      <Bottom p={p} box={box} floor={172} />
+      <Wire d="M 110 0 V 8" width={1.3} color={{ dark: '#2c5a3f', mid: '#4f8f68', light: '#a7dcb9' }} />
+      <Swivel p={p} x={110} y={8} vertical />
+      <MainLine d="M 110 32 V 38" />
+      <DropLight x={110} y={38} />
+      <MainLine d="M 110 60 V 140" />
+      {droppers.map((y) => (
+        <g key={y}>
+          <MainLine d={`M 110 ${y} c 7 -5 14 -3 15 2`} />
+          <g transform={`translate(125 ${y - 1}) scale(0.6)`}>
+            <Hook x={0} y={0} kind="circle" />
+            <SquidStrip x={8} y={34} />
+          </g>
+        </g>
+      ))}
+      <Wire d="M 110 140 c -3.5 0 -4 3 -4 6 V 150 c 0 3 4 3 4 0 V 144" width={1.1} />
+      <BankSinker p={p} cx={110} y={146} size={0.85} />
+      <Label x={128} y={18}>Braid to an electric reel</Label>
+      <Label x={124} y={50}>Deep-drop light</Label>
+      <Label x={176} y={84}>Circle hooks on</Label>
+      <Label x={176} y={98}>3–5 dropper loops</Label>
+      <Label x={176} y={140}>Squid strips</Label>
+      <Label x={96} y={96} anchor="end">Heavy mono</Label>
+      <Label x={96} y={110} anchor="end">backbone</Label>
+      <Label x={96} y={162} anchor="end">2–5 lb sinker</Label>
+    </>
+  )
+}
+
+function Shark({ p, box }: P & { box: Box }) {
+  return (
+    <>
+      <Bottom p={p} box={box} floor={150} />
+      <MainLine d="M 6 14 L 58 96 Q 72 118 92 122" />
+      <SinkerSlide cx={54} y={91} />
+      <Pyramid cx={54} y={106} />
+      <g transform="translate(94 122) scale(1.25) translate(-94 -122)">
+        <Swivel p={p} x={94} y={122} />
+      </g>
+      {/* Heavy mono to a crimp, then the cable bite leader */}
+      <path d="M 124 122 C 150 124 172 127 188 128" fill="none" strokeWidth={2.4} strokeLinecap="round" className="stroke-primary" opacity={0.85} />
+      <Crimp x={192} y={128} />
+      <Wire d="M 196 128 C 214 127 232 120 246 113" width={1.8} />
+      <Crimp x={249} y={111.5} />
+      <g transform="translate(270 140) scale(1.25) translate(-270 -140)">
+        <CutBait p={p} cx={270} cy={140} />
+      </g>
+      <Hook x={254} y={108} kind="circle" />
+      <Label x={14} y={40}>Main line, 50–80 lb</Label>
+      <Label x={72} y={90}>Slide + 6–10 oz sinker</Label>
+      <Label x={100} y={108} anchor="middle">Big swivel</Label>
+      <Label x={156} y={140} anchor="middle">6–10 ft heavy mono</Label>
+      <Label x={214} y={112} anchor="middle">Cable</Label>
+      <Label x={312} y={70} anchor="end">Non-offset circle</Label>
+      <Label x={312} y={84} anchor="end">hook, fish chunk</Label>
+    </>
+  )
+}
+
 const DESCRIPTIONS: Record<RigId, string> = {
   fish_finder:
     'Fish-finder rig on a sand bottom: a pyramid sinker on a slide moves freely on the main line, above a bead, a swivel, a long leader and a circle hook with cut bait.',
@@ -793,6 +880,10 @@ const DESCRIPTIONS: Record<RigId, string> = {
     'Trolling rig: the main line runs down from a moving boat to an inline trolling sinker, then a long leader and a short wire bite leader to a chrome spoon.',
   drift:
     'Drift rig: a three-way swivel, a short light dropper to a bank sinker on the bottom, and a long leader to a hook with a squid strip, drifting with the wind or tide.',
+  deep_drop:
+    'Deep-drop rig: braid from an electric reel to a swivel, a glowing deep-drop light, a heavy mono backbone with circle hooks and squid strips on three dropper loops, and a heavy bank sinker on the bottom.',
+  shark:
+    'Shark rig on a sand bottom: the main line through a sinker slide with a pyramid sinker, a big swivel, heavy mono to a crimp, a cable bite leader, and a large non-offset circle hook with a fish chunk.',
   sabiki:
     'Sabiki rig: a swivel at the top, six tiny flies on short droppers, two with baitfish on them, and a small sinker clipped to the bottom.',
   jig: 'Jig: a leader tied with a loop knot to a painted jig head with a paddle-tail soft plastic, the hook point riding up, hopped along the bottom.',
@@ -812,6 +903,8 @@ const VIEWBOX: Record<RigId, Box> = {
   trolling: [0, 0, 320, 180],
   drift: [0, 0, 320, 180],
   sabiki: [12, 0, 320, 180],
+  deep_drop: [12, 0, 320, 180],
+  shark: [0, 0, 320, 180],
 }
 
 const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
@@ -825,6 +918,8 @@ const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
   trolling: (props) => <Trolling {...props} />,
   drift: (props) => <Drift {...props} />,
   sabiki: (props) => <Sabiki {...props} />,
+  deep_drop: (props) => <DeepDrop {...props} />,
+  shark: (props) => <Shark {...props} />,
 }
 
 export function RigDiagram({ id, className }: { id: RigId; className?: string }) {

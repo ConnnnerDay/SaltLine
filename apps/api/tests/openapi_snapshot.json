@@ -1016,7 +1016,8 @@
           "casting",
           "jigging",
           "trolling",
-          "drifting"
+          "drifting",
+          "bait"
         ],
         "title": "FishingMethod",
         "type": "string"
@@ -1893,7 +1894,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FishingMethod"
                 },
-                "maxItems": 6,
+                "maxItems": 7,
                 "type": "array"
               },
               {

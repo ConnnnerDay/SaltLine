@@ -68,6 +68,7 @@ class FishingMethod(str, Enum):
     JIGGING = "jigging"  # jigging, vertical or hopped
     TROLLING = "trolling"
     DRIFTING = "drifting"  # drifting bait from a boat or kayak
+    BAIT = "bait"  # catching their own bait (sabiki)
 
 
 class TargetGroup(str, Enum):
@@ -289,7 +290,7 @@ class PreferencesUpdate(BaseModel):
     surf_threshold_ft: float | None = Field(default=None, ge=0, le=60)
     default_location_id: str | None = None
     fishing_types: list[FishingType] | None = Field(default=None, max_length=8)
-    fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=6)
+    fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=7)
     uses_lures: GearUse | None = None
     uses_live_bait: GearUse | None = None
     uses_cut_bait: GearUse | None = None

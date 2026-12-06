@@ -23,6 +23,7 @@ export const FISHING_METHODS: { value: string; label: string; hint: string }[] =
   { value: 'jigging', label: 'Jigging', hint: 'Hopped or straight down' },
   { value: 'trolling', label: 'Trolling', hint: 'Pulling lures or bait behind a moving boat or kayak' },
   { value: 'drifting', label: 'Drifting', hint: 'Letting the wind or tide move the boat over fish' },
+  { value: 'bait', label: 'Catching my own bait', hint: 'Sabiki rigs for cigar minnows, pinfish, menhaden' },
 ]
 
 /** The original app's condition-tolerance presets, as comfort limits. */

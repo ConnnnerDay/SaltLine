@@ -221,7 +221,7 @@ def test_fishing_profile_round_trips(client: TestClient) -> None:
         "/v1/me/preferences",
         json={
             "fishing_types": ["surf", "pier"],
-            "fishing_methods": ["trolling", "drifting"],
+            "fishing_methods": ["trolling", "drifting", "bait"],
             "uses_lures": "sometimes",
             "uses_live_bait": "yes",
             "uses_cut_bait": "no",
@@ -234,7 +234,7 @@ def test_fishing_profile_round_trips(client: TestClient) -> None:
     assert resp.status_code == 200, resp.text
     body = client.get("/v1/me/preferences").json()
     assert body["fishing_types"] == ["surf", "pier"]
-    assert body["fishing_methods"] == ["trolling", "drifting"]
+    assert body["fishing_methods"] == ["trolling", "drifting", "bait"]
     assert body["uses_cut_bait"] == "no"
     assert body["experience"] == "beginner"
     assert body["profile_completed"] is True

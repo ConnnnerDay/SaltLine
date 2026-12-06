@@ -22,6 +22,7 @@ import { RigJump } from './rig-jump'
 import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
+import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor } from '@/lib/bait-catching'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
@@ -1061,10 +1062,13 @@ function RigsAndTips({
   guidance,
   profile = null,
   conditions = null,
+  spot = null,
 }: {
   guidance: FishingGuidance
   profile?: Preferences | null
   conditions?: { wind_range_kt: [number, number] | null; wave_range_ft: [number, number] | null } | null
+  /** Where and when: picks the bait that can be caught here this month. */
+  spot?: { lat?: number; lng?: number; timezone: string; at: string } | null
 }) {
   const waters = watersFor(profile)
   const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
@@ -1072,6 +1076,17 @@ function RigsAndTips({
   // is the one that suits them, and rigs their bait choices rule out
   // (lures, live bait) are left off with a note.
   const fit = rigFit(profile)
+  // For someone who catches their own bait: how to catch today's baits,
+  // on this coast, this month (bait-catching.ts).
+  const month = spot
+    ? Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: spot.timezone }).format(new Date(spot.at)))
+    : new Date().getMonth() + 1
+  const catchBait = fit.catchesBait
+    ? baitToCatch(guidance.species, { coast: spot ? coastFor(spot.lat, spot.lng) : null, month, places: fit.places }).slice(0, 4)
+    : []
+  const offSeason = fit.catchesBait
+    ? baitOutOfSeason(guidance.species, { coast: spot ? coastFor(spot.lat, spot.lng) : null, month })
+    : []
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
   const skipped = new Set<RigId>()
   for (const pick of guidance.species) {
@@ -1272,6 +1287,38 @@ function RigsAndTips({
               </Link>
             ))}
         </p>
+      )}
+      {(catchBait.length > 0 || offSeason.length > 0) && (
+        <section className="flex flex-col gap-2.5 rounded-md border border-border bg-surface-raised p-4 sm:p-5">
+          <h4 className="section-label">Catch today&apos;s bait</h4>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {catchBait.map(({ method, fish }) => (
+              <li key={method.id} className="flex flex-col gap-1 text-sm">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-bold text-text">{method.name}</span>
+                  <span className="text-xs font-semibold text-text-muted">{method.tool}</span>
+                </span>
+                <span className="text-xs text-text-muted">
+                  For {fish.slice(0, 4).join(', ')}
+                  {fish.length > 4 ? ` and ${fish.length - 4} more` : ''}
+                </span>
+                <span className="text-text">{localizeText(method.how[0], requestUnits())}</span>
+                <Link href={`/fish/rigs#${baitAnchor(method.id)}`} className="w-fit text-xs font-semibold text-primary">
+                  How to catch and keep them
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {offSeason.length > 0 && (
+            <p className="text-xs text-text-muted">
+              Not around this time of year:{' '}
+              {offSeason
+                .map((method) => `${method.name.replace(/ \(.*\)$/, '').toLowerCase()} (${method.season.replace(/ \(.*\)$/, '')})`)
+                .join(', ')}
+              .
+            </p>
+          )}
+        </section>
       )}
       {hooksFor(guidance.species.map((pick) => pick.bait).join('; ')).length > 0 && (
         <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4 sm:p-5">
@@ -1878,7 +1925,12 @@ export function ForecastCard({
                           {watersFor(profile).length > 0 && (
                             <h3 className="section-label mt-2 flex items-center gap-2"><SectionIcon title="Rigs for today" />Rigs for today</h3>
                           )}
-                          <RigsAndTips guidance={forecast.recommendations} profile={profile} conditions={conditions} />
+                          <RigsAndTips
+                            guidance={forecast.recommendations}
+                            profile={profile}
+                            conditions={conditions}
+                            spot={{ ...forecast.location, at: forecast.generated_at }}
+                          />
                         </>
                       )}
                     </CollapsibleSection>

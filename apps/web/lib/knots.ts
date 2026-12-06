@@ -183,6 +183,8 @@ export const RIG_KNOTS: Record<RigId, KnotId[]> = {
   trolling: ['improved_clinch', 'haywire_twist', 'uni_to_uni'],
   drift: ['palomar', 'improved_clinch', 'snell_knot'],
   sabiki: ['palomar', 'improved_clinch'],
+  deep_drop: ['palomar', 'dropper_loop', 'snell_knot'],
+  shark: ['uni_knot', 'haywire_twist', 'albright_knot'],
 }
 
 /** A knot's entry on the Rigs & knots page: /fish/rigs#knot-palomar. */

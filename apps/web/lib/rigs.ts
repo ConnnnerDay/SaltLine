@@ -18,6 +18,8 @@ export type RigId =
   | 'trolling'
   | 'drift'
   | 'sabiki'
+  | 'deep_drop'
+  | 'shark'
 
 export type Rig = {
   id: RigId
@@ -219,6 +221,44 @@ export const RIGS: Record<RigId, Rig> = {
       'Use the smallest hooks the bait will take (size 6–10 for most).',
     ],
   },
+  deep_drop: {
+    id: 'deep_drop',
+    line: { main: '65–100 lb braid, on an electric reel past about 500 ft', leader: '150–200 lb mono backbone with 100–150 lb droppers' },
+    name: 'Deep-drop rig',
+    summary:
+      'Three to five circle hooks on dropper loops along a heavy mono backbone, a strobe light above them and a 2–5 lb sinker below, dropped to the bottom in 300–1,500 ft for tilefish, snowy grouper, barrelfish and rosefish.',
+    tie: [
+      'Tie a heavy swivel to the braid with a palomar, and the backbone to the swivel’s other eye.',
+      'Tie three to five dropper loops about 2–3 ft apart down the backbone (or crimp on dropper swivels).',
+      'Snell or crimp a 6/0–10/0 circle hook to each dropper, or loop it on through the dropper loop.',
+      'Clip a deep-drop light just above the top hook, and a 2–5 lb sinker to a snap at the bottom with a lighter breakaway line so a snag costs only the lead.',
+    ],
+    tips: [
+      'Bait every hook with squid or fish strips, and drop on the up-current side of the ledge or wreck so the drift carries you over it.',
+      'Once the sinker hits, reel up a few turns and wait for steady thumps; let several fish hook up before you start up.',
+      'Keep the line close to vertical: the more line out, the more the current bows it. Add weight if it won’t.',
+      'Fish brought up from depth can’t swim back down: use a descending device to release any you can’t keep.',
+    ],
+  },
+  shark: {
+    id: 'shark',
+    line: { main: '50–80 lb mono or braid on heavy conventional tackle', leader: '6–10 ft of 200–400 lb mono, then 2–4 ft of cable, crimped' },
+    name: 'Shark rig',
+    summary:
+      'A fish-finder rig scaled up: a heavy sinker on a slide, a long heavy mono leader so the shark’s rough skin doesn’t cut it, and a cable bite section to a big circle hook with a fresh fish chunk.',
+    tie: [
+      'Slide a sinker slide (or a heavy spider or pyramid sinker on a slide) onto the main line, then tie on a 200 lb+ swivel.',
+      'Crimp 6–10 ft of heavy mono to the swivel’s other eye, then crimp it to 2–4 ft of cable.',
+      'Crimp a large non-offset circle hook (12/0–18/0) to the cable. Test every crimp with a hard pull.',
+      'Bait it with a whole or half fish, or a big chunk of bonito, mackerel or mullet.',
+    ],
+    tips: [
+      'Many states and federal waters require non-offset, non-stainless circle hooks with natural bait for sharks, and some beaches and piers ban shark fishing: check the local rules first.',
+      'Fish at night or dusk away from swimmers, and let the circle hook set itself: tighten up, don’t jerk.',
+      'Keep big sharks in the water for the release, cut the leader close to the hook if you can’t reach it, and never drag one up a dry beach by the tail.',
+      'Know the protected species (sand tiger, dusky and others can’t be kept): if in doubt, release it.',
+    ],
+  },
 }
 
 // Keyword -> rig. The earliest match in a species' rig text is its main
@@ -226,6 +266,8 @@ export const RIGS: Record<RigId, Rig> = {
 const KEYWORDS: [RegExp, RigId][] = [
   [/pompano rig/i, 'pompano'],
   [/sabiki/i, 'sabiki'],
+  [/deep[- ]?drop|electric reel/i, 'deep_drop'],
+  [/shark rig|cable leader/i, 'shark'],
   [/troll/i, 'trolling'],
   [/drift rig|three[- ]way|fluke rig/i, 'drift'],
   [/knocker/i, 'knocker'],
@@ -254,6 +296,8 @@ export const RIG_ORDER: RigId[] = [
   'pompano',
   'knocker',
   'drift',
+  'deep_drop',
+  'shark',
   'float',
   'popping_cork',
   'jig',

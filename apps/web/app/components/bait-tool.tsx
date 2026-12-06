@@ -513,7 +513,7 @@ const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
       <Label x={6} y={16}>Barnacles</Label>
       <Label x={6} y={30}>and mussels,</Label>
       <Label x={6} y={44}>low-tide line</Label>
-      <Label x={236} y={56} anchor="end">Putty knife</Label>
+      <Label x={236} y={40} anchor="end">Putty knife</Label>
     </>
   ),
   squid_jig: (ctx) => (

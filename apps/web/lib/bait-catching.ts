@@ -49,6 +49,8 @@ export type BaitMethodId =
   | 'grunion'
   | 'oama'
   | 'opae'
+  | 'ohiki'
+  | 'shiner_perch'
 
 export type BaitMethod = {
   id: BaitMethodId
@@ -509,6 +511,45 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     season: 'Year-round',
     matches: /ʻ?opae/i,
   },
+  ohiki: {
+    id: 'ohiki',
+    art: 'ghost-crab',
+    name: 'ʻŌhiki (white crabs)',
+    tool: 'A flashlight and a bucket, at night',
+    summary:
+      'The pale ghost crabs that run Hawaii’s sand beaches at night: the classic ulua bait, fished whole on a slide-bait rig.',
+    how: [
+      'After dark, walk the wet sand near the waterline with a flashlight: they freeze in the beam or run for the water.',
+      'Cut them off from the water and pin them gently with a hand or a small net; they’re fast, so work with a partner.',
+      'Keep the biggest for ulua and leave the rest; take only what you’ll fish that night.',
+    ],
+    keep: 'A bucket with damp sand and a lid, in the shade. They don’t like standing water.',
+    places: ['surf', 'jetty', 'wade'],
+    coasts: ['hawaii'],
+    months: 'all',
+    season: 'Year-round, on dark nights',
+    matches: /ʻ?[oō]hiki|white crab|ghost crab/i,
+  },
+  shiner_perch: {
+    id: 'shiner_perch',
+    art: 'baitfish',
+    name: 'Shiner perch',
+    tool: 'Tiny hooks with bits of mussel or worm',
+    summary:
+      'Small silver surfperch that school around docks and pilings from California to Puget Sound: a top live bait for lingcod, halibut and rockfish.',
+    how: [
+      'Fish a size 10–12 hook, or a sabiki, with a speck of mussel, worm or shrimp right beside the pilings.',
+      'They bite all day around docks and marinas; when one comes up, the rest of the school is right there.',
+      'Hook them through the lips or behind the dorsal fin, and check your state’s perch limits: some count toward the surfperch limit.',
+    ],
+    keep: 'An aerated bucket of cool sea water, changed often.',
+    places: ['pier', 'jetty', 'kayak', 'inshore', 'bridge'],
+    coasts: ['pacific', 'alaska'],
+    months: 'all',
+    season: 'Year-round (best spring and summer)',
+    matches: /shiner|pile perch/i,
+    liveOnly: true,
+  },
 }
 
 export const BAIT_ORDER: BaitMethodId[] = [
@@ -531,6 +572,8 @@ export const BAIT_ORDER: BaitMethodId[] = [
   'sabiki',
   'oama',
   'opae',
+  'ohiki',
+  'shiner_perch',
   'squid',
 ]
 

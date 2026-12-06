@@ -3,6 +3,7 @@ import {
   Baitfish,
   BlueCrab,
   RockCrab,
+  GhostCrab,
   Chunk,
   CLAM,
   CLAM_MEAT,
@@ -47,6 +48,7 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
   fiddler: <Fiddler x={94} y={66} s={1.35} />,
   'blue-crab': <BlueCrab x={100} y={70} s={0.82} />,
   'rock-crab': <RockCrab x={100} y={72} s={0.95} />,
+  'ghost-crab': <GhostCrab x={100} y={72} s={1.25} />,
   eel: (
     <g>
       {/* A long, olive American eel in an S, head at the right: ink edge,

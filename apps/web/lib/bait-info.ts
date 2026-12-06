@@ -22,6 +22,7 @@ export type BaitArtId =
   | 'blue-crab'
   | 'rock-crab'
   | 'eel'
+  | 'ghost-crab'
   | 'worm'
   | 'clam'
   | 'squid'

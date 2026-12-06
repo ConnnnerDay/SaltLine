@@ -24,7 +24,7 @@ import type { BaitMethodId } from '@/lib/bait-catching'
 
 type Timing =
   | { tide: 'low' | 'falling' | 'rising' | 'high' | 'moving'; daylight: boolean }
-  | { sun: 'dark' | 'light' | 'day' | 'morning' | 'overnight' }
+  | { sun: 'dark' | 'light' | 'day' | 'morning' | 'overnight'; why?: string }
   | { posted: true }
 
 export const BAIT_TIMING: Record<BaitMethodId, Timing> = {
@@ -48,6 +48,8 @@ export const BAIT_TIMING: Record<BaitMethodId, Timing> = {
   opae: { tide: 'low', daylight: true },
   squid: { sun: 'dark' },
   bait_pump: { tide: 'low', daylight: true },
+  ohiki: { sun: 'dark', why: 'they come down to the waterline after dark' },
+  shiner_perch: { sun: 'day', why: 'they school around docks and pilings all day' },
 }
 
 /** Why that window works. */
@@ -174,6 +176,7 @@ export function bestTime(
     .sort((a, b) => a.start - b.start)[0]
   if (!next) return null
   const note = next.note ? ` (${next.note})` : ''
-  if (next.start <= at) return { when: `Now until ${clock(next.end)}${note}`, why: WHY[key], now: true }
-  return { when: `${dayName(next.start)} ${clock(next.start)}–${clock(next.end)}${note}`, why: WHY[key], now: false }
+  const why = ('why' in timing && timing.why) || WHY[key]
+  if (next.start <= at) return { when: `Now until ${clock(next.end)}${note}`, why, now: true }
+  return { when: `${dayName(next.start)} ${clock(next.start)}–${clock(next.end)}${note}`, why, now: false }
 }

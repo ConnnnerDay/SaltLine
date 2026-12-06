@@ -41,6 +41,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
     'opae',
     'grunion',
     'eels',
+    'ohiki',
   ],
   float: [
     'cast_net_shrimp',
@@ -52,11 +53,12 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
     'grunion',
     'oama',
     'opae',
+    'shiner_perch',
   ],
   casting: [],
   jigging: ['squid', 'sabiki', 'silversides', 'cast_net_shrimp'],
   trolling: ['sabiki', 'cast_net_baitfish', 'squid'],
-  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion', 'eels'],
+  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion', 'eels', 'shiner_perch'],
 }
 
 const PLACES = Object.keys(PLACE_LABEL) as Place[]
@@ -242,6 +244,18 @@ export const BAIT_PLACE_TIPS: Partial<Record<BaitMethodId, Partial<Record<Place,
     jetty: 'Pump the sand flats beside the jetty at low tide.',
     wade: 'Pump the flats you wade at low tide.',
     pier: 'Pump the flats near the foot of the pier at low tide.',
+  },
+  ohiki: {
+    surf: 'Catch them on the beach you’re fishing, after dark, before you cast out the slide-bait line.',
+    jetty: 'Check the sand beach at the base of the breakwall after dark.',
+    wade: 'Walk the waterline with a flashlight on the way to your spot.',
+  },
+  shiner_perch: {
+    pier: 'Drop a tiny hook straight down beside the pilings under your feet.',
+    jetty: 'Fish a tiny hook in the gaps between the rocks on the calm side.',
+    kayak: 'Jig a sabiki along the dock pilings at the launch before you paddle out.',
+    inshore: 'Fill the well at the marina docks before you run out for lingcod and halibut.',
+    bridge: 'Drop a tiny hook along the bridge pilings.',
   },
   eels: {
     inshore: 'Set a pot in a creek mouth on the way in, and pull it on the way out the next morning.',

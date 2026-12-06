@@ -22,7 +22,7 @@ import { RigJump } from './rig-jump'
 import { RIGS, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
-import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, warmWater } from '@/lib/bait-catching'
+import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
 import { baitFit, baitTipsFor } from '@/lib/bait-fit'
 import { bestTime } from '@/lib/bait-timing'
 import type { Preferences } from '@/app/api/preferences/route'
@@ -1091,19 +1091,19 @@ function RigsAndTips({
     ? Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: spot.timezone }).format(new Date(spot.at)))
     : new Date().getMonth() + 1
   const coast = spot ? coastFor(spot.lat, spot.lng) : null
-  const warm = spot ? warmWater(spot.lat, spot.lng) : false
+  const zone = spot ? seasonZone(spot.lat, spot.lng) : null
   // Their bait (bait-fit.ts: where, how, live bait) first; a bait today's
   // fish want that isn't "theirs" still shows if they can catch it here.
-  const bait = baitFit(profile, coast)
+  const bait = baitFit(profile, coast, zone)
   const baitRank = (id: (typeof bait.yours)[number]) => (bait.yours.includes(id) ? bait.yours.indexOf(id) : Infinity)
   const catchBait = fit.catchesBait && !bait.luresOnly
-    ? baitToCatch(guidance.species, { coast, month, places: fit.places, warm })
+    ? baitToCatch(guidance.species, { coast, month, places: fit.places, zone })
         .filter(({ method }) => !bait.leftOut[method.id])
         .sort((a, b) => baitRank(a.method.id) - baitRank(b.method.id))
         .slice(0, 4)
     : []
   const offSeason = fit.catchesBait && !bait.luresOnly
-    ? baitOutOfSeason(guidance.species, { coast, month, warm }).filter((method) => !bait.leftOut[method.id])
+    ? baitOutOfSeason(guidance.species, { coast, month, zone }).filter((method) => !bait.leftOut[method.id])
     : []
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
   const skipped = new Set<RigId>()
@@ -1345,7 +1345,7 @@ function RigsAndTips({
             <p className="text-xs text-text-muted">
               Not around this time of year:{' '}
               {offSeason
-                .map((method) => `${method.name.replace(/ \(.*\)$/, '').toLowerCase()} (${method.season.replace(/ \(.*\)$/, '')})`)
+                .map((method) => `${method.name.replace(/ \(.*\)$/, '').toLowerCase()} (${seasonFor(method, zone).replace(/ \(.*\)$/, '')})`)
                 .join(', ')}
               .
             </p>

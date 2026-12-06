@@ -47,6 +47,20 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
   fiddler: <Fiddler x={94} y={66} s={1.35} />,
   'blue-crab': <BlueCrab x={100} y={70} s={0.82} />,
   'rock-crab': <RockCrab x={100} y={72} s={0.95} />,
+  eel: (
+    <g>
+      {/* A long, olive American eel in an S, head at the right: ink edge,
+          body, a pale belly line, the fin running along its back, an eye
+          and a small pectoral fin. */}
+      <path d="M22 78 C44 50 70 50 92 70 S140 92 160 62 C166 52 174 48 182 50" fill="none" stroke={INK} strokeWidth={17} strokeLinecap="round" />
+      <path d="M22 78 C44 50 70 50 92 70 S140 92 160 62 C166 52 174 48 182 50" fill="none" stroke="#6b6a3a" strokeWidth={12.5} strokeLinecap="round" />
+      <path d="M30 80 C48 60 70 60 90 76 S138 96 158 68" fill="none" stroke="#c9b96a" strokeWidth={3} strokeLinecap="round" opacity={0.85} />
+      <path d="M26 70 C44 46 70 44 94 62 S140 84 158 56" fill="none" stroke="#4b4a26" strokeWidth={2} strokeLinecap="round" strokeDasharray="2 3" />
+      <path d="M166 58 l-6 10 l9 -3 Z" fill="#8a8648" stroke={INK} strokeWidth={1.4} strokeLinejoin="round" />
+      <circle cx="178" cy="49" r="2.2" fill={PUPIL} />
+      <path d="M186 52 l3 1" stroke={INK} strokeWidth={1.6} strokeLinecap="round" />
+    </g>
+  ),
   worm: (
     <WormPath
       d="M28 74 C48 36 76 40 92 62 S136 92 150 60 S178 44 180 58"

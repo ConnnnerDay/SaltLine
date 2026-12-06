@@ -13,6 +13,7 @@
  * - Mud-minnow traps go in on the rising tide before the high and come
  *   out a few hours after it, before the creek drains.
  * - Baitfish schools and blue crabs move on a running tide, not at slack.
+ * - Eel pots go in before dark and come out at first light.
  * - Squid come to the lights in the first hours after dark; a sabiki
  *   fills fastest around first light; ʻoama bite in the morning calm.
  * - Grunion run only on posted nights, which tides alone can't tell.
@@ -23,7 +24,7 @@ import type { BaitMethodId } from '@/lib/bait-catching'
 
 type Timing =
   | { tide: 'low' | 'falling' | 'rising' | 'high' | 'moving'; daylight: boolean }
-  | { sun: 'dark' | 'light' | 'day' | 'morning' }
+  | { sun: 'dark' | 'light' | 'day' | 'morning' | 'overnight' }
   | { posted: true }
 
 export const BAIT_TIMING: Record<BaitMethodId, Timing> = {
@@ -36,6 +37,7 @@ export const BAIT_TIMING: Record<BaitMethodId, Timing> = {
   blue_crabs: { tide: 'moving', daylight: true },
   rock_crabs: { tide: 'low', daylight: true },
   worms: { tide: 'low', daylight: true },
+  eels: { sun: 'overnight' },
   sand_eels: { tide: 'falling', daylight: true },
   shellfish: { tide: 'low', daylight: true },
   pinfish_trap: { sun: 'day' },
@@ -59,6 +61,7 @@ const WHY: Record<string, string> = {
   light: 'bait schools stack up and bite best around first light',
   day: 'they bite all day; you need light to see the trap and the school',
   morning: 'they bite best in the calm water early, before the wind picks up',
+  overnight: 'eels feed at night: set the pot before dark and pull it at first light',
 }
 
 type Tide = { time: string; kind: 'high' | 'low' }
@@ -117,6 +120,8 @@ export function bestTime(
       if (timing.sun === 'light')
         return { start: day.start - 30 * MINUTE, end: day.start + 90 * MINUTE, note: `sunrise ${clock(day.start)}` }
       if (timing.sun === 'morning') return { start: day.start, end: day.start + 3 * HOUR }
+      if (timing.sun === 'overnight')
+        return { start: day.end - 90 * MINUTE, end: day.end, note: `set before sunset, ${clock(day.end)}` }
       return { start: day.start + 30 * MINUTE, end: day.end - 30 * MINUTE }
     })
   } else {

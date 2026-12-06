@@ -19,7 +19,7 @@
  * a kayak wants a small net) and what to carry and keep it alive in.
  */
 import type { Preferences } from '@/app/api/preferences/route'
-import { BAIT_METHODS, BAIT_ORDER, type BaitMethodId, type Coast } from '@/lib/bait-catching'
+import { BAIT_METHODS, BAIT_ORDER, type BaitMethodId, type Coast, type Zone } from '@/lib/bait-catching'
 import { METHOD_LABEL, PLACE_LABEL, type Method, type Place } from '@/lib/rig-fit'
 
 /** The baits each way of fishing uses. Catching bait itself ("bait")
@@ -40,6 +40,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
     'squid',
     'opae',
     'grunion',
+    'eels',
   ],
   float: [
     'cast_net_shrimp',
@@ -55,7 +56,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
   casting: [],
   jigging: ['squid', 'sabiki', 'silversides', 'cast_net_shrimp'],
   trolling: ['sabiki', 'cast_net_baitfish', 'squid'],
-  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion'],
+  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion', 'eels'],
 }
 
 const PLACES = Object.keys(PLACE_LABEL) as Place[]
@@ -77,7 +78,7 @@ export type BaitFit = {
 
 type Profile = Pick<Preferences, 'fishing_types' | 'fishing_methods' | 'uses_live_bait' | 'experience'> | null
 
-export function baitFit(profile: Profile, coast: Coast | null = null): BaitFit {
+export function baitFit(profile: Profile, coast: Coast | null = null, zone: Zone | null = null): BaitFit {
   const places = (profile?.fishing_types ?? []).filter((value): value is Place => PLACES.includes(value as Place))
   const methods = (profile?.fishing_methods ?? []).filter(
     (value): value is Exclude<Method, 'bait'> => METHODS.includes(value as Method) && value !== 'bait',
@@ -89,7 +90,11 @@ export function baitFit(profile: Profile, coast: Coast | null = null): BaitFit {
   const leftOut: BaitFit['leftOut'] = {}
   for (const id of BAIT_ORDER) {
     const bait = BAIT_METHODS[id]
+    const local = zone ? bait.zones?.[zone] : undefined
     if (coast && !bait.coasts.includes(coast)) leftOut[id] = `Not on the ${coastName(coast)}`
+    // Not caught for bait in their part of the coast (grunion north of
+    // Point Conception, live shrimp in New England).
+    else if (local && Array.isArray(local.months) && local.months.length === 0) leftOut[id] = local.season
     else if (bait.liveOnly && profile?.uses_live_bait === 'no') leftOut[id] = 'Only good alive, and you don’t fish live bait'
   }
 
@@ -237,6 +242,13 @@ export const BAIT_PLACE_TIPS: Partial<Record<BaitMethodId, Partial<Record<Place,
     jetty: 'Pump the sand flats beside the jetty at low tide.',
     wade: 'Pump the flats you wade at low tide.',
     pier: 'Pump the flats near the foot of the pier at low tide.',
+  },
+  eels: {
+    inshore: 'Set a pot in a creek mouth on the way in, and pull it on the way out the next morning.',
+    kayak: 'Set a pot in a marsh creek by the launch at dusk and pull it at first light before you fish.',
+    pier: 'Hang a pot off the pier on a rope overnight where the pier allows it, or buy them: most tackle shops near striper water sell live eels.',
+    bridge: 'Set a pot in the creek beside the bridge approach at dusk.',
+    jetty: 'Set a pot in the calm water inside the jetty at dusk.',
   },
   silversides: {
     surf: 'Sweep a small seine along the beach in the calm water between sets.',

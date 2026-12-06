@@ -21,6 +21,7 @@ export type BaitArtId =
   | 'fiddler'
   | 'blue-crab'
   | 'rock-crab'
+  | 'eel'
   | 'worm'
   | 'clam'
   | 'squid'
@@ -112,7 +113,7 @@ const ENTRIES: Entry[] = [
     match: /\beels?\b(?<!sand eels?)/i,
     name: 'Live eels',
     kind: 'natural',
-    art: 'baitfish',
+    art: 'eel',
     what: 'American eels, the classic night bait for big striped bass and a favorite for cobia. Tough, slimy and hard to kill, they swim on the hook for a long time.',
     getYourOwn: ['Set a baited eel pot in a creek or marsh overnight.'],
     keep: 'Keep them cool and damp (a cooler with ice under a wet towel slows them down) rather than in a bucket of water.',

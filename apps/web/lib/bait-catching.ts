@@ -17,6 +17,9 @@ import type { BaitArtId } from '@/lib/bait-info'
 
 export type Coast = 'atlantic' | 'gulf' | 'pacific' | 'alaska' | 'hawaii'
 
+/** Parts of a coast with their own bait seasons (`seasonZone`). */
+export type Zone = 'florida' | 'south_texas' | 'northeast' | 'pacific_north'
+
 export const COAST_LABEL: Record<Coast, string> = {
   atlantic: 'Atlantic',
   gulf: 'Gulf',
@@ -40,6 +43,7 @@ export type BaitMethodId =
   | 'grass_shrimp'
   | 'pinfish_trap'
   | 'squid'
+  | 'eels'
   | 'sand_eels'
   | 'silversides'
   | 'grunion'
@@ -67,9 +71,11 @@ export type BaitMethod = {
   monthsByCoast?: Partial<Record<Coast, number[]>>
   /** "Apr–Nov": the season as people say it. */
   season: string
-  /** Florida's warm water, where it's around all winter (sand fleas,
-   * shrimp, pinfish): see `warmWater`. */
-  warm?: { months: number[] | 'all'; season: string }
+  /** A region where its season differs from the coast's (`seasonZone`):
+   * Florida's sand fleas and shrimp all winter, New England's short
+   * summers, grunion only in Southern California. Empty months: not
+   * found there. */
+  zones?: Partial<Record<Zone, { months: number[] | 'all'; season: string }>>
   /** Matches the bait it catches in a fish's bait text ("sand fleas"). */
   matches: RegExp
   /** When it's done with a rig on the rig pages (the sabiki). */
@@ -101,7 +107,8 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf', 'pacific'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov (best summer)',
-    warm: { months: 'all', season: 'Year-round in Florida (best winter and spring)' },
+    monthsByCoast: { pacific: [3, 4, 5, 6, 7, 8, 9, 10, 11] },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (best winter and spring)' }, northeast: { months: [6, 7, 8, 9], season: 'Jun–Sep in New York and New England' }, pacific_north: { months: [5, 6, 7, 8, 9], season: 'May–Sep north of Point Conception' } },
     matches: /sand ?flea|mole crab|sand crab/i,
   },
   fiddler_crabs: {
@@ -121,7 +128,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct (they dig in when it’s cold)',
-    warm: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [5, 6, 7, 8, 9], season: 'May–Sep in New York and New England' } },
     // "Small crabs" on the Atlantic and Gulf are mostly fiddlers.
     matches: /fiddler|(small|tiny|live) (live )?crabs?\b/i,
   },
@@ -142,7 +149,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (fall is best)',
-    warm: { months: 'all', season: 'Year-round in Florida' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [], season: 'Not caught for bait north of New Jersey' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
     matches: /(?<!(ghost|mud|sand|grass|gulp!?|plastic|artificial) )shrimp/i,
     castNet: true,
   },
@@ -157,13 +164,14 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Look for nervous water, flips and diving birds, and throw just ahead of the school as it moves.',
       'Mullet run the beach and inlets in late summer and fall; menhaden pod up in sounds and off the beach.',
       'Take only what your well can keep alive, and cut the rest for chunk bait.',
+      'In New York and New England, bunker are usually snagged instead: cast a weighted treble hook into the school and reel it back in sharp sweeps (where snagging bait is allowed).',
     ],
     keep: 'A round, aerated tank or bucket with fresh salt water; menhaden need lots of oxygen.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade', 'kayak', 'inshore'],
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (the mullet run is Aug–Nov)',
-    warm: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England (bunker; finger mullet Aug–Oct)' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
     matches: /mullet|menhaden|pog(y|ies)|bunker/i,
     castNet: true,
   },
@@ -184,6 +192,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: 'all',
     season: 'Year-round (best Mar–Nov)',
+    zones: { northeast: { months: [4, 5, 6, 7, 8, 9, 10, 11], season: 'Apr–Nov in New York and New England (they bury in the mud in winter)' } },
     matches: /mud ?minnow|mummichog|killifish|cocahoe|bull minnow|(small|live) (live )?minnows?/i,
     liveOnly: true,
   },
@@ -198,12 +207,14 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Find bait first: around pilings and markers, under bridge lights at night, or on the fish finder over reefs.',
       'Drop the sabiki into them and jig gently a few inches at a time; wait for more than one to load up.',
       'Shake them straight into the well without handling them.',
+      'In the Pacific Northwest and Alaska the same rig is sold as a herring jig: jig it around docks and piers for herring. In New England, a mackerel tree loads up on mackerel the same way.',
     ],
     keep: 'A live well or aerated bucket with fresh salt water. Round tanks keep baitfish from bruising.',
     places: ['pier', 'bridge', 'jetty', 'kayak', 'inshore', 'offshore'],
     coasts: ['atlantic', 'gulf', 'pacific', 'alaska', 'hawaii'],
     months: 'all',
     season: 'Year-round where bait schools',
+    zones: { northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (mackerel, herring, peanut bunker)' } },
     matches: /cigar minnow|sardine|pilchard|threadfin|herring|goggle[- ]?eye|blue runner|pinfish|scad|anchov|mackerel(?! rig)|ballyhoo|akule|halalu|opelu|(live|cut|small) (spot|croaker)/i,
     rig: 'sabiki',
   },
@@ -224,6 +235,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['pacific', 'atlantic', 'gulf'],
     months: 'all',
     season: 'Year-round on low tides',
+    zones: { northeast: { months: [], season: 'Not pumped for bait north of New Jersey' } },
     matches: /ghost shrimp|mud shrimp|sand shrimp|yabby/i,
   },
   shellfish: {
@@ -237,6 +249,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Pry mussels off rocks and pilings at low tide with a putty knife; rake clams on sand or mud flats.',
       'Crack them and thread the meat on the hook, tough foot first; tie with bait thread if it’s soft.',
       'Only take them where shellfish harvest is open: many areas close for pollution or toxins, and most states need a license.',
+      'Never eat what you take for bait unless that beach is tested and open: mussels and clams can carry paralytic shellfish poison. California quarantines sport-caught mussels May–Oct, and most Alaska beaches aren’t tested at all.',
     ],
     keep: 'In a cooler, out of standing water; shuck as you go.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade'],
@@ -257,13 +270,14 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Pull the string up slowly until you see the crab, then slide a dip net under it before it lets go.',
       'For bait, take the shell off a larger crab and cut it in halves or quarters with the legs on.',
       'Check your state’s rules first: most protect egg-bearing (sponge) females, many set a size limit, and traps often need a license or a marked buoy.',
+      'In the Chesapeake and Delaware Bay, peelers (crabs about to shed, with a red line on the edge of the back paddle) are the top bait for weakfish, stripers and croaker: peel them and hook the soft crab.',
     ],
     keep: 'A cooler or basket with wet burlap or seaweed, out of standing water and in the shade.',
     places: ['pier', 'bridge', 'jetty', 'wade', 'kayak', 'inshore'],
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    warm: { months: 'all', season: 'Year-round in Florida' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [6, 7, 8, 9, 10], season: 'Jun–Oct in New York and New England' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
     matches: /blue crab|pass crab|calico crab|lady crab|(?<!(sand|mole|fiddler|rock|green|shore|asian|jonah|hermit|small|tiny|live|in) )\bcrabs?\b(?! trap| net)/i,
   },
   rock_crabs: {
@@ -283,6 +297,8 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'pacific'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
+    monthsByCoast: { pacific: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    zones: { northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England' }, florida: { months: [], season: 'Not found in Florida' } },
     matches: /green crab|rock crab|asian crab|jonah crab|shore crab|(small|tiny|live) (live )?crabs?\b/i,
   },
   worms: {
@@ -296,12 +312,15 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Dig mud and muddy-sand flats at the bottom of a low tide, where small holes dot the surface.',
       'Turn the mud over a fork-load at a time and pick the worms out quickly; they dig fast.',
       'Bloodworms bite with tiny jaws: hold them behind the head. Maine and some other states license worm digging.',
+      'On the Pacific, dig pile worms from mussel beds and under rocks in muddy bays, or pump sand shrimp alongside them.',
     ],
     keep: 'In damp seaweed or newspaper in a cool cooler, not in water.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade', 'kayak', 'inshore'],
     coasts: ['atlantic', 'pacific'],
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Mar–Nov',
+    zones: { florida: { months: [], season: 'Not dug for bait in Florida: buy them' } },
+    monthsByCoast: { pacific: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
     // Not Gulp! or plastic worms, tube worms (not dug) or red worms (freshwater).
     matches: /bloodworm|blood worm|(?<!(gulp!?|plastic) )sand ?worms?|clam ?worm|pile ?worm|lugworm|(?<!(gulp!?|plastic|tube|red|sand|pile|blood|clam) )\bworms?\b/i,
   },
@@ -322,7 +341,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    warm: { months: 'all', season: 'Year-round in Florida' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
     matches: /grass shrimp/i,
     liveOnly: true,
   },
@@ -343,7 +362,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    warm: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [], season: 'Rare north of Virginia' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
     matches: /pinfish|pigfish|piggy perch|grunt/i,
     liveOnly: true,
   },
@@ -367,6 +386,29 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     season: 'Atlantic spring and fall; California winter',
     matches: /squid/i,
   },
+  eels: {
+    id: 'eels',
+    art: 'eel',
+    name: 'Live eels',
+    tool: 'Eel pot, set overnight',
+    summary:
+      'American eels, the night bait for big striped bass from the Chesapeake to Maine, and a favorite for cobia: tough, and they swim on the hook for hours.',
+    how: [
+      'Bait an eel pot with crushed crab, clams or fish scraps and set it on the bottom of a marsh creek or beside a dock on a rope, before dark.',
+      'Pull it at first light: eels feed at night and crawl in through the funnels.',
+      'Keep only legal ones: Atlantic states set a 9-inch minimum and a 25-a-day limit, and pots usually need a license.',
+      'Grab them with a rag or a handful of sand, and hook them through the lips or the eye sockets.',
+    ],
+    keep: 'Cool and damp, not under water: a cooler with ice under a wet towel slows them down. They live for days.',
+    places: ['inshore', 'kayak', 'jetty', 'bridge', 'pier', 'wade', 'surf'],
+    coasts: ['atlantic'],
+    months: [4, 5, 6, 7, 8, 9, 10, 11],
+    season: 'Apr–Nov',
+    zones: { northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England' }, florida: { months: [], season: 'Rarely used for bait in Florida' } },
+    // Not sand eels, eelgrass or eel skins.
+    matches: /(?<!sand ?)\beels?\b(?! ?(grass|skin))/i,
+    liveOnly: true,
+  },
   sand_eels: {
     id: 'sand_eels',
     art: 'baitfish',
@@ -384,6 +426,8 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'pacific', 'alaska'],
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct',
+    zones: { florida: { months: [], season: 'Not found in Florida' } },
+    monthsByCoast: { alaska: [5, 6, 7, 8, 9] },
     matches: /sand eel|sand lance|sandeel/i,
   },
   silversides: {
@@ -403,7 +447,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    warm: { months: 'all', season: 'Year-round in Florida' },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (spearing)' } },
     matches: /silverside|spearing|glass minnow|bay anchov/i,
   },
   grunion: {
@@ -423,6 +467,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['pacific'],
     months: [3, 6, 7, 8],
     season: 'Mar and Jun–Aug on posted nights (Apr–May look only)',
+    zones: { pacific_north: { months: [], season: 'Only on Southern California beaches' } },
     matches: /grunion/i,
   },
   oama: {
@@ -477,6 +522,7 @@ export const BAIT_ORDER: BaitMethodId[] = [
   'blue_crabs',
   'rock_crabs',
   'worms',
+  'eels',
   'sand_eels',
   'shellfish',
   'pinfish_trap',
@@ -497,39 +543,66 @@ export function baitAnchor(id: BaitMethodId) {
 export function coastFor(lat: number | undefined, lng: number | undefined): Coast | null {
   if (lat === undefined || lng === undefined) return null
   if (lng < -150 && lat < 30) return 'hawaii'
-  if (lat > 51 && lng < -129) return 'alaska'
+  // The outer Aleutians are past the date line.
+  if (lat > 51 && (lng < -129 || lng > 160)) return 'alaska'
   if (lng < -115) return 'pacific'
   // Florida's Gulf side and everything west to Texas.
   if (lat < 31 && lng < -81.7 && lng > -98) return 'gulf'
   return 'atlantic'
 }
 
-/** The Florida peninsula (south of St. Augustine and Cedar Key), where
- * the water stays warm enough all winter for sand fleas, shrimp and
- * pinfish. The Panhandle and Texas get real winters. */
-export function warmWater(lat: number | undefined, lng: number | undefined) {
-  return lat !== undefined && lng !== undefined && lat < 29.5 && lng > -83.5 && lng < -79.5
+/** The part of a coast a point is in, where bait seasons differ from the
+ * rest of it:
+ * - florida: the peninsula south of St. Augustine and Cedar Key, warm
+ *   enough all winter for sand fleas, shrimp and pinfish (the Panhandle
+ *   and Texas get real winters);
+ * - south_texas: Corpus Christi south, mild enough that shrimp, mullet
+ *   and pinfish are caught all winter;
+ * - northeast: New York and New England, where crabs, minnows and bait
+ *   schools are around for a shorter summer, and shrimp and pinfish
+ *   aren't caught for bait at all;
+ * - pacific_north: north of Point Conception, past the grunion's range
+ *   and with a shorter sand crab season. */
+export function seasonZone(lat: number | undefined, lng: number | undefined): Zone | null {
+  if (lat === undefined || lng === undefined) return null
+  const coast = coastFor(lat, lng)
+  if ((coast === 'atlantic' || coast === 'gulf') && lat < 29.5 && lng > -83.5 && lng < -79.5) return 'florida'
+  if (coast === 'gulf' && lat < 28.5 && lng < -96) return 'south_texas'
+  if (coast === 'atlantic' && lat >= 40.5) return 'northeast'
+  if (coast === 'pacific' && lat >= 34.5) return 'pacific_north'
+  return null
 }
 
-export function inSeason(method: BaitMethod, month: number, coast: Coast | null = null, warm = false) {
-  const months = (warm && method.warm?.months) || (coast && method.monthsByCoast?.[coast]) || method.months
+/** Whether it's caught for bait at all on this coast and in this part of it. */
+export function foundIn(method: BaitMethod, coast: Coast | null, zone: Zone | null = null) {
+  if (coast && !method.coasts.includes(coast)) return false
+  const months = zoneSeason(method, zone)?.months
+  return !(Array.isArray(months) && months.length === 0)
+}
+
+function zoneSeason(method: BaitMethod, zone: Zone | null) {
+  return zone ? method.zones?.[zone] : undefined
+}
+
+export function inSeason(method: BaitMethod, month: number, coast: Coast | null = null, zone: Zone | null = null) {
+  const months = zoneSeason(method, zone)?.months ?? (coast && method.monthsByCoast?.[coast]) ?? method.months
   return months === 'all' || months.includes(month)
 }
 
-/** The season as people say it, for Florida when they're there. */
-export function seasonFor(method: BaitMethod, warm = false) {
-  return (warm && method.warm?.season) || method.season
+/** The season as people say it, for their part of the coast. */
+export function seasonFor(method: BaitMethod, zone: Zone | null = null) {
+  return zoneSeason(method, zone)?.season ?? method.season
 }
 
 /** The ways to catch the bait a forecast's fish want, here and now:
  * on this coast, in this month, best fit to where they fish first. */
 export function baitToCatch(
   picks: { id: string; name: string; bait: string }[],
-  { coast, month, places, warm = false }: { coast: Coast | null; month: number; places: Place[]; warm?: boolean },
+  { coast, month, places, zone = null }: { coast: Coast | null; month: number; places: Place[]; zone?: Zone | null },
 ): { method: BaitMethod; fish: string[] }[] {
   const shoreOnly = places.length > 0 && places.every((place) => SHORE.includes(place))
   return BAIT_ORDER.map((id) => BAIT_METHODS[id])
-    .filter((method) => (coast ? method.coasts.includes(coast) : true) && inSeason(method, month, coast, warm))
+    .filter((method) => (coast ? method.coasts.includes(coast) : true) && inSeason(method, month, coast, zone))
     // A sabiki needs something to fish it from that a surf angler lacks.
     .filter((method) => !(shoreOnly && places.length && !method.places.some((place) => places.includes(place))))
     .map((method) => ({ method, fish: picks.filter((pick) => method.matches.test(pick.bait)).map((pick) => pick.name) }))
@@ -543,12 +616,12 @@ export function baitToCatch(
  * month ("Sand fleas: Apr–Nov"), so it's clear why they aren't offered. */
 export function baitOutOfSeason(
   picks: { bait: string }[],
-  { coast, month, warm = false }: { coast: Coast | null; month: number; warm?: boolean },
+  { coast, month, zone = null }: { coast: Coast | null; month: number; zone?: Zone | null },
 ): BaitMethod[] {
   return BAIT_ORDER.map((id) => BAIT_METHODS[id]).filter(
     (method) =>
       (coast ? method.coasts.includes(coast) : true) &&
-      !inSeason(method, month, coast, warm) &&
+      !inSeason(method, month, coast, zone) &&
       method.id !== 'squid' &&
       picks.some((pick) => method.matches.test(pick.bait)),
   )

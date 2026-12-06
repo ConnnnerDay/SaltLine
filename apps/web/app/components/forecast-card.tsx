@@ -24,6 +24,7 @@ import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fish
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor } from '@/lib/bait-catching'
 import { baitFit, baitTipsFor } from '@/lib/bait-fit'
+import { bestTime } from '@/lib/bait-timing'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
@@ -1069,7 +1070,14 @@ function RigsAndTips({
   profile?: Preferences | null
   conditions?: { wind_range_kt: [number, number] | null; wave_range_ft: [number, number] | null } | null
   /** Where and when: picks the bait that can be caught here this month. */
-  spot?: { lat?: number; lng?: number; timezone: string; at: string } | null
+  spot?: {
+    lat?: number
+    lng?: number
+    timezone: string
+    at: string
+    tides?: TidePrediction[]
+    sun?: { sunrise: string; sunset: string } | null
+  } | null
 }) {
   const waters = watersFor(profile)
   const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
@@ -1311,6 +1319,18 @@ function RigsAndTips({
                   For {fish.slice(0, 4).join(', ')}
                   {fish.length > 4 ? ` and ${fish.length - 4} more` : ''}
                 </span>
+                {(() => {
+                  const time = spot
+                    ? bestTime(method.id, { tides: spot.tides ?? [], sun: spot.sun, now: currentTime(), timeZone: spot.timezone })
+                    : null
+                  return (
+                    time && (
+                      <span className={time.now ? 'text-xs font-bold text-go-text' : 'text-xs font-semibold text-text'}>
+                        {time.when}: <span className="font-normal text-text-muted">{time.why}</span>
+                      </span>
+                    )
+                  )
+                })()}
                 <span className="text-text">
                   {localizeText(baitTipsFor(method.id, fit.places)[0]?.tip ?? method.how[0], requestUnits())}
                 </span>
@@ -1940,7 +1960,12 @@ export function ForecastCard({
                             guidance={forecast.recommendations}
                             profile={profile}
                             conditions={conditions}
-                            spot={{ ...forecast.location, at: forecast.generated_at }}
+                            spot={{
+                              ...forecast.location,
+                              at: forecast.generated_at,
+                              tides: forecast.tides?.predictions,
+                              sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+                            }}
                           />
                         </>
                       )}

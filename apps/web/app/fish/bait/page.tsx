@@ -7,6 +7,8 @@ import type { SavedLocation } from '@/app/api/saved-locations/route'
 import { Container } from '@/app/components/ui'
 import { OpenHashTarget } from '@/app/components/open-hash-target'
 import { BaitPortrait } from '@/app/components/bait-portrait'
+import { BaitToolDrawing, TOOL_FOR } from '@/app/components/bait-tool'
+import { RigDiagram } from '@/app/components/rig-diagram'
 import { auth } from '@/lib/auth'
 import {
   BAIT_METHODS,
@@ -20,6 +22,10 @@ import {
 } from '@/lib/bait-catching'
 import { CAST_NET_STEPS, PLACE_KIT, baitFit, baitTipsFor, type BaitFit } from '@/lib/bait-fit'
 import { internalApiFetch } from '@/lib/internal-api-client'
+import { fetchForecast } from '@/lib/get-forecast'
+import { bestTime } from '@/lib/bait-timing'
+import { currentTime } from '@/lib/clock'
+import type { SkyConditions } from '@/app/components/sky'
 import { requestUnits } from '@/lib/request-units'
 import { PLACE_LABEL, PLACE_PHRASE } from '@/lib/rig-fit'
 import { RIGS, rigHref } from '@/lib/rigs'
@@ -79,6 +85,18 @@ export default async function BaitPage() {
     }).format(new Date()),
   )
   const fit = baitFit(prefs, coast)
+  // Today's tides and sun at the home spot: when to go for each bait.
+  const forecast = homeId ? await fetchForecast(homeId, userId).catch(() => null) : null
+  const now = currentTime()
+  const timeFor = (id: BaitMethodId) =>
+    forecast && inSeason(BAIT_METHODS[id], month, coast)
+      ? bestTime(id, {
+          tides: forecast.tides?.predictions ?? [],
+          sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+          now,
+          timeZone: forecast.location.timezone,
+        })
+      : null
   const said = (prefs?.fishing_types ?? []).length > 0 || (prefs?.fishing_methods ?? []).length > 0
 
   return (
@@ -164,9 +182,11 @@ export default async function BaitPage() {
               </div>
               <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {[...fit.yours]
+                  // In season first, and of those, the ones to go for right now.
                   .sort(
                     (a, b) =>
-                      Number(inSeason(BAIT_METHODS[b], month, coast)) - Number(inSeason(BAIT_METHODS[a], month, coast)),
+                      Number(inSeason(BAIT_METHODS[b], month, coast)) - Number(inSeason(BAIT_METHODS[a], month, coast)) ||
+                      Number(Boolean(timeFor(b)?.now)) - Number(Boolean(timeFor(a)?.now)),
                   )
                   .map((id) => (
                     <BaitCard
@@ -176,6 +196,8 @@ export default async function BaitPage() {
                       coast={coast}
                       month={month}
                       t={t}
+                      time={timeFor(id)}
+                      where={home?.name ?? null}
                       folded={!inSeason(BAIT_METHODS[id], month, coast)}
                     />
                   ))}
@@ -189,7 +211,17 @@ export default async function BaitPage() {
             </h2>
             <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {fit.others.map((id) => (
-                <BaitCard key={id} id={id} fit={fit} coast={coast} month={month} t={t} folded={fit.yours.length > 0} />
+                <BaitCard
+                  key={id}
+                  id={id}
+                  fit={fit}
+                  coast={coast}
+                  month={month}
+                  t={t}
+                  time={timeFor(id)}
+                  where={home?.name ?? null}
+                  folded={fit.yours.length > 0}
+                />
               ))}
             </ul>
           </section>
@@ -205,6 +237,8 @@ function BaitCard({
   coast,
   month,
   t,
+  time = null,
+  where = null,
   folded = false,
 }: {
   id: BaitMethodId
@@ -212,13 +246,25 @@ function BaitCard({
   coast: Coast | null
   month: number
   t: (text: string) => string
+  time?: ReturnType<typeof bestTime>
+  where?: string | null
   folded?: boolean
 }) {
   const bait: BaitMethod = BAIT_METHODS[id]
   const tips = baitTipsFor(id, fit.places)
   const now = coast && bait.coasts.includes(coast) ? inSeason(bait, month, coast) : null
+  const tool = TOOL_FOR[id]
   const body = (
     <>
+      {(tool || bait.rig) && (
+        <div className="rounded-md border border-border bg-bg/60 p-1.5">
+          {tool ? (
+            <BaitToolDrawing tool={tool} className="h-auto w-full" />
+          ) : (
+            bait.rig && <RigDiagram id={bait.rig} className="mx-auto h-auto w-full max-w-sm" />
+          )}
+        </div>
+      )}
       <p className="text-sm leading-relaxed text-text-muted">{t(bait.summary)}</p>
       {tips.map(({ place, tip }) => (
         <p key={place} className="rounded-md border-l-4 border-l-go-text bg-go-bg px-3 py-2 text-sm text-text">
@@ -279,6 +325,13 @@ function BaitCard({
         </h3>
         <p className="text-xs font-semibold text-text-muted">{bait.tool}</p>
         {fit.why[id] && <p className="text-xs font-semibold text-go-text">Suits you: {fit.why[id]}</p>}
+        {time && (
+          <p className={time.now ? 'text-xs font-bold text-go-text' : 'text-xs font-semibold text-text'}>
+            {where ? `At ${where}: ` : ''}
+            {time.when}
+            <span className="font-normal text-text-muted"> · {time.why}</span>
+          </p>
+        )}
         {fit.leftOut[id] && <p className="text-xs text-text-muted">{fit.leftOut[id]}</p>}
         <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
           {bait.coasts.map((entry) => (

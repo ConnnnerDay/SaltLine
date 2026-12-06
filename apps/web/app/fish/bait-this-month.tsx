@@ -8,6 +8,8 @@ import { firstBaitIn } from '@/lib/bait-info'
 import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { useState } from 'react'
+import Link from 'next/link'
+import { BAIT_METHODS, BAIT_ORDER, baitAnchor } from '@/lib/bait-catching'
 import baitData from '@/lib/baits.json'
 import { cx } from '@/app/components/ui/cx'
 import { MONTH_NAMES, REGION_LABEL, monthSpan } from '@/lib/fish'
@@ -28,6 +30,13 @@ const BAITS = (baitData as { baits: Bait[] }).baits.filter((bait) => !/\bdarts?\
 
 /** The bait's name without its parenthetical, for matching a "catch your
  * own" entry to the bait-shop entry for the same bait. */
+/** The Bait page section on catching this bait yourself, if there is one:
+ * the bait named first ("Clams and crab pieces" is clams). */
+const howToCatch = (name: string) =>
+  BAIT_ORDER.map((id) => ({ id, at: name.search(BAIT_METHODS[id].matches) }))
+    .filter(({ at }) => at >= 0)
+    .sort((x, y) => x.at - y.at)[0]?.id
+
 const core = (name: string) => name.replace(/\s*\(.*\)/, '').trim().toLowerCase()
 
 function coastOf(region: string): Bait['coast'] | 'any' {
@@ -154,7 +163,20 @@ export function BaitThisMonth({
                 <span className="text-xs leading-relaxed text-text-muted">
                   <span className="font-semibold text-go-text">Or catch your own: </span>
                   {say(noteFor(gatherFor(bait)!))}
+                  {howToCatch(bait.name) && (
+                    <>
+                      {' '}
+                      <Link href={`/fish/bait#${baitAnchor(howToCatch(bait.name)!)}`} className="font-semibold text-primary hover:underline">
+                        How to catch them →
+                      </Link>
+                    </>
+                  )}
                 </span>
+              )}
+              {bait.kind === 'natural' && howToCatch(bait.name) && (
+                <Link href={`/fish/bait#${baitAnchor(howToCatch(bait.name)!)}`} className="w-fit text-xs font-semibold text-primary hover:underline">
+                  How to catch them →
+                </Link>
               )}
               {hooksFor(bait.name).length > 0 && (
                 <div className="text-xs">

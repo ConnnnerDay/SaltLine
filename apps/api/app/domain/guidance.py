@@ -1037,7 +1037,7 @@ def _verified_regulation(
     entry = _with_changes_in_effect(entry, today)
     variants = entry.get("variants") or []
     matched = next((v for v in variants if set(v["areas"]) & areas), None)
-    fields = {k: v for k, v in entry.items() if k != "variants"}
+    fields = {k: v for k, v in entry.items() if k not in ("variants", "elsewhere")}
     if matched is not None:
         fields.update({k: v for k, v in matched.items() if k not in ("areas", "label")})
     # Residents and nonresidents: when we know which the angler is (their
@@ -1082,10 +1082,14 @@ def _verified_regulation(
         status, note = "prohibited", "No harvest: release it"
     elif fields.get("release_only"):
         status, note = "release_only", "Catch-and-release only"
-    elif variants and matched is None:
+    elif variants and matched is None and not (areas and entry.get("elsewhere")):
+        # `elsewhere`: the base fields are the rule outside the listed
+        # areas (Washington's shiner perch, closed only in Hood Canal).
         status, note = "check", "Varies by area in this state: see each area below"
     elif (
-        fields.get("open_periods") or fields.get("closed_periods") or fields.get("year")
+        fields.get("open_periods") is not None
+        or fields.get("closed_periods")
+        or fields.get("year")
     ):
         status, note = _period_status(fields, today)
     else:

@@ -21,7 +21,19 @@
       "bag_limit": "1 per person",
       "gear": [
         "Non-offset circle hooks when fishing for striped bass with natural bait (clams, squid, mackerel, menhaden, worms, eels)",
-        {"text": "Catch and release only on the spawning grounds (Nanticoke River, upper Delaware River and their tributaries) April 1 - May 31", "areas": ["DE:spawning_grounds"], "periods": [["04-01", "05-31"]]}
+        {
+          "text": "Catch and release only on the spawning grounds (Nanticoke River, upper Delaware River and their tributaries) April 1 - May 31",
+          "areas": [
+            "DE:nanticoke",
+            "DE:upper_delaware"
+          ],
+          "periods": [
+            [
+              "04-01",
+              "05-31"
+            ]
+          ]
+        }
       ],
       "variants": [
         {
@@ -50,12 +62,34 @@
     "american-shad": {
       "min_size": "None",
       "bag_limit": "2 per person",
-      "season": "Open year-round except the Nanticoke River and its tributaries (closed)"
+      "season": "Open year-round",
+      "elsewhere": true,
+      "variants": [
+        {
+          "label": "Nanticoke River and its tributaries",
+          "areas": [
+            "DE:nanticoke"
+          ],
+          "season": "Closed in the Nanticoke River and its tributaries",
+          "open_periods": []
+        }
+      ]
     },
     "hickory-shad": {
       "min_size": "None",
       "bag_limit": "10 per person",
-      "season": "Open year-round except the Nanticoke River and its tributaries (closed)"
+      "season": "Open year-round",
+      "elsewhere": true,
+      "variants": [
+        {
+          "label": "Nanticoke River and its tributaries",
+          "areas": [
+            "DE:nanticoke"
+          ],
+          "season": "Closed in the Nanticoke River and its tributaries",
+          "open_periods": []
+        }
+      ]
     },
     "alewife": {
       "season": "River herring: closed, no harvest",

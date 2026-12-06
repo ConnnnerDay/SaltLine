@@ -1740,3 +1740,36 @@ def test_gear_rules_follow_place_and_date() -> None:
         rule = regulation_for("chinook-salmon", "OR", summer, areas)
         assert rule is not None
         assert any(zone in g for g in rule.gear) is expected
+
+
+def test_seasons_follow_the_water_body() -> None:
+    """A fish open in one water and closed in the next shows the rule for
+    the angler's spot, not a blanket one."""
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 12, 6)
+
+    def status(fish: str, state: str, lat: float, lng: float) -> str | None:
+        reg = regulation_for(fish, state, today, regulation_areas(state, lat, lng))
+        assert reg is not None, (fish, state)
+        return reg.season_status
+
+    # North Carolina striped bass: open on the ocean, not in the sounds.
+    assert status("striped-bass", "NC", 34.2, -77.79) == "open"
+    assert status("striped-bass", "NC", 35.3, -76.6) == "prohibited"
+    # Washington shiner perch: closed only in Hood Canal.
+    assert status("shiner-perch", "WA", 47.6, -122.34) == "open"
+    assert status("shiner-perch", "WA", 47.65, -122.95) in ("closed", "no_fishing")
+    # Delaware shad: closed only in the Nanticoke.
+    assert status("american-shad", "DE", 38.77, -75.14) == "open"
+    assert status("american-shad", "DE", 38.6, -75.6) in ("closed", "no_fishing")
+    # Alabama's cast-net rule for mullet only in the west Mobile Bay rivers.
+    river = regulation_for(
+        "striped-mullet", "AL", today, regulation_areas("AL", 30.52, -88.1)
+    )
+    beach = regulation_for(
+        "striped-mullet", "AL", today, regulation_areas("AL", 30.23, -87.9)
+    )
+    assert river is not None and beach is not None
+    assert any("Dog River" in rule for rule in river.gear)
+    assert not any("Dog River" in rule for rule in beach.gear)

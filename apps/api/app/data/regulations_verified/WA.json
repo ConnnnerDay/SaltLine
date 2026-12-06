@@ -55,7 +55,15 @@
     "gear": [
      "Single-point barbless hooks and a hand-held rod and line",
      "Catch Record Card required",
-     {"text": "Areas 5-13: don't bring a salmon aboard (inside the gunwale) if it can't be kept", "areas": ["WA:area5", "WA:area6_7", "WA:puget_sound", "WA:hood_canal"]}
+     {
+      "text": "Areas 5-13: don't bring a salmon aboard (inside the gunwale) if it can't be kept",
+      "areas": [
+       "WA:area5",
+       "WA:area6_7",
+       "WA:puget_sound",
+       "WA:hood_canal"
+      ]
+     }
     ]
    }
   ]
@@ -494,8 +502,19 @@
    "gear_group": "wa-bottomfish",
    "min_size": "None",
    "bag_limit": "15 shiner perch (not part of the bottomfish limit)",
-   "season": "Open year-round (closed in Hood Canal)",
-   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions"
+   "season": "Open year-round",
+   "elsewhere": true,
+   "source_url": "https://www.eregulations.com/washington/fishing/marine-area-rules-definitions",
+   "variants": [
+    {
+     "label": "Hood Canal (Area 12)",
+     "areas": [
+      "WA:hood_canal"
+     ],
+     "season": "Closed in Hood Canal",
+     "open_periods": []
+    }
+   ]
   },
   "pacific-cod": {
    "gear_group": "wa-bottomfish",
@@ -984,7 +1003,16 @@
    "source_url": "https://www.eregulations.com/washington/fishing/crab-rules",
    "gear": [
     "Release soft-shell crabs; gear may not puncture the shell",
-    {"text": "Puget Sound: catch record card and crab endorsement; record each crab in ink", "areas": ["WA:area4_east", "WA:area5", "WA:area6_7", "WA:puget_sound", "WA:hood_canal"]}
+    {
+     "text": "Puget Sound: catch record card and crab endorsement; record each crab in ink",
+     "areas": [
+      "WA:area4_east",
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ]
+    }
    ],
    "variants": [
     {
@@ -1030,7 +1058,27 @@
    "min_size": "5 in, either sex, hard shell",
    "bag_limit": "6 crabs",
    "season": "Coast: open with Dungeness rules; Puget Sound: seasons set each spring, check WDFW",
-   "measure": "CW"
+   "measure": "CW",
+   "variants": [
+    {
+     "label": "Coast (Areas 1-3, Area 4 west)",
+     "areas": [
+      "WA:coast"
+     ],
+     "season": "Open with the coast's Dungeness crab rules"
+    },
+    {
+     "label": "Puget Sound and the Strait",
+     "areas": [
+      "WA:area4_east",
+      "WA:area5",
+      "WA:area6_7",
+      "WA:puget_sound",
+      "WA:hood_canal"
+     ],
+     "season": "Seasons set each spring: check WDFW"
+    }
+   ]
   },
   "market-squid-pacific": {
    "source_url": "https://www.eregulations.com/washington/fishing/shellfish-seaweed-species-rules",

@@ -87,6 +87,27 @@
    "gear_group": "nc-report",
    "gear": [
     "Unlawful to gig, spear or gaff striped bass"
+   ],
+   "variants": [
+    {
+     "label": "Atlantic Ocean",
+     "areas": [
+      "NC:ocean"
+     ],
+     "min_size": "Slot 28-31 in total length",
+     "bag_limit": "1 per person per day",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Albemarle Sound and Central Southern areas (sounds and rivers)",
+     "areas": [
+      "NC:inside"
+     ],
+     "min_size": "N/A",
+     "bag_limit": "0: unlawful to possess",
+     "season": "Closed: unlawful to possess in the sounds and rivers",
+     "prohibited": true
+    }
    ]
   },
   "sheepshead": {

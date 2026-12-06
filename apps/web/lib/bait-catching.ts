@@ -18,7 +18,7 @@ import type { BaitArtId } from '@/lib/bait-info'
 export type Coast = 'atlantic' | 'gulf' | 'pacific' | 'alaska' | 'hawaii'
 
 /** Parts of a coast with their own bait seasons (`seasonZone`). */
-export type Zone = 'florida' | 'south_texas' | 'northeast' | 'pacific_north'
+export type Zone = 'florida' | 'south_texas' | 'mid_atlantic' | 'northeast' | 'pacific_north'
 
 export const COAST_LABEL: Record<Coast, string> = {
   atlantic: 'Atlantic',
@@ -108,7 +108,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov (best summer)',
     monthsByCoast: { pacific: [3, 4, 5, 6, 7, 8, 9, 10, 11] },
-    zones: { florida: { months: 'all', season: 'Year-round in Florida (best winter and spring)' }, northeast: { months: [6, 7, 8, 9], season: 'Jun–Sep in New York and New England' }, pacific_north: { months: [5, 6, 7, 8, 9], season: 'May–Sep north of Point Conception' } },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (best winter and spring)' }, northeast: { months: [6, 7, 8, 9], season: 'Jun–Sep in New York and New England' }, pacific_north: { months: [5, 6, 7, 8, 9], season: 'May–Sep north of Point Conception' }, mid_atlantic: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in the Mid-Atlantic' } },
     matches: /sand ?flea|mole crab|sand crab/i,
   },
   fiddler_crabs: {
@@ -128,7 +128,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct (they dig in when it’s cold)',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [5, 6, 7, 8, 9], season: 'May–Sep in New York and New England' } },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [5, 6, 7, 8, 9], season: 'May–Sep in New York and New England' }, mid_atlantic: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in the Mid-Atlantic' } },
     // "Small crabs" on the Atlantic and Gulf are mostly fiddlers.
     matches: /fiddler|(small|tiny|live) (live )?crabs?\b/i,
   },
@@ -149,7 +149,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (fall is best)',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [], season: 'Not caught for bait north of New Jersey' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida' }, northeast: { months: [], season: 'Not caught for bait north of New Jersey' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' }, mid_atlantic: { months: [7, 8, 9, 10], season: 'Jul–Oct in the Mid-Atlantic (scarce north of Virginia)' } },
     matches: /(?<!(ghost|mud|sand|grass|gulp!?|plastic|artificial) )shrimp/i,
     castNet: true,
   },
@@ -171,7 +171,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (the mullet run is Aug–Nov)',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England (bunker; finger mullet Aug–Oct)' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' }, northeast: { months: [5, 6, 7, 8, 9, 10], season: 'May–Oct in New York and New England (bunker; finger mullet Aug–Oct)' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' }, mid_atlantic: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in the Mid-Atlantic (bunker; the mullet run is Sep–Oct)' } },
     matches: /mullet|menhaden|pog(y|ies)|bunker/i,
     castNet: true,
   },
@@ -192,7 +192,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: 'all',
     season: 'Year-round (best Mar–Nov)',
-    zones: { northeast: { months: [4, 5, 6, 7, 8, 9, 10, 11], season: 'Apr–Nov in New York and New England (they bury in the mud in winter)' } },
+    zones: { northeast: { months: [4, 5, 6, 7, 8, 9, 10, 11], season: 'Apr–Nov in New York and New England (they bury in the mud in winter)' }, mid_atlantic: { months: [3, 4, 5, 6, 7, 8, 9, 10, 11], season: 'Mar–Nov in the Mid-Atlantic (they bury in the mud in winter)' } },
     matches: /mud ?minnow|mummichog|killifish|cocahoe|bull minnow|(small|live) (live )?minnows?/i,
     liveOnly: true,
   },
@@ -214,7 +214,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf', 'pacific', 'alaska', 'hawaii'],
     months: 'all',
     season: 'Year-round where bait schools',
-    zones: { northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (mackerel, herring, peanut bunker)' } },
+    zones: { northeast: { months: [5, 6, 7, 8, 9, 10, 11], season: 'May–Nov in New York and New England (mackerel, herring, peanut bunker)' }, mid_atlantic: { months: [4, 5, 6, 7, 8, 9, 10, 11], season: 'Apr–Nov in the Mid-Atlantic' } },
     matches: /cigar minnow|sardine|pilchard|threadfin|herring|goggle[- ]?eye|blue runner|pinfish|scad|anchov|mackerel(?! rig)|ballyhoo|akule|halalu|opelu|(live|cut|small) (spot|croaker)/i,
     rig: 'sabiki',
   },
@@ -235,7 +235,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['pacific', 'atlantic', 'gulf'],
     months: 'all',
     season: 'Year-round on low tides',
-    zones: { northeast: { months: [], season: 'Not pumped for bait north of New Jersey' } },
+    zones: { northeast: { months: [], season: 'Not pumped for bait north of New Jersey' }, mid_atlantic: { months: [], season: 'Rarely pumped for bait north of the Carolinas' } },
     matches: /ghost shrimp|mud shrimp|sand shrimp|yabby/i,
   },
   shellfish: {
@@ -362,7 +362,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
-    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [], season: 'Rare north of Virginia' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' } },
+    zones: { florida: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' }, northeast: { months: [], season: 'Rare north of Virginia' }, south_texas: { months: 'all', season: 'Year-round in South Texas (fewer in cold snaps)' }, mid_atlantic: { months: [6, 7, 8, 9, 10], season: 'Jun–Oct in the Mid-Atlantic' } },
     matches: /pinfish|pigfish|piggy perch|grunt/i,
     liveOnly: true,
   },
@@ -558,6 +558,8 @@ export function coastFor(lat: number | undefined, lng: number | undefined): Coas
  *   and Texas get real winters);
  * - south_texas: Corpus Christi south, mild enough that shrimp, mullet
  *   and pinfish are caught all winter;
+ * - mid_atlantic: Virginia Beach to the Jersey Shore, colder than the
+ *   Carolinas: shorter seasons, and shrimp are scarce;
  * - northeast: New York and New England, where crabs, minnows and bait
  *   schools are around for a shorter summer, and shrimp and pinfish
  *   aren't caught for bait at all;
@@ -569,6 +571,7 @@ export function seasonZone(lat: number | undefined, lng: number | undefined): Zo
   if ((coast === 'atlantic' || coast === 'gulf') && lat < 29.5 && lng > -83.5 && lng < -79.5) return 'florida'
   if (coast === 'gulf' && lat < 28.5 && lng < -96) return 'south_texas'
   if (coast === 'atlantic' && lat >= 40.5) return 'northeast'
+  if (coast === 'atlantic' && lat >= 36.5) return 'mid_atlantic'
   if (coast === 'pacific' && lat >= 34.5) return 'pacific_north'
   return null
 }
@@ -578,6 +581,47 @@ export function foundIn(method: BaitMethod, coast: Coast | null, zone: Zone | nu
   if (coast && !method.coasts.includes(coast)) return false
   const months = zoneSeason(method, zone)?.months
   return !(Array.isArray(months) && months.length === 0)
+}
+
+/** apps/api's local fishing areas (lib/fish.ts ZONE_LABEL) in the bait
+ * zones, for the Fish guide, which knows the area rather than the point. */
+const AREA_ZONE: Record<string, Zone> = {
+  gulf_of_maine: 'northeast',
+  southern_new_england: 'northeast',
+  new_jersey: 'mid_atlantic',
+  delmarva: 'mid_atlantic',
+  virginia_capes: 'mid_atlantic',
+  space_treasure_coast: 'florida',
+  southeast_florida: 'florida',
+  florida_keys: 'florida',
+  southwest_florida: 'florida',
+  tampa_bay: 'florida',
+  south_texas: 'south_texas',
+  central_coast: 'pacific_north',
+  bay_area: 'pacific_north',
+  north_coast: 'pacific_north',
+  oregon: 'pacific_north',
+  washington_coast: 'pacific_north',
+  puget_sound: 'pacific_north',
+}
+
+export function zoneForArea(area: string | null | undefined): Zone | null {
+  return (area && AREA_ZONE[area]) || null
+}
+
+/** The way to catch a bait named in a bait list ("Fiddler crabs",
+ * "Clams and crab pieces" is clams): the bait named first. */
+export function howToCatch(name: string): BaitMethodId | undefined {
+  return BAIT_ORDER.map((id) => ({ id, at: name.search(BAIT_METHODS[id].matches) }))
+    .filter(({ at }) => at >= 0)
+    .sort((x, y) => x.at - y.at)[0]?.id
+}
+
+/** A bait's months in a zone, when the zone changes them. */
+export function zoneMonths(id: BaitMethodId, zone: Zone | null): number[] | null {
+  const months = zone ? BAIT_METHODS[id].zones?.[zone]?.months : undefined
+  if (!months) return null
+  return months === 'all' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : months
 }
 
 function zoneSeason(method: BaitMethod, zone: Zone | null) {

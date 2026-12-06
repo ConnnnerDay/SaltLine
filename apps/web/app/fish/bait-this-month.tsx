@@ -9,7 +9,7 @@ import { HookIt } from '@/app/components/hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { useState } from 'react'
 import Link from 'next/link'
-import { BAIT_METHODS, BAIT_ORDER, baitAnchor } from '@/lib/bait-catching'
+import { baitAnchor, howToCatch, zoneForArea, zoneMonths } from '@/lib/bait-catching'
 import baitData from '@/lib/baits.json'
 import { cx } from '@/app/components/ui/cx'
 import { MONTH_NAMES, REGION_LABEL, monthSpan } from '@/lib/fish'
@@ -30,13 +30,6 @@ const BAITS = (baitData as { baits: Bait[] }).baits.filter((bait) => !/\bdarts?\
 
 /** The bait's name without its parenthetical, for matching a "catch your
  * own" entry to the bait-shop entry for the same bait. */
-/** The Bait page section on catching this bait yourself, if there is one:
- * the bait named first ("Clams and crab pieces" is clams). */
-const howToCatch = (name: string) =>
-  BAIT_ORDER.map((id) => ({ id, at: name.search(BAIT_METHODS[id].matches) }))
-    .filter(({ at }) => at >= 0)
-    .sort((x, y) => x.at - y.at)[0]?.id
-
 const core = (name: string) => name.replace(/\s*\(.*\)/, '').trim().toLowerCase()
 
 function coastOf(region: string): Bait['coast'] | 'any' {
@@ -55,11 +48,16 @@ function coastOf(region: string): Bait['coast'] | 'any' {
  */
 export function BaitThisMonth({
   region,
+  area = null,
   month,
   units,
   fish = [],
 }: {
   region: string
+  /** Their local area (lib/fish.ts ZONE_LABEL), when the guide is on
+   * their home region: catch-your-own seasons follow it (Florida's
+   * winter sand fleas, New England's short summer). */
+  area?: string | null
   month: number
   units: Units
   /** The catalogue's fish, to keep a region's list to baits for fish
@@ -76,7 +74,18 @@ export function BaitThisMonth({
           const known = fish.filter((entry) => entry.name.toLowerCase().includes(target.toLowerCase()))
           return known.length === 0 || known.some((entry) => entry.regions.includes(region))
         })
-  const here = BAITS.filter(
+  const zone = zoneForArea(area)
+  // Baits caught locally follow this area's season (Florida's winter sand
+  // fleas, New England's short summer); a catch-your-own bait that isn't
+  // caught here at all is dropped (no live shrimp in New England), but
+  // a shop still sells it (bloodworms shipped to Florida).
+  const local = BAITS.map((bait) => {
+    const id = howToCatch(bait.name)
+    const months = id ? zoneMonths(id, zone) : null
+    if (!months || (bait.kind === 'shop' && months.length === 0)) return bait
+    return { ...bait, months, seasonal_notes: [] }
+  }).filter((bait) => bait.months.length > 0)
+  const here = local.filter(
     (bait) =>
       (coast === 'any' || bait.coast === coast || bait.coast === 'all') &&
       (bait.targets.length === 0 || targetsHere(bait).length > 0),

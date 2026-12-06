@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { CLIENT_IP_HEADER, clientIp } from '@/lib/client-ip'
 import { FixedWindow } from '@/lib/fixed-window'
+import { API_CSP, NONCE_HEADER, newNonce, pageCsp } from '@/lib/csp'
 
 /**
  * Abuse protection at the front of the app (Next.js "proxy", formerly
@@ -17,7 +18,14 @@ import { FixedWindow } from '@/lib/fixed-window'
  * 3. Per-IP request limits, tightest where a request fans out to
  *    upstream weather/tide services: forecasts, spot lookups, fish pages.
  *    /api/auth is left to Better Auth's own per-route limits.
+ * 4. The Content Security Policy (lib/csp.ts), with a fresh nonce per
+ *    page view, so only the app's own scripts run.
  */
+
+const CSP_OPTIONS = {
+  dev: process.env.NODE_ENV === 'development',
+  https: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://') || process.env.VERCEL === '1',
+}
 
 const MAX_BODY_BYTES = 64 * 1024
 
@@ -72,7 +80,20 @@ export function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers)
   headers.set(CLIENT_IP_HEADER, ip)
-  return NextResponse.next({ request: { headers } })
+  if (path.startsWith('/api/')) {
+    const response = NextResponse.next({ request: { headers } })
+    response.headers.set('Content-Security-Policy', API_CSP)
+    return response
+  }
+  // Next reads the nonce from the request's CSP and stamps its scripts
+  // with it; the browser gets the same policy on the response.
+  const nonce = newNonce()
+  const csp = pageCsp(nonce, CSP_OPTIONS)
+  headers.set(NONCE_HEADER, nonce)
+  headers.set('Content-Security-Policy', csp)
+  const response = NextResponse.next({ request: { headers } })
+  response.headers.set('Content-Security-Policy', csp)
+  return response
 }
 
 export const config = {

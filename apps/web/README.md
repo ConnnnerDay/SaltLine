@@ -1348,6 +1348,20 @@ documented for cold-path latency — further bundle-splitting work would
 be premature before Phase 3 itself is complete. Screenshot-budget and
 tap-target sub-items are not attempted here.
 
+**Update — strict nonce CSP.** The CSP is no longer in `next.config.ts`
+and no longer allows `'unsafe-inline'` scripts. `proxy.ts` builds it per
+page view (`lib/csp.ts`) with a fresh random nonce. Next.js stamps that
+nonce on its own scripts, and the root layout stamps it on the theme
+script. Any other script is refused: an injected `<script>`, an
+`onerror=`/`onload=` handler, or a `javascript:` link. `'strict-dynamic'`
+lets stamped scripts load their chunks. `worker-src 'self'` keeps the
+service worker. Style attributes stay allowed (`style-src-attr`), but
+`<style>`/`<link>` need the nonce. API responses get `default-src 'none'`.
+Every page renders per request; almost all already did.
+`e2e/csp.spec.ts` checks every page for blocked resources and injects
+attacker markup into a real page's HTML to prove it can't run. The
+paragraph below is the original, now superseded, design.
+
 Sprint 44's remaining "security hardening" piece, CSP and security
 headers: `next.config.ts`'s `headers()` attaches `Content-Security-Policy`,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,

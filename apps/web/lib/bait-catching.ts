@@ -67,6 +67,9 @@ export type BaitMethod = {
   monthsByCoast?: Partial<Record<Coast, number[]>>
   /** "Apr–Nov": the season as people say it. */
   season: string
+  /** Florida's warm water, where it's around all winter (sand fleas,
+   * shrimp, pinfish): see `warmWater`. */
+  warm?: { months: number[] | 'all'; season: string }
   /** Matches the bait it catches in a fish's bait text ("sand fleas"). */
   matches: RegExp
   /** When it's done with a rig on the rig pages (the sabiki). */
@@ -98,6 +101,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf', 'pacific'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov (best summer)',
+    warm: { months: 'all', season: 'Year-round in Florida (best winter and spring)' },
     matches: /sand ?flea|mole crab|sand crab/i,
   },
   fiddler_crabs: {
@@ -117,6 +121,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10],
     season: 'Apr–Oct (they dig in when it’s cold)',
+    warm: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' },
     // "Small crabs" on the Atlantic and Gulf are mostly fiddlers.
     matches: /fiddler|(small|tiny|live) (live )?crabs?\b/i,
   },
@@ -137,6 +142,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (fall is best)',
+    warm: { months: 'all', season: 'Year-round in Florida' },
     matches: /(?<!(ghost|mud|sand|grass|gulp!?|plastic|artificial) )shrimp/i,
     castNet: true,
   },
@@ -157,6 +163,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [5, 6, 7, 8, 9, 10, 11],
     season: 'May–Nov (the mullet run is Aug–Nov)',
+    warm: { months: 'all', season: 'Year-round in Florida (the mullet run is Sep–Nov)' },
     matches: /mullet|menhaden|pog(y|ies)|bunker/i,
     castNet: true,
   },
@@ -256,6 +263,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
+    warm: { months: 'all', season: 'Year-round in Florida' },
     matches: /blue crab|pass crab|calico crab|lady crab|(?<!(sand|mole|fiddler|rock|green|shore|asian|jonah|hermit|small|tiny|live|in) )\bcrabs?\b(?! trap| net)/i,
   },
   rock_crabs: {
@@ -314,6 +322,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
+    warm: { months: 'all', season: 'Year-round in Florida' },
     matches: /grass shrimp/i,
     liveOnly: true,
   },
@@ -334,6 +343,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
+    warm: { months: 'all', season: 'Year-round in Florida (fewer on cold days)' },
     matches: /pinfish|pigfish|piggy perch|grunt/i,
     liveOnly: true,
   },
@@ -393,6 +403,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     season: 'Apr–Nov',
+    warm: { months: 'all', season: 'Year-round in Florida' },
     matches: /silverside|spearing|glass minnow|bay anchov/i,
   },
   grunion: {
@@ -493,20 +504,32 @@ export function coastFor(lat: number | undefined, lng: number | undefined): Coas
   return 'atlantic'
 }
 
-export function inSeason(method: BaitMethod, month: number, coast: Coast | null = null) {
-  const months = (coast && method.monthsByCoast?.[coast]) || method.months
+/** The Florida peninsula (south of St. Augustine and Cedar Key), where
+ * the water stays warm enough all winter for sand fleas, shrimp and
+ * pinfish. The Panhandle and Texas get real winters. */
+export function warmWater(lat: number | undefined, lng: number | undefined) {
+  return lat !== undefined && lng !== undefined && lat < 29.5 && lng > -83.5 && lng < -79.5
+}
+
+export function inSeason(method: BaitMethod, month: number, coast: Coast | null = null, warm = false) {
+  const months = (warm && method.warm?.months) || (coast && method.monthsByCoast?.[coast]) || method.months
   return months === 'all' || months.includes(month)
+}
+
+/** The season as people say it, for Florida when they're there. */
+export function seasonFor(method: BaitMethod, warm = false) {
+  return (warm && method.warm?.season) || method.season
 }
 
 /** The ways to catch the bait a forecast's fish want, here and now:
  * on this coast, in this month, best fit to where they fish first. */
 export function baitToCatch(
   picks: { id: string; name: string; bait: string }[],
-  { coast, month, places }: { coast: Coast | null; month: number; places: Place[] },
+  { coast, month, places, warm = false }: { coast: Coast | null; month: number; places: Place[]; warm?: boolean },
 ): { method: BaitMethod; fish: string[] }[] {
   const shoreOnly = places.length > 0 && places.every((place) => SHORE.includes(place))
   return BAIT_ORDER.map((id) => BAIT_METHODS[id])
-    .filter((method) => (coast ? method.coasts.includes(coast) : true) && inSeason(method, month, coast))
+    .filter((method) => (coast ? method.coasts.includes(coast) : true) && inSeason(method, month, coast, warm))
     // A sabiki needs something to fish it from that a surf angler lacks.
     .filter((method) => !(shoreOnly && places.length && !method.places.some((place) => places.includes(place))))
     .map((method) => ({ method, fish: picks.filter((pick) => method.matches.test(pick.bait)).map((pick) => pick.name) }))
@@ -520,12 +543,12 @@ export function baitToCatch(
  * month ("Sand fleas: Apr–Nov"), so it's clear why they aren't offered. */
 export function baitOutOfSeason(
   picks: { bait: string }[],
-  { coast, month }: { coast: Coast | null; month: number },
+  { coast, month, warm = false }: { coast: Coast | null; month: number; warm?: boolean },
 ): BaitMethod[] {
   return BAIT_ORDER.map((id) => BAIT_METHODS[id]).filter(
     (method) =>
       (coast ? method.coasts.includes(coast) : true) &&
-      !inSeason(method, month, coast) &&
+      !inSeason(method, month, coast, warm) &&
       method.id !== 'squid' &&
       picks.some((pick) => method.matches.test(pick.bait)),
   )

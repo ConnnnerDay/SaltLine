@@ -134,11 +134,11 @@ export function bestTime(
       }
       if (timing.tide === 'falling' && tide.kind === 'low') {
         const start = Math.max(before?.kind === 'high' ? before.at : -Infinity, tide.at - 3 * HOUR)
-        windows.push({ start, end: tide.at, note: `low tide ${clock(tide.at)}` })
+        windows.push({ start, end: tide.at, note: `falling to the ${clock(tide.at)} low` })
       }
       if (timing.tide === 'rising' && tide.kind === 'low') {
         const end = Math.min(after?.kind === 'high' ? after.at : Infinity, tide.at + 3 * HOUR)
-        windows.push({ start: tide.at, end, note: `low tide ${clock(tide.at)}` })
+        windows.push({ start: tide.at, end, note: `rising from the ${clock(tide.at)} low` })
       }
       if (timing.tide === 'high' && tide.kind === 'high') {
         // Set on the rising tide, up to the high (and in daylight).

@@ -16,6 +16,8 @@ import {
   baitAnchor,
   coastFor,
   inSeason,
+  seasonFor,
+  warmWater,
   type BaitMethod,
   type BaitMethodId,
   type Coast,
@@ -78,6 +80,7 @@ export default async function BaitPage() {
       return spot ? { name: spot.name, lat: spot.lat, lng: spot.lng, timezone: undefined } : null
     })()
   const coast = home ? coastFor(home.lat, home.lng) : null
+  const warm = home ? warmWater(home.lat, home.lng) : false
   const month = Number(
     new Intl.DateTimeFormat('en-US', {
       month: 'numeric',
@@ -90,7 +93,7 @@ export default async function BaitPage() {
   const now = currentTime()
   const timeFor = (id: BaitMethodId) =>
     // Not for a bait that isn't on the home spot's coast or in season there.
-    forecast && (!coast || BAIT_METHODS[id].coasts.includes(coast)) && inSeason(BAIT_METHODS[id], month, coast)
+    forecast && (!coast || BAIT_METHODS[id].coasts.includes(coast)) && inSeason(BAIT_METHODS[id], month, coast, warm)
       ? bestTime(id, {
           tides: forecast.tides?.predictions ?? [],
           sun: (forecast.conditions as SkyConditions | null)?.sun_times,
@@ -186,7 +189,7 @@ export default async function BaitPage() {
                   // In season first, and of those, the ones to go for right now.
                   .sort(
                     (a, b) =>
-                      Number(inSeason(BAIT_METHODS[b], month, coast)) - Number(inSeason(BAIT_METHODS[a], month, coast)) ||
+                      Number(inSeason(BAIT_METHODS[b], month, coast, warm)) - Number(inSeason(BAIT_METHODS[a], month, coast, warm)) ||
                       Number(Boolean(timeFor(b)?.now)) - Number(Boolean(timeFor(a)?.now)),
                   )
                   .map((id) => (
@@ -195,11 +198,12 @@ export default async function BaitPage() {
                       id={id}
                       fit={fit}
                       coast={coast}
+                      warm={warm}
                       month={month}
                       t={t}
                       time={timeFor(id)}
                       where={home?.name ?? null}
-                      folded={!inSeason(BAIT_METHODS[id], month, coast)}
+                      folded={!inSeason(BAIT_METHODS[id], month, coast, warm)}
                     />
                   ))}
               </ul>
@@ -217,6 +221,7 @@ export default async function BaitPage() {
                   id={id}
                   fit={fit}
                   coast={coast}
+                  warm={warm}
                   month={month}
                   t={t}
                   time={timeFor(id)}
@@ -236,6 +241,7 @@ function BaitCard({
   id,
   fit,
   coast,
+  warm,
   month,
   t,
   time = null,
@@ -245,6 +251,7 @@ function BaitCard({
   id: BaitMethodId
   fit: BaitFit
   coast: Coast | null
+  warm: boolean
   month: number
   t: (text: string) => string
   time?: ReturnType<typeof bestTime>
@@ -253,7 +260,7 @@ function BaitCard({
 }) {
   const bait: BaitMethod = BAIT_METHODS[id]
   const tips = baitTipsFor(id, fit.places)
-  const now = coast && bait.coasts.includes(coast) ? inSeason(bait, month, coast) : null
+  const now = coast && bait.coasts.includes(coast) ? inSeason(bait, month, coast, warm) : null
   const tool = TOOL_FOR[id]
   const body = (
     <>
@@ -347,7 +354,7 @@ function BaitCard({
               {COAST_LABEL[entry]}
             </span>
           ))}
-          <span className="rounded-full border border-border px-2 py-0.5 font-semibold text-text">{bait.season}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 font-semibold text-text">{seasonFor(bait, warm)}</span>
           {bait.places.length < Object.keys(PLACE_LABEL).length && (
             <span className="text-text-muted">· {bait.places.map((place) => PLACE_LABEL[place]).join(', ')}</span>
           )}

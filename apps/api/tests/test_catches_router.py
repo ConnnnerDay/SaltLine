@@ -183,6 +183,7 @@ def test_species_is_trimmed(client: TestClient) -> None:
 async def _stored_rows(state: AppState) -> list[CatchEntry]:
     from sqlalchemy import select
 
+    assert state.db_sessionmaker is not None
     async with state.db_sessionmaker() as session:
         return list((await session.execute(select(CatchEntry))).scalars().all())
 
@@ -220,6 +221,7 @@ async def test_a_sealed_spot_moved_to_another_account_does_not_open(
     client: TestClient, db_state: AppState
 ) -> None:
     client.post("/v1/me/catches", json=_CATCH)
+    assert db_state.db_sessionmaker is not None
     async with db_state.db_sessionmaker() as session:
         from sqlalchemy import update
 

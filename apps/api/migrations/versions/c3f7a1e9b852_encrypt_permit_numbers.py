@@ -3,7 +3,7 @@
 Seals every stored permit number with AES-256-GCM
 (`app.infra.field_crypto`) and renames `user_permit.number` to
 `number_sealed`, so no code path can read a plain-text number by
-accident. Needs `PERMIT_ENCRYPTION_KEY_ID`/`PERMIT_ENCRYPTION_KEY` in the
+accident. Needs `FIELD_ENCRYPTION_KEY_ID`/`FIELD_ENCRYPTION_KEY` in the
 environment when any permits exist; it refuses to run without them rather
 than leave numbers readable.
 
@@ -44,7 +44,7 @@ def _cipher_or_fail(bind: sa.engine.Connection) -> FieldCipher | None:
     keys = keys_from_env()
     if not keys:
         raise RuntimeError(
-            "user_permit has rows but PERMIT_ENCRYPTION_KEY_ID/PERMIT_ENCRYPTION_KEY "
+            "user_permit has rows but FIELD_ENCRYPTION_KEY_ID/FIELD_ENCRYPTION_KEY "
             "are not set: set them (see apps/api/README.md) and run the migration again"
         )
     return FieldCipher(keys)

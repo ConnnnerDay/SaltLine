@@ -7,6 +7,12 @@ Same ownership model as saved locations: rows keyed by Better Auth's
 opaque `user_id` (ADR-006), only ever readable by that user, included in
 account export and removed by account deletion (sprint 45).
 
+Where a catch was made and the angler's notes are sealed at rest
+(`app.infra.field_crypto`): an angler's spots are their own, and a
+dropped pin (`pt_<lat>_<lng>`) is an exact position. A database dump or
+backup alone shows neither. Each sealed value is bound to its owner and
+field, so it won't open on another account's row.
+
 The conditions snapshot is best-effort: it comes from the forecast cache
 or a fresh assemble at log time, and is `None` when neither is available
 -- a catch is never refused because upstream weather data is down.
@@ -14,6 +20,7 @@ or a fresh assemble at log time, and is `None` when neither is available
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -22,6 +29,9 @@ from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infra.database import Base
+from app.infra.field_crypto import CipherError, CipherUnavailable, FieldCipher
+
+_logger = logging.getLogger(__name__)
 
 
 class CatchEntry(Base):
@@ -29,14 +39,16 @@ class CatchEntry(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(String, index=True)
-    location_id: Mapped[str] = mapped_column(String)
+    location_sealed: Mapped[str] = mapped_column(String)
+    """The spot id, sealed (`seal_catch_field`)."""
     species: Mapped[str] = mapped_column(String)
     caught_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     length_in: Mapped[float | None] = mapped_column(Float, nullable=True)
     weight_lb: Mapped[float | None] = mapped_column(Float, nullable=True)
     kept: Mapped[bool] = mapped_column(Boolean, default=False)
     bait: Mapped[str | None] = mapped_column(String, nullable=True)
-    notes: Mapped[str | None] = mapped_column(String, nullable=True)
+    notes_sealed: Mapped[str | None] = mapped_column(String, nullable=True)
+    """The angler's notes, sealed (`seal_catch_field`)."""
     conditions: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -96,7 +108,8 @@ class CatchConditions(BaseModel):
 
 class CatchOut(BaseModel):
     id: int
-    location_id: str
+    location_id: str | None
+    """None when the sealed spot can't be opened (no key configured)."""
     location_name: str
     timezone: str | None = None
     """The spot's IANA time zone, so a catch shows in local time there."""
@@ -198,3 +211,27 @@ def _solunar_at(solunar: dict[str, Any], moment: datetime | None) -> str | None:
             if start and end and start <= moment <= end:
                 return kind
     return None
+
+
+def catch_context(user_id: str, field: str) -> str:
+    """Associated data tying a sealed catch field to its owner and field."""
+    return f"catch_entry:{user_id}:{field}"
+
+
+def seal_catch_field(cipher: FieldCipher, user_id: str, field: str, value: str) -> str:
+    return cipher.seal(value, context=catch_context(user_id, field))
+
+
+def open_catch_field(
+    row: CatchEntry, field: str, cipher: FieldCipher | None
+) -> str | None:
+    """*row*'s sealed *field* (``location`` or ``notes``), or None when it's
+    empty or can't be opened here. Never logs the value."""
+    stored = row.location_sealed if field == "location" else row.notes_sealed
+    if stored is None or cipher is None:
+        return None
+    try:
+        return cipher.open(stored, context=catch_context(row.user_id, field))
+    except (CipherError, CipherUnavailable):
+        _logger.warning("could not open catch %s for row %s", field, row.id)
+        return None

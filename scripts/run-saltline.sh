@@ -48,6 +48,18 @@ EOF
   exit 1
 fi
 
+# Encrypts permit numbers and catch spots/notes at rest (apps/api,
+# app/infra/field_crypto.py). Generated once; losing it makes those fields
+# unreadable, so it's kept with the other secrets and backed up with them.
+if ! grep -q '^FIELD_ENCRYPTION_KEY=' "${ENV_FILE}"; then
+    {
+        echo ""
+        echo "# Encrypts permit numbers and catch spots/notes. Back this file up: without"
+        echo "# this key those fields can't be read."
+        echo "FIELD_ENCRYPTION_KEY_ID=home-$(date +%Y%m)"
+        echo "FIELD_ENCRYPTION_KEY=$(python3 -c 'import base64,os; print(base64.b64encode(os.urandom(32)).decode())')"
+    } >> "${ENV_FILE}"
+fi
 set -a
 # shellcheck disable=SC1090
 source "${ENV_FILE}"

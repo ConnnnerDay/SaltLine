@@ -22,7 +22,7 @@ from app.infra.field_crypto import (
     CipherError,
     FieldCipher,
     FieldKey,
-    get_permit_cipher,
+    get_field_cipher,
     permit_context,
 )
 from app.infra.http_client import BoundedHTTPClient
@@ -59,7 +59,7 @@ _CIPHER = FieldCipher((FieldKey(key_id="test", key=b"k" * 32),))
 @pytest.fixture
 def as_user(db_state: AppState) -> Iterator[object]:
     app.dependency_overrides[get_app_state] = lambda: db_state
-    app.dependency_overrides[get_permit_cipher] = lambda: _CIPHER
+    app.dependency_overrides[get_field_cipher] = lambda: _CIPHER
 
     def sign_in(user: str) -> TestClient:
         app.dependency_overrides[require_internal_signature] = lambda: user
@@ -70,7 +70,7 @@ def as_user(db_state: AppState) -> Iterator[object]:
     finally:
         app.dependency_overrides.pop(get_app_state, None)
         app.dependency_overrides.pop(require_internal_signature, None)
-        app.dependency_overrides.pop(get_permit_cipher, None)
+        app.dependency_overrides.pop(get_field_cipher, None)
 
 
 def _next_year() -> str:
@@ -202,7 +202,7 @@ async def test_numbers_are_never_stored_in_plain_text(
 
 async def test_no_key_means_no_save(as_user, db_state: AppState) -> None:  # type: ignore[no-untyped-def]
     client = as_user("angler-a")
-    app.dependency_overrides[get_permit_cipher] = lambda: None
+    app.dependency_overrides[get_field_cipher] = lambda: None
     response = client.post("/v1/me/permits", json=_TAG | {"expires_on": _next_year()})
     assert response.status_code == 503
     assert await _stored(db_state) == []

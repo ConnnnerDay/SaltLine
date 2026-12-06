@@ -20,7 +20,8 @@ export type CatchConditions = {
 
 export type CatchEntry = {
   id: number
-  location_id: string
+  /** null when the sealed spot can't be opened right now. */
+  location_id: string | null
   location_name: string
   /** The spot's IANA time zone (older API responses may omit it). */
   timezone?: string | null

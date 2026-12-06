@@ -26,7 +26,7 @@ from app.domain.permits import (
     open_number,
     permit_out,
 )
-from app.infra.field_crypto import FieldCipher, get_permit_cipher, permit_context
+from app.infra.field_crypto import FieldCipher, get_field_cipher, permit_context
 
 _logger = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ async def list_permit_catalog() -> list[CatalogPermit]:
 async def list_my_permits(
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
-    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> list[PermitOut]:
     today = _today().date()
     rows = (
@@ -71,12 +71,12 @@ async def add_permit(
     body: PermitIn,
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
-    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> PermitOut:
     # Never store a number in plain text: no key, no save.
     if cipher is None:
         _logger.error(
-            "PERMIT_ENCRYPTION_KEY is not configured; refusing to store a permit"
+            "FIELD_ENCRYPTION_KEY is not configured; refusing to store a permit"
         )
         raise HTTPException(
             status_code=503, detail="permits can't be saved right now: try again later"

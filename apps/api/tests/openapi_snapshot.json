@@ -540,8 +540,15 @@
             "title": "Length In"
           },
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "location_name": {
             "title": "Location Name",
@@ -838,8 +845,15 @@
             "title": "Length In"
           },
           "location_id": {
-            "title": "Location Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "notes": {
             "anyOf": [

@@ -352,12 +352,16 @@ export function CatchLog({
                           {size && <span className="font-normal text-text-muted"> · {size}</span>}
                         </p>
                         <p className="text-sm text-text-muted">
-                          <a
-                            href={`/forecast/${encodeURIComponent(entry.location_id)}`}
-                            className="text-text-muted no-underline hover:text-text hover:underline"
-                          >
-                            {entry.location_name}
-                          </a>{' '}
+                          {entry.location_id ? (
+                            <a
+                              href={`/forecast/${encodeURIComponent(entry.location_id)}`}
+                              className="text-text-muted no-underline hover:text-text hover:underline"
+                            >
+                              {entry.location_name}
+                            </a>
+                          ) : (
+                            entry.location_name
+                          )}{' '}
                           · {when(entry)}
                         </p>
                       </div>

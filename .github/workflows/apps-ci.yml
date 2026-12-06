@@ -151,7 +151,7 @@ jobs:
       # Seals permit numbers at rest (apps/api app/infra/field_crypto.py);
       # the key itself is generated fresh each run (first step below), so
       # nothing key-shaped is ever committed.
-      PERMIT_ENCRYPTION_KEY_ID: ci
+      FIELD_ENCRYPTION_KEY_ID: ci
       BETTER_AUTH_SECRET: ci-auth-placeholder-not-a-real-secret
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       ALERTS_ENABLED: "0"
@@ -162,7 +162,7 @@ jobs:
         run: |
           key="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
           echo "::add-mask::$key"
-          echo "PERMIT_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+          echo "FIELD_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
 
       - name: Create roles and schemas
         env:

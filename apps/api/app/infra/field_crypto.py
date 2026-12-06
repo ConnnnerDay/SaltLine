@@ -12,8 +12,8 @@ Stored format: ``enc1:<key id>:<base64url(nonce || ciphertext+tag)>``.
   id>:<permit id>``), so copying one angler's sealed number onto another
   row, or another user, fails to decrypt instead of revealing it.
 - The key id in the value lets keys rotate: the active key seals, and the
-  active or previous key opens (``PERMIT_ENCRYPTION_KEY_ID`` /
-  ``PERMIT_ENCRYPTION_KEY`` and the ``*_PREVIOUS`` pair, mirroring the
+  active or previous key opens (``FIELD_ENCRYPTION_KEY_ID`` /
+  ``FIELD_ENCRYPTION_KEY`` and the ``*_PREVIOUS`` pair, mirroring the
   internal signing keys). Keys are 32 random bytes, base64-encoded:
   ``python -c "import base64,os; print(base64.b64encode(os.urandom(32)).decode())"``.
 
@@ -118,9 +118,9 @@ def _key_from_env(id_var: str, key_var: str) -> FieldKey | None:
 
 def keys_from_env() -> tuple[FieldKey, ...]:
     keys = [
-        _key_from_env("PERMIT_ENCRYPTION_KEY_ID", "PERMIT_ENCRYPTION_KEY"),
+        _key_from_env("FIELD_ENCRYPTION_KEY_ID", "FIELD_ENCRYPTION_KEY"),
         _key_from_env(
-            "PERMIT_ENCRYPTION_KEY_ID_PREVIOUS", "PERMIT_ENCRYPTION_KEY_PREVIOUS"
+            "FIELD_ENCRYPTION_KEY_ID_PREVIOUS", "FIELD_ENCRYPTION_KEY_PREVIOUS"
         ),
     ]
     return tuple(key for key in keys if key is not None)
@@ -132,7 +132,7 @@ def _env_cipher() -> FieldCipher | None:
     return FieldCipher(keys) if keys else None
 
 
-def get_permit_cipher() -> FieldCipher | None:
+def get_field_cipher() -> FieldCipher | None:
     """FastAPI dependency: the permit-number cipher, or None when no key is
     configured (routes then refuse to store or show numbers)."""
     return _env_cipher()

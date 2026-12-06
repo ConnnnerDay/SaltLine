@@ -36,12 +36,12 @@ from app.api.deps import get_db_session, require_authenticated_user_id
 from app.api.internal_auth import require_internal_signature
 from app.domain.alerts import AlertRule
 from app.domain.analytics import AnalyticsEvent
-from app.domain.catches import CatchEntry
+from app.domain.catches import CatchEntry, open_catch_field
 from app.domain.permits import UserPermit, open_number
 from app.domain.preferences import PreferencesOut, UserPreferences
 from app.domain.saved_locations import SavedLocation
 from app.domain.spot_reports import SpotReport, SpotReportVote
-from app.infra.field_crypto import FieldCipher, get_permit_cipher
+from app.infra.field_crypto import FieldCipher, get_field_cipher
 
 router = APIRouter(
     prefix="/v1/me",
@@ -56,7 +56,7 @@ class ExportedSavedLocation(BaseModel):
 
 
 class ExportedCatch(BaseModel):
-    location_id: str
+    location_id: str | None
     species: str
     caught_at: datetime
     length_in: float | None
@@ -110,7 +110,7 @@ class AccountExport(BaseModel):
 async def export_account_data(
     user_id: str = Depends(require_authenticated_user_id),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
-    cipher: FieldCipher | None = Depends(get_permit_cipher),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> AccountExport:
     prefs = await session.get(UserPreferences, user_id)
     saved_rows = (
@@ -179,14 +179,14 @@ async def export_account_data(
         ],
         catches=[
             ExportedCatch(
-                location_id=row.location_id,
+                location_id=open_catch_field(row, "location", cipher),
                 species=row.species,
                 caught_at=row.caught_at,
                 length_in=row.length_in,
                 weight_lb=row.weight_lb,
                 kept=row.kept,
                 bait=row.bait,
-                notes=row.notes,
+                notes=open_catch_field(row, "notes", cipher),
                 conditions=row.conditions,
             )
             for row in catch_rows

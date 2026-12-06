@@ -34,6 +34,8 @@ const SAND_LINE = '#bfa772'
 export const CRAB = '#e76f51'
 const BLUE_CRAB = '#7f9fb8'
 const BLUE_CLAW = '#4f7fb8'
+const ROCK_CRAB = '#7d8a4a'
+const ROCK_CRAB_LINE = '#5c6634'
 const FIDDLER = '#d4a373'
 export const WORM = '#c9584f'
 export const WORM_LINE = '#9e3b35'
@@ -325,6 +327,38 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
       <path d="M-30 -2 C-16 -8 16 -8 30 -2" fill="none" stroke="#5f7f99" strokeWidth={1.4} />
       <circle cx="-8" cy="-19" r="2" fill={PUPIL} />
       <circle cx="8" cy="-19" r="2" fill={PUPIL} />
+    </g>
+  )
+}
+
+/** A green or rock crab from above, centered on (x, y): a rounded,
+ * toothed shell with no side spines, pointed walking legs (no swimming
+ * paddles, unlike the blue crab) and heavy dark-tipped claws forward. */
+export function RockCrab({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  const side = (m: 1 | -1) => (
+    <g key={m} transform={`scale(${m} 1)`}>
+      {[0, 1, 2, 3].map((i) => (
+        <path key={i} d={`M${26 + i * 2} ${-2 + i * 6} L${42 + i * 2} ${2 + i * 7} L${48 + i} ${12 + i * 7}`} fill="none" {...ink} strokeWidth={2.6} />
+      ))}
+      <path d="M22 -12 L34 -20 L40 -30" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 -12 L34 -20 L40 -30" fill="none" stroke={ROCK_CRAB} strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M34 -30 C30 -42 38 -52 46 -52 C52 -52 54 -44 50 -36 L44 -42 L46 -32 C44 -28 38 -26 34 -30 Z" fill={ROCK_CRAB} {...ink} strokeWidth={1.8} />
+      <path d="M44 -51 C48 -50 50 -46 49 -40 M44 -42 L46 -32" fill="none" stroke="#2b2a22" strokeWidth={2.4} />
+    </g>
+  )
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {side(1)}
+      {side(-1)}
+      <path
+        d="M-34 -10 L-30 -14 L-26 -12 L-22 -18 L-16 -16 L-10 -21 L-4 -18 L0 -22 L4 -18 L10 -21 L16 -16 L22 -18 L26 -12 L30 -14 L34 -10 C40 0 30 20 0 22 C-30 20 -40 0 -34 -10 Z"
+        fill={ROCK_CRAB}
+        {...ink}
+        strokeWidth={2.6}
+      />
+      <path d="M-22 0 C-10 -6 10 -6 22 0 M-12 10 C-4 6 4 6 12 10" fill="none" stroke={ROCK_CRAB_LINE} strokeWidth={1.4} />
+      <circle cx="-6" cy="-21" r="2" fill={PUPIL} />
+      <circle cx="6" cy="-21" r="2" fill={PUPIL} />
     </g>
   )
 }

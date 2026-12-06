@@ -39,6 +39,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
     'sand_eels',
     'squid',
     'opae',
+    'grunion',
   ],
   float: [
     'cast_net_shrimp',
@@ -54,7 +55,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
   casting: [],
   jigging: ['squid', 'sabiki', 'silversides', 'cast_net_shrimp'],
   trolling: ['sabiki', 'cast_net_baitfish', 'squid'],
-  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels'],
+  drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion'],
 }
 
 const PLACES = Object.keys(PLACE_LABEL) as Place[]
@@ -68,7 +69,7 @@ export type BaitFit = {
   why: Partial<Record<BaitMethodId, string>>
   leftOut: Partial<Record<BaitMethodId, string>>
   places: Place[]
-  /** They only cast lures and jig: no bait to catch. */
+  /** They only cast lures: no bait to catch. */
   luresOnly: boolean
   /** Show how to throw a cast net. */
   beginner: boolean
@@ -289,7 +290,7 @@ export const PLACE_KIT: Record<Place, { carry: string; keep: string }> = {
 /** How to throw a cast net, for a beginner. */
 export const CAST_NET_STEPS = [
   'Start with a 4–6 ft net: big nets are hard to open well.',
-  'Tighten the hand line’s loop around your wrist and coil the rope loosely in that hand.',
+  'Slip the hand line’s loop over your wrist (never tie it on) and coil the rope loosely in that hand.',
   'Hold the net by the line about a third of the way down from the top, and drape part of the lead line over your other hand or shoulder.',
   'Turn your body away from the target, then swing back and let go in one smooth motion, releasing the lead line last so the net spins open into a circle.',
   'Let it sink to the bottom, then pull the rope in steadily so the leads close together, and lift it out.',

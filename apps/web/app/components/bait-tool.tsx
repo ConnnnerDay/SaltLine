@@ -15,6 +15,7 @@ export type BaitTool =
   | 'cast_net'
   | 'minnow_trap'
   | 'crab_trap'
+  | 'rock_crab_trap'
   | 'pinfish_trap'
   | 'bait_pump'
   | 'dip_net'
@@ -32,9 +33,9 @@ export const TOOL_FOR: Partial<Record<BaitMethodId, BaitTool>> = {
   mud_minnows: 'minnow_trap',
   grass_shrimp: 'dip_net',
   blue_crabs: 'crab_trap',
-  rock_crabs: 'crab_trap',
+  rock_crabs: 'rock_crab_trap',
   worms: 'fork',
-  sand_eels: 'rake',
+  sand_eels: 'seine',
   shellfish: 'scraper',
   pinfish_trap: 'pinfish_trap',
   silversides: 'seine',
@@ -50,10 +51,11 @@ const DESCRIPTIONS: Record<BaitTool, string> = {
   minnow_trap:
     'A wire minnow trap resting in a marsh creek: a mesh cylinder with a funnel at each end, bait inside, and minnows that swam in.',
   crab_trap: 'A wire crab trap on the bottom on a rope, with bait hung inside and a crab in it.',
+  rock_crab_trap: 'A wire crab trap on the bottom on a rope, with bait hung inside and a green crab in it.',
   pinfish_trap: 'A square wire pinfish trap with funnel openings, sitting on grass with pinfish inside.',
   bait_pump:
     'A bait pump held upright over a hole in the sand flat, with the handle pulled up and a ghost shrimp pumped out beside small burrow holes.',
-  dip_net: 'A fine-mesh dip net swept through submerged grass, with small shrimp in it.',
+  dip_net: 'A fine-mesh dip net swept through submerged grass or along rocks, with small shrimp in it.',
   seine: 'A small seine net held between two poles in the shallows: floats along the top, weights along the bottom, baitfish inside.',
   fork: 'A digging fork turning over mud on a low-tide flat, with worms in the turned mud.',
   scraper: 'A putty knife scraping mussels and barnacles off a piling at the low-tide line.',
@@ -209,6 +211,33 @@ function Rope({ d }: { d: string }) {
   return <Wire d={d} width={1.3} color={ROPE} />
 }
 
+/** A wire box trap with bait hung inside and a crab (its color) in it. */
+function crabTrap(ctx: Ctx, crab: string) {
+  return (
+    <>
+      <Water {...ctx} floor={102} />
+      {/* A wire box trap seen at an angle: back face, then the front. */}
+      <path d="M 98 34 H 168 V 82 H 98 Z" fill={ctx.url('wire')} opacity={0.7} />
+      <path d="M 70 50 L 98 34 M 140 50 L 168 34 M 140 104 L 168 82 M 70 104 L 98 82" stroke={STEEL.mid} strokeWidth={1.2} />
+      <path d="M 70 50 L 98 34 H 168 L 140 50 Z" fill={ctx.url('wire')} />
+      <path d="M 140 50 L 168 34 V 82 L 140 104 Z" fill={ctx.url('wire')} />
+      <path d="M 140 50 L 168 34 V 82 L 140 104 Z" fill={ctx.url('galv')} />
+      {/* Bait hung inside, and a crab on it */}
+      <path d="M 116 50 V 66" stroke={ROPE.mid} strokeWidth={0.8} />
+      <path d="M 110 66 c 2 -3 10 -3 12 0 l -1 10 c -3 2 -7 2 -10 0 Z" fill="#f2b6a8" stroke="#b5655a" strokeWidth={0.5} />
+      <Crab x={104} y={94} color={crab} />
+      <rect x={70} y={50} width={70} height={54} fill={ctx.url('wire')} />
+      <rect x={70} y={50} width={70} height={54} fill={ctx.url('galv')} />
+      <rect x={70} y={50} width={70} height={54} fill="none" stroke={STEEL.dark} strokeWidth={1.4} />
+      <path d="M 70 50 L 98 34 H 168 V 82 L 140 104 M 140 50 L 168 34" fill="none" stroke={STEEL.dark} strokeWidth={1.4} strokeLinejoin="round" />
+      <Rope d="M 119 42 C 122 22 150 8 236 4" />
+      <Label x={6} y={14}>Rope to the pier or a float</Label>
+      <Label x={176} y={64}>Bait hung</Label>
+      <Label x={176} y={78}>inside</Label>
+    </>
+  )
+}
+
 const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
   rake: (ctx) => (
     <>
@@ -302,29 +331,8 @@ const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
       <Label x={160} y={110} anchor="middle">Bait inside</Label>
     </>
   ),
-  crab_trap: (ctx) => (
-    <>
-      <Water {...ctx} floor={102} />
-      {/* A wire box trap seen at an angle: back face, then the front. */}
-      <path d="M 98 34 H 168 V 82 H 98 Z" fill={ctx.url('wire')} opacity={0.7} />
-      <path d="M 70 50 L 98 34 M 140 50 L 168 34 M 140 104 L 168 82 M 70 104 L 98 82" stroke={STEEL.mid} strokeWidth={1.2} />
-      <path d="M 70 50 L 98 34 H 168 L 140 50 Z" fill={ctx.url('wire')} />
-      <path d="M 140 50 L 168 34 V 82 L 140 104 Z" fill={ctx.url('wire')} />
-      <path d="M 140 50 L 168 34 V 82 L 140 104 Z" fill={ctx.url('galv')} />
-      {/* Bait hung inside, and a crab on it */}
-      <path d="M 116 50 V 66" stroke={ROPE.mid} strokeWidth={0.8} />
-      <path d="M 110 66 c 2 -3 10 -3 12 0 l -1 10 c -3 2 -7 2 -10 0 Z" fill="#f2b6a8" stroke="#b5655a" strokeWidth={0.5} />
-      <Crab x={104} y={94} />
-      <rect x={70} y={50} width={70} height={54} fill={ctx.url('wire')} />
-      <rect x={70} y={50} width={70} height={54} fill={ctx.url('galv')} />
-      <rect x={70} y={50} width={70} height={54} fill="none" stroke={STEEL.dark} strokeWidth={1.4} />
-      <path d="M 70 50 L 98 34 H 168 V 82 L 140 104 M 140 50 L 168 34" fill="none" stroke={STEEL.dark} strokeWidth={1.4} strokeLinejoin="round" />
-      <Rope d="M 119 42 C 122 22 150 8 236 4" />
-      <Label x={6} y={14}>Rope to the pier or a float</Label>
-      <Label x={176} y={64}>Bait hung</Label>
-      <Label x={176} y={78}>inside</Label>
-    </>
-  ),
+  crab_trap: (ctx) => crabTrap(ctx, '#6f93b5'),
+  rock_crab_trap: (ctx) => crabTrap(ctx, '#7d8a4a'),
   pinfish_trap: (ctx) => (
     <>
       <Water {...ctx} floor={104} />
@@ -410,7 +418,7 @@ const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
       <Shrimp x={122} y={86} scale={0.6} />
       <Shrimp x={140} y={92} scale={0.55} />
       <Shrimp x={132} y={80} scale={0.5} />
-      <Label x={6} y={12}>Sweep it through the grass</Label>
+      <Label x={6} y={12}>Sweep it through grass or along rocks</Label>
       <Label x={176} y={96}>Fine mesh</Label>
     </>
   ),

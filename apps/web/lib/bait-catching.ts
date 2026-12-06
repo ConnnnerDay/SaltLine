@@ -169,7 +169,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Tough little killifish (mummichogs, cocahoes) that live in every marsh creek and stay lively on the hook: a favorite for flounder and red drum.',
     how: [
       'Bait a minnow trap with crushed crab, fish scraps or bread and set it in a marsh creek or ditch at the top of the tide.',
-      'Leave the top above water at low tide, or check it within a few hours.',
+      'Set it where it will still be under water at low tide, or the minnows die when it drains, and check it within a few hours.',
       'Hook them through both lips, or behind the dorsal fin to fish them on the bottom.',
     ],
     keep: 'A bucket of salt water kept cool; they live a long time with little care.',
@@ -249,8 +249,9 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Drop a baited trap or a chicken neck on a string off a dock, pier or bridge on a moving tide.',
       'Pull the string up slowly until you see the crab, then slide a dip net under it before it lets go.',
       'For bait, take the shell off a larger crab and cut it in halves or quarters with the legs on.',
+      'Check your state’s rules first: most protect egg-bearing (sponge) females, many set a size limit, and traps often need a license or a marked buoy.',
     ],
-    keep: 'A cooler or basket with wet burlap or seaweed, out of water and shade-cool.',
+    keep: 'A cooler or basket with wet burlap or seaweed, out of standing water and in the shade.',
     places: ['pier', 'bridge', 'jetty', 'wade', 'kayak', 'inshore'],
     coasts: ['atlantic', 'gulf'],
     months: [4, 5, 6, 7, 8, 9, 10, 11],
@@ -259,7 +260,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
   },
   rock_crabs: {
     id: 'rock_crabs',
-    art: 'blue-crab',
+    art: 'rock-crab',
     name: 'Green and rock crabs',
     tool: 'By hand at low tide, or a small crab trap',
     summary:
@@ -326,7 +327,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     how: [
       'Bait a pinfish trap with a bit of squid or fish and drop it near grass, docks or rocks for half an hour.',
       'Or fish a size 10 hook with a speck of shrimp under a dock or along the rocks.',
-      'Clip the tips of the spines on the top fin if you’re using them on a circle hook.',
+      'Some anglers clip the tips of the top-fin spines so a fish can swallow one more easily.',
     ],
     keep: 'An aerated bucket or live well; they’re tough and live for days.',
     places: ['pier', 'bridge', 'jetty', 'wade', 'kayak', 'inshore', 'offshore'],
@@ -400,17 +401,17 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     name: 'Grunion',
     tool: 'Bare hands only, on posted run nights',
     summary:
-      'Small California smelt that spawn on the beach on spring and summer nights after the highest tides: a top live or fresh bait for halibut and bass.',
+      'Small California silversides that spawn on the beach on spring and summer nights after the highest tides: a top live or fresh bait for halibut and bass.',
     how: [
       'Check the state’s grunion run schedule: runs come for a few nights after the new and full moons, just after high tide.',
-      'They may be taken only by hand (no nets, no digging holes), and a fishing license is needed over age 16; part of the season is look-only.',
+      'They may be taken only by hand (no nets, no digging holes), anyone 16 or older needs a fishing license, and April and May are look-only.',
       'Walk the wet sand as the waves retreat and pick them up as they land; take only what you’ll use.',
     ],
     keep: 'A bucket of sea water for the night, or on ice.',
     places: ['surf'],
     coasts: ['pacific'],
-    months: [3, 4, 5, 6, 7, 8],
-    season: 'Mar–Aug, posted nights only',
+    months: [3, 6, 7, 8],
+    season: 'Mar and Jun–Aug on posted nights (Apr–May look only)',
     matches: /grunion/i,
   },
   oama: {
@@ -423,7 +424,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     how: [
       'In late summer, look for schools over sandy bottom in calm, shallow water inside the reef.',
       'Fish a size 16–20 hook under a tiny float with a bit of bread, fish or ʻopae, and lift gently when the float dips.',
-      'Hawaii sets a bag limit and minimum size for ʻoama: check the state’s rules before you keep any.',
+      'Hawaii sets a daily bag limit for ʻoama: check the state’s rules before you keep any.',
     ],
     keep: 'A bucket with an aerator, changing the water often; they’re delicate.',
     places: ['surf', 'pier', 'jetty', 'wade'],
@@ -439,7 +440,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     name: 'ʻOpae (small shrimp)',
     tool: 'Fine-mesh hand net',
     summary:
-      'Small shrimp from tide pools, brackish ponds and harbor rocks: a deadly bait for papio and ʻoʻio (bonefish), and the bait for catching ʻoama.',
+      'Small shrimp from tide pools, seaweed and harbor rocks: a deadly bait for papio and ʻoʻio (bonefish), and the bait for catching ʻoama.',
     how: [
       'At low tide, work a small hand net along the edges of tide pools, seaweed and harbor rocks.',
       'Herd them toward the net with a hand or a stick rather than chasing them.',

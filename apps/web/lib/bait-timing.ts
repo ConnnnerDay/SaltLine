@@ -22,7 +22,8 @@ export const BAIT_TIMING: Record<BaitMethodId, BaitTiming> = {
   shellfish: 'low',
   pinfish_trap: 'any',
   silversides: 'any',
-  grunion: 'dark',
+  // Only on posted run nights, which the tides don't tell us.
+  grunion: 'any',
   sabiki: 'light',
   oama: 'any',
   opae: 'low',
@@ -44,6 +45,7 @@ type Tide = { time: string; kind: 'high' | 'low' }
 type Sun = { sunrise: string; sunset: string } | null | undefined
 
 const HOUR = 3_600_000
+const DAY = 24 * HOUR
 
 /** "Low tide 2:14 pm", "Falling now until the 2:14 pm low", "After
  * dark (sunset 5:05 pm)": the next good time, or null when the data for
@@ -60,7 +62,9 @@ export function bestTime(
       .toLowerCase()
   const day = (iso: string) => {
     const fmt = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(date)
-    return fmt(new Date(iso)) === fmt(now) ? '' : ' tomorrow'
+    if (fmt(new Date(iso)) === fmt(now)) return ''
+    if (fmt(new Date(iso)) === fmt(new Date(now.getTime() + DAY))) return ' tomorrow'
+    return ` ${new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(new Date(iso))}`
   }
   const at = now.getTime()
   const sorted = [...tides].sort((a, b) => Date.parse(a.time) - Date.parse(b.time))
@@ -91,16 +95,20 @@ export function bestTime(
   }
   if (!sun) return null
   if (timing === 'dark') {
-    const sunset = Date.parse(sun.sunset)
-    const sunrise = Date.parse(sun.sunrise)
-    const dark = at > sunset || at < sunrise
-    return { when: dark ? 'Dark now' : `After dark (sunset ${clock(sun.sunset)})`, why, now: dark }
+    // The last sunrise, and that day's sunset: dark after it until the
+    // next sunrise. (The sun times can be a day old; shift by whole days.)
+    const shift = Math.floor((at - Date.parse(sun.sunrise)) / DAY) * DAY
+    const sunset = Date.parse(sun.sunset) + shift
+    const dark = at > sunset
+    return { when: dark ? 'Dark now' : `After dark (sunset ${clock(new Date(sunset).toISOString())})`, why, now: dark }
   }
-  // First light: the hour around sunrise, today's or tomorrow's.
-  const sunrise = Date.parse(sun.sunrise)
-  if (Math.abs(sunrise - at) <= HOUR) return { when: `First light now (sunrise ${clock(sun.sunrise)})`, why, now: true }
-  const nextSunrise = sunrise > at ? sun.sunrise : new Date(sunrise + 24 * HOUR).toISOString()
-  return { when: `First light, sunrise ${clock(nextSunrise)}${day(nextSunrise)}`, why, now: false }
+  // First light: the hour around sunrise. The sun times can be a day old
+  // (a forecast cached overnight), so move them to the nearest day.
+  const sunrise = Date.parse(sun.sunrise) + Math.round((at - Date.parse(sun.sunrise)) / DAY) * DAY
+  const iso = new Date(sunrise).toISOString()
+  if (Math.abs(sunrise - at) <= HOUR) return { when: `First light now (sunrise ${clock(iso)})`, why, now: true }
+  const next = new Date(sunrise > at ? sunrise : sunrise + DAY).toISOString()
+  return { when: `First light, sunrise ${clock(next)}${day(next)}`, why, now: false }
 }
 
 function cap(text: string) {

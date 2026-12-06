@@ -20,6 +20,7 @@ export type BaitArtId =
   | 'sand-flea'
   | 'fiddler'
   | 'blue-crab'
+  | 'rock-crab'
   | 'worm'
   | 'clam'
   | 'squid'

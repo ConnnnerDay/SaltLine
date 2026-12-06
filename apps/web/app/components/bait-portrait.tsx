@@ -2,6 +2,7 @@ import type { BaitArtId } from '@/lib/bait-info'
 import {
   Baitfish,
   BlueCrab,
+  RockCrab,
   Chunk,
   CLAM,
   CLAM_MEAT,
@@ -45,6 +46,7 @@ const DRAWINGS: Record<BaitArtId, React.ReactNode> = {
   'sand-flea': <SandFlea x={38} y={40} s={1.15} eggs />,
   fiddler: <Fiddler x={94} y={66} s={1.35} />,
   'blue-crab': <BlueCrab x={100} y={70} s={0.82} />,
+  'rock-crab': <RockCrab x={100} y={72} s={0.95} />,
   worm: (
     <WormPath
       d="M28 74 C48 36 76 40 92 62 S136 92 150 60 S178 44 180 58"

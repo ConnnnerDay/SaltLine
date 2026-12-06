@@ -89,7 +89,8 @@ export default async function BaitPage() {
   const forecast = homeId ? await fetchForecast(homeId, userId).catch(() => null) : null
   const now = currentTime()
   const timeFor = (id: BaitMethodId) =>
-    forecast && inSeason(BAIT_METHODS[id], month, coast)
+    // Not for a bait that isn't on the home spot's coast or in season there.
+    forecast && (!coast || BAIT_METHODS[id].coasts.includes(coast)) && inSeason(BAIT_METHODS[id], month, coast)
       ? bestTime(id, {
           tides: forecast.tides?.predictions ?? [],
           sun: (forecast.conditions as SkyConditions | null)?.sun_times,

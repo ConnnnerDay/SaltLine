@@ -27,7 +27,9 @@ from app.api.deps import (
 )
 from app.api.internal_auth import require_internal_signature
 from app.domain.limits import MAX_SAVED_LOCATIONS, ensure_under_cap
-from app.domain.saved_locations import SavedLocation, SavedLocationOut
+from app.domain.location_refs import location_indexes, open_location, seal_location
+from app.domain.saved_locations import TABLE, SavedLocation, SavedLocationOut
+from app.infra.field_crypto import FieldCipher, get_field_cipher
 
 router = APIRouter(
     prefix="/v1/me/locations",
@@ -45,6 +47,7 @@ async def list_saved_locations(
     user_id: str = Depends(require_authenticated_user_id),
     state: AppState = Depends(get_app_state),  # noqa: B008
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> list[SavedLocationOut]:
     rows = (
         (
@@ -60,11 +63,17 @@ async def list_saved_locations(
 
     out: list[SavedLocationOut] = []
     for row in rows:
-        location = await resolve_location_id(row.location_id, state)
+        location_id = open_location(cipher, TABLE, user_id, row.location_sealed)
+        if location_id is None:
+            continue  # can't be opened here (no key): nothing to show
+        try:
+            location = await resolve_location_id(location_id, state)
+        except HTTPException:
+            continue
         out.append(
             SavedLocationOut(
                 id=row.id,
-                location_id=row.location_id,
+                location_id=location_id,
                 name=location.name,
                 state=location.state,
                 lat=location.lat,
@@ -81,7 +90,11 @@ async def save_location(
     user_id: str = Depends(require_authenticated_user_id),
     state: AppState = Depends(get_app_state),  # noqa: B008
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    cipher: FieldCipher | None = Depends(get_field_cipher),  # noqa: B008
 ) -> SavedLocationOut:
+    if cipher is None:
+        # Never store where someone fishes in plain text.
+        raise HTTPException(status_code=503, detail="saving spots is unavailable")
     # Resolves (and 404s/422s) before the insert attempt, same as
     # preferences' default_location_id check -- an unresolvable id
     # should never reach the database at all.
@@ -90,8 +103,23 @@ async def save_location(
     )
     location = await resolve_location_id(body.location_id, state)
 
+    # Saved under a previous key (before a rotation) still counts.
+    existing = await session.scalar(
+        select(SavedLocation.id).where(
+            SavedLocation.user_id == user_id,
+            SavedLocation.location_index.in_(
+                location_indexes(cipher, TABLE, user_id, body.location_id)
+            ),
+        )
+    )
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="location is already saved")
+    sealed, index = seal_location(cipher, TABLE, user_id, body.location_id)
     row = SavedLocation(
-        user_id=user_id, location_id=body.location_id, saved_at=datetime.now(UTC)
+        user_id=user_id,
+        location_sealed=sealed,
+        location_index=index,
+        saved_at=datetime.now(UTC),
     )
     session.add(row)
     try:
@@ -105,7 +133,7 @@ async def save_location(
 
     return SavedLocationOut(
         id=row.id,
-        location_id=row.location_id,
+        location_id=body.location_id,
         name=location.name,
         state=location.state,
         lat=location.lat,

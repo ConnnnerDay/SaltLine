@@ -34,11 +34,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db_session, require_authenticated_user_id
 from app.api.internal_auth import require_internal_signature
-from app.domain.alerts import AlertRule
+from app.domain.alerts import ALERT_TABLE, AlertRule
 from app.domain.analytics import AnalyticsEvent
 from app.domain.catches import CatchEntry, open_catch_field
+from app.domain.location_refs import open_location
 from app.domain.permits import UserPermit, open_number
 from app.domain.preferences import PreferencesOut, UserPreferences
+from app.domain.saved_locations import TABLE as SAVED_TABLE
 from app.domain.saved_locations import SavedLocation
 from app.domain.spot_reports import SpotReport, SpotReportVote
 from app.infra.field_crypto import FieldCipher, get_field_cipher
@@ -51,7 +53,7 @@ router = APIRouter(
 
 
 class ExportedSavedLocation(BaseModel):
-    location_id: str
+    location_id: str | None
     saved_at: datetime
 
 
@@ -68,7 +70,7 @@ class ExportedCatch(BaseModel):
 
 
 class ExportedAlert(BaseModel):
-    location_id: str
+    location_id: str | None
     min_verdict: str
     email: str
     enabled: bool
@@ -174,7 +176,12 @@ async def export_account_data(
             else None
         ),
         saved_locations=[
-            ExportedSavedLocation(location_id=row.location_id, saved_at=row.saved_at)
+            ExportedSavedLocation(
+                location_id=open_location(
+                    cipher, SAVED_TABLE, user_id, row.location_sealed
+                ),
+                saved_at=row.saved_at,
+            )
             for row in saved_rows
         ],
         catches=[
@@ -193,7 +200,9 @@ async def export_account_data(
         ],
         alerts=[
             ExportedAlert(
-                location_id=row.location_id,
+                location_id=open_location(
+                    cipher, ALERT_TABLE, user_id, row.location_sealed
+                ),
                 min_verdict=row.min_verdict,
                 email=row.email,
                 enabled=row.enabled,

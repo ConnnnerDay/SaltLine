@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
+import hmac
 import os
 from dataclasses import dataclass
 from functools import lru_cache
@@ -95,9 +97,29 @@ class FieldCipher:
             raise CipherError("sealed value failed authentication") from exc
         return plain.decode()
 
+    def index(self, value: str, *, context: str) -> str:
+        """A deterministic, keyed fingerprint of *value* (a "blind index"),
+        so the database can enforce uniqueness or look a value up without
+        holding it readable. Under the active key; ``index_candidates``
+        lists it under every configured key, for lookups across a key
+        rotation. Include the owner in *context*: the same value then
+        fingerprints differently per user, so a dump can't even show two
+        people share it."""
+        return _index_with(self._active, value, context)
+
+    def index_candidates(self, value: str, *, context: str) -> list[str]:
+        return [_index_with(key, value, context) for key in self._by_id.values()]
+
     def needs_reseal(self, stored: str) -> bool:
         """True when *stored* was sealed with a key other than the active one."""
         return not stored.startswith(f"{_PREFIX}:{self._active.key_id}:")
+
+
+def _index_with(key: FieldKey, value: str, context: str) -> str:
+    # A subkey just for fingerprints, so they never reuse the AES key.
+    subkey = hmac.new(key.key, b"saltline/blind-index/v1", hashlib.sha256).digest()
+    mac = hmac.new(subkey, f"{context}\0{value}".encode(), hashlib.sha256).digest()
+    return f"{key.key_id}:{base64.urlsafe_b64encode(mac).decode().rstrip('=')}"
 
 
 def is_sealed(value: str) -> bool:

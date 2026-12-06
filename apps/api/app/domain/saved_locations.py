@@ -22,9 +22,13 @@ ownership, duplicates, deletion, empty state" -- nothing about drag-
 reorder, which would be a real, separate UI feature to design, not an
 implementation detail of this one.
 
-Duplicates: a unique constraint on (user_id, location_id) makes
+Duplicates: a unique constraint on (user_id, location_index) makes
 `POST`ing the same location twice a real, enforced 409, not just a
 client-side nicety.
+
+The spot itself is sealed (`app.domain.location_refs`): a dropped pin is
+an exact position, so it's never stored readable. `location_index` is a
+keyed fingerprint the unique constraint works on.
 """
 
 from __future__ import annotations
@@ -52,11 +56,12 @@ class SavedLocation(Base):
     """
 
     __tablename__ = "saved_location"
-    __table_args__ = (UniqueConstraint("user_id", "location_id"),)
+    __table_args__ = (UniqueConstraint("user_id", "location_index"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(String, index=True)
-    location_id: Mapped[str] = mapped_column(String)
+    location_sealed: Mapped[str] = mapped_column(String)
+    location_index: Mapped[str] = mapped_column(String)
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -75,3 +80,6 @@ class SavedLocationOut(BaseModel):
     lat: float
     lng: float
     saved_at: datetime
+
+
+TABLE = "saved_location"

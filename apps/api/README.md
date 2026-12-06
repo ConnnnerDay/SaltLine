@@ -1161,7 +1161,14 @@ never stores them in plain text:
 
 - permit, tag and license numbers (`user_permit.number_sealed`);
 - where each catch was made (`catch_entry.location_sealed`; a dropped pin
-  is an exact position) and the angler's notes (`catch_entry.notes_sealed`).
+  is an exact position) and the angler's notes (`catch_entry.notes_sealed`);
+- saved spots, alert spots and the home spot (`saved_location` /
+  `alert_rule.location_sealed`, `user_preferences.default_location_sealed`;
+  `app/domain/location_refs.py`). "One per spot" still holds: the unique
+  constraint is on `location_index`, a keyed per-user fingerprint (HMAC
+  under a subkey of the same key), so the database enforces it without
+  reading the spot. The fingerprint differs per user, so a dump doesn't
+  even show that two people saved the same spot.
 
 `app/infra/field_crypto.py` seals each with AES-256-GCM before it's
 written. The key lives only in the API's environment, so a database dump
@@ -1180,10 +1187,11 @@ and keep a copy somewhere safe: **losing the key makes those fields
 unreadable** (permits and catches themselves remain; their numbers, spots
 and notes don't). Without a key the API refuses to save permits (503) rather than
 store a number in plain text, and shows existing numbers as unavailable.
-The `c3f7a1e9b852` (permits) and `e8a4c1f6b375` (catches) migrations seal
+The `c3f7a1e9b852` (permits), `e8a4c1f6b375` (catches) and `f1b7d3e9a246`
+(saved, alert and home spots) migrations seal
 anything stored before them and need the key set when they run if there
-are rows to seal. Without a key the API also refuses to log catches
-(503), and shows existing ones as "Spot unavailable" with no notes.
+are rows to seal. Without a key the API also refuses to log catches, save
+spots, set alerts or a home spot (503), and leaves out what it can't open.
 `install.sh` and `scripts/run-saltline.sh` generate a key once into the
 settings file; back that file up.
 

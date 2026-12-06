@@ -19,7 +19,7 @@ default that later 404s on every dashboard load.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import (
@@ -31,6 +31,7 @@ from app.api.deps import (
 )
 from app.api.internal_auth import require_internal_signature
 from app.domain.preferences import PreferencesOut, PreferencesUpdate, UserPreferences
+from app.infra.field_crypto import get_field_cipher
 
 router = APIRouter(
     prefix="/v1/me/preferences",
@@ -59,6 +60,11 @@ async def update_preferences(
 ) -> PreferencesOut:
     if body.default_location_id is not None:
         await resolve_location_id(body.default_location_id, state)
+        if get_field_cipher() is None:
+            # Never store a home spot in plain text.
+            raise HTTPException(
+                status_code=503, detail="saving a home spot is unavailable"
+            )
 
     row = await session.get(UserPreferences, user_id)
     if row is None:

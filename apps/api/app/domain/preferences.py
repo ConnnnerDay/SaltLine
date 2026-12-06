@@ -37,7 +37,11 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import JSON, Boolean, CheckConstraint, Float, String
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.domain.location_refs import open_location, seal_location_only
 from app.infra.database import Base
+from app.infra.field_crypto import CipherUnavailable, get_field_cipher
+
+PREFS_TABLE = "user_preferences"
 
 
 class FishingType(str, Enum):
@@ -183,7 +187,30 @@ class UserPreferences(Base):
     fishing_style: Mapped[str | None] = mapped_column(String, nullable=True)
     wind_threshold_kt: Mapped[float | None] = mapped_column(Float, nullable=True)
     surf_threshold_ft: Mapped[float | None] = mapped_column(Float, nullable=True)
-    default_location_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    default_location_sealed: Mapped[str | None] = mapped_column(String, nullable=True)
+    """The home spot, sealed (`app.domain.location_refs`): a dropped pin
+    there is often where someone lives. Read and write it through
+    `default_location_id`."""
+
+    @property
+    def default_location_id(self) -> str | None:
+        """The home spot id, opened with the server's key (None without one)."""
+        return open_location(
+            get_field_cipher(), PREFS_TABLE, self.user_id, self.default_location_sealed
+        )
+
+    @default_location_id.setter
+    def default_location_id(self, value: str | None) -> None:
+        if value is None:
+            self.default_location_sealed = None
+            return
+        cipher = get_field_cipher()
+        if cipher is None:
+            raise CipherUnavailable("no key to seal the home spot with")
+        self.default_location_sealed = seal_location_only(
+            cipher, PREFS_TABLE, self.user_id, value
+        )
+
     # Fishing profile (restored from the original app's setup wizard; the
     # product owner asked for it back, which supersedes the narrower field
     # list above). Used to personalize forecasts: app.domain.personalize.

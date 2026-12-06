@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { CLIENT_IP_HEADER, clientIp } from '@/lib/client-ip'
-import { FixedWindow } from '@/lib/fixed-window'
+import { SharedWindow } from '@/lib/shared-limit'
 import { API_CSP, NONCE_HEADER, newNonce, pageCsp } from '@/lib/csp'
 
 /**
@@ -29,12 +29,14 @@ const CSP_OPTIONS = {
 
 const MAX_BODY_BYTES = 64 * 1024
 
-const HEAVY = new FixedWindow(60, 60_000) // forecasts and lookups
-const API = new FixedWindow(120, 60_000)
-const PAGES = new FixedWindow(240, 60_000)
+// Counted in the database (lib/shared-limit.ts), so the limits hold
+// across every server instance and restart.
+const HEAVY = new SharedWindow('heavy', 60, 60_000) // forecasts and lookups
+const API = new SharedWindow('api', 120, 60_000)
+const PAGES = new SharedWindow('pages', 240, 60_000)
 // Link prefetches never reach the proxy (see `config.matcher`).
 
-function tierFor(path: string): FixedWindow | null {
+function tierFor(path: string): SharedWindow | null {
   if (path.startsWith('/api/auth/')) return null
   if (
     path.startsWith('/forecast/') ||
@@ -60,7 +62,7 @@ function tooMany(path: string, retryAfter: number): NextResponse {
       })
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname
   const ip = clientIp(request.headers)
 
@@ -75,7 +77,7 @@ export function proxy(request: NextRequest) {
   }
 
   const tier = tierFor(path)
-  const wait = tier?.hit(`${ip}`)
+  const wait = tier ? await tier.hit(ip) : null
   if (wait) return tooMany(path, wait)
 
   const headers = new Headers(request.headers)

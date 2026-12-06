@@ -1,10 +1,10 @@
 import { betterAuth } from 'better-auth'
-import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { CLIENT_IP_HEADER } from './client-ip'
-import { FixedWindow } from './fixed-window'
+import { SharedWindow } from './shared-limit'
+import { databaseConfigured, dbPool } from './db-pool'
 import { nextCookies } from 'better-auth/next-js'
 import { PostgresDialect } from 'kysely'
-import { Pool } from 'pg'
 import {
   sendChangeEmailConfirmation,
   sendResetPasswordEmail,
@@ -75,7 +75,7 @@ import { internalApiFetch } from './internal-api-client'
  * against" case.
  */
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+const pool = dbPool()
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -107,15 +107,29 @@ function notify(to: string | undefined, what: string, advice: string) {
 const IF_NOT_YOU_RESET =
   'If this wasn’t you, use “Forgot password?” on the log-in page right away: a reset signs out every device.'
 
-// Per-account limits (any number of IPs): Better Auth's limits are per
-// IP, which a botnet or a forged-IP client spreads thin.
-/** Failed password sign-ins per account. A correct password clears it;
- * "Forgot password?" always works, so this can't lock anyone out for
- * good. */
-const SIGN_IN_FAILURES = new FixedWindow(10, 15 * 60_000)
+// Limits counted in the database (lib/shared-limit.ts): shared by every
+// server instance, kept across restarts, and atomic, so parallel
+// requests can't race past them.
+//
+// Per account (any number of IPs): IP limits alone are spread thin by a
+// botnet or a forged-IP client.
+/** Password sign-in attempts per account. Counted *before* the password
+ * is checked (so parallel guesses can't all get in under the limit); a
+ * correct password clears it. "Forgot password?" always works, so this
+ * can't lock anyone out for good. */
+const SIGN_IN_ATTEMPTS = new SharedWindow('sign-in-account', 10, 15 * 60_000)
 /** Emails sent *to* one address (reset, confirmation, email change), so
  * Saltline can't be used to flood someone's inbox. */
-const EMAILS_TO_ADDRESS = new FixedWindow(3, 60 * 60_000)
+const EMAILS_TO_ADDRESS = new SharedWindow('emails-to-address', 3, 60 * 60_000)
+/** Per IP, on the endpoints that check a password or a code. Better
+ * Auth's own limits below cover the same paths, but read-then-write;
+ * these are exact under parallel requests. */
+const GUESSES_PER_IP: Record<string, SharedWindow> = {
+  '/sign-in/email': new SharedWindow('sign-in-ip', 5, 60_000),
+  '/sign-up/email': new SharedWindow('sign-up-ip', 5, 60_000),
+  '/change-password': new SharedWindow('change-password-ip', 5, 60_000),
+  '/reset-password': new SharedWindow('reset-password-ip', 5, 300_000),
+}
 const EMAIL_FIELD: Record<string, 'email' | 'newEmail'> = {
   '/request-password-reset': 'email',
   '/send-verification-email': 'email',
@@ -271,8 +285,13 @@ export const auth = betterAuth({
     // Known-breached passwords are refused wherever a password is set.
     before: createAuthMiddleware(async (ctx) => {
       const input = ctx.body as Record<string, unknown> | undefined
+      const perIp = GUESSES_PER_IP[ctx.path]
+      const ip = ctx.headers?.get(CLIENT_IP_HEADER)
+      if (perIp && ip && (await perIp.hit(ip))) {
+        throw tooManyFor('Too many tries. Wait a minute and try again.')
+      }
       if (ctx.path === '/sign-in/email' && typeof input?.email === 'string') {
-        if (SIGN_IN_FAILURES.blocked(input.email.trim().toLowerCase())) {
+        if (await SIGN_IN_ATTEMPTS.hit(input.email.trim().toLowerCase())) {
           throw tooManyFor(
             'Too many wrong passwords for this account. Wait 15 minutes, or use “Forgot password?”.',
           )
@@ -280,7 +299,7 @@ export const auth = betterAuth({
       }
       const emailField = EMAIL_FIELD[ctx.path]
       const target = emailField ? input?.[emailField] : undefined
-      if (typeof target === 'string' && EMAILS_TO_ADDRESS.hit(target.trim().toLowerCase())) {
+      if (typeof target === 'string' && (await EMAILS_TO_ADDRESS.hit(target.trim().toLowerCase()))) {
         throw tooManyFor('We’ve sent several emails to that address already. Check your inbox (and spam), or try again in an hour.')
       }
       // Names: no invisible/control characters, no 20,000-character names
@@ -316,9 +335,8 @@ export const auth = betterAuth({
         const email = (ctx.body as { email?: unknown } | undefined)?.email
         if (typeof email === 'string') {
           const key = email.trim().toLowerCase()
-          const returned = ctx.context.returned
-          if (isAPIError(returned) && returned.statusCode === 401) SIGN_IN_FAILURES.hit(key)
-          else if (!(returned instanceof Error)) SIGN_IN_FAILURES.reset(key)
+          // Signed in: the attempts so far were the owner's.
+          if (!(ctx.context.returned instanceof Error)) await SIGN_IN_ATTEMPTS.reset(key)
         }
         return
       }
@@ -393,6 +411,9 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
+    // Shared by every server instance (its own `rateLimit` table, from
+    // `npm run migrate:auth`); memory only without a database.
+    storage: databaseConfigured ? 'database' : 'memory',
     window: 60,
     max: 30,
     customRules: {

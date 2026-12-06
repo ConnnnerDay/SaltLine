@@ -1783,8 +1783,15 @@ stopped before they reach the app, by the network in front of it:
   (they append the real address to `x-forwarded-for`, which the default
   reads). Exposed directly, a client can still fake its IP to the
   per-IP limits; the per-account limits hold regardless.
-- The limits are per server process; several instances need a shared
-  store (or the platform firewall) to enforce them together.
+- The limits are counted in Postgres (`lib/shared-limit.ts`, table
+  `auth.request_limit`; Better Auth's own in `auth."rateLimit"`), so
+  every server instance shares one count and a restart doesn't reset
+  it. Each hit is one atomic upsert, so parallel requests can't race
+  past a limit. Keys (emails, IPs) are stored as SHA-256 hashes.
+  Without a database, or if it's unreachable, limits count in memory
+  rather than switching off. `npm run migrate:auth` creates both tables.
+  Locally, limits now outlast a server restart: clear them with
+  `TRUNCATE auth.request_limit, auth."rateLimit"`.
 
 Still open: a CAPTCHA on sign-up (roadmap sprint 28) needs a Turnstile
 or hCaptcha site key.

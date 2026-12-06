@@ -16,8 +16,13 @@
  */
 import { getMigrations } from 'better-auth/db/migration'
 import { auth } from '../lib/auth'
+import { dbPool } from '../lib/db-pool'
+import { REQUEST_LIMIT_TABLE_SQL } from '../lib/shared-limit'
 
 async function main() {
+  // The shared request limits' table (lib/shared-limit.ts), not Better Auth's.
+  await dbPool().query(REQUEST_LIMIT_TABLE_SQL)
+
   const { toBeCreated, toBeAdded, runMigrations, compileMigrations } = await getMigrations(
     auth.options,
   )

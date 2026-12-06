@@ -348,7 +348,7 @@
       "gear": [
         "Hook and line only; no snagging, spearing, or multiple hooks with natural bait",
         "Tarpon over 40 in must stay in the water",
-        "Boca Grande Pass: no weight that hangs below the hook (year-round); April-June no more than 3 lines per vessel and no breakaway gear"
+        {"text": "Boca Grande Pass: no weight that hangs below the hook (year-round); April-June no more than 3 lines per vessel and no breakaway gear", "areas": ["FL:boca_grande_pass"]}
       ],
       "with_permit": {
         "fl-tarpon-tag": "One tarpon a year may be kept, and only in pursuit of a state or world record."

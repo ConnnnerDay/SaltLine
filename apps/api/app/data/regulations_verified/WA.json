@@ -55,7 +55,7 @@
     "gear": [
      "Single-point barbless hooks and a hand-held rod and line",
      "Catch Record Card required",
-     "Areas 5-13: don't bring a salmon aboard (inside the gunwale) if it can't be kept"
+     {"text": "Areas 5-13: don't bring a salmon aboard (inside the gunwale) if it can't be kept", "areas": ["WA:area5", "WA:area6_7", "WA:puget_sound", "WA:hood_canal"]}
     ]
    }
   ]
@@ -984,7 +984,7 @@
    "source_url": "https://www.eregulations.com/washington/fishing/crab-rules",
    "gear": [
     "Release soft-shell crabs; gear may not puncture the shell",
-    "Puget Sound: catch record card and crab endorsement; record each crab in ink"
+    {"text": "Puget Sound: catch record card and crab endorsement; record each crab in ink", "areas": ["WA:area4_east", "WA:area5", "WA:area6_7", "WA:puget_sound", "WA:hood_canal"]}
    ],
    "variants": [
     {

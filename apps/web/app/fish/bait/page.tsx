@@ -19,6 +19,7 @@ import {
   inSeason,
   seasonFor,
   seasonZone,
+  localNotes,
   type BaitMethod,
   type BaitMethodId,
   type Coast,
@@ -34,6 +35,7 @@ import { requestUnits } from '@/lib/request-units'
 import { PLACE_LABEL, PLACE_PHRASE } from '@/lib/rig-fit'
 import { RIGS, rigHref } from '@/lib/rigs'
 import { localizeText } from '@/lib/units'
+import type { LegalNow } from '@/app/fish/fish-guide'
 
 export const metadata: Metadata = { title: 'Catch your own bait' }
 
@@ -103,6 +105,19 @@ export default async function BaitPage() {
           timeZone: forecast.location.timezone,
         })
       : null
+  // The home spot's state and the fish it closes to keeping today (its
+  // verified rules for that water and date): local bait rules only show
+  // where they hold, never as a blanket rule.
+  const legal = homeId
+    ? await internalApiFetch<LegalNow>(`/v1/species/legal-now?spot=${encodeURIComponent(homeId)}`).catch(() => null)
+    : null
+  const homeState = legal ? (Object.values(legal)[0]?.state ?? null) : null
+  const closedHere = new Set(
+    Object.entries(legal ?? {})
+      .filter(([, rule]) => rule.status === 'prohibited' || rule.status === 'closed')
+      .map(([id]) => id),
+  )
+  const notesFor = (id: BaitMethodId) => localNotes(BAIT_METHODS[id], { state: homeState, month, closed: closedHere })
   const said = (prefs?.fishing_types ?? []).length > 0 || (prefs?.fishing_methods ?? []).length > 0
 
   return (
@@ -204,6 +219,7 @@ export default async function BaitPage() {
                       month={month}
                       t={t}
                       time={timeFor(id)}
+                      notes={notesFor(id)}
                       where={home?.name ?? null}
                       folded={!inSeason(BAIT_METHODS[id], month, coast, zone)}
                     />
@@ -227,6 +243,7 @@ export default async function BaitPage() {
                   month={month}
                   t={t}
                   time={timeFor(id)}
+                  notes={notesFor(id)}
                   where={home?.name ?? null}
                   folded={fit.yours.length > 0}
                 />
@@ -247,6 +264,7 @@ function BaitCard({
   month,
   t,
   time = null,
+  notes = [],
   where = null,
   folded = false,
 }: {
@@ -257,6 +275,8 @@ function BaitCard({
   month: number
   t: (text: string) => string
   time?: ReturnType<typeof bestTime>
+  /** Rules for this bait that hold at the home spot (`localNotes`). */
+  notes?: string[]
   where?: string | null
   folded?: boolean
 }) {
@@ -292,6 +312,11 @@ function BaitCard({
           </li>
         ))}
       </ol>
+      {notes.map((note) => (
+        <p key={note} className="rounded-md border-l-4 border-l-marginal-text bg-marginal-bg px-3 py-2 text-sm font-semibold text-marginal-text">
+          {t(note)}
+        </p>
+      ))}
       {bait.castNet && (
         <details open={fit.beginner && !folded} className="rounded-md border border-border bg-bg/60 px-3 py-2 text-sm">
           <summary className="cursor-pointer font-semibold text-primary">How to throw a cast net</summary>

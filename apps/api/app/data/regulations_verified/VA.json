@@ -30,7 +30,7 @@
         "Non-offset, corrodible, non-stainless-steel circle hooks when fishing with bait (live or chunk)",
         "No gaffing striped bass",
         "Federal waters beyond 3 miles are closed to striped bass all year",
-        "Potomac River tributaries follow PRFC rules"
+        {"text": "Potomac River tributaries follow PRFC rules", "areas": ["VA:potomac"]}
       ],
       "variants": [
         {

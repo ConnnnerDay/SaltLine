@@ -16,14 +16,17 @@ export function Identify({
   names,
   say,
   beginner = false,
+  homeState = null,
 }: {
   id: string
   names: Map<string, string>
   say: (text: string) => string
   /** The profile says "just starting out": show the basic handling art too. */
   beginner?: boolean
+  /** The home spot's state: its own handling rules are added. */
+  homeState?: string | null
 }) {
-  const notes = fishNotes(id)
+  const notes = fishNotes(id, homeState)
   const lookalikes = (notes.lookalikes ?? []).filter((look) => names.has(look.id))
   const handle = notes.handle ?? []
   if (lookalikes.length === 0 && handle.length === 0 && !notes.table) return null

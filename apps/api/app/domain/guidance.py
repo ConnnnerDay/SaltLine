@@ -195,6 +195,28 @@ def _in_period(today: date, start: str, end: str) -> bool:
     return lo <= key <= hi if lo <= hi else key >= lo or key <= hi
 
 
+def _gear_here(
+    rules: list[str | dict[str, Any]], areas: frozenset[str], today: date
+) -> list[str]:
+    """The gear rules that apply at the spot today. A rule can be for one
+    body of water (`areas`: Boca Grande Pass, the Saco River above the
+    Route 9 bridge) or part of the year (`periods`: South Carolina's winter
+    gigging ban); it's left out elsewhere and at other times. Without a spot
+    (*areas* empty) a place's rule stays: its text names the place."""
+    out: list[str] = []
+    for rule in rules:
+        if isinstance(rule, str):
+            out.append(rule)
+            continue
+        periods = rule.get("periods")
+        if periods and not any(_in_period(today, s, e) for s, e in periods):
+            continue
+        if rule.get("areas") and areas and not set(rule["areas"]) & areas:
+            continue
+        out.append(str(rule["text"]))
+    return out
+
+
 class SpeciesPick(BaseModel):
     id: str
     name: str
@@ -1030,7 +1052,7 @@ def _verified_regulation(
     fields.pop("nonresident", None)
     unlocks: dict[str, str] = dict(fields.pop("with_permit", None) or {})
 
-    gear = list(fields.get("gear") or [])
+    gear = _gear_here(fields.get("gear") or [], areas, today)
     for group in state.get("gear_groups", {}).get(fields.get("gear_group", ""), []):
         who = group.get("who")
         if (
@@ -1046,12 +1068,12 @@ def _verified_regulation(
             if who and resident is None
             else ""
         )
+        lines = _gear_here(group["gear"], areas, today)
         if not group["areas"] or set(group["areas"]) & areas:
-            gear.extend(prefix + g for g in group["gear"])
+            gear.extend(prefix + g for g in lines)
         elif not areas:  # no spot: every area's rule, said for where
             gear.extend(
-                f"{group.get('label', 'Some areas')}: {prefix}{g}"
-                for g in group["gear"]
+                f"{group.get('label', 'Some areas')}: {prefix}{g}" for g in lines
             )
 
     status: str | None

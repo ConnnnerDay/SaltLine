@@ -738,7 +738,7 @@
     }
    ],
    "gear": [
-    "Charter operators and crew may not keep lingcod while clients are aboard (Southeast)"
+    {"text": "Charter operators and crew may not keep lingcod while clients are aboard (Southeast)", "areas": ["AK:se_north", "AK:se_central_outside", "AK:se_central_inside", "AK:se_south_outside", "AK:se_south_inside"]}
    ]
   },
   "pacific-halibut": {

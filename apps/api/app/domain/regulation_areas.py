@@ -102,7 +102,11 @@ def regulation_areas(
     """The regulation areas of *state* the point is in ("FL:southwest",
     "FL:gulf_coast"...); empty for a state that sets every rule statewide."""
     if state == "FL":
-        return frozenset(_florida(lat, lng, region, zone))
+        areas = _florida(lat, lng, region, zone)
+        # Boca Grande Pass has its own tarpon gear rules.
+        if 26.69 <= lat <= 26.74 and -82.29 <= lng <= -82.23:
+            areas.add("FL:boca_grande_pass")
+        return frozenset(areas)
     if state == "NC":
         # Cape Hatteras (35°13' N): black sea bass and scup rules split here;
         # the Outer Banks north of the cape are "north", Hatteras village,
@@ -161,19 +165,33 @@ def regulation_areas(
         return frozenset({"NJ:ocean"})
     if state == "DE":
         # Cape Henlopen (38.78 N) divides the ocean beaches from Delaware Bay.
-        return frozenset(
-            {"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"}
-        )
+        areas = {"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"}
+        # Striped bass spawning grounds (catch and release in spring): the
+        # Delaware River above the C&D Canal and the Nanticoke basin inland.
+        if (lat >= 39.55 and lng < -75.45) or (lat < 38.78 and lng < -75.45):
+            areas.add("DE:spawning_grounds")
+        return frozenset(areas)
     if state == "MD":
         # Ocean City and the coastal bays versus the Chesapeake side: the
         # Eastern Shore's spine runs well west of -75.4 in Maryland.
         return frozenset({"MD:atlantic" if lng > -75.4 else "MD:chesapeake_bay"})
     if state == "VA":
-        return frozenset(
-            {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
-        )
+        areas = {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
+        # Virginia's Potomac shore, above Smith Point: PRFC waters.
+        if lat >= 37.88 and lng < -76.25:
+            areas.add("VA:potomac")
+        return frozenset(areas)
     if state == "ME":
-        return frozenset({"ME:kennebec" if _in_kennebec(lat, lng) else "ME:coastal"})
+        areas = {"ME:kennebec" if _in_kennebec(lat, lng) else "ME:coastal"}
+        # The Saco River from Camp Ellis up to the Cataract Dam.
+        if 43.455 <= lat <= 43.51 and -70.46 <= lng <= -70.37:
+            areas.add("ME:saco_river")
+        return frozenset(areas)
+    if state == "OR":
+        # The Columbia River mouth (Buoy 10 to Tongue Point): its own
+        # salmon rules.
+        mouth = 46.15 <= lat <= 46.30 and -124.12 <= lng <= -123.75
+        return frozenset({"OR:columbia_control_zone" if mouth else "OR:coast"})
     return frozenset()
 
 

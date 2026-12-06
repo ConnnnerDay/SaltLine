@@ -57,6 +57,12 @@ export type BaitMethodId =
   | 'ohiki'
   | 'shiner_perch'
 
+/** A rule that holds only in some places or months, shown on the Bait
+ * page only when the angler's home spot meets it: its state closes one of
+ * `closed` (apps/api's verified rules), it's in one of `states`, or the
+ * month is one of `months`. "{state}" in the text becomes the state. */
+export type BaitLocalNote = { text: string; closed?: string[]; states?: string[]; months?: number[] }
+
 export type BaitMethod = {
   id: BaitMethodId
   /** Its drawing (bait-portrait.tsx). */
@@ -92,6 +98,8 @@ export type BaitMethod = {
   /** Only any good alive (pinfish, mud minnows): left out for someone
    * who doesn't fish live bait. */
   liveOnly?: boolean
+  /** Rules for some places only (`BaitLocalNote`). */
+  local?: BaitLocalNote[]
 }
 
 const SHORE: Place[] = ['surf', 'pier', 'jetty', 'bridge', 'wade']
@@ -172,7 +180,12 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Mullet run the beach and inlets in late summer and fall; menhaden pod up in sounds and off the beach.',
       'Take only what your well can keep alive, and cut the rest for chunk bait.',
       'In New York and New England, bunker are usually snagged instead: cast a weighted treble hook into the school and reel it back in sharp sweeps (where snagging bait is allowed).',
-      'Let river herring go: most Atlantic states ban keeping alewives and blueback herring, even for bait. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
+    ],
+    local: [
+      {
+        closed: ['alewife', 'blueback-herring'],
+        text: 'River herring (alewives and blueback herring) can’t be kept in {state}, even for bait: let them go. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
+      },
     ],
     keep: 'A round, aerated tank or bucket with fresh salt water; menhaden need lots of oxygen.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade', 'kayak', 'inshore'],
@@ -216,8 +229,12 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Drop the sabiki into them and jig gently a few inches at a time; wait for more than one to load up.',
       'Shake them straight into the well without handling them.',
       'In the Pacific Northwest and Alaska the same rig is sold as a herring jig: jig it around docks and piers for herring. In New England, a mackerel tree loads up on mackerel the same way.',
-      'Let river herring go: most Atlantic states ban keeping alewives and blueback herring, even for bait. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
-      'Count the hooks first: Alaska’s sport-fishing rules allow two hooks on a line and San Francisco Bay three. Where a limit applies, snip droppers off the bottom of the sabiki to fit, or ask the state if bait jigs are exempt.',
+    ],
+    local: [
+      {
+        closed: ['alewife', 'blueback-herring'],
+        text: 'River herring (alewives and blueback herring) can’t be kept in {state}, even for bait: let them go. They have one dark spot behind the gill cover and a saw-toothed belly; Atlantic (sea) herring have no spot.',
+      },
     ],
     keep: 'A live well or aerated bucket with fresh salt water. Round tanks keep baitfish from bruising.',
     places: ['pier', 'bridge', 'jetty', 'kayak', 'inshore', 'offshore'],
@@ -258,8 +275,12 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     how: [
       'Pry mussels off rocks and pilings at low tide with a putty knife; rake clams on sand or mud flats.',
       'Crack them and thread the meat on the hook, tough foot first; tie with bait thread if it’s soft.',
-      'Only take them where shellfish harvest is open: many areas close for pollution or toxins, and most states need a license.',
-      'Never eat what you take for bait unless that beach is tested and open: mussels and clams can carry paralytic shellfish poison. California quarantines sport-caught mussels May–Oct, and most Alaska beaches aren’t tested at all.',
+      'Check your state’s shellfish rules and the beach’s status before you take any: licenses and closures for pollution or toxins depend on where you are.',
+      'Never eat what you take for bait unless that beach is tested and open: mussels and clams can carry paralytic shellfish poison.',
+    ],
+    local: [
+      { states: ['CA'], months: [5, 6, 7, 8, 9, 10], text: 'California’s annual quarantine on sport-caught mussels is on now (May–Oct): don’t eat any you take.' },
+      { states: ['AK'], text: 'Most Alaska beaches aren’t tested for paralytic shellfish poison: don’t eat shellfish you take for bait.' },
     ],
     keep: 'In a cooler, out of standing water; shuck as you go.',
     places: ['surf', 'pier', 'jetty', 'bridge', 'wade'],
@@ -279,7 +300,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
       'Drop a baited trap or a chicken neck on a string off a dock, pier or bridge on a moving tide.',
       'Pull the string up slowly until you see the crab, then slide a dip net under it before it lets go.',
       'For bait, take the shell off a larger crab and cut it in halves or quarters with the legs on.',
-      'Check your state’s rules first: most protect egg-bearing (sponge) females, many set a size limit, and traps often need a license or a marked buoy.',
+      'Check your state’s crab rules first: size limits, whether egg-bearing (sponge) females can be kept, and trap licenses and buoys depend on where you are.',
       'In the Chesapeake and Delaware Bay, peelers (crabs about to shed, with a red line on the edge of the back paddle) are the top bait for weakfish, stripers and croaker: peel them and hook the soft crab.',
     ],
     keep: 'A cooler or basket with wet burlap or seaweed, out of standing water and in the shade.',
@@ -321,7 +342,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     how: [
       'Dig mud and muddy-sand flats at the bottom of a low tide, where small holes dot the surface.',
       'Turn the mud over a fork-load at a time and pick the worms out quickly; they dig fast.',
-      'Bloodworms bite with tiny jaws: hold them behind the head. Maine and some other states license worm digging.',
+      'Bloodworms bite with tiny jaws: hold them behind the head.',
       'On the Pacific, dig pile worms from mussel beds and under rocks in muddy bays, or pump sand shrimp alongside them.',
     ],
     keep: 'In damp seaweed or newspaper in a cool cooler, not in water.',
@@ -406,7 +427,7 @@ export const BAIT_METHODS: Record<BaitMethodId, BaitMethod> = {
     how: [
       'Bait an eel pot with crushed crab, clams or fish scraps and set it on the bottom of a marsh creek or beside a dock on a rope, before dark.',
       'Pull it at first light: eels feed at night and crawl in through the funnels.',
-      'Keep only legal ones: Atlantic states set a 9-inch minimum and a 25-a-day limit, and pots usually need a license.',
+      'Check your state’s size and bag limits for eels, and whether your pot needs a license, before you set it.',
       'Grab them with a rag or a handful of sand, and hook them through the lips or the eye sockets.',
     ],
     keep: 'Cool and damp, not under water: a cooler with ice under a wet towel slows them down. They live for days.',
@@ -729,4 +750,28 @@ export function baitOutOfSeason(
 
 function fits(method: BaitMethod, places: Place[]) {
   return places.some((place) => method.places.includes(place)) ? 1 : 0
+}
+
+/** The *method*'s local rules that hold at the home spot: in its *state*,
+ * this *month*, with the fish its state *closed* to keeping today. */
+export function localNotes(
+  method: BaitMethod,
+  { state, month, closed }: { state: string | null; month: number; closed: ReadonlySet<string> },
+): string[] {
+  return (method.local ?? [])
+    .filter(
+      (note) =>
+        (!note.closed || note.closed.some((id) => closed.has(id))) &&
+        (!note.states || (state !== null && note.states.includes(state))) &&
+        (!note.months || note.months.includes(month)) &&
+        (note.closed || note.states || note.months),
+    )
+    .map((note) => note.text.replaceAll('{state}', STATE_NAME[state ?? ''] ?? state ?? 'this state'))
+}
+
+const STATE_NAME: Record<string, string> = {
+  ME: 'Maine', NH: 'New Hampshire', MA: 'Massachusetts', RI: 'Rhode Island', CT: 'Connecticut', NY: 'New York',
+  NJ: 'New Jersey', DE: 'Delaware', MD: 'Maryland', VA: 'Virginia', NC: 'North Carolina', SC: 'South Carolina',
+  GA: 'Georgia', FL: 'Florida', AL: 'Alabama', MS: 'Mississippi', LA: 'Louisiana', TX: 'Texas', CA: 'California',
+  OR: 'Oregon', WA: 'Washington', AK: 'Alaska', HI: 'Hawaii',
 }

@@ -57,7 +57,7 @@ const ACCESS_NOTE: Record<FishDetail['access'], string> = {
   tidal: 'A freshwater fish of coastal rivers and brackish creeks: listed here, never suggested as a pick at a saltwater spot.',
   incidental: 'Bait fish or not a hook-and-line target: listed here, never suggested as a pick.',
   protected:
-    'Protected: keeping one is prohibited in federal waters and most states. If you hook one, release it right away. Never suggested as a pick.',
+    'Protected: if you hook one, release it right away. The rules below say where it can’t be kept. Never suggested as a pick.',
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -234,6 +234,8 @@ export default async function FishDetailPage({ params }: Props) {
         : null
   const query = new URLSearchParams()
   if (homeState) query.set('home', homeState)
+  // Their home spot: its state's rules for the water it's on, today.
+  if (prefs?.default_location_id) query.set('spot', prefs.default_location_id)
   if (held) query.set('permits', held.join(','))
   if (query.size > 0) {
     fish = await internalApiFetch<FishDetail>(
@@ -643,7 +645,7 @@ export default async function FishDetailPage({ params }: Props) {
               </p>
             </Fold>
 
-            <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} />
+            <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} homeState={homeState} />
           </div>
         </div>
       </Container>

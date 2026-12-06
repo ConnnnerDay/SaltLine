@@ -21,7 +21,7 @@
       "bag_limit": "1 per person",
       "gear": [
         "Non-offset circle hooks when fishing for striped bass with natural bait (clams, squid, mackerel, menhaden, worms, eels)",
-        "Catch and release only on the spawning grounds (Nanticoke River, upper Delaware River and their tributaries) April 1 - May 31"
+        {"text": "Catch and release only on the spawning grounds (Nanticoke River, upper Delaware River and their tributaries) April 1 - May 31", "areas": ["DE:spawning_grounds"], "periods": [["04-01", "05-31"]]}
       ],
       "variants": [
         {

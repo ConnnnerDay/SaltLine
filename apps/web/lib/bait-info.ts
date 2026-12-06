@@ -107,7 +107,7 @@ const ENTRIES: Entry[] = [
     kind: 'natural',
     what: 'Spiny urchins from rocky bottoms. Cracked open, the soft insides are a top bait for sheepshead and other fish with crushing teeth.',
     getYourOwn: ['Pick them off rocks and jetty boulders at low tide with gloves; the spines are sharp.'],
-    rules: 'Many places limit or ban taking urchins, and some are protected. Check your state rules first.',
+    rules: 'Check your state’s rules before you take urchins: limits and protected kinds depend on where you are.',
   },
   {
     id: 'eel',
@@ -118,7 +118,7 @@ const ENTRIES: Entry[] = [
     what: 'American eels, the classic night bait for big striped bass and a favorite for cobia. Tough, slimy and hard to kill, they swim on the hook for a long time.',
     getYourOwn: ['Set a baited eel pot in a creek or marsh overnight.'],
     keep: 'Keep them cool and damp (a cooler with ice under a wet towel slows them down) rather than in a bucket of water.',
-    rules: 'Eels have size and bag limits, and eel pots often need a license.',
+    rules: 'Check your state’s size and bag limits for eels, and whether your pot needs a license.',
   },
   {
     id: 'ghost-shrimp',
@@ -157,7 +157,7 @@ const ENTRIES: Entry[] = [
       'At night, shrimp gather under dock lights, where you can scoop them with a long dip net.',
     ],
     keep: 'Live: an aerated bucket of seawater, changed often, kept cool and shaded. Dead: on ice, not in the water melt.',
-    rules: 'Some states set a daily limit or require a license for cast-netting shrimp.',
+    rules: 'Check your state’s rules for cast-netting shrimp: limits, net size and licenses depend on where you are.',
   },
   {
     id: 'sand-flea',
@@ -198,7 +198,7 @@ const ENTRIES: Entry[] = [
       'Or set a crab trap or ring net where it is allowed.',
     ],
     keep: 'Keep them alive in a cooler with a damp towel, not in water.',
-    rules: 'Crabs have size limits, and egg-bearing females are protected in many states. Traps often need a license.',
+    rules: 'Check your state’s crab rules before you keep any: size limits, egg-bearing (sponge) females and trap licenses depend on where you are.',
   },
   {
     id: 'worm',
@@ -212,7 +212,7 @@ const ENTRIES: Entry[] = [
       'Turn the mud over and pick the worms out by hand.',
     ],
     keep: 'Keep them in the paper or seaweed they come in, cool (a cooler, not on direct ice), not wet. They last several days.',
-    rules: 'Some states require a permit to dig worms, especially to sell them. Many anglers simply buy them.',
+    rules: 'Check your state’s rules before you dig worms. Many anglers simply buy them.',
   },
   {
     id: 'clam',
@@ -227,7 +227,7 @@ const ENTRIES: Entry[] = [
       'Crack the shell and use the meat. Tie it on with bait thread so it stays put.',
     ],
     keep: 'Keep them in a cooler, not in fresh water. Opened meat should go on ice.',
-    rules: 'Shellfish need a license in many states, and areas close for pollution or red tide. Check before you dig.',
+    rules: 'Check your state’s shellfish rules and the beach’s status before you dig: licenses and closures for pollution or red tide depend on where you are.',
   },
   {
     id: 'squid',

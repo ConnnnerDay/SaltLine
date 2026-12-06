@@ -66,7 +66,6 @@ export const RIGS: Record<RigId, Rig> = {
       'Tie a snap at the bottom for a pyramid or bank sinker.',
     ],
     tips: [
-      'Check the hook limit first: Florida allows only one hook with natural bait for redfish, trout, flounder, sheepshead, black drum and pompano, and Alaska two on any line. Where a limit applies, fish a fish-finder rig or a single dropper loop instead.',
       'Use small pieces of bait. Spot, croaker and whiting have small mouths.',
       'Expect quick taps. Lift the rod smoothly rather than swinging hard.',
       'Fish the first trough and the edges of sandbars, where small fish feed.',
@@ -86,7 +85,6 @@ export const RIGS: Record<RigId, Rig> = {
       'Clip a 2–4 oz pyramid sinker to the bottom snap.',
     ],
     tips: [
-      'Check the hook limit first: in Florida a pompano, redfish or drum rig can carry only one baited hook, so fish a fish-finder rig with a float bead above the hook there.',
       'Fish the near trough and the wash, where waves churn up sand fleas.',
       'Bait with sand fleas (mole crabs), clams or Fishbites.',
       'Rolling, sandy surf is pompano weather. Moving water beats slack water.',
@@ -217,7 +215,6 @@ export const RIGS: Record<RigId, Rig> = {
       'Keep it on its card until it’s in the water. The little hooks tangle and grab everything.',
     ],
     tips: [
-      'Count the hooks against the local limit: Alaska allows two on a line and San Francisco Bay three. Cut the sabiki down by snipping off droppers from the bottom.',
       'Drop it to where bait flickers around the pilings or shows on the fish finder, then jig a few inches at a time.',
       'Feel one fish, then wait a moment: the others often load up.',
       'Shake bait straight into the live well or bucket and handle it as little as possible.',
@@ -237,7 +234,6 @@ export const RIGS: Record<RigId, Rig> = {
       'Clip a deep-drop light just above the top hook, and a 2–5 lb sinker to a snap at the bottom with a lighter breakaway line so a snag costs only the lead.',
     ],
     tips: [
-      'Count the hooks against the local limit: Alaska and California’s groundfish rules allow two on a line. Tie only as many droppers as the limit allows.',
       'Bait every hook with squid or fish strips, and drop on the up-current side of the ledge or wreck so the drift carries you over it.',
       'Once the sinker hits, reel up a few turns and wait for steady thumps; let several fish hook up before you start up.',
       'Keep the line close to vertical: the more line out, the more the current bows it. Add weight if it won’t.',
@@ -257,11 +253,10 @@ export const RIGS: Record<RigId, Rig> = {
       'Bait it with a whole or half fish, or a big chunk of bonito, mackerel or mullet.',
     ],
     tips: [
-      'Many states and federal waters require non-offset, non-stainless circle hooks with natural bait for sharks, and some beaches and piers ban shark fishing: check the local rules first.',
+      'Check the local rules before you go: hook types for sharks, and whether a beach or pier allows shark fishing, differ from place to place.',
       'Fish at night or dusk away from swimmers, and let the circle hook set itself: tighten up, don’t jerk.',
       'Keep big sharks in the water for the release, cut the leader close to the hook if you can’t reach it, and never drag one up a dry beach by the tail.',
       'Know the protected species (sand tiger, dusky and others can’t be kept): if in doubt, release it.',
-      'Shark fishing from a Florida beach, pier or bridge takes FWC’s free shore-based shark permit and online course, and Florida and Alabama ban chumming from the beach. Florida and Maryland also require carrying bolt cutters or another tool that cuts the leader or hook fast.',
     ],
   },
 }

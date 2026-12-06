@@ -20,7 +20,12 @@ export type FishNotes = {
   handle?: string[]
   /** What it's like to eat (or why not to). */
   table?: string
+  /** Handling rules for some states only, shown when the angler's home
+   * spot is in one of them (never as a blanket rule). */
+  local?: LocalNote[]
 }
+
+export type LocalNote = { states: string[]; text: string }
 
 const HOT_WATER = 'If a spine goes in, soak the wound in water as hot as you can stand without scalding for 30–90 minutes, then get it looked at.'
 
@@ -97,18 +102,26 @@ const GROUP_HAZARDS: { match: RegExp; short: string; handle: string; table?: str
 /** Releasing fish caught deep: their swim bladder swells on the way up
  * (barotrauma) and they float off and die unless sent back down. Not a
  * hazard to you, so no chip; it joins "Handle with care". */
-const DEEP_RELEASE: { match: RegExp; note: string }[] = [
+const DEEP_RELEASE: { match: RegExp; note: string; local?: LocalNote }[] = [
   {
     match: /hapuupuu|opakapaka|onaga|ehu-|gindai|kalekale|lehi-/,
     note: 'Caught from deep water, a fish you release may float with a swollen belly or bulging eyes (barotrauma). Return it to depth with a descending device rather than tossing it.',
   },
   {
     match: /snapper|grouper|graysby|tilefish|amberjack|almaco|banded-rudderfish|wenchman|red-porgy|triggerfish/,
-    note: 'Caught from deep water, a fish you release may float with a swollen belly or eyes (barotrauma). Send it back down on a descending device rather than tossing it. Federal rules require a descending device (or, in the Gulf, a venting tool) rigged and ready when reef fishing in Gulf and South Atlantic federal waters.',
+    note: 'Caught from deep water, a fish you release may float with a swollen belly or eyes (barotrauma). Send it back down on a descending device rather than tossing it.',
+    local: {
+      states: ['TX', 'LA', 'MS', 'AL', 'FL', 'GA', 'SC', 'NC'],
+      text: 'Reef fishing from a boat in Gulf or South Atlantic federal waters, you need a descending device (or, in the Gulf, a venting tool) rigged and ready.',
+    },
   },
   {
     match: /rockfish|lingcod|cabezon|greenling/,
-    note: 'Caught from deep water, a fish you release may float with a swollen belly or bulging eyes (barotrauma). Return it to depth with a descending device. California, Oregon and Washington require one on board when you’re boat fishing for groundfish.',
+    note: 'Caught from deep water, a fish you release may float with a swollen belly or bulging eyes (barotrauma). Return it to depth with a descending device.',
+    local: {
+      states: ['CA', 'OR', 'WA', 'AK'],
+      text: 'Boat fishing for rockfish here, you need a descending device on board, ready to send released fish back down.',
+    },
   },
 ]
 
@@ -201,7 +214,7 @@ const NOTES: Record<string, FishNotes> = {
     table: 'Excellent. White, firm and mild.',
   },
   bluefish: {
-    table: 'Oily and strong. Bleed and ice it right away and eat small ones fresh. Some states post consumption advisories for large bluefish.',
+    table: 'Oily and strong. Bleed and ice it right away and eat small ones fresh. Check your area’s fish-eating advisories before keeping big ones.',
   },
   pompano: {
     lookalikes: [
@@ -214,7 +227,7 @@ const NOTES: Record<string, FishNotes> = {
     lookalikes: [
       { id: 'pompano', tell: 'Permit are taller and deeper-bodied with a dark patch by the pectoral fin; pompano are slimmer with a yellow throat. Small ones: permit have 17–21 soft dorsal rays, pompano 22–27.' },
     ],
-    table: 'Most anglers release them. Florida has its own permit rules for the waters around the Keys and South Florida, so check before you keep one.',
+    table: 'Most anglers release them.',
   },
   'african-pompano': {
     lookalikes: [
@@ -253,7 +266,8 @@ const NOTES: Record<string, FishNotes> = {
     lookalikes: [
       { id: 'ladyfish', tell: 'Tarpon have huge scales, an upturned mouth and a long thread trailing from the last dorsal ray; ladyfish are slender with tiny scales and no thread.' },
     ],
-    handle: ['Keep big fish in the water. In Florida, a tarpon over 40 inches can’t be taken out of the water at all.'],
+    handle: ['Keep big fish in the water for the release.'],
+    local: [{ states: ['FL', 'MS'], text: 'Here a tarpon over 40 inches can’t be taken out of the water unless you’re keeping it within the limit.' }],
     table: 'Not eaten. They’re bony and almost always released.',
   },
   ladyfish: {
@@ -266,7 +280,8 @@ const NOTES: Record<string, FishNotes> = {
     lookalikes: [
       { id: 'remora-sharksucker', tell: 'Remoras have a ridged sucking disc on top of the head. Cobia have a flat head with no disc. In the water, young cobia and remoras look very alike.' },
     ],
-    handle: ['A cobia brought aboard green will thrash hard enough to break things. Tire it out before you land it, and use a big net where gaffing is banned (Virginia bans gaffing cobia).'],
+    handle: ['A cobia brought aboard green will thrash hard enough to break things. Tire it out before you land it.'],
+    local: [{ states: ['VA'], text: 'Virginia bans gaffing cobia: land it with a big net.' }],
     table: 'Excellent. Firm, white and rich.',
   },
   'remora-sharksucker': {
@@ -514,7 +529,7 @@ const NOTES: Record<string, FishNotes> = {
     lookalikes: [
       { id: 'bonnethead-shark', tell: 'Scalloped hammerheads have a wide, notched hammer; bonnetheads have a rounded shovel head.' },
     ],
-    handle: ['Hammerheads die easily from a long fight. Keep it short and release them in the water. Florida doesn’t allow keeping great, scalloped or smooth hammerheads.'],
+    handle: ['Hammerheads die easily from a long fight. Keep it short and release them in the water.'],
   },
   'sand-tiger-shark': {
     handle: ['Sand tigers are protected and can’t be kept. Release them in the water and keep your hands clear of the teeth.'],
@@ -559,7 +574,7 @@ const NOTES: Record<string, FishNotes> = {
     table: 'Excellent, mild white fillets.',
   },
   'striped-bass': {
-    table: 'Very good. Some states post eating advisories for big stripers from certain waters, so check yours.',
+    table: 'Very good. Check your area’s fish-eating advisories before keeping big ones.',
   },
   'sea-robin': {
     handle: ['A bony, spiny head and sharp gill-cover spines.'],
@@ -618,16 +633,22 @@ const NOTES: Record<string, FishNotes> = {
 }
 
 /** Everything we know about handling, telling apart and eating a fish. */
-export function fishNotes(id: string): FishNotes & { hazards: string[] } {
+export function fishNotes(id: string, homeState: string | null = null): FishNotes & { hazards: string[] } {
   const own = NOTES[id] ?? {}
   const group = GROUP_HAZARDS.filter((hazard) => hazard.match.test(id))
+  const deep = DEEP_RELEASE.filter((entry) => entry.match.test(id)).slice(0, 1)
+  // Rules for the angler's own state only.
+  const local = [...(own.local ?? []), ...deep.flatMap((entry) => (entry.local ? [entry.local] : []))].filter(
+    (note) => homeState !== null && note.states.includes(homeState),
+  )
   return {
     ...own,
     table: own.table ?? group.find((hazard) => hazard.table)?.table,
     handle: [
       ...group.map((hazard) => hazard.handle),
       ...(own.handle ?? []),
-      ...DEEP_RELEASE.filter((entry) => entry.match.test(id)).slice(0, 1).map((entry) => entry.note),
+      ...deep.map((entry) => entry.note),
+      ...local.map((note) => note.text),
     ],
     hazards: group.map((hazard) => hazard.short),
   }

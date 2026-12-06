@@ -1711,3 +1711,32 @@ def test_southern_california_fish_are_not_suggested_up_north() -> None:
         assert not lives_in(catalogue[fish], "pacific", "oregon"), fish
         assert not lives_in(catalogue[fish], "pacific", "puget_sound"), fish
     assert lives_in(catalogue["blacksmith-pacific"], "pacific_south", "san_diego")
+
+
+def test_gear_rules_follow_place_and_date() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    winter, summer = date(2026, 12, 6), date(2026, 7, 6)
+    # Boca Grande Pass's tarpon rule only at the pass.
+    boca = regulation_areas("FL", 26.72, -82.26, "gulf")
+    naples = regulation_areas("FL", 26.14, -81.8, "gulf")
+    at_pass = regulation_for("tarpon", "FL", winter, boca)
+    elsewhere = regulation_for("tarpon", "FL", winter, naples)
+    assert at_pass is not None and elsewhere is not None
+    assert any("Boca Grande" in rule for rule in at_pass.gear)
+    assert not any("Boca Grande" in rule for rule in elsewhere.gear)
+    # South Carolina's winter gigging ban only in winter.
+    sc = regulation_areas("SC", 32.75, -79.9)
+    gig = "No gigging Dec 1 - Feb 28"
+    in_winter = regulation_for("red-drum", "SC", winter, sc)
+    in_summer = regulation_for("red-drum", "SC", summer, sc)
+    assert in_winter is not None and in_summer is not None
+    assert gig in in_winter.gear and gig not in in_summer.gear
+    # Oregon's Columbia River salmon rule only at the river mouth.
+    astoria = regulation_areas("OR", 46.2, -123.95)
+    newport = regulation_areas("OR", 44.6, -124.06)
+    zone = "Columbia River Control Zone"
+    for areas, expected in ((astoria, True), (newport, False)):
+        rule = regulation_for("chinook-salmon", "OR", summer, areas)
+        assert rule is not None
+        assert any(zone in g for g in rule.gear) is expected

@@ -42,7 +42,7 @@
       "gear_group": "sc-gamefish",
       "gear": [
         "Rod and reel or gig only",
-        "No gigging Dec 1 - Feb 28"
+        {"text": "No gigging Dec 1 - Feb 28", "periods": [["12-01", "02-28"]]}
       ],
       "notes": "New limits effective July 1, 2026 (Act No. 231): was 15-23 in and 2 per person."
     },
@@ -53,7 +53,7 @@
       "gear_group": "sc-gamefish",
       "gear": [
         "Rod and reel or gig only",
-        "No gigging Dec 1 - Feb 28"
+        {"text": "No gigging Dec 1 - Feb 28", "periods": [["12-01", "02-28"]]}
       ]
     },
     "southern-flounder": {

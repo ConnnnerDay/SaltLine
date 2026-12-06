@@ -4,6 +4,8 @@ import { CLIENT_IP_HEADER } from './client-ip'
 import { SharedWindow } from './shared-limit'
 import { databaseConfigured, dbPool } from './db-pool'
 import { nextCookies } from 'better-auth/next-js'
+import { twoFactor } from 'better-auth/plugins/two-factor'
+import { passkey } from '@better-auth/passkey'
 import { PostgresDialect } from 'kysely'
 import {
   sendChangeEmailConfirmation,
@@ -104,6 +106,17 @@ function notify(to: string | undefined, what: string, advice: string) {
   })
 }
 
+/** Changes to how an account signs in, each emailed to its owner: an
+ * attacker who got in would want to make exactly these. */
+const SECURITY_NOTICES: Record<string, string> = {
+  '/change-password': 'your password was changed',
+  '/two-factor/enable': 'two-step sign-in was set up',
+  '/two-factor/disable': 'two-step sign-in was turned off',
+  '/two-factor/generate-backup-codes': 'new backup codes were made (the old ones no longer work)',
+  '/passkey/verify-registration': 'a passkey was added',
+  '/passkey/delete-passkey': 'a passkey was removed',
+}
+
 const IF_NOT_YOU_RESET =
   'If this wasn’t you, use “Forgot password?” on the log-in page right away: a reset signs out every device.'
 
@@ -129,7 +142,18 @@ const GUESSES_PER_IP: Record<string, SharedWindow> = {
   '/sign-up/email': new SharedWindow('sign-up-ip', 5, 60_000),
   '/change-password': new SharedWindow('change-password-ip', 5, 60_000),
   '/reset-password': new SharedWindow('reset-password-ip', 5, 300_000),
+  // Second-step codes: 6 digits is a million guesses, so few per minute.
+  // Better Auth also locks the account after 10 wrong codes in a row.
+  '/two-factor/verify-totp': new SharedWindow('2fa-totp-ip', 5, 60_000),
+  '/two-factor/verify-backup-code': new SharedWindow('2fa-backup-ip', 5, 60_000),
+  // Enabling/disabling checks the password.
+  '/two-factor/enable': new SharedWindow('2fa-enable-ip', 5, 60_000),
+  '/two-factor/disable': new SharedWindow('2fa-disable-ip', 5, 60_000),
+  '/two-factor/generate-backup-codes': new SharedWindow('2fa-codes-ip', 5, 60_000),
 }
+
+/** Passkeys are tied to this site's hostname (WebAuthn's "relying party"). */
+const RP_ID = new URL(SITE_URL).hostname
 const EMAIL_FIELD: Record<string, 'email' | 'newEmail'> = {
   '/request-password-reset': 'email',
   '/send-verification-email': 'email',
@@ -340,9 +364,9 @@ export const auth = betterAuth({
         }
         return
       }
-      if (ctx.path !== '/change-password') return
-      if (ctx.context.returned instanceof Error) return
-      notify(ctx.context.session?.user.email, 'your password was changed', IF_NOT_YOU_RESET)
+      const notice = SECURITY_NOTICES[ctx.path]
+      if (!notice || ctx.context.returned instanceof Error) return
+      notify(ctx.context.session?.user.email, notice, IF_NOT_YOU_RESET)
     }),
   },
   databaseHooks: {
@@ -432,7 +456,21 @@ export const auth = betterAuth({
       '/reset-password': { window: 300, max: 5 },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    // Two-step sign-in: after the password, a code from an authenticator
+    // app (or a one-time backup code). The secret and backup codes are
+    // stored encrypted with BETTER_AUTH_SECRET.
+    twoFactor({
+      issuer: 'Saltline',
+      backupCodeOptions: { amount: 10, length: 10, storeBackupCodes: 'encrypted' },
+      accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
+    }),
+    // Passkeys (Face ID, fingerprint, a security key): phishing-proof,
+    // since a passkey only ever answers this site.
+    passkey({ rpID: RP_ID, rpName: 'Saltline', origin: TRUSTED_ORIGINS }),
+    // Last: sets cookies from the endpoints above in Server Actions.
+    nextCookies(),
+  ],
   advanced: {
     // The client IP proxy.ts resolved (lib/client-ip.ts); never the raw
     // x-forwarded-for, which clients can fill with any address.

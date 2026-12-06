@@ -1750,6 +1750,27 @@ yet, `docs/CANONICAL_ROADMAP.md`'s Phase 1 blockers 9/10). Used as
 OpenGraph URL (sprint 49) resolves correctly. Never needs setting for
 local dev or `next build`.
 
+## Two-step sign-in and passkeys
+
+- **Two-step sign-in** (Better Auth `twoFactor`, `lib/auth.ts`). After the
+  password comes a 6-digit code from an authenticator app
+  (`/login/two-step`), or one of 10 one-time backup codes. Set up, turn
+  off and new backup codes live on Account and need the current password.
+  The secret and backup codes are stored encrypted with
+  `BETTER_AUTH_SECRET`. Wrong codes are limited: 5 per minute per IP, and
+  the account locks for 15 minutes after 10 wrong codes in a row.
+  "Don't ask again on this device" lasts 30 days.
+- **Passkeys** (`@better-auth/passkey`): Face ID, fingerprint or a
+  security key, added on Account. "Log in with a passkey" is on the login
+  page. They're bound to the hostname of `NEXT_PUBLIC_SITE_URL` and need
+  https (or localhost). Only the public key is stored.
+- Every change to how an account signs in (password, two-step, backup
+  codes, passkeys) emails the owner (`SECURITY_NOTICES`).
+- `npm run migrate:auth` adds the `twoFactor` and `passkey` tables.
+- Google/Apple sign-ins skip Saltline's two-step; that's on the provider.
+- Tests: `e2e/account-security.spec.ts` (setup, wrong code, single-use
+  backup code, passkey sign-in through a virtual authenticator).
+
 ## Abuse protection
 
 What the app itself does (`proxy.ts`, `lib/auth.ts`, apps/api

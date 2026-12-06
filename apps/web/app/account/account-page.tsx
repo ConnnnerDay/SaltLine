@@ -7,6 +7,8 @@ import { cx } from '@/app/components/ui/cx'
 import { authClient } from '@/lib/auth-client'
 import { clearOfflinePages } from '@/lib/offline-cache'
 import type { SocialProviderId } from '@/lib/social-providers'
+import { TwoStepCard } from './two-step-card'
+import { PasskeysCard, type PasskeyRow } from './passkeys-card'
 
 const PROVIDER_NAME: Record<SocialProviderId, string> = { google: 'Google', apple: 'Apple' }
 const linkedNames = (linked: Partial<Record<SocialProviderId, string>>) =>
@@ -28,6 +30,8 @@ export function AccountPage({
   emailVerified,
   emailEnabled,
   changeEmailEnabled,
+  twoFactorEnabled,
+  passkeys,
 }: {
   name: string
   email: string
@@ -43,6 +47,8 @@ export function AccountPage({
   /** This server sends email (SMTP configured). */
   emailEnabled: boolean
   changeEmailEnabled: boolean
+  twoFactorEnabled: boolean
+  passkeys: PasskeyRow[]
 }) {
   return (
     // One column on phones; on wide screens who-you-are, sign-in and
@@ -71,6 +77,8 @@ export function AccountPage({
             </p>
           </Card>
         )}
+        <TwoStepCard enabled={twoFactorEnabled} hasPassword={hasPassword} />
+        <PasskeysCard passkeys={passkeys} />
         <DevicesCard devices={devices} />
         {/* Phones: last, where people look for it. */}
         <SignOutCard className="lg:hidden" />

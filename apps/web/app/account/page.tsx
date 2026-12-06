@@ -33,13 +33,14 @@ export default async function AccountPage() {
   // How this account signs in: "credential" is email + password.
   const accounts = await auth.api.listUserAccounts({ headers: await headers() }).catch(() => null)
   const providerIds = (accounts ?? []).map((account) => account.providerId)
+  const passkeys = await auth.api.listPasskeys({ headers: await headers() }).catch(() => [])
   // The account's saved theme, so this device picks it up here too.
   const prefs = await internalApiFetch<{ theme?: string | null }>('/v1/me/preferences', {
     userId: session.user.id,
   }).catch(() => null)
 
   return (
-    <YouPage title="Account" intro="Your name, your password, and the phones and computers you're signed in on." wide>
+    <YouPage title="Account" intro="Your name, how you sign in, and the phones and computers you're signed in on." wide>
       <ThemeSync theme={prefs?.theme} />
           <AccountPageBody
             name={session.user.name}
@@ -68,6 +69,13 @@ export default async function AccountPage() {
             emailVerified={session.user.emailVerified}
             emailEnabled={smtpConfigured}
             changeEmailEnabled={changeEmailEnabled}
+            twoFactorEnabled={Boolean(session.user.twoFactorEnabled)}
+            // Names and dates only: never the public key or credential id.
+            passkeys={passkeys.map((row) => ({
+              id: row.id,
+              name: row.name ?? null,
+              createdAt: new Date(row.createdAt).toISOString(),
+            }))}
           />
     </YouPage>
   )

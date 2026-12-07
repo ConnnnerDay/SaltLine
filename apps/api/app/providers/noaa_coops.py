@@ -46,12 +46,13 @@ metrics, so porting them now would be inventing product scope, not
 closing a named gap; SVG rendering isn't a provider-adapter concern at
 all.
 
-CO-OPS timestamps are returned in the station's local standard/daylight
-time (`time_zone=lst_ldt`), not UTC. Parsing uses `zoneinfo.ZoneInfo`,
-which (unlike `pytz`) resolves the correct UTC offset for a given
-wall-clock instant via a plain `.replace(tzinfo=...)`, so a station's
-timestamps are interpreted with the right offset on both sides of a DST
-transition without a separate `.localize()` step. The
+CO-OPS timestamps are requested in UTC (`time_zone=gmt`) and converted
+to the spot's own timezone. Not `lst_ldt`: that is the *station's*
+catalog offset, which can be an hour off the spot's clock (Okaloosa
+Island, in Central-time Destin, is listed at UTC-5; Indian Rocks Beach
+(Coastal), in Eastern-time Pinellas, at UTC-6), so a dropped pin near
+one got every tide an hour early or late. Date ranges are UTC too, so
+range fetches ask for a day either side and keep the spot's local days. The
 `ZoneInfo`-with-fallback helper itself now lives in
 `app.infra.timezones` (extracted in sprint 16, once
 `app.providers.astronomy` needed the identical helper — a second copy
@@ -61,7 +62,7 @@ was fine, a third wasn't).
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal, cast
 from zoneinfo import ZoneInfo
 
@@ -112,7 +113,17 @@ class CoopsWindReading(BaseModel):
 
 
 def _parse_coops_time(raw: str, tz: ZoneInfo) -> datetime:
-    return datetime.strptime(raw, "%Y-%m-%d %H:%M").replace(tzinfo=tz)
+    """A `time_zone=gmt` CO-OPS timestamp, in *tz*."""
+    return datetime.strptime(raw, "%Y-%m-%d %H:%M").replace(tzinfo=UTC).astimezone(tz)
+
+
+def utc_request_days(begin: date, end: date) -> tuple[str, str]:
+    """(begin_date, end_date) for a `time_zone=gmt` request that covers
+    the local days *begin*..*end* anywhere from UTC-12 to UTC+14."""
+    return (
+        (begin - timedelta(days=1)).strftime("%Y%m%d"),
+        (end + timedelta(days=1)).strftime("%Y%m%d"),
+    )
 
 
 async def fetch_water_temperature(
@@ -126,7 +137,7 @@ async def fetch_water_temperature(
     url = (
         f"{_DATAGETTER_URL}?date=latest&station={station_id}"
         "&product=water_temperature&units=english"
-        "&time_zone=lst_ldt&format=json"
+        "&time_zone=gmt&format=json"
     )
     data = cast("dict[str, Any]", await client.get_json(url, headers=_COOPS_HEADERS))
     rows = data.get("data") or []
@@ -155,7 +166,7 @@ async def fetch_water_temperature_change(
     url = (
         f"{_DATAGETTER_URL}?range=26&station={station_id}"
         "&product=water_temperature&units=english&interval=h"
-        "&time_zone=lst_ldt&format=json"
+        "&time_zone=gmt&format=json"
     )
     try:
         data = cast(
@@ -225,7 +236,7 @@ async def fetch_coops_wind(
     url = (
         f"{_DATAGETTER_URL}?date=latest&station={station_id}"
         "&product=wind&units=english"
-        "&time_zone=lst_ldt&format=json"
+        "&time_zone=gmt&format=json"
     )
     try:
         data = cast(
@@ -308,11 +319,14 @@ async def fetch_tide_predictions(
     unusable.
     """
     tz = _safe_zone(tz_name)
+    first = datetime.strptime(begin_date, "%Y%m%d").date()
+    last = datetime.strptime(end_date, "%Y%m%d").date()
+    utc_begin, utc_end = utc_request_days(first, last)
     url = (
-        f"{_DATAGETTER_URL}?begin_date={begin_date}&end_date={end_date}"
+        f"{_DATAGETTER_URL}?begin_date={utc_begin}&end_date={utc_end}"
         f"&station={station_id}"
         "&product=predictions&datum=MLLW&units=english"
-        "&time_zone=lst_ldt&format=json&interval=hilo"
+        "&time_zone=gmt&format=json&interval=hilo"
     )
     data = cast("dict[str, Any]", await client.get_json(url, headers=_COOPS_HEADERS))
     predictions = data.get("predictions") or []
@@ -333,9 +347,12 @@ async def fetch_tide_predictions(
         if not raw_time or raw_height in (None, ""):
             logger.debug("Skipping tide prediction row missing time or height: %r", row)
             continue
+        time = _parse_coops_time(raw_time, tz)
+        if not first <= time.date() <= last:
+            continue  # the extra UTC day either side
         out.append(
             TidePrediction(
-                time=_parse_coops_time(raw_time, tz),
+                time=time,
                 kind="high" if row.get("type") == "H" else "low",
                 height_ft=float(raw_height),
             )

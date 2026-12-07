@@ -413,8 +413,12 @@ async def test_tides_request_uses_local_date_window() -> None:
             _WRIGHTSVILLE_BEACH, client, _WATER_TEMP_PROFILES, now=_NOW
         )
 
-    assert "begin_date=20240715" in seen_url["value"]
-    assert "end_date=20240717" in seen_url["value"]
+    # Asked in UTC, a day either side of the local days (Jul 15-17), so
+    # the spot's own clock, not the station's catalog offset, sets the
+    # times; the extra hours are trimmed after.
+    assert "begin_date=20240714" in seen_url["value"]
+    assert "end_date=20240718" in seen_url["value"]
+    assert "time_zone=gmt" in seen_url["value"]
     assert "station=8658163" in seen_url["value"]
 
 

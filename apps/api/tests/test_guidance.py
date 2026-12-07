@@ -1886,3 +1886,16 @@ def test_seasons_follow_the_water_body() -> None:
     assert river is not None and beach is not None
     assert any("Dog River" in rule for rule in river.gear)
     assert not any("Dog River" in rule for rule in beach.gear)
+
+
+def test_a_residency_split_season_answers_for_the_angler_when_known() -> None:
+    from app.domain.guidance import season_status
+
+    line = "Residents: open year-round. Nonresidents: July 1 - Aug 25 only"
+    assert season_status(line, 1, resident=True) == ("open", None)
+    assert season_status(line, 1, resident=False) == (
+        "closed",
+        "Closed to nonresidents now: opens in July",
+    )
+    assert season_status(line, 7, resident=False) == ("open", None)
+    assert season_status(line, 1)[0] == "check"

@@ -675,7 +675,9 @@ _FEDERAL_CLOSED = (
 )
 
 
-def season_status(season: str | None, month: int) -> tuple[str | None, str | None]:
+def season_status(
+    season: str | None, month: int, *, resident: bool | None = None
+) -> tuple[str | None, str | None]:
     """(status, note) for *month* from a snapshot season line: no harvest,
     catch-and-release only, closed or open by its dates, or "check" when it
     varies. Descriptive dates ("peak Apr–Sep", "rare stray Jun–Sep") are
@@ -684,7 +686,7 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
         return None, None
     text = season.strip()
     low = text.lower()
-    special = _special_season(text, low, month)
+    special = _special_season(text, low, month, resident)
     if special is not None:
         return special
     if re.search(
@@ -776,7 +778,7 @@ _PART_OF_AREA = re.compile(
 
 
 def _special_season(
-    text: str, low: str, month: int
+    text: str, low: str, month: int, resident: bool | None = None
 ) -> tuple[str | None, str | None] | None:
     """Season lines whose answer depends on more than the month: bans worded
     as "unlawful to possess", seasons that differ by gear, boat or shore,
@@ -855,6 +857,11 @@ def _special_season(
         visitor_months = _months_in(visitors.group(1))
         if visitor_months and month not in visitor_months:
             opens = _opens_in(visitor_months, month)
+            # Known residency: the rule for them, not both.
+            if resident is True:
+                return "open", None
+            if resident is False:
+                return "closed", f"Closed to nonresidents now: opens in {opens}"
             return (
                 "check",
                 f"Open to residents; closed to nonresidents now (opens in {opens})",
@@ -1281,7 +1288,9 @@ def _verified_regulation(
     ):
         status, note = _period_status(fields, today)
     else:
-        status, note = season_status(fields.get("season"), today.month)
+        status, note = season_status(
+            fields.get("season"), today.month, resident=resident
+        )
     if group_note is not None and status not in _RESTRICTED:
         status, note = "check", group_note
     # Some closures ban fishing for the fish, not just keeping it: then it's

@@ -1648,37 +1648,41 @@ def _conditions_modifier(
                     f"Onshore {wind_direction} wind muddies the water it likes"
                 )
 
+    # The day's top end decides too: "5 to 30 kt" is a near-gale by
+    # afternoon, not a moderate 17 kt.
     if wind_range_kt is not None:
         wind_avg = sum(wind_range_kt) / 2
+        wind_high = wind_range_kt[1]
         if "rough_surf" in tags:
-            if 10 <= wind_avg <= 18:
+            if 10 <= wind_avg <= 18 and wind_high <= 22:
                 points += 3
                 reasons.append("Moderate wind stirs up bait")
-            elif wind_avg < 5:
+            elif wind_high < 7:
                 points -= 2
                 reasons.append("Too calm to stir up bait")
         elif "calm_water" in tags:
-            if wind_avg < 8:
+            if wind_high <= 10:
                 points += 3
                 reasons.append("Light wind suits it")
-            elif wind_avg > 15:
+            elif wind_avg > 15 or wind_high > 20:
                 points -= 2
                 reasons.append("Windier than it likes")
 
     if wave_range_ft is not None:
         wave_avg = sum(wave_range_ft) / 2
+        wave_high = wave_range_ft[1]
         if "rough_surf" in tags:
-            if 2 <= wave_avg <= 5:
+            if 2 <= wave_avg <= 5 and wave_high <= 6:
                 points += 4
                 reasons.append("Surf is concentrating bait in the troughs")
-            elif wave_avg < 1:
+            elif wave_high < 1:
                 points -= 1
                 reasons.append("Flat surf")
         elif "calm_water" in tags:
-            if wave_avg < 2:
+            if wave_high <= 2:
                 points += 4
                 reasons.append("Calm surf suits it")
-            elif wave_avg > 4:
+            elif wave_avg > 4 or wave_high > 6:
                 points -= 2
                 reasons.append("Rougher surf than it likes")
 

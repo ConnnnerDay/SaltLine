@@ -1961,3 +1961,41 @@ def test_one_years_season_says_nothing_about_the_next(
     assert status == status_2027
     if "2026: open" in season:
         assert note == "The 2026 season is over: check this year's dates"
+
+
+@pytest.mark.parametrize(
+    ("tags", "wind", "waves", "reason", "present"),
+    [
+        (["rough_surf"], (10.0, 15.0), None, "Moderate wind stirs up bait", True),
+        # "5 to 30 kt" is a near-gale by afternoon, not a moderate 17 kt.
+        (["rough_surf"], (5.0, 30.0), None, "Moderate wind stirs up bait", False),
+        (["calm_water"], (0.0, 15.0), None, "Light wind suits it", False),
+        (["calm_water"], (5.0, 25.0), None, "Windier than it likes", True),
+        (
+            ["rough_surf"],
+            None,
+            (2.0, 7.0),
+            "Surf is concentrating bait in the troughs",
+            False,
+        ),
+        (["calm_water"], None, (1.0, 7.0), "Rougher surf than it likes", True),
+    ],
+)
+def test_condition_reasons_read_the_whole_day(
+    tags: list[str],
+    wind: tuple[float, float] | None,
+    waves: tuple[float, float] | None,
+    reason: str,
+    present: bool,
+) -> None:
+    from app.domain.guidance import _conditions_modifier
+
+    _, reasons = _conditions_modifier(
+        tags,
+        coast=None,
+        wind_direction=None,
+        wind_range_kt=wind,
+        wave_range_ft=waves,
+        hour=None,
+    )
+    assert (reason in reasons) is present

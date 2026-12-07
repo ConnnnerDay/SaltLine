@@ -228,3 +228,86 @@ def test_in_window_handles_midnight_wrap() -> None:
     assert _in_window(23, 22.5, 0.5) and _in_window(0, 22.5, 0.5)
     assert not _in_window(12, 22.5, 0.5)
     assert _in_window(11, 10.5, 12.5) and not _in_window(13, 10.5, 12.5)
+
+
+class TestStyles:
+    """Each way of fishing reads the same day its own way."""
+
+    def _tides(self) -> list[TidePrediction]:
+        # Low at 8 AM, high at 2 PM: the incoming runs hardest around 11.
+        return [
+            TidePrediction(time=_local(8), kind="low", height_ft=0.2),
+            TidePrediction(time=_local(14), kind="high", height_ft=3.2),
+        ]
+
+    def test_every_style_has_24_hours_and_surf_matches_the_headline(self) -> None:
+        outlook = _outlook(tide_predictions=self._tides())
+        assert set(outlook.styles) == {
+            "surf",
+            "wade",
+            "pier",
+            "bridge",
+            "jetty",
+            "kayak",
+            "inshore",
+            "offshore",
+        }
+        assert all(len(hours) == 24 for hours in outlook.styles.values())
+        assert [h.level for h in outlook.styles["surf"]] == [
+            h.level for h in outlook.hours
+        ]
+
+    def test_a_bridge_wants_the_tide_running_not_slack(self) -> None:
+        outlook = _outlook(tide_predictions=self._tides())
+        bridge = outlook.styles["bridge"]
+        surf = outlook.styles["surf"]
+        # Mid-tide (10:30-11:30) beats the slack high for a bridge...
+        assert bridge[10].level > bridge[14].level
+        assert "Incoming tide running" in bridge[10].reasons
+        # ...while the surf timeline still peaks around the turn.
+        assert surf[14].level > surf[10].level
+        assert not any("running" in r for h in surf for r in h.reasons)
+
+    def test_dark_hours_count_against_a_kayak_but_not_a_pier(self) -> None:
+        # Sunset 8 PM: 9 and 10 PM are dark before the usual night hours.
+        outlook = _outlook()
+        kayak = outlook.styles["kayak"]
+        pier = outlook.styles["pier"]
+        surf = outlook.styles["surf"]
+        assert "After dark" in kayak[22].reasons
+        assert kayak[22].level < surf[22].level
+        assert pier[1].level > surf[1].level
+
+    def test_each_hours_wind_is_weighed_against_the_styles_limits(self) -> None:
+        # A calm morning, an 18 kt afternoon sea breeze.
+        wind = {h: (6.0 if h < 12 else 18.0) for h in range(24)}
+        outlook = build_hourly_outlook(
+            sun_times=_sun_times(),
+            solunar=_solunar(),
+            tide_predictions=None,
+            wind_range=(6.0, 18.0),
+            now=_NOW,
+            tz_name=_TZ_NAME,
+            hourly_wind=wind,
+        )
+        kayak = outlook.styles["kayak"]
+        offshore = outlook.styles["offshore"]
+        # Dusk (8 PM) and dawn score alike without wind; 18 kt is past a
+        # kayak's limits, only a little sporty for an offshore boat.
+        assert "Wind 18 kt" in kayak[20].reasons
+        assert kayak[20].level < kayak[6].level
+        assert kayak[20].level < offshore[20].level
+        assert offshore[20].level >= 0.8 * offshore[6].level
+
+
+def test_hourly_wind_for_day_scales_land_wind_up_to_the_marine_forecast() -> None:
+    from app.domain.timing import hourly_wind_for_day
+
+    winds = [(_local(h), 5.0 if h < 12 else 10.0) for h in range(24)]
+    hours = hourly_wind_for_day(winds, _TODAY, _TZ_NAME, day_high_kt=15.0)
+    # Shape kept (calm morning, breezy afternoon), scaled 1.5x to 15 kt.
+    assert hours[6] == 7.5 and hours[15] == 15.0
+    # Never scaled down, never more than double.
+    assert hourly_wind_for_day(winds, _TODAY, _TZ_NAME, 8.0)[15] == 10.0
+    assert hourly_wind_for_day(winds, _TODAY, _TZ_NAME, 40.0)[15] == 20.0
+    assert hourly_wind_for_day(winds, _TODAY.replace(day=16), _TZ_NAME) == {}

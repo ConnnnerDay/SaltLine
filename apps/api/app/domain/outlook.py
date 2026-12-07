@@ -15,11 +15,13 @@ and the NWS land forecast for that date (air temperature, sky, rain).
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from pydantic import BaseModel
 
 from app.domain.models import Observation
 from app.domain.scoring import STYLE_PROFILES, score_conditions, storm_level
+from app.domain.timing import HOUR_STYLES, hourly_wind_for_day
 from app.infra.timezones import safe_zone
 from app.providers.astronomy import (
     SolunarPeriod,
@@ -56,6 +58,18 @@ def _overlaps(start: datetime, end: datetime, periods: list[SolunarPeriod]) -> b
     return any(p.start < end and p.end > start for p in periods)
 
 
+def _running_tides(
+    tide_predictions: list[TidePrediction],
+) -> list[tuple[datetime, bool]]:
+    """When each tide runs hardest (half-way between turns), and whether
+    it's rising."""
+    turns = sorted(tide_predictions, key=lambda p: p.time)
+    return [
+        (before.time + (after.time - before.time) / 2, after.kind == "high")
+        for before, after in pairwise(turns)
+    ]
+
+
 def best_window(
     sun: SunTimes,
     tide_turns: list[TidePrediction],
@@ -63,12 +77,26 @@ def best_window(
     *,
     not_before: datetime | None = None,
     tz_name: str,
+    style: str = "surf",
+    all_tides: list[TidePrediction] | None = None,
+    hourly_wind: dict[int, float] | None = None,
 ) -> DayWindow | None:
     """Dawn or dusk (an hour either side of sunrise or sunset), scored by a
     tide turn near it (2), a major solunar period overlapping it (1) or a
     minor one (0.5); dawn on a tie. Windows already over (*not_before*,
-    for today) are skipped; None when both are."""
+    for today) are skipped; None when both are.
+
+    *style* weighs the tide its own way (`HOUR_STYLES`): a bridge or
+    jetty wants the tide running hard (*all_tides*, so a run can straddle
+    midnight) more than the turn. With *hourly_wind* (local hour -> kt),
+    a window too windy for the style is dropped and a breezy one marked
+    down."""
     zone = safe_zone(tz_name)
+    weights = HOUR_STYLES.get(style, HOUR_STYLES["surf"])
+    limits = STYLE_PROFILES.get(style, STYLE_PROFILES["surf"]).wind_limits_kt
+    turn_points = 2 * weights.turn
+    running_points = weights.running / 8
+    running = _running_tides(all_tides or tide_turns)
     best: tuple[float, DayWindow] | None = None
     for edge, name in ((sun.sunrise, "Dawn"), (sun.sunset, "Dusk")):
         start, end = edge - _LOW_LIGHT, edge + _LOW_LIGHT
@@ -76,11 +104,38 @@ def best_window(
             continue
         points = 0.0
         reasons = [f"{name}, low light"]
+        if hourly_wind:
+            hours = {
+                (start + timedelta(hours=step)).astimezone(zone).hour
+                for step in range(3)
+            }
+            winds = [hourly_wind[h] for h in hours if h in hourly_wind]
+            if winds:
+                wind = max(winds)
+                if wind > limits[3]:
+                    continue  # too windy for this way of fishing
+                if wind > limits[1]:
+                    points -= 1.5
+                    reasons.append(f"wind to {wind:.0f} kt")
+                elif wind <= limits[0]:
+                    points += 0.5
+                    reasons.append("light wind")
         turn = next((t for t in tide_turns if abs(t.time - edge) <= _TURN_NEAR), None)
-        if turn is not None:
-            points += 2
+        if turn is not None and turn_points >= 1:
+            points += turn_points
             when = turn.time.astimezone(zone).strftime("%-I:%M %p")
             reasons.append(f"{turn.kind} tide turns at {when}")
+        run = next(
+            (
+                (when, rising)
+                for when, rising in running
+                if abs(when - edge) <= _TURN_NEAR
+            ),
+            None,
+        )
+        if run is not None and running_points >= 0.5:
+            points += running_points
+            reasons.append(f"{'incoming' if run[1] else 'outgoing'} tide running")
         if _overlaps(start, end, solunar.major_periods):
             points += 1
             reasons.append("major feeding period")
@@ -121,6 +176,8 @@ class DayOutlook(BaseModel):
     score_by_style: dict[str, DayScore] = {}
     # The best stretch of the day to go (`best_window`).
     best_window: DayWindow | None = None
+    # The same, for each way of fishing (`best_window` is the surf one).
+    best_window_by_style: dict[str, DayWindow | None] = {}
 
 
 def _label(index: int, day: date) -> str:
@@ -145,7 +202,10 @@ def build_day_outlook(
     fish_in_season: tuple[int, int] | None = None,
     tide_strength: dict[date, float] | None = None,
     max_current_by_day: dict[date, float] | None = None,
+    hourly_winds: list[tuple[datetime, float]] | None = None,
 ) -> list[DayOutlook]:
+    """*hourly_winds*: (time, kt) from an hourly forecast, when there is
+    one; each style's best window avoids the hours too windy for it."""
     zone = safe_zone(tz_name)
     today = now.astimezone(zone).date()
     weather_by_date = {entry.date: entry for entry in weather_days or []}
@@ -205,6 +265,25 @@ def build_day_outlook(
             for style in STYLE_PROFILES
         }
         score = by_style["surf"]
+        day_wind = hourly_wind_for_day(
+            hourly_winds or [], day, tz_name, wind[1] if wind else None
+        )
+        day_turns = [
+            p for p in tide_predictions or [] if p.time.astimezone(zone).date() == day
+        ]
+        windows = {
+            style: best_window(
+                sun,
+                day_turns,
+                solunar,
+                not_before=now if index == 0 else None,
+                tz_name=tz_name,
+                style=style,
+                all_tides=tide_predictions or [],
+                hourly_wind=day_wind,
+            )
+            for style in STYLE_PROFILES
+        }
         out.append(
             DayOutlook(
                 high_f=weather.high_f if weather else None,
@@ -219,17 +298,8 @@ def build_day_outlook(
                 wave_range_ft=waves,
                 score=score.score,
                 verdict=score.verdict.value,
-                best_window=best_window(
-                    sun,
-                    [
-                        p
-                        for p in tide_predictions or []
-                        if p.time.astimezone(zone).date() == day
-                    ],
-                    solunar,
-                    not_before=now if index == 0 else None,
-                    tz_name=tz_name,
-                ),
+                best_window=windows["surf"],
+                best_window_by_style=windows,
                 score_by_style={
                     style: DayScore(score=result.score, verdict=result.verdict.value)
                     for style, result in by_style.items()

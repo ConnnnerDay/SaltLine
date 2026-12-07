@@ -207,7 +207,11 @@ from app.domain.scoring import (
     storm_level,
     wind_orientation_for,
 )
-from app.domain.timing import HourlyOutlook, build_hourly_outlook
+from app.domain.timing import (
+    HourlyOutlook,
+    build_hourly_outlook,
+    hourly_wind_for_day,
+)
 from app.domain.wind import WindEffect, wind_effect_for
 from app.infra.http_client import BoundedHTTPClient, ProviderError
 from app.infra.timezones import safe_zone
@@ -1224,6 +1228,10 @@ async def assemble_forecast(
         else None
     )
 
+    hourly_winds = [
+        (entry.time, entry.speed_kt)
+        for entry in (point_weather.hourly_wind if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1245,6 +1253,7 @@ async def assemble_forecast(
                 }
                 if (speed := _max_current_on(currents, day)) is not None
             },
+            hourly_winds=hourly_winds,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1295,6 +1304,12 @@ async def assemble_forecast(
         wind_range=wind_range,
         now=now,
         tz_name=location.timezone,
+        hourly_wind=hourly_wind_for_day(
+            hourly_winds,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+            wind_range[1] if wind_range else None,
+        ),
     )
 
     recommendations: dict[str, Any] | None = None

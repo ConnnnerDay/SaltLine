@@ -42,7 +42,7 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.infra.http_client import (
     BoundedHTTPClient,
@@ -246,11 +246,47 @@ class Barometer(BaseModel):
     history: list[PressurePoint] = []
 
 
+class HourlyWind(BaseModel):
+    """One hour of the NWS hourly forecast's wind (the land grid point's)."""
+
+    time: datetime
+    speed_kt: float
+    direction: str | None = None
+
+
 class PointWeather(BaseModel):
     now: WeatherNow | None = None
     days: list[WeatherDay] = []
     barometer: Barometer | None = None
     surf_zone: SurfZoneForecast | None = None
+    # Hour-by-hour wind for the next several days (empty when NWS's hourly
+    # forecast isn't available).
+    hourly_wind: list[HourlyWind] = Field(default_factory=list, exclude=True)
+
+
+def parse_hourly_wind(periods: list[dict[str, Any]]) -> list[HourlyWind]:
+    """Each hour's wind from NWS's hourly forecast ("10 mph", or the top
+    of "5 to 10 mph"), in knots. Hours without a readable speed are left
+    out."""
+    out: list[HourlyWind] = []
+    for period in periods:
+        match = _GRIDPOINT_WIND_SPEED_RE.search(str(period.get("windSpeed") or ""))
+        start = period.get("startTime")
+        if not match or not start:
+            continue
+        try:
+            moment = datetime.fromisoformat(str(start))
+        except ValueError:
+            continue
+        top = float(match.group(2) or match.group(1))
+        out.append(
+            HourlyWind(
+                time=moment,
+                speed_kt=round(top * _MPH_TO_KNOTS, 1),
+                direction=str(period.get("windDirection") or "") or None,
+            )
+        )
+    return out
 
 
 class GridpointWindForecast(BaseModel):
@@ -872,15 +908,30 @@ async def _point_weather_at(
     )
     forecast_url = _field(points, "forecast", "points")
     stations_url = _field(points, "observationStations", "points")
-    forecast, barometer, surf_zone = await asyncio.gather(
+    forecast, barometer, surf_zone, hourly = await asyncio.gather(
         client.get_json(forecast_url, headers=_NWS_HEADERS),
         _fetch_barometer(client, str(stations_url)),
         _fetch_surf_zone(client, points, names or []),
+        _fetch_hourly_wind(client, points),
     )
     weather = parse_point_weather(_field(forecast, "periods", forecast_url))
     weather.barometer = barometer
     weather.surf_zone = surf_zone
+    weather.hourly_wind = hourly
     return weather
+
+
+async def _fetch_hourly_wind(
+    client: BoundedHTTPClient, points: object
+) -> list[HourlyWind]:
+    """The hourly forecast's wind; enrichment only, so [] on any failure."""
+    try:
+        url = _field(points, "forecastHourly", "points")
+        hourly = await client.get_json(str(url), headers=_NWS_HEADERS)
+        return parse_hourly_wind(_field(hourly, "periods", str(url)))
+    except Exception:
+        logger.warning("NWS hourly forecast unavailable", exc_info=True)
+        return []
 
 
 async def fetch_point_alerts(

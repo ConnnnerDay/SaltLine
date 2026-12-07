@@ -93,6 +93,9 @@ export type YourWindow = {
 export type HourlyOutlook = {
   hours: HourlyActivity[]
   your_window?: YourWindow | null
+  /** Set when the hours are scored for the signed-in angler's main way of
+   * fishing ("kayak", "bridge"...): tide, dark and wind weigh differently. */
+  style?: string | null
 }
 
 export type Observation = {
@@ -1828,7 +1831,13 @@ export function ForecastCard({
               <>
                 {(bestWindow || forecast.hourly_outlook) && (
                   <Card className="flex flex-col gap-4">
-                    <SectionHeader title="When to fish" aside={forecast.hourly_outlook ? 'How active the fish should be, hour by hour' : undefined} />
+                    <SectionHeader title="When to fish" aside={
+                        forecast.hourly_outlook
+                          ? forecast.hourly_outlook.style
+                            ? `How active the fish should be, hour by hour, scored for ${forecast.hourly_outlook.style}`
+                            : 'How active the fish should be, hour by hour'
+                          : undefined
+                      } />
                     {(bestWindow || forecast.hourly_outlook?.your_window) && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {bestWindow && (

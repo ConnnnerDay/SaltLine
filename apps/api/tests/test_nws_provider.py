@@ -721,3 +721,27 @@ def test_bay_water_words_read_as_heights() -> None:
     # Feet win when given; no description at all is no range.
     assert _sea_range("Seas 4 to 6 ft. Bay waters rough.") == (4.0, 6.0)
     assert _sea_range("NE wind around 5 kt.") is None
+
+
+def test_parse_hourly_wind_reads_each_hour_in_knots() -> None:
+    from app.providers.nws import parse_hourly_wind
+
+    winds = parse_hourly_wind(
+        [
+            {
+                "startTime": "2026-12-07T06:00:00-05:00",
+                "windSpeed": "10 mph",
+                "windDirection": "SW",
+            },
+            {
+                "startTime": "2026-12-07T07:00:00-05:00",
+                "windSpeed": "5 to 15 mph",
+                "windDirection": "",
+            },
+            {"startTime": "2026-12-07T08:00:00-05:00", "windSpeed": None},
+        ]
+    )
+    assert [(w.time.hour, w.speed_kt, w.direction) for w in winds] == [
+        (6, 8.7, "SW"),
+        (7, 13.0, None),
+    ]

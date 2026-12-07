@@ -864,12 +864,17 @@ class TestStormChance:
 def test_big_surf_caps_the_day_for_anglers_at_the_waters_edge() -> None:
     """Calm wind and a good bite can't make 9-14 ft surf a Good day to
     stand in it, wade it, walk a jetty in it or launch a kayak through it."""
-    kwargs = {"fish_in_season": (8, 10), "pressure_trend": "falling slowly"}
     for style in ("surf", "wade", "jetty", "kayak"):
-        huge = score_conditions((3.0, 5.0), (9.0, 14.0), style=style, **kwargs)
-        big = score_conditions((3.0, 5.0), (7.0, 9.0), style=style, **kwargs)
+        huge = score_conditions(
+            (3.0, 5.0), (9.0, 14.0), style=style, fish_in_season=(8, 10)
+        )
+        big = score_conditions(
+            (3.0, 5.0), (7.0, 9.0), style=style, fish_in_season=(8, 10)
+        )
         assert huge.score is not None and huge.score < 32, style
         assert big.score is not None and big.score < 48, style
     # From a pier, above the waves, the cap doesn't apply.
-    pier = score_conditions((3.0, 5.0), (7.0, 9.0), style="pier", **kwargs)
+    pier = score_conditions(
+        (3.0, 5.0), (7.0, 9.0), style="pier", fish_in_season=(8, 10)
+    )
     assert pier.score is not None

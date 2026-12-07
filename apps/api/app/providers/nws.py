@@ -123,12 +123,12 @@ def _sea_range(text: str) -> tuple[float, float] | None:
 # Bay and inland-water forecasts describe the water instead of giving a
 # height ("Bay and inland waters light chop"): NWS's own scale.
 _BAY_STATES: tuple[tuple[re.Pattern[str], tuple[float, float]], ...] = (
-    (re.compile(r"\bvery rough\b", re.I), (5.0, 7.0)),
-    (re.compile(r"(?<!very )\brough\b", re.I), (3.0, 5.0)),
-    (re.compile(r"\b(?:slightly|occasionally )?choppy\b", re.I), (2.0, 3.0)),
-    (re.compile(r"\bmoderate chop\b", re.I), (1.0, 2.0)),
-    (re.compile(r"\blight chop\b", re.I), (1.0, 1.0)),
-    (re.compile(r"\bsmooth\b", re.I), (0.0, 1.0)),
+    (re.compile(r"\bvery rough\b", re.IGNORECASE), (5.0, 7.0)),
+    (re.compile(r"(?<!very )\brough\b", re.IGNORECASE), (3.0, 5.0)),
+    (re.compile(r"\b(?:slightly|occasionally )?choppy\b", re.IGNORECASE), (2.0, 3.0)),
+    (re.compile(r"\bmoderate chop\b", re.IGNORECASE), (1.0, 2.0)),
+    (re.compile(r"\blight chop\b", re.IGNORECASE), (1.0, 1.0)),
+    (re.compile(r"\bsmooth\b", re.IGNORECASE), (0.0, 1.0)),
 )
 _BAY_SENTENCE_RE = re.compile(
     r"\b(?:bay|inland|sound|harbor|lake|lagoon|river)s?\b[^.]*\bwaters?\b[^.]*"

@@ -771,24 +771,78 @@ async def fetch_point_weather(
     (lat, lng): air temperature, sky and rain chance, plus the barometer
     at the nearest observation station. Enrichment only: degrades to
     `None` (or no barometer) on any failure."""
-    try:
-        points = await client.get_json(
-            f"https://api.weather.gov/points/{lat:.4f},{lng:.4f}", headers=_NWS_HEADERS
+    key = (round(lat, 2), round(lng, 2))
+    if key in _LAND_POINT:
+        land = _LAND_POINT[key]
+        if land is None:
+            return None
+        rings: list[list[tuple[float, float]]] = [[land]]
+    else:
+        # Over water NWS has no point forecast ("Marine Forecast Not
+        # Supported"): the nearest land around a bay or sound pin, a ring
+        # at a time.
+        rings = [[(lat, lng)], *(_ring(lat, lng, m) for m in _LAND_PROBE_MILES)]
+    for ring in rings:
+        results = await asyncio.gather(
+            *(_point_weather_at(client, a, b, names) for a, b in ring),
+            return_exceptions=True,
         )
-        forecast_url = _field(points, "forecast", "points")
-        stations_url = _field(points, "observationStations", "points")
-        forecast, barometer, surf_zone = await asyncio.gather(
-            client.get_json(forecast_url, headers=_NWS_HEADERS),
-            _fetch_barometer(client, str(stations_url)),
-            _fetch_surf_zone(client, points, names or []),
+        for spot, result in zip(ring, results, strict=True):
+            if isinstance(result, PointWeather):
+                _remember_land(key, spot)
+                return result
+        water = all(
+            isinstance(r, ProviderHTTPStatusError) and r.status_code == 404
+            for r in results
         )
-        weather = parse_point_weather(_field(forecast, "periods", forecast_url))
-        weather.barometer = barometer
-        weather.surf_zone = surf_zone
-        return weather
-    except Exception:  # enrichment only: any failure just means no weather
-        logger.warning("NWS point weather forecast unavailable", exc_info=True)
-        return None
+        if not water:
+            # Not just water: NWS is down or erroring; try again next time.
+            logger.warning("NWS point weather forecast unavailable: %s", results[0])
+            return None
+    _remember_land(key, None)
+    return None
+
+
+def _remember_land(key: tuple[float, float], land: tuple[float, float] | None) -> None:
+    if len(_LAND_POINT) >= 4096:
+        _LAND_POINT.clear()
+    _LAND_POINT[key] = land
+
+
+_LAND_PROBE_MILES = (2.0, 5.0, 10.0)
+_LAND_POINT: dict[tuple[float, float], tuple[float, float] | None] = {}
+
+
+def _ring(lat: float, lng: float, miles: float) -> list[tuple[float, float]]:
+    return [
+        (
+            lat + miles / 69.0 * math.cos(math.radians(bearing)),
+            lng
+            + miles
+            / (69.0 * math.cos(math.radians(lat)))
+            * math.sin(math.radians(bearing)),
+        )
+        for bearing in range(0, 360, 45)
+    ]
+
+
+async def _point_weather_at(
+    client: BoundedHTTPClient, lat: float, lng: float, names: list[str] | None
+) -> PointWeather:
+    points = await client.get_json(
+        f"https://api.weather.gov/points/{lat:.4f},{lng:.4f}", headers=_NWS_HEADERS
+    )
+    forecast_url = _field(points, "forecast", "points")
+    stations_url = _field(points, "observationStations", "points")
+    forecast, barometer, surf_zone = await asyncio.gather(
+        client.get_json(forecast_url, headers=_NWS_HEADERS),
+        _fetch_barometer(client, str(stations_url)),
+        _fetch_surf_zone(client, points, names or []),
+    )
+    weather = parse_point_weather(_field(forecast, "periods", forecast_url))
+    weather.barometer = barometer
+    weather.surf_zone = surf_zone
+    return weather
 
 
 async def fetch_point_alerts(
@@ -835,6 +889,18 @@ _INNER_ZONE = re.compile(
     re.IGNORECASE,
 )
 _ZONE_PROBE_MILES = (2.0, 5.0, 9.0)
+
+
+_ZONE_NAMES: dict[str, str] = {}
+
+
+def is_inner_zone(zone: str) -> bool | None:
+    """Whether a zone `find_marine_zone` returned is a bay, sound, harbor or
+    river zone (None if its name wasn't seen)."""
+    name = _ZONE_NAMES.get(zone)
+    if name is None:
+        return None
+    return bool(_INNER_ZONE.search(name)) and "coastal" not in name.lower()
 
 
 def pick_marine_zone(candidates: dict[str, tuple[str, float]]) -> str | None:
@@ -969,6 +1035,10 @@ async def _pick_forecast_zone(
     client: BoundedHTTPClient, found: dict[str, tuple[str, float]]
 ) -> str | None:
     """`pick_marine_zone`'s choice, passing over zones with no forecast."""
+    for zone_id, (name, _miles) in found.items():
+        if len(_ZONE_NAMES) >= 4096:
+            _ZONE_NAMES.clear()
+        _ZONE_NAMES[zone_id] = name
     candidates = dict(found)
     while candidates:
         zone = pick_marine_zone(candidates)

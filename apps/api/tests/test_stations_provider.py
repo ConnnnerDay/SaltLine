@@ -364,3 +364,38 @@ def test_bay_water_temperature_comes_from_the_closer_station() -> None:
     ]
     assert [s.id for s in reporting_buoys(catalog, latest)] == ["44069"]
     assert reporting_buoys(catalog, []) == catalog
+
+
+def test_beach_pins_get_the_ocean_side_tide_station() -> None:
+    """A Daytona Beach pin's nearest station is up the Halifax River; on
+    the open coast the pier a little farther away is the right tide."""
+    from app.providers.stations import (
+        CoopsStationCatalogEntry,
+        faces_open_coast,
+        pick_tide_station,
+    )
+
+    river = CoopsStationCatalogEntry(
+        id="8720954",
+        name="Ormond Beach, Halifax River",
+        lat=29.28,
+        lng=-81.06,
+        state="FL",
+    )
+    pier = CoopsStationCatalogEntry(
+        id="8721120",
+        name="Daytona Beach Shores, Sunglow Pier",
+        lat=29.147,
+        lng=-80.963,
+        state="FL",
+    )
+    assert not faces_open_coast(river.name) and faces_open_coast(pier.name)
+
+    def pick(lat: float, lng: float, open_coast: bool) -> str | None:
+        found = pick_tide_station([river, pier], lat, lng, open_coast=open_coast)
+        return found.id if found else None
+
+    assert pick(29.21, -81.02, True) == "8721120"
+    # In the river (or any bay or sound zone): the nearest.
+    assert pick(29.21, -81.02, False) == "8720954"
+    assert pick(29.28, -81.06, True) == "8720954"

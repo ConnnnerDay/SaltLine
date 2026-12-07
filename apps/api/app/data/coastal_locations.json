@@ -723,7 +723,8 @@
     "lat": 32.579,
     "lng": -117.1342,
     "timezone": "America/Los_Angeles",
-    "coops_station": "9410170",
+    "coops_station": "9410120",
+    "water_temp_station": "9410170",
     "ndbc_stations": [
       "46258",
       "46225"
@@ -854,7 +855,8 @@
     "lat": 34.2746,
     "lng": -119.2637,
     "timezone": "America/Los_Angeles",
-    "coops_station": "9411270",
+    "coops_station": "9411189",
+    "water_temp_station": "9411270",
     "ndbc_stations": [
       "46251",
       "46268",
@@ -1472,7 +1474,8 @@
     "lat": 34.3968,
     "lng": -77.6364,
     "timezone": "America/New_York",
-    "coops_station": "8658163",
+    "coops_station": "8657419",
+    "water_temp_station": "8658163",
     "ndbc_stations": [
       "41110",
       "41038"
@@ -1530,7 +1533,8 @@
     "lat": 32.6551,
     "lng": -79.9403,
     "timezone": "America/New_York",
-    "coops_station": "8665530",
+    "coops_station": "TEC3127",
+    "water_temp_station": "8665530",
     "ndbc_stations": [
       "41076",
       "41065",
@@ -1783,7 +1787,7 @@
     "lat": 33.8492,
     "lng": -118.3884,
     "timezone": "America/Los_Angeles",
-    "coops_station": "9410660",
+    "coops_station": "9410738",
     "ndbc_stations": [
       "46222",
       "46221"
@@ -1820,7 +1824,8 @@
     "lat": 45.9932,
     "lng": -123.922,
     "timezone": "America/Los_Angeles",
-    "coops_station": "9439040",
+    "coops_station": "TWC0881",
+    "water_temp_station": "9439040",
     "ndbc_stations": [
       "46243",
       "46248",
@@ -1893,7 +1898,8 @@
     "lat": 59.6033,
     "lng": -151.418,
     "timezone": "America/Anchorage",
-    "coops_station": "9455500",
+    "coops_station": "9455558",
+    "water_temp_station": "9455500",
     "ndbc_stations": [
       "46108"
     ],

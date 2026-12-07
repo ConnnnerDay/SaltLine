@@ -42,6 +42,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -469,3 +470,60 @@ def reporting_buoys(
     if not live:
         return candidates
     return [station for station in candidates if station.id.lower() in live]
+
+
+_INSIDE_STATION = re.compile(
+    r"\b(creek|river|bayou|bridge|icww|canal|landing|sound|lagoon|inside|marsh"
+    r"|lake|basin|causeway|bayside|cove|channel|drawbridge)\b",
+    re.IGNORECASE,
+)
+_OPEN_COAST_STATION = re.compile(
+    r"outer coast|\bocean\b|\bpier\b|jetty|\bbeach\b|\binlet\b|entrance|\bpass\b",
+    re.IGNORECASE,
+)
+# How much farther an ocean-facing station may be and still win for a
+# beach pin: tides behind a barrier island can run an hour or more late.
+_OPEN_COAST_SLACK_MILES = 3.0
+
+
+def faces_open_coast(name: str) -> bool:
+    """Whether a CO-OPS station's name puts it on the ocean or Gulf side
+    ("Sunglow Pier", "Folly Island (outer coast)") rather than in a creek,
+    river or sound behind it ("Ormond Beach, Halifax River")."""
+    return bool(_OPEN_COAST_STATION.search(name)) and not _INSIDE_STATION.search(name)
+
+
+def pick_tide_station(
+    stations: list[CoopsStationCatalogEntry],
+    lat: float,
+    lng: float,
+    *,
+    open_coast: bool,
+) -> NearestCoopsStation | None:
+    """The tide station for a point. On the open coast, an ocean-facing
+    station up to `_OPEN_COAST_SLACK_MILES` farther beats a nearer one in
+    the creek or sound behind the beach (a Daytona Beach pin was getting
+    the Halifax River); in a bay or sound, simply the nearest."""
+    nearest = nearest_coops_station(stations, lat, lng)
+    if nearest is None or not open_coast or faces_open_coast(nearest.name):
+        return nearest
+    if nearest.distance_miles <= 0.3:  # the pin is at the station
+        return nearest
+    best: tuple[float, CoopsStationCatalogEntry] | None = None
+    for station in stations:
+        if not faces_open_coast(station.name):
+            continue
+        miles = _haversine_miles(lat, lng, station.lat, station.lng)
+        if miles <= nearest.distance_miles + _OPEN_COAST_SLACK_MILES and (
+            best is None or miles < best[0]
+        ):
+            best = (miles, station)
+    if best is None:
+        return nearest
+    miles, station = best
+    return NearestCoopsStation(
+        id=station.id,
+        name=station.name,
+        state=station.state,
+        distance_miles=round(miles, 1),
+    )

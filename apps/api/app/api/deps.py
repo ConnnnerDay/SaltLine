@@ -43,7 +43,7 @@ from app.providers.locations import (
     resolved_from_curated,
     timezone_for_point,
 )
-from app.providers.nws import find_marine_zone, find_point_state
+from app.providers.nws import find_marine_zone, find_point_state, is_inner_zone
 from app.providers.stations import (
     CoopsStationCatalogEntry,
     NdbcStationCatalogEntry,
@@ -52,6 +52,7 @@ from app.providers.stations import (
     fetch_coops_watertemp_catalog,
     fetch_ndbc_catalog,
     ndbc_latest,
+    pick_tide_station,
 )
 
 _logger = logging.getLogger(__name__)
@@ -154,6 +155,12 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
     )
     if zone:
         location = location.model_copy(update={"nws_zone": zone})
+    # A beach pin's nearest tide station is often in the creek or sound
+    # behind the island; on the open coast, prefer the ocean-facing one.
+    if zone and is_inner_zone(zone) is False:
+        tide = pick_tide_station(coops_tide, lat, lng, open_coast=True)
+        if tide is not None and tide.id != location.coops_station:
+            location = location.model_copy(update={"coops_station": tide.id})
     # The nearest tide station's state can be across a state line from the
     # point (Seaford, DE -> a Maryland station): the county decides, so the
     # angler gets their own state's rules.
@@ -161,7 +168,8 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
         location = location.model_copy(
             update={
                 "state": point_state,
-                "timezone": timezone_for_point(point_state, lng) or location.timezone,
+                "timezone": timezone_for_point(point_state, lng, lat)
+                or location.timezone,
             }
         )
     return location

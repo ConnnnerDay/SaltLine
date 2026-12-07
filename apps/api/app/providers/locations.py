@@ -279,15 +279,32 @@ def search_curated_locations(
     return matches[:limit]
 
 
-def timezone_for_point(state: str, lng: float) -> str | None:
+def timezone_for_point(state: str, lng: float, lat: float | None = None) -> str | None:
     """Best-effort IANA timezone for a US coastal point from its state.
     Returns `None` when the state is unknown so the caller can fall back
     to another source (e.g. the nearest curated location's timezone).
     """
     state = (state or "").upper()
     if state == "FL":
-        return "America/Chicago" if lng < _FL_TZ_BOUNDARY_LNG else "America/New_York"
+        return _florida_timezone(lat, lng)
+    # The Aleutians west of 169 30' W keep Hawaii-Aleutian time (Adak).
+    if state == "AK" and lng < -169.5:
+        return "America/Adak"
     return _STATE_TIMEZONE.get(state)
+
+
+def _florida_timezone(lat: float | None, lng: float) -> str:
+    """Florida's line on the coast isn't the Apalachicola River's longitude:
+    Gulf County south of the Intracoastal (Port St. Joe, St. Joseph Bay,
+    Cape San Blas, Indian Pass) is Eastern; Mexico Beach, just west, is
+    Central."""
+    if lng >= _FL_TZ_BOUNDARY_LNG:
+        return "America/New_York"
+    if lng < -85.43 or lat is None:
+        return "America/Chicago"
+    if lat < 29.92 or (lat < 29.96 and lng > -85.39):
+        return "America/New_York"
+    return "America/Chicago"
 
 
 def monthly_water_temps_for_region(
@@ -410,7 +427,7 @@ def resolve_dynamic_location(
     temp_region = nearest.location.temp_region if nearest else _DEFAULT_TEMP_REGION
     temp_offset = nearest.location.temp_offset if nearest else 0
 
-    timezone = timezone_for_point(state, lng) or (
+    timezone = timezone_for_point(state, lng, lat) or (
         nearest.location.timezone if nearest else _DEFAULT_TIMEZONE
     )
 

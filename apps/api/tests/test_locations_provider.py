@@ -317,3 +317,26 @@ def test_search_tolerates_a_typo(query: str, expected: str) -> None:
 @pytest.mark.parametrize("query", ["Denver", "zzzz", "abc"])
 def test_typo_tolerance_does_not_invent_matches(query: str) -> None:
     assert search_curated_locations(query, load_curated_locations()) == []
+
+
+def test_timezone_follows_the_real_line_on_the_coast() -> None:
+    """Gulf County's coast (Port St. Joe, St. Joseph Bay, Cape San Blas)
+    is Eastern though it's west of the Apalachicola; Mexico Beach is
+    Central; the western Aleutians keep Hawaii-Aleutian time."""
+    assert timezone_for_point("FL", -85.30, 29.81) == "America/New_York"
+    assert timezone_for_point("FL", -85.36, 29.68) == "America/New_York"
+    assert timezone_for_point("FL", -85.41, 29.94) == "America/Chicago"
+    assert timezone_for_point("FL", -86.5, 30.39) == "America/Chicago"
+    assert timezone_for_point("AK", -176.64, 51.86) == "America/Adak"
+    assert timezone_for_point("AK", -166.54, 53.88) == "America/Anchorage"
+
+
+def test_prediction_only_tide_stations_carry_a_water_temperature_station() -> None:
+    """Subordinate tide stations (TEC.../TWC... ids) only predict tides: a
+    spot using one needs its own water-temperature station, or its water
+    temperature silently falls back to the monthly average."""
+    from app.providers.locations import load_curated_locations
+
+    for location in load_curated_locations():
+        if not location.coops_station.isdigit():
+            assert location.water_temp_station, location.id

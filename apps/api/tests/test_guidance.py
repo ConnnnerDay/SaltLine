@@ -160,7 +160,7 @@ def test_red_drum_in_october_at_65f_is_a_good_pick_with_reasons() -> None:
         "October is a peak month",
         # Aug-Nov spawners, but 65°F is below their 70-82°F spawning water.
         "Spawning season",
-        "The fall red drum run is on",
+        "Fall red drum run: on now",
     ]
     assert red_drum.rig and red_drum.bait and red_drum.hook_size and red_drum.sinker
 
@@ -839,7 +839,7 @@ def test_fish_in_an_active_run_get_the_bonus() -> None:
         max_picks=200,
     )
     red = next(pick for pick in fall.species if pick.id == "red-drum")
-    assert any(reason.endswith("run is on") for reason in red.reasons)
+    assert any(reason.endswith(": on now") for reason in red.reasons)
 
 
 def test_a_fish_in_its_run_is_never_called_off_season() -> None:
@@ -855,7 +855,7 @@ def test_a_fish_in_its_run_is_never_called_off_season() -> None:
     )
     picks = [*late.species, *late.release_species, *late.boat_species]
     flounder = next(pick for pick in picks if pick.id == "flounder")
-    assert "The fall flounder run is on" in flounder.reasons
+    assert "Fall flounder run: on now" in flounder.reasons
     assert not any(reason.startswith("Off-season") for reason in flounder.reasons)
 
 

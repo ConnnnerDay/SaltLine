@@ -2321,14 +2321,15 @@ def build_fishing_guidance(
                             species, water_temp_f, water_temp_is_fallback
                         ),
                         # A run on here now outranks the fish's general
-                        # months: never "Off-season" beside "the run is on".
+                        # months: never "Off-season" beside the run.
                         *(
                             []
                             if run and _season_reason(species, month).startswith("Off")
                             else [_season_reason(species, month)]
                         ),
                         *_spawn_reasons(species, month, water_temp_f),
-                        *([f"The {run['title'].lower()} is on"] if run else []),
+                        # "Winter feeder kings: on now", never "... is on".
+                        *([f"{run['title']}: on now"] if run else []),
                         *condition_reasons,
                     ],
                     explanation=explanation,

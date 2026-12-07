@@ -52,7 +52,7 @@ from app.domain.forecast_cache import (
 from app.domain.models import ForecastEnvelope
 from app.domain.personalize import legal_today, personalize
 from app.domain.preferences import PreferencesOut, UserPreferences
-from app.providers.locations import load_water_temp_profiles
+from app.providers.locations import load_water_temp_profiles, parse_dynamic_id
 
 router = APIRouter(
     prefix="/v1/forecasts",
@@ -100,6 +100,11 @@ async def home_state_of(prefs: PreferencesOut | None, state: AppState) -> str | 
             return None  # maybe transient: don't remember it
         else:
             found = location.state or None
+            if parse_dynamic_id(spot) is not None:
+                # A dropped pin's state can fall back to a nearby station's
+                # (across a state line) when the county lookup blips; its
+                # lookups are cached underneath, so it isn't pinned here.
+                return found
         if len(_HOME_STATES) > 10_000:
             _HOME_STATES.clear()
         _HOME_STATES[spot] = found

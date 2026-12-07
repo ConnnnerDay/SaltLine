@@ -18,12 +18,27 @@ type Day = DayOutlook & { best_window?: Window | null }
  * feeding period). Ties go to the sooner day. Nothing shows without at
  * least one scored day.
  */
-export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
-  const candidates = spots.flatMap((spot) =>
-    ((spot.forecast?.conditions as { days?: Day[] } | null)?.days ?? [])
-      .map((day, index) => ({ spot, day, index }))
-      .filter(({ day }) => day.score !== null),
+/** "YYYY-MM-DD" for *now* in *timezone*. */
+function localDate(now: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+    now,
   )
+}
+
+/** Whole days from *today* to *date* (both "YYYY-MM-DD"). */
+function daysFrom(today: string, date: string): number {
+  return Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000)
+}
+
+export function BestBet({ spots, units, now = new Date() }: { spots: Spot[]; units: Units; now?: Date }) {
+  // Ranked by date, not position: a forecast built before the spot's
+  // midnight still starts with yesterday.
+  const candidates = spots.flatMap((spot) => {
+    const today = localDate(now, spot.forecast?.location.timezone ?? 'UTC')
+    return ((spot.forecast?.conditions as { days?: Day[] } | null)?.days ?? [])
+      .map((day) => ({ spot, day, index: daysFrom(today, day.date) }))
+      .filter(({ day, index }) => day.score !== null && index >= 0)
+  })
   if (candidates.length === 0) return null
   const best = candidates.reduce((top, next) =>
     (next.day.score ?? 0) > (top.day.score ?? 0) ||
@@ -37,7 +52,9 @@ export function BestBet({ spots, units }: { spots: Spot[]; units: Units }) {
   const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' })
   const when = index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : weekday.format(new Date(`${day.date}T12:00:00Z`))
   const style = (spot.forecast?.conditions?.score as { style?: string } | null | undefined)?.style
-  const window = day.best_window ?? null
+  // Today's best stretch is no use once it's over.
+  const window =
+    day.best_window && new Date(day.best_window.end).getTime() > now.getTime() ? day.best_window : null
 
   return (
     <Card className="flex flex-col gap-2 border-primary/40">

@@ -122,15 +122,25 @@ class SnapshotCache(Generic[T]):
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def get_or_refresh(
-        self, key: str, fetch: Callable[[], Awaitable[T]]
+        self,
+        key: str,
+        fetch: Callable[[], Awaitable[T]],
+        *,
+        is_current: Callable[[T], bool] | None = None,
     ) -> CachedSnapshot[T]:
+        """*is_current*, when given, can retire a fresh entry early (a
+        forecast built before the spot's midnight is about yesterday): an
+        entry it rejects is refetched like a stale one, and still serves
+        as the fallback if that fetch fails."""
         async with self._locks[key]:
             entry = self._entries.get(key)
             now = self._clock()
 
             if entry is not None:
                 age_seconds = (now - entry.fetched_at).total_seconds()
-                if age_seconds < self._fresh_ttl_seconds:
+                if age_seconds < self._fresh_ttl_seconds and (
+                    is_current is None or is_current(entry.value)
+                ):
                     return CachedSnapshot(
                         value=entry.value,
                         fetched_at=entry.fetched_at,

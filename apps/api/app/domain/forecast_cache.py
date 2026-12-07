@@ -38,6 +38,7 @@ from app.domain.assembly import assemble_forecast
 from app.domain.models import ForecastEnvelope, ForecastState
 from app.infra.http_client import BoundedHTTPClient
 from app.infra.snapshot_cache import SnapshotCache
+from app.infra.timezones import safe_zone
 from app.providers.locations import ResolvedLocation
 
 _Assemble = Callable[..., Awaitable[ForecastEnvelope]]
@@ -64,9 +65,18 @@ async def get_or_assemble_forecast(
     defaults to the real `assemble_forecast`; tests substitute a
     deliberately failing stand-in to exercise the fallback path.
     """
+    zone = safe_zone(location.timezone)
+    today = now.astimezone(zone).date()
+
+    def built_today(envelope: ForecastEnvelope) -> bool:
+        # Days, hours and tides are laid out for the local day the
+        # envelope was built on: after the spot's midnight, rebuild.
+        return envelope.generated_at.astimezone(zone).date() == today
+
     snapshot = await cache.get_or_refresh(
         location.id,
         lambda: assemble(location, client, water_temp_profiles, now=now),
+        is_current=built_today,
     )
     return _relabel_stale(snapshot.value) if snapshot.is_fallback else snapshot.value
 

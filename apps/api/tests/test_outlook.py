@@ -213,3 +213,27 @@ def test_best_window_follows_the_style() -> None:
         hourly_wind=zone_hours,
     )
     assert kayak is not None and kayak.reasons == ["Dawn, low light", "light wind"]
+
+
+def test_a_forecast_issued_before_midnight_starts_today_not_last_night() -> None:
+    """At 2 AM the latest zone forecast can still open with last night's
+    "Tonight": its "Tue" is today (Tuesday), not tomorrow."""
+    days = [
+        MarineDay(label="Tonight", wind_low_kt=20, wind_high_kt=25),
+        MarineDay(label="Tue", wind_low_kt=5, wind_high_kt=10),
+        MarineDay(label="Wed", wind_low_kt=10, wind_high_kt=15),
+    ]
+    out = build_day_outlook(
+        days,
+        # 2 AM Tuesday Nov 17 in New York.
+        now=datetime(2026, 11, 17, 7, tzinfo=UTC),
+        tz_name="America/New_York",
+        lat=34.2,
+        lng=-77.8,
+        coast="east",
+        water_temperature=None,
+        tide_predictions=[],
+    )
+    assert [str(day.date) for day in out] == ["2026-11-17", "2026-11-18"]
+    assert [day.label for day in out] == ["Today", "Tomorrow"]
+    assert [day.wind_range_kt for day in out] == [(5, 10), (10, 15)]

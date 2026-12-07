@@ -188,6 +188,26 @@ def _label(index: int, day: date) -> str:
     return day.strftime("%a")
 
 
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _date_offset(days: list[MarineDay], today: date) -> int:
+    """How many days the forecast's periods sit off "first period is
+    today". The zone forecast gives names, not dates: issued before
+    midnight it still opens with last night's "Tonight", so its "Mon" is
+    today, not tomorrow. The first weekday-named day says which (0 when
+    none is named)."""
+    for index, marine in enumerate(days):
+        name = (marine.label or "")[:3].title()
+        if name in _WEEKDAYS:
+            ahead = (_WEEKDAYS.index(name) - today.weekday()) % 7
+            # The date with that weekday nearest to where it sits.
+            nearest = min((ahead - 7, ahead), key=lambda k: abs(k - index))
+            # Only ever back: no forecast opens on tomorrow.
+            return min(0, nearest - index)
+    return 0
+
+
 def build_day_outlook(
     days: list[MarineDay],
     *,
@@ -210,8 +230,13 @@ def build_day_outlook(
     today = now.astimezone(zone).date()
     weather_by_date = {entry.date: entry for entry in weather_days or []}
     out: list[DayOutlook] = []
+    offset = _date_offset(days, today)
     for index, marine in enumerate(days):
-        day = today + timedelta(days=index)
+        day = today + timedelta(days=index + offset)
+        if day < today:
+            # Last night's "Tonight" in a forecast issued before midnight:
+            # the next period is today.
+            continue
         noon = datetime.combine(day, time(12), tzinfo=zone)
         solunar = compute_solunar_times(noon, lat, lng, tz_name)
         # That day's tide turns (the predictions cover the first few days)
@@ -290,7 +315,7 @@ def build_day_outlook(
                 short_forecast=weather.short_forecast if weather else None,
                 precip_pct=weather.precip_pct if weather else None,
                 date=day,
-                label=_label(index, day),
+                label=_label((day - today).days, day),
                 wind_range_kt=wind,
                 wind_direction=marine.wind_direction,
                 wave_range_ft=waves,

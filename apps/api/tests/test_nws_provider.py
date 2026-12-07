@@ -498,6 +498,32 @@ def test_parse_marine_zone_days_when_forecast_starts_at_night() -> None:
     assert [day.label for day in parse_marine_zone_days(periods)] == ["Tonight", "Wed"]
 
 
+def test_parse_marine_zone_days_keeps_a_combined_day_and_night_period() -> None:
+    """Further out the NWS rolls a day into one period ("Wed and Wed
+    Night"): it's its own day, not Tuesday's night, or every later day
+    lands a date early."""
+    from app.providers.nws import parse_marine_zone_days
+
+    periods = [
+        {"name": "Today", "detailedForecast": "S winds 30 to 35 kt. Seas 5 to 7 ft."},
+        {"name": "Tonight", "detailedForecast": "W winds 25 to 30 kt. Seas 5 to 7 ft."},
+        {"name": "Tue", "detailedForecast": "W winds 20 to 25 kt. Seas 3 to 5 ft."},
+        {
+            "name": "Tue Night",
+            "detailedForecast": "W winds 10 to 15 kt. Seas 2 to 3 ft.",
+        },
+        {
+            "name": "Wed and Wed Night",
+            "detailedForecast": "NW winds 15 to 20 kt. Seas 2 to 3 ft.",
+        },
+        {"name": "Thu", "detailedForecast": "SE winds 5 to 10 kt. Seas around 2 ft."},
+    ]
+    days = parse_marine_zone_days(periods)
+    assert [day.label for day in days] == ["Today", "Tue", "Wed", "Thu"]
+    assert (days[1].wind_low_kt, days[1].wind_high_kt) == (10, 25)
+    assert (days[2].wind_low_kt, days[2].wind_high_kt) == (15, 20)
+
+
 def test_pick_marine_zone_prefers_the_open_coast_nearshore_zone() -> None:
     from app.providers.nws import pick_marine_zone
 
@@ -644,6 +670,50 @@ def test_cwf_has_nothing_for_an_unlisted_zone() -> None:
     from app.providers.nws import parse_cwf_zone_periods
 
     assert parse_cwf_zone_periods(_CWF_SAMPLE, "PKZ999") == []
+
+
+def test_cwf_spreads_a_through_period_over_each_day() -> None:
+    """Valdez's bulletin: ".WED THROUGH FRI...NE wind 10 kt" is three days,
+    and "less than 10 kt" is calm up to 10, not a steady 10."""
+    from app.providers.nws import parse_cwf_zone_periods, parse_marine_zone_days
+
+    text = (
+        "PKZ720-080145-\nPort of Valdez-\n334 AM AKST Mon Dec 7 2026\n\n"
+        ".TODAY...Variable wind less than 10 kt. Seas 2 ft.\n"
+        ".TONIGHT...Variable wind less than 10 kt. Seas 2 ft.\n"
+        ".TUE...Variable wind less than 10 kt. Seas 2 ft.\n"
+        ".WED THROUGH FRI...NE wind 10 kt. Seas 2 ft.\n\n$$\n"
+    )
+    periods = parse_cwf_zone_periods(text, "PKZ720")
+    assert [p["name"] for p in periods] == [
+        "Today",
+        "Tonight",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+    ]
+    days = parse_marine_zone_days(periods)
+    assert [d.label for d in days] == ["Today", "Tue", "Wed", "Thu", "Fri"]
+    assert (days[0].wind_low_kt, days[0].wind_high_kt) == (0, 10)
+    assert (days[4].wind_low_kt, days[4].wind_high_kt) == (10, 10)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Variable winds less than 5 kt.", (0, 5)),
+        ("Winds 5 kt or less.", (0, 5)),
+        ("NE winds 20 to 25 kt, increasing to 25 to 30 kt.", (20, 30)),
+        ("S winds 10 kt with gusts up to 20 kt.", (10, 10)),
+    ],
+)
+def test_wind_range_reads_light_wind_as_calm_up_to_the_speed(
+    text: str, expected: tuple[float, float]
+) -> None:
+    from app.providers.nws import _wind_range
+
+    assert _wind_range(text) == expected
 
 
 def test_cwf_issuers_look_in_the_likeliest_bulletin_first() -> None:

@@ -78,7 +78,10 @@ _WIND_DIR_RE = re.compile(
     r"NE|NW|SE|SW|N|E|S|W|VARIABLE)\s+wind",
     re.IGNORECASE,
 )
-_WIND_SPEED_RE = re.compile(r"(\d+)(?:\s*to\s*(\d+))?\s*(?:kt|knots?)", re.IGNORECASE)
+_WIND_SPEED_RE = re.compile(
+    r"(less than\s+|up to\s+)?(\d+)(?:\s*to\s*(\d+))?\s*(?:kt|knots?)(\s+or less)?",
+    re.IGNORECASE,
+)
 # Gusts aren't sustained wind, and "occasionally to 13 feet" is the odd
 # bigger set, not the sea state: both are left out of the ranges.
 _GUSTS_RE = re.compile(
@@ -99,8 +102,11 @@ def _wind_range(text: str) -> tuple[float, float] | None:
     speeds = _WIND_SPEED_RE.findall(_GUSTS_RE.sub("", text))
     if not speeds:
         return None
-    lows = [float(low) for low, _ in speeds]
-    highs = [float(high or low) for low, high in speeds]
+    # "Variable wind less than 10 kt", "5 kt or less": calm up to that.
+    lows = [
+        0.0 if under or or_less else float(low) for under, low, _, or_less in speeds
+    ]
+    highs = [float(high or low) for _, low, high, _ in speeds]
     return min(lows), max(highs)
 
 
@@ -385,7 +391,10 @@ def parse_wave_detail(text: str) -> list[SwellComponent]:
 
 
 def _is_night_period(name: str) -> bool:
-    return "night" in name.lower()
+    """ "Tonight", "Wed Night", "Overnight"; never "Wed and Wed Night", a
+    whole day the NWS rolls into one period further out."""
+    low = name.lower()
+    return ("night" in low) and " and " not in low
 
 
 def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
@@ -399,7 +408,10 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
         name = str(period.get("name") or "")
         text = str(period.get("detailedForecast") or "")
         if index == 0 or not _is_night_period(name):
-            grouped.append((name, [text]))
+            # "Wed and Wed Night" is one day: "Wed".
+            grouped.append(
+                (re.split(r"\s+and\s+", name, flags=re.IGNORECASE)[0], [text])
+            )
         else:
             grouped[-1][1].append(text)
 
@@ -578,6 +590,23 @@ def _ugc_zones(header: str) -> set[str]:
     return zones
 
 
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _days_through(name: str) -> list[str]:
+    """ "Wed Through Fri" -> ["Wed", "Thu", "Fri"]; any other name as is."""
+    first, sep, last = name.partition(" Through ")
+    start, end = first[:3], last[:3]
+    if not sep or start not in _WEEKDAYS or end not in _WEEKDAYS:
+        return [name]
+    days = [start]
+    index = _WEEKDAYS.index(start)
+    while _WEEKDAYS[index] != end and len(days) < 7:
+        index = (index + 1) % 7
+        days.append(_WEEKDAYS[index])
+    return days
+
+
 def parse_cwf_zone_periods(text: str, zone: str) -> list[dict[str, Any]]:
     """*zone*'s forecast periods from a Coastal Waters Forecast bulletin, in
     the shape the zone endpoint returns ({"name", "detailedForecast"}), so
@@ -606,13 +635,16 @@ def parse_cwf_zone_periods(text: str, zone: str) -> list[dict[str, Any]]:
                 break
         if zone not in _ugc_zones(" ".join(header)):
             continue
-        periods = []
+        periods: list[dict[str, Any]] = []
         for match in _CWF_PERIOD.finditer(section):
             name = match.group(1).strip().title()
             if " And " in name:  # "Sun And Sun Night": one day
                 name = name.split(" And ")[0]
             detail = " ".join(match.group(2).split())
-            periods.append({"name": name, "detailedForecast": detail})
+            # "Wed Through Fri": the same forecast for each of those days.
+            periods.extend(
+                {"name": day, "detailedForecast": detail} for day in _days_through(name)
+            )
         return periods
     return []
 

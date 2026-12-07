@@ -635,7 +635,10 @@ _MONTH_NAMES = (
     "January", "February", "March", "April", "May", "June", "July",
     "August", "September", "October", "November", "December",
 )  # fmt: skip
-_MONTH = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+\d{1,2})?"
+_MONTH = (
+    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+    r"(?:\s+\d{1,2})?(?:,\s*20\d\d)?"
+)
 _RANGE = re.compile(_MONTH + r"\s*(?:–|-|—|through|to)\s*" + _MONTH, re.IGNORECASE)
 _DAYS_IN_MONTH = re.compile(
     r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})"
@@ -676,7 +679,11 @@ _FEDERAL_CLOSED = (
 
 
 def season_status(
-    season: str | None, month: int, *, resident: bool | None = None
+    season: str | None,
+    month: int,
+    *,
+    resident: bool | None = None,
+    year: int | None = None,
 ) -> tuple[str | None, str | None]:
     """(status, note) for *month* from a snapshot season line: no harvest,
     catch-and-release only, closed or open by its dates, or "check" when it
@@ -686,6 +693,24 @@ def season_status(
         return None, None
     text = season.strip()
     low = text.lower()
+    # "2026: open Sept 1-30 only", "Unlawful ... in 2026": one year's rule
+    # says nothing about the next.
+    # Not a proclamation's number ("FF-45-2026"), a start ("since 2026",
+    # "effective 2022") or a side note's year.
+    dated = re.sub(
+        r"\b[A-Z]{1,3}-\d+-20\d\d\b",
+        "",
+        # A bare "(2026)" is the season's own year, not a side note.
+        _without_asides(re.sub(r"\((20\d\d)\)", r"\1", text)),
+    )
+    years = [
+        int(y)
+        for y in re.findall(
+            r"(?<!since )(?<!effective )(?<!from )\b(20\d\d)\b", dated, re.IGNORECASE
+        )
+    ]
+    if year is not None and years and max(years) < year:
+        return "check", f"The {max(years)} season is over: check this year's dates"
     special = _special_season(text, low, month, resident)
     if special is not None:
         return special
@@ -785,6 +810,16 @@ def _special_season(
     residency or part of the water. Each says which part is closed instead
     of a blanket open or closed; None when the line is none of these."""
     bare = _without_asides(text)
+    # "Open year-round in state waters (Atlantic federal waters closed Mar
+    # 27 - Dec 31)", "Open year-round (west-side Kodiak closed May 1 - June
+    # 30)": the closure is for part of the water only.
+    partial = re.match(r"open year-round[^(]*\(([^)]*\bclosed\b[^)]*)\)", low)
+    if partial and _months_in(partial.group(1)):
+        if month not in _months_in(partial.group(1)):
+            return "open", None
+        if "federal" in partial.group(1):
+            return "check", _FEDERAL_CLOSED
+        return "check", "Closed in part of this water now: check where before keeping"
     # "No closed season in state waters (out to 3 miles); federal waters
     # closed Jan 1 - Apr 30" / "... federal waters open May 1 - June 30 only".
     if re.match(r"no closed season in state waters", low):
@@ -1289,7 +1324,7 @@ def _verified_regulation(
         status, note = _period_status(fields, today)
     else:
         status, note = season_status(
-            fields.get("season"), today.month, resident=resident
+            fields.get("season"), today.month, resident=resident, year=today.year
         )
     if group_note is not None and status not in _RESTRICTED:
         status, note = "check", group_note
@@ -1437,7 +1472,7 @@ def regulation_for(
         value = entry.get(field)
         return None if value is None else str(value)
 
-    status, note = season_status(text("season"), today.month)
+    status, note = season_status(text("season"), today.month, year=today.year)
     # Exact closure dates (`closed_periods`, "MM-DD" pairs from
     # scripts/guidance_corrections.py) beat the month-level reading of the
     # season text: "Closed Oct 15 - Nov 30" is open on Oct 10.

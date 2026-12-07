@@ -1899,3 +1899,48 @@ def test_a_residency_split_season_answers_for_the_angler_when_known() -> None:
     )
     assert season_status(line, 7, resident=False) == ("open", None)
     assert season_status(line, 1)[0] == "check"
+
+
+@pytest.mark.parametrize(
+    ("season", "month", "status"),
+    [
+        # A closure in a side note is for part of the water only.
+        (
+            "Open year-round in state waters (federal: closed Feb 1 - Mar 31)",
+            2,
+            "check",
+        ),
+        ("Open year-round in state waters (federal: closed Feb 1 - Mar 31)", 6, "open"),
+        ("Open year-round (west-side Kodiak closed May 1 - June 30)", 6, "check"),
+    ],
+)
+def test_a_side_note_closure_is_never_a_blanket_closure(
+    season: str, month: int, status: str
+) -> None:
+    from app.domain.guidance import season_status
+
+    assert season_status(season, month)[0] == status
+
+
+@pytest.mark.parametrize(
+    ("season", "status_2027"),
+    [
+        ("2026: open Sept 1-30 only", "check"),
+        ("Jun 15 – Sep 20 (2026)", "check"),
+        ("Unlawful to fish for, keep or possess in all Marine Areas in 2026", "check"),
+        # A start date, a proclamation number or another year still holding:
+        # the rule stands.
+        ("Prohibited species since 2026: must be released", "prohibited"),
+        ("Open year-round (Proclamation FF-45-2026)", "open"),
+        ("2026-27 season: Nov 7, 2026 - June 30, 2027", "open"),
+    ],
+)
+def test_one_years_season_says_nothing_about_the_next(
+    season: str, status_2027: str
+) -> None:
+    from app.domain.guidance import season_status
+
+    status, note = season_status(season, 1, year=2027)
+    assert status == status_2027
+    if "2026: open" in season:
+        assert note == "The 2026 season is over: check this year's dates"

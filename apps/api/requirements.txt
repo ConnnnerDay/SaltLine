@@ -1,4 +1,4 @@
-fastapi>=0.115,<1.0
+fastapi>=0.165.1,<1.0
 # FastAPI's telemetry calls get_logger() with arguments that
 # opentelemetry-api 1.46.0 no longer accepts (every request 500s).
 opentelemetry-api<1.46

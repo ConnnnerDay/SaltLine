@@ -15,6 +15,11 @@ export type RigId =
   | 'popping_cork'
   | 'float'
   | 'jig'
+  | 'trolling'
+  | 'drift'
+  | 'sabiki'
+  | 'deep_drop'
+  | 'shark'
 
 export type Rig = {
   id: RigId
@@ -160,12 +165,111 @@ export const RIGS: Record<RigId, Rig> = {
       'Vary speed and color until the fish tell you what they want.',
     ],
   },
+  trolling: {
+    id: 'trolling',
+    line: { main: '20–30 lb braid or mono', leader: '6–15 ft of 30–50 lb fluorocarbon, with a short wire bite leader for mackerel' },
+    name: 'Trolling rig',
+    summary:
+      'A spoon, plug or rigged bait pulled behind a moving boat or kayak, held at depth by an inline trolling sinker or a planer. It covers miles of water to find scattered, moving fish: Spanish and king mackerel, bluefish, stripers.',
+    tie: [
+      'Tie the main line to one end of an inline trolling sinker (or a planer) with an improved clinch knot.',
+      'Tie 6–15 ft of leader to the other end.',
+      'Add 6–12 in of single-strand wire ahead of the lure for mackerel and bluefish (haywire twist).',
+      'Finish with a trolling spoon or a diving plug, and let out line until it runs at the depth you want.',
+    ],
+    tips: [
+      'Spoons and plugs: 3–6 knots. Live or dead bait: slow-troll at 1–3 knots.',
+      'Troll in S-turns. The lure speeds up and rises on the outside of the turn and slows and sinks on the inside, and strikes often come in the turn.',
+      'Follow birds, bait schools, tide lines and color changes.',
+      'Set the drag light enough that a strike can’t pull the rod out of the holder.',
+    ],
+  },
+  drift: {
+    id: 'drift',
+    line: { main: '15–20 lb braid', leader: '24–36 in of 20–30 lb fluorocarbon, plus a 6–12 in sinker dropper of lighter line' },
+    name: 'Drift rig (three-way)',
+    summary:
+      'A three-way swivel with a short dropper to the sinker and a longer leader to the hook. The sinker ticks the bottom while the boat or kayak drifts, and the bait swims just above it. The classic flounder rig.',
+    tie: [
+      'Tie the main line to one eye of a three-way swivel.',
+      'Tie 6–12 in of lighter line to the second eye and a bank sinker to that, so a snagged sinker breaks off and you keep the rest.',
+      'Tie 24–36 in of leader to the third eye and a wide-gap hook or a bucktail jig to the end.',
+      'Bait with a strip of squid or fish, or a live mud minnow.',
+    ],
+    tips: [
+      'Use just enough weight to tick the bottom as you drift. Lift and drop it every few seconds.',
+      'Drift with the wind or tide over channel edges, sloughs and drop-offs.',
+      'When you feel weight, drop the rod tip and count to five before you reel tight. Flounder chew before they swallow.',
+      'A drift sock slows the boat or kayak when wind and tide run fast.',
+    ],
+  },
+  sabiki: {
+    id: 'sabiki',
+    line: { main: '10–20 lb mono or braid', leader: 'Bought pre-tied: 6 tiny hooks on short droppers' },
+    name: 'Sabiki rig',
+    summary:
+      'A string of tiny flies on short droppers with a sinker at the bottom. Jigged gently, it catches live bait (cigar minnows, sardines, pinfish, menhaden) for the float, fish-finder and slow-troll rigs.',
+    tie: [
+      'Tie or clip the sabiki’s top swivel to the main line.',
+      'Clip a 1–2 oz sinker to the snap at the bottom.',
+      'Keep it on its card until it’s in the water. The little hooks tangle and grab everything.',
+    ],
+    tips: [
+      'Drop it to where bait flickers around the pilings or shows on the fish finder, then jig a few inches at a time.',
+      'Feel one fish, then wait a moment: the others often load up.',
+      'Shake bait straight into the live well or bucket and handle it as little as possible.',
+      'Use the smallest hooks the bait will take (size 6–10 for most).',
+    ],
+  },
+  deep_drop: {
+    id: 'deep_drop',
+    line: { main: '65–100 lb braid, on an electric reel past about 500 ft', leader: '150–200 lb mono backbone with 100–150 lb droppers' },
+    name: 'Deep-drop rig',
+    summary:
+      'Three to five circle hooks on dropper loops along a heavy mono backbone, a strobe light above them and a 2–5 lb sinker below, dropped to the bottom in 300–1,500 ft for tilefish, snowy grouper, barrelfish and rosefish.',
+    tie: [
+      'Tie a heavy swivel to the braid with a palomar, and the backbone to the swivel’s other eye.',
+      'Tie three to five dropper loops about 2–3 ft apart down the backbone (or crimp on dropper swivels).',
+      'Snell or crimp a 6/0–10/0 circle hook to each dropper, or loop it on through the dropper loop.',
+      'Clip a deep-drop light just above the top hook, and a 2–5 lb sinker to a snap at the bottom with a lighter breakaway line so a snag costs only the lead.',
+    ],
+    tips: [
+      'Bait every hook with squid or fish strips, and drop on the up-current side of the ledge or wreck so the drift carries you over it.',
+      'Once the sinker hits, reel up a few turns and wait for steady thumps; let several fish hook up before you start up.',
+      'Keep the line close to vertical: the more line out, the more the current bows it. Add weight if it won’t.',
+      'Fish brought up from depth can’t swim back down: use a descending device to release any you can’t keep.',
+    ],
+  },
+  shark: {
+    id: 'shark',
+    line: { main: '50–80 lb mono or braid on heavy conventional tackle', leader: '6–10 ft of 200–400 lb mono, then 2–4 ft of cable, crimped' },
+    name: 'Shark rig',
+    summary:
+      'A fish-finder rig scaled up: a heavy sinker on a slide, a long heavy mono leader so the shark’s rough skin doesn’t cut it, and a cable bite section to a big circle hook with a fresh fish chunk.',
+    tie: [
+      'Slide a sinker slide (or a heavy spider or pyramid sinker on a slide) onto the main line, then tie on a 200 lb+ swivel.',
+      'Crimp 6–10 ft of heavy mono to the swivel’s other eye, then crimp it to 2–4 ft of cable.',
+      'Crimp a large non-offset circle hook (12/0–18/0) to the cable. Test every crimp with a hard pull.',
+      'Bait it with a whole or half fish, or a big chunk of bonito, mackerel or mullet.',
+    ],
+    tips: [
+      'Check the local rules before you go: hook types for sharks, and whether a beach or pier allows shark fishing, differ from place to place.',
+      'Fish at night or dusk away from swimmers, and let the circle hook set itself: tighten up, don’t jerk.',
+      'Keep big sharks in the water for the release, cut the leader close to the hook if you can’t reach it, and never drag one up a dry beach by the tail.',
+      'Know the protected species (sand tiger, dusky and others can’t be kept): if in doubt, release it.',
+    ],
+  },
 }
 
 // Keyword -> rig. The earliest match in a species' rig text is its main
 // rig; later matches are alternatives ("Hi-lo rig or fish finder rig").
 const KEYWORDS: [RegExp, RigId][] = [
   [/pompano rig/i, 'pompano'],
+  [/sabiki/i, 'sabiki'],
+  [/deep[- ]?drop|electric reel/i, 'deep_drop'],
+  [/shark rig|cable leader/i, 'shark'],
+  [/troll/i, 'trolling'],
+  [/drift rig|three[- ]way|fluke rig/i, 'drift'],
   [/knocker/i, 'knocker'],
   [/popping[- ]cork/i, 'popping_cork'],
   [/hi-lo|dropper loop|double dropper/i, 'hi_lo'],
@@ -185,16 +289,85 @@ export function rigsFor(rigText: string): RigId[] {
 }
 
 /** The rigs in the order the Rigs & knots guide lists them: bottom rigs,
- * then floats and lures. */
-export const RIG_ORDER: RigId[] = ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'float', 'popping_cork', 'jig']
+ * then floats, lures and trolling, then catching bait. */
+export const RIG_ORDER: RigId[] = [
+  'fish_finder',
+  'hi_lo',
+  'pompano',
+  'knocker',
+  'drift',
+  'deep_drop',
+  'shark',
+  'float',
+  'popping_cork',
+  'jig',
+  'trolling',
+  'sabiki',
+]
 
 /** A rig's page: /fish/rigs/fish-finder. */
 export function rigHref(id: RigId) {
   return `/fish/rigs/${id.replace(/_/g, '-')}`
 }
 
+/** The id of a rig's folded entry in the forecast's "Rigs & tips"
+ * (app/components/rig-jump.tsx opens it). */
+export function rigAnchor(id: RigId) {
+  return `rig-${id}`
+}
+
 /** The rig a page's slug names, or null for anything else. */
 export function rigFromSlug(slug: string): RigId | null {
   const id = slug.replace(/-/g, '_')
   return Object.hasOwn(RIGS, id) ? (id as RigId) : null
+}
+
+/** Hooks on each rig as drawn: a hi-lo and a pompano rig carry two, a
+ * sabiki six or more, a deep-drop rig three. */
+export const RIG_HOOKS: Record<RigId, number> = {
+  fish_finder: 1,
+  hi_lo: 2,
+  pompano: 2,
+  knocker: 1,
+  drift: 1,
+  deep_drop: 3,
+  shark: 1,
+  float: 1,
+  popping_cork: 1,
+  jig: 1,
+  trolling: 1,
+  sabiki: 6,
+}
+
+/** Rigs that can be cut down to fewer hooks and still work. */
+const CUT_DOWN = new Set<RigId>(['sabiki', 'deep_drop'])
+/** Rigs fished without natural bait, which a bait-only limit leaves alone
+ * (a sabiki is fished bare). */
+const NO_BAIT = new Set<RigId>(['jig', 'trolling', 'sabiki'])
+
+/** A spot's hook limit for a fish (apps/api `max_hooks`): Florida's one
+ * hook with natural bait for redfish and pompano, Alaska's two. */
+export type HookLimit = { max: number | null; baitOnly: boolean }
+
+/** Whether *id* can be fished under *limit*: as drawn, or cut down. */
+export function rigAllowed(id: RigId, limit: HookLimit | null | undefined): boolean {
+  if (!limit || limit.max === null) return true
+  if (limit.baitOnly && NO_BAIT.has(id)) return true
+  return RIG_HOOKS[id] <= limit.max || CUT_DOWN.has(id)
+}
+
+/** "Cut it down to 2 hooks": for a rig that's allowed only cut down. */
+export function cutDownNote(id: RigId, limit: HookLimit | null | undefined): string | null {
+  if (!limit || limit.max === null || !CUT_DOWN.has(id) || RIG_HOOKS[id] <= limit.max) return null
+  if (limit.baitOnly && NO_BAIT.has(id)) return null
+  return `Local rule: no more than ${limit.max === 1 ? 'one hook' : `${limit.max} hooks`} on a line here. Cut the ${id === 'sabiki' ? 'sabiki' : 'rig'} down to fit.`
+}
+
+/** The limit on every line at a spot (not just with bait for some fish),
+ * from its fish: Alaska's two hooks, San Francisco Bay's three. */
+export function lineLimitAt(picks: { max_hooks?: number | null; max_hooks_bait_only?: boolean }[]): HookLimit | null {
+  const limits = picks
+    .filter((pick) => typeof pick.max_hooks === 'number' && !pick.max_hooks_bait_only)
+    .map((pick) => pick.max_hooks as number)
+  return limits.length ? { max: Math.min(...limits), baitOnly: false } : null
 }

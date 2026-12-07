@@ -18,8 +18,13 @@ import { SpeciesCalendar } from './species-calendar'
 import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
-import { RIGS, rigHref, rigsFor, type RigId } from '@/lib/rigs'
-import { RIG_FIT, RIG_WATER_TIPS, WATER_LABEL, WATER_NOUN, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
+import { RigJump } from './rig-jump'
+import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
+import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
+import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
+import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
+import { baitFit, baitTipsFor } from '@/lib/bait-fit'
+import { bestTime } from '@/lib/bait-timing'
 import type { Preferences } from '@/app/api/preferences/route'
 import { TideNow, WhereToFish, YourLimits } from './your-day'
 import { TidalCurrents } from './tidal-currents'
@@ -129,6 +134,10 @@ export type SpeciesPick = {
   targets?: string[]
   /** How the rig advice was changed to follow this spot's gear rules. */
   tackle_notes?: string[]
+  /** The most hooks allowed on a line for this fish here (apps/api). */
+  max_hooks?: number | null
+  /** That limit is only with natural bait (Florida's). */
+  max_hooks_bait_only?: boolean
   matches_profile?: boolean
 }
 
@@ -770,7 +779,7 @@ function CollapsibleSection({
 }: {
   title: string
   aside?: React.ReactNode
-  /** Start open: the main thing on its tab (Gear, Rules). */
+  /** Start open: the main thing on its tab (Rigs & tips, Rules). */
   open?: boolean
   children: React.ReactNode
 }) {
@@ -857,13 +866,24 @@ const GUIDANCE_TIER_PILL: Record<GuidanceTier, string> = {
  * cards. Each card shows apps/api's own `reasons` (the exact numbers the
  * pick was scored on) so no recommendation appears without its "why".
  */
+/** A pick's rigs, the best fit for how this angler fishes first, minus
+ * the ones their bait choices rule out (rig-fit.ts). */
+function pickRigs(pick: SpeciesPick, fit: RigFit): RigId[] {
+  // Not a rig with more hooks than the spot allows for this fish
+  // (Florida: one hook with bait for redfish, trout and pompano).
+  const limit = { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }
+  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id] && rigAllowed(id, limit))
+}
+
 function WhatsBiting({
   guidance,
   linkFish = false,
   dayVerdict = null,
+  profile = null,
 }: {
   guidance: FishingGuidance
   linkFish?: boolean
+  profile?: Preferences | null
   /** The day's own rating: apps/api holds every pick to Fair on a Poor
    * day and drops each a step on a Challenging one, and says so here. */
   dayVerdict?: ForecastVerdict | null
@@ -885,6 +905,7 @@ function WhatsBiting({
           guidance.species.every((pick) => pick.reasons.includes(reason)),
         )
       : []
+  const fit = rigFit(profile)
   return (
     <Card className="flex flex-col gap-4">
       <SectionHeader
@@ -977,6 +998,21 @@ function WhatsBiting({
                   <span className="text-text-muted">Bait: </span>
                   <BaitText text={pick.bait} />
                 </p>
+                {pickRigs(pick, fit)[0] && (
+                  // The rig's name opens its full entry in "Rigs & tips"
+                  // below; the one that suits how they fish when the fish
+                  // takes more than one.
+                  <p className="text-sm text-text">
+                    <span className="text-text-muted">Rig: </span>
+                    <RigJump id={pickRigs(pick, fit)[0]} name={RIGS[pickRigs(pick, fit)[0]].name} href={rigHref(pickRigs(pick, fit)[0])} />
+                    {pick.hook_size && (
+                      <>
+                        <span className="text-text-muted"> · Hook </span>
+                        {pick.hook_size}
+                      </>
+                    )}
+                  </p>
+                )}
                 {pick.regulation && (
                   <p className="text-sm text-text">
                     <span className="text-text-muted">{pick.regulation.state} limits: </span>
@@ -1035,52 +1071,99 @@ function RigsAndTips({
   guidance,
   profile = null,
   conditions = null,
+  spot = null,
 }: {
   guidance: FishingGuidance
   profile?: Preferences | null
   conditions?: { wind_range_kt: [number, number] | null; wave_range_ft: [number, number] | null } | null
+  /** Where and when: picks the bait that can be caught here this month. */
+  spot?: {
+    lat?: number
+    lng?: number
+    timezone: string
+    at: string
+    tides?: TidePrediction[]
+    sun?: { sunrise: string; sunset: string } | null
+  } | null
 }) {
   const waters = watersFor(profile)
   const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
-  // Lure-only rigs are skipped for someone who never fishes lures.
-  const skipJig = profile?.uses_lures === 'no'
+  // Where, how and with what they fish (rig-fit.ts): a pick's main rig
+  // is the one that suits them, and rigs their bait choices rule out
+  // (lures, live bait) are left off with a note.
+  const fit = rigFit(profile)
+  // For someone who catches their own bait: how to catch today's baits,
+  // on this coast, this month (bait-catching.ts).
+  const month = spot
+    ? Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: spot.timezone }).format(new Date(spot.at)))
+    : new Date().getMonth() + 1
+  const coast = spot ? coastFor(spot.lat, spot.lng) : null
+  const zone = spot ? seasonZone(spot.lat, spot.lng) : null
+  // Their bait (bait-fit.ts: where, how, live bait) first; a bait today's
+  // fish want that isn't "theirs" still shows if they can catch it here.
+  const bait = baitFit(profile, coast, zone)
+  const baitRank = (id: (typeof bait.yours)[number]) => (bait.yours.includes(id) ? bait.yours.indexOf(id) : Infinity)
+  const catchBait = fit.catchesBait && !bait.luresOnly
+    ? baitToCatch(guidance.species, { coast, month, places: fit.places, zone })
+        .filter(({ method }) => !bait.leftOut[method.id])
+        .sort((a, b) => baitRank(a.method.id) - baitRank(b.method.id))
+        .slice(0, 4)
+    : []
+  const offSeason = fit.catchesBait && !bait.luresOnly
+    ? baitOutOfSeason(guidance.species, { coast, month, zone }).filter((method) => !bait.leftOut[method.id])
+    : []
+  // A hook limit on every line here (Alaska's two, SF Bay's three): a
+  // sabiki has to be cut down to fit.
+  // Washington exempts forage fish jigs (a sabiki is one) from its limits.
+  const sabikiFree = zone === 'washington'
+  const lineLimit = sabikiFree ? null : lineLimitAt(guidance.species)
   const groups = new Map<RigId, { main: SpeciesPick[]; also: SpeciesPick[] }>()
+  const skipped = new Set<RigId>()
   for (const pick of guidance.species) {
-    rigsFor(pick.rig).forEach((id, index) => {
+    for (const id of rigsFor(pick.rig)) if (fit.leftOut[id]) skipped.add(id)
+    pickRigs(pick, fit).forEach((id, index) => {
       const group = groups.get(id) ?? { main: [], also: [] }
       ;(index === 0 ? group.main : group.also).push(pick)
       groups.set(id, group)
     })
   }
-  if (skipJig) groups.delete('jig')
-  // Rigs that suit the user's kind of water come first, then rigs that
-  // are some pick's main rig, then alternatives; otherwise pick order.
-  const fit = (id: RigId) => {
-    const ranks = waters.map((water) => RIG_FIT[water].indexOf(id)).filter((rank) => rank >= 0)
-    return ranks.length ? Math.min(...ranks) : Infinity
-  }
+  // Some pick's main rig before alternatives, then the rigs that suit
+  // how they fish, best first; otherwise pick order.
+  const rank = (id: RigId) => (fit.yours.includes(id) ? fit.yours.indexOf(id) : Infinity)
   const entries = [...groups.entries()]
   const ordered = entries
     .map((entry, index) => ({ entry, index }))
     .sort(
       (a, b) =>
         Number(a.entry[1].main.length === 0) - Number(b.entry[1].main.length === 0) ||
-        fit(a.entry[0]) - fit(b.entry[0]) ||
+        rank(a.entry[0]) - rank(b.entry[0]) ||
         a.index - b.index,
     )
     .map(({ entry }) => entry)
 
-  const fittingWater = (id: RigId) => waters.find((water) => RIG_FIT[water].includes(id))
-  const waterTips = (id: RigId) =>
-    waters
-      .map((water) => ({ water, tip: RIG_WATER_TIPS[id]?.[water] }))
-      .filter((entry): entry is { water: (typeof waters)[number]; tip: string } => Boolean(entry.tip))
+  // Tips for where they fish: by place (kayak, bridge), else by the
+  // kind of water it falls into.
+  const rigTips = (id: RigId): { key: string; label: string; tip: string }[] => {
+    const byPlace = tipsFor(id, fit.places)
+      .filter((entry) => entry.yours)
+      .slice(0, 2)
+      .map(({ place, tip }) => ({ key: place, label: PLACE_PHRASE[place], tip }))
+    if (byPlace.length) return byPlace
+    return waters
+      .map((water) => ({ key: water, label: WATER_PHRASE[water], tip: RIG_WATER_TIPS[id]?.[water] ?? '' }))
+      .filter((entry) => entry.tip)
+  }
 
   return (
     <>
-      {skipJig && guidance.species.some((pick) => rigsFor(pick.rig).includes('jig')) && (
+      {[...skipped].filter((id) => !groups.has(id)).length > 0 && (
         <p className="text-xs text-text-muted">
-          Jig rigs are hidden because your profile says you don&apos;t fish lures.
+          Left out because of your profile:{' '}
+          {[...skipped]
+            .filter((id) => !groups.has(id))
+            .map((id) => `${RIGS[id].name} (${fit.leftOut[id]?.toLowerCase()})`)
+            .join(', ')}
+          .
         </p>
       )}
       {sinkers.length > 0 && (
@@ -1103,61 +1186,79 @@ function RigsAndTips({
           </ul>
         </section>
       )}
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-2.5">
         {ordered.map(([id, group]) => {
           const rig = RIGS[id]
           // A fish's hook and sinker go under its main rig only; under an
           // alternative rig it's just named in "For today".
           const fish = group.main.length > 0 ? group.main : group.also
           return (
-            <li
-              key={id}
-              className="grid grid-cols-1 gap-5 rounded-md border border-border bg-surface-raised p-4 sm:p-5 md:grid-cols-[minmax(0,22rem)_1fr]"
-            >
-              <div className="flex flex-col gap-3">
-                <div className="rounded-md border border-border bg-bg/60 p-2">
-                  <RigDiagram id={id} className="h-auto w-full" />
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-text-muted">For today:</span>
-                  {group.main.map((pick) => (
-                    <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
-                      {pick.name}
+            <li key={id}>
+              {/* Folded to its name and today's fish; a rig name on a
+                  "What's biting" card opens it (rig-jump.tsx). */}
+              <details id={rigAnchor(id)} className="group/rig scroll-mt-36 rounded-md border border-border bg-surface-raised">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 flex-col gap-1.5">
+                    <span className="flex flex-wrap items-center gap-2 text-base font-bold text-text">
+                      {rig.name}
+                      {fit.why[id] && (
+                        <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
+                          Suits you: {fit.why[id]}
+                        </span>
+                      )}
                     </span>
-                  ))}
-                  {group.also.length > 0 && (
-                    <span className="text-text-muted">
-                      {group.main.length > 0 ? 'also ' : ''}
-                      {group.also.map((pick) => pick.name).join(', ')}
+                    <span className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-text-muted">For today:</span>
+                      {group.main.map((pick) => (
+                        <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
+                          {pick.name}
+                        </span>
+                      ))}
+                      {group.also.length > 0 && (
+                        <span className="text-text-muted">
+                          {group.main.length > 0 ? 'also ' : ''}
+                          {group.also.map((pick) => pick.name).join(', ')}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </div>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted group-hover/rig:text-text">
+                    <span className="group-open/rig:hidden">Details</span>
+                    <span className="hidden group-open/rig:inline">Hide</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/rig:rotate-180">
+                      <path d="M6 9 L12 15 L18 9" />
+                    </svg>
+                  </span>
+                </summary>
+              <div className="grid grid-cols-1 gap-5 border-t border-border p-4 sm:p-5 md:grid-cols-[minmax(0,22rem)_1fr]">
+              <div className="rounded-md border border-border bg-bg/60 p-2 self-start">
+                <RigDiagram id={id} className="h-auto w-full" />
               </div>
 
               <div className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold text-text">
-                    {rig.name}
-                    {fittingWater(id) && (
-                      <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
-                        Suits your {WATER_NOUN[fittingWater(id)!]} fishing
-                      </span>
-                    )}
-                  </h3>
                   <p className="text-sm leading-relaxed text-text-muted">{localizeText(rig.summary, requestUnits())}</p>
+                  {(() => {
+                    // A deep-drop rig or sabiki allowed only cut down to
+                    // the spot's hook limit for one of these fish.
+                    const note = (id === 'sabiki' && sabikiFree ? [] : [...group.main, ...group.also])
+                      .map((pick) => cutDownNote(id, { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }))
+                      .find(Boolean)
+                    return note && <p className="text-xs font-semibold text-marginal-text">{note}</p>
+                  })()}
                   <p className="text-xs text-text-muted">
                     <span className="font-semibold text-text">Line: </span>
                     {localizeText(rig.line.main, requestUnits())}
                     <span className="font-semibold text-text"> · Leader: </span>
                     {localizeText(rig.line.leader, requestUnits())}
                   </p>
-                  {waterTips(id).map(({ water, tip }) => (
+                  {rigTips(id).map(({ key, label, tip }) => (
                     <p
-                      key={water}
+                      key={key}
                       className="rounded-md border-l-4 border-l-primary bg-primary-tint px-3 py-2 text-sm text-text"
                     >
-                      <span className="font-semibold">{WATER_PHRASE[water]}: </span>
-                      {localizeText(tip ?? '', requestUnits())}
+                      <span className="font-semibold">{label}: </span>
+                      {localizeText(tip, requestUnits())}
                     </p>
                   ))}
                 </div>
@@ -1200,10 +1301,80 @@ function RigsAndTips({
                   </ul>
                 </section>
               </div>
+              </div>
+              </details>
             </li>
           )
         })}
       </ol>
+      {/* Their own rigs (a kayak troller's trolling rig) when today's fish
+          don't call for them: linked, not claimed for a fish. */}
+      {fit.yours.some((id) => !groups.has(id)) && (
+        <p className="flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="text-text-muted">Also for how you fish:</span>
+          {fit.yours
+            .filter((id) => !groups.has(id))
+            .slice(0, 4)
+            .map((id) => (
+              <Link
+                key={id}
+                href={rigHref(id)}
+                className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-text no-underline hover:border-primary"
+              >
+                {RIGS[id].name}
+              </Link>
+            ))}
+        </p>
+      )}
+      {(catchBait.length > 0 || offSeason.length > 0) && (
+        <section className="flex flex-col gap-2.5 rounded-md border border-border bg-surface-raised p-4 sm:p-5">
+          <h4 className="section-label">Catch today&apos;s bait</h4>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {catchBait.map(({ method, fish }) => (
+              <li key={method.id} className="flex flex-col gap-1 text-sm">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-bold text-text">{method.name}</span>
+                  <span className="text-xs font-semibold text-text-muted">{method.tool}</span>
+                </span>
+                <span className="text-xs text-text-muted">
+                  For {fish.slice(0, 4).join(', ')}
+                  {fish.length > 4 ? ` and ${fish.length - 4} more` : ''}
+                </span>
+                {(() => {
+                  const time = spot
+                    ? bestTime(method.id, { tides: spot.tides ?? [], sun: spot.sun, now: currentTime(), timeZone: spot.timezone })
+                    : null
+                  return (
+                    time && (
+                      <span className={time.now ? 'text-xs font-bold text-go-text' : 'text-xs font-semibold text-text'}>
+                        {time.when}: <span className="font-normal text-text-muted">{time.why}</span>
+                      </span>
+                    )
+                  )
+                })()}
+                <span className="text-text">
+                  {localizeText(baitTipsFor(method.id, fit.places)[0]?.tip ?? method.how[0], requestUnits())}
+                </span>
+                {method.id === 'sabiki' && cutDownNote('sabiki', lineLimit) && (
+                  <span className="text-xs font-semibold text-marginal-text">{cutDownNote('sabiki', lineLimit)}</span>
+                )}
+                <Link href={`/fish/bait#${baitAnchor(method.id)}`} className="w-fit text-xs font-semibold text-primary">
+                  How to catch and keep them
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {offSeason.length > 0 && (
+            <p className="text-xs text-text-muted">
+              Not around this time of year:{' '}
+              {offSeason
+                .map((method) => `${method.name.replace(/ \(.*\)$/, '').toLowerCase()} (${seasonFor(method, zone).replace(/ \(.*\)$/, '')})`)
+                .join(', ')}
+              .
+            </p>
+          )}
+        </section>
+      )}
       {hooksFor(guidance.species.map((pick) => pick.bait).join('; ')).length > 0 && (
         <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4 sm:p-5">
           <h4 className="section-label">Today&apos;s baits</h4>
@@ -1644,8 +1815,7 @@ export function ForecastCard({
         tabs={[
           { key: 'today', label: 'Today', hint: 'When to go' },
           { key: 'conditions', label: 'Conditions', hint: 'Water, wind, tides, cams' },
-          { key: 'fish', label: 'Biting', hint: 'Species, seasons, runs' },
-          { key: 'gear', label: 'Gear', hint: 'Where to fish, rigs, bait' },
+          { key: 'fish', label: 'Biting', hint: 'What’s biting, and how to rig for it' },
           { key: 'rules', label: 'Rules', hint: 'Size, bag, seasons' },
           { key: 'week', label: 'Week', hint: 'Days ahead, nearby spots' },
         ]}
@@ -1778,6 +1948,7 @@ export function ForecastCard({
                 {forecast.recommendations && <WhatsBiting
                     guidance={forecast.recommendations}
                     linkFish={profile !== null}
+                    profile={profile}
                     dayVerdict={forecast.conditions?.score?.verdict ?? null}
                   />}
               </>
@@ -1786,7 +1957,7 @@ export function ForecastCard({
           {
             id: 'rigs',
             label: 'Rigs & tips',
-            tab: 'gear',
+            tab: 'fish',
             content: (
               <>
                 {((forecast.recommendations && forecast.recommendations.species.length > 0) ||
@@ -1809,7 +1980,17 @@ export function ForecastCard({
                           {watersFor(profile).length > 0 && (
                             <h3 className="section-label mt-2 flex items-center gap-2"><SectionIcon title="Rigs for today" />Rigs for today</h3>
                           )}
-                          <RigsAndTips guidance={forecast.recommendations} profile={profile} conditions={conditions} />
+                          <RigsAndTips
+                            guidance={forecast.recommendations}
+                            profile={profile}
+                            conditions={conditions}
+                            spot={{
+                              ...forecast.location,
+                              at: forecast.generated_at,
+                              tides: forecast.tides?.predictions,
+                              sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+                            }}
+                          />
                         </>
                       )}
                     </CollapsibleSection>
@@ -1821,13 +2002,12 @@ export function ForecastCard({
           {
             id: 'pack',
             label: 'Pack for today',
-            tab: 'gear',
+            tab: 'fish',
             content: (
               <>
                 {forecast.recommendations?.pack && (
                   <Card className="flex min-w-0 flex-col overflow-hidden p-0!">
                     <CollapsibleSection
-                      open
                       title="Pack for today"
                       aside={
                         <span className="text-sm text-text-muted">

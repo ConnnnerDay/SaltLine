@@ -11,7 +11,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { CatchLog, type LocationOption } from './catch-log'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Catch log' }
+export const metadata: Metadata = { title: 'My catches' }
 
 type Props = { searchParams: Promise<{ location?: string }> }
 
@@ -74,7 +74,7 @@ export default async function LogPage({ searchParams }: Props) {
       <Container>
         <div className="flex flex-col gap-6 py-10 sm:py-14">
           <header>
-            <h1 className="page-title">Catch log</h1>
+            <h1 className="page-title">My catches</h1>
             <p className="mt-3 text-text-muted">
               Each fish you log keeps the tide, wind and water it came on. Give it a few trips and it starts
               showing you when to go.

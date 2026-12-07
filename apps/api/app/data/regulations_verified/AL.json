@@ -138,8 +138,16 @@
     "striped-mullet": {
       "min_size": "None",
       "bag_limit": "Oct 24 - Dec 31: 25 per person from the shoreline, or 25 per boat",
-      "season": "Open year-round; no cast netting or snagging mullet in Theodore Industrial Canal, Dog River, Fowl River and their tributaries",
-      "gear_group": "al-license"
+      "season": "Open year-round",
+      "gear_group": "al-license",
+      "gear": [
+        {
+          "text": "No cast netting or snagging mullet in Theodore Industrial Canal, Dog River, Fowl River and their tributaries",
+          "areas": [
+            "AL:west_mobile_bay_rivers"
+          ]
+        }
+      ]
     },
     "yellowfin-tuna": {
       "min_size": "27 in curved fork length",

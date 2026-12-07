@@ -66,16 +66,28 @@ test('each catch in the log shows its fish photo', async ({ page }) => {
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 })
 
-test('the Gear tab links each rig to its own how-to page', async ({ page }) => {
+test('a fish card\'s rig opens its details, which link to the rig\'s own page', async ({ page }) => {
+  // The old Gear tab's link lands on Biting, which now holds the rigs.
   await page.goto('/forecast/wrightsville-beach-nc#gear', { timeout: 120_000 })
   const tabs = page.getByRole('tablist', { name: 'Forecast sections' })
-  await expect(tabs.getByRole('tab', { name: 'Gear' })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+  await expect(tabs.getByRole('tab', { name: 'Biting' })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+  await expect(tabs.getByRole('tab', { name: 'Gear' })).toHaveCount(0)
   await expect(tabs.getByRole('tab', { name: 'Rules' })).toBeVisible()
+  // Rig details start folded; the rig named on a card opens its entry.
   const howTo = page.getByRole('link', { name: 'How to tie it, fish it and its knots' }).first()
-  await howTo.click()
+  await expect(howTo).toBeHidden()
+  // The first visible rig link is on the top "What's biting" card.
+  const rigLink = page.locator('a[href^="/fish/rigs/"]:visible').first()
+  const rigName = (await rigLink.textContent())!.trim()
+  await rigLink.click()
+  await expect(page).toHaveURL(/\/forecast\/wrightsville-beach-nc/)
+  const entry = page.locator('details[id^="rig-"][open]', { hasText: rigName })
+  await expect(entry).toBeVisible()
+  await expect(entry.getByRole('link', { name: 'How to tie it, fish it and its knots' })).toBeInViewport()
+  await entry.getByRole('link', { name: 'How to tie it, fish it and its knots' }).click()
   await expect(page).toHaveURL(/\/fish\/rigs\/[a-z-]+$/)
   await expect(page.getByRole('heading', { name: 'How to tie it' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Fish' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', { name: 'Guide' }).getByRole('link', { name: 'Rigs & knots' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('a rig page only exists for a real rig', async ({ page }) => {
@@ -83,6 +95,18 @@ test('a rig page only exists for a real rig', async ({ page }) => {
     const response = await page.goto(`/fish/rigs/${slug}`)
     expect(response?.status(), slug).toBe(404)
   }
+})
+
+test('the bait guide is its own Guide page, and a link to a folded bait opens it', async ({ page }) => {
+  await page.goto('/fish/bait#bait-sand-fleas', { timeout: 120_000 })
+  await expect(page.getByRole('heading', { name: 'Catch your own bait', level: 1 })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Guide' }).getByRole('link', { name: 'Bait' })).toHaveAttribute('aria-current', 'page')
+  const card = page.locator('#bait-sand-fleas')
+  await expect(card.getByText('Set the rake just below them', { exact: false })).toBeVisible()
+  // Rigs & knots points here rather than repeating it.
+  await page.goto('/fish/rigs')
+  await page.getByRole('link', { name: /Catch your own bait/ }).click()
+  await expect(page).toHaveURL(/\/fish\/bait$/)
 })
 
 test('a permit number is masked until its owner asks, and can be removed', async ({ page }) => {

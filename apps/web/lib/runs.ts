@@ -120,7 +120,7 @@ export const RUNS: Run[] = [
     months: [4, 5, 6],
     fish: ['striped-bass', 'bluefish'],
     what: 'Striped bass come up the coast from their spawning rivers, chasing herring and bunker into the bays and along the beaches.',
-    how: 'Fish chunked or live bunker, or cast swimming plugs at dawn and dusk. Atlantic coast rules require inline circle hooks whenever you fish bait for stripers.',
+    how: 'Fish chunked or live bunker, or cast swimming plugs at dawn and dusk.',
   },
   {
     id: 'fall-stripers',

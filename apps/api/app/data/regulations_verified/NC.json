@@ -87,6 +87,27 @@
    "gear_group": "nc-report",
    "gear": [
     "Unlawful to gig, spear or gaff striped bass"
+   ],
+   "variants": [
+    {
+     "label": "Atlantic Ocean",
+     "areas": [
+      "NC:ocean"
+     ],
+     "min_size": "Slot 28-31 in total length",
+     "bag_limit": "1 per person per day",
+     "season": "Open year-round"
+    },
+    {
+     "label": "Albemarle Sound and Central Southern areas (sounds and rivers)",
+     "areas": [
+      "NC:inside"
+     ],
+     "min_size": "N/A",
+     "bag_limit": "0: unlawful to possess",
+     "season": "Closed: unlawful to possess in the sounds and rivers",
+     "prohibited": true
+    }
    ]
   },
   "sheepshead": {
@@ -538,7 +559,7 @@
    "bag_limit": "10 shad per person per day (American and hickory combined); in the Atlantic Ocean only hickory shad",
    "season": "2026 rules (Proclamation FF-8-2026); hook and line only after April 14",
    "gear": [
-    "Hook and line only after April 14, 2026"
+    "Hook and line only"
    ]
   },
   "american-shad": {
@@ -547,7 +568,7 @@
    "bag_limit": "Within 10 shad a day: up to 5 American shad on the Cape Fear, 1 elsewhere inside; none in the Atlantic Ocean",
    "season": "2026 rules (Proclamation FF-8-2026)",
    "gear": [
-    "Hook and line only after April 14, 2026"
+    "Hook and line only"
    ]
   },
   "wahoo": {

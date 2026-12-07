@@ -209,6 +209,67 @@ async def fetch_buoy_observation(
     """Fetch and parse a buoy's real-time observation feed. With *now*,
     rows older than `MAX_ROW_AGE` are ignored, so a stalled buoy raises
     `NdbcDataUnavailableError` and the caller moves on to the next one."""
-    url = f"https://www.ndbc.noaa.gov/data/realtime2/{station_id}.txt"
+    # NDBC serves these files under upper-case ids only (bftn7 is a 404,
+    # BFTN7 is not); its station catalog lists them in lower case.
+    url = f"https://www.ndbc.noaa.gov/data/realtime2/{station_id.upper()}.txt"
     text = await client.get_text(url)
     return parse_realtime_text(text, now=now)
+
+
+class BuoyWaterTemperature(BaseModel):
+    value_f: float
+    observed_at: datetime
+    change_24h_f: float | None = None
+    """Latest minus the reading ~24 hours earlier (°F; positive is
+    warming), when the feed has one 20-28 hours back."""
+
+
+def parse_water_temperature(
+    text: str, now: datetime | None = None
+) -> BuoyWaterTemperature:
+    """The latest water temperature in an NDBC `realtime2` feed, and its
+    change over about a day. Raises `NdbcDataUnavailableError` without a
+    recent reading."""
+    lines = text.strip().split("\n")
+    if len(lines) < 3:
+        raise NdbcDataUnavailableError("feed has too few rows")
+    header = lines[0].replace("#", "").split()
+    col = {name: idx for idx, name in enumerate(header)}
+    if "WTMP" not in col:
+        raise NdbcDataUnavailableError("feed has no water temperature")
+    readings: list[tuple[datetime, float]] = []
+    for line in lines[2:]:
+        fields = line.split()
+        if len(fields) < len(header) or fields[col["WTMP"]] in _MISSING:
+            continue
+        row_time = _row_time(fields, col)
+        if row_time is None:
+            continue
+        readings.append((row_time, round(float(fields[col["WTMP"]]) * 9 / 5 + 32, 1)))
+        if row_time < readings[0][0] - timedelta(hours=28):
+            break
+    if not readings or (now is not None and readings[0][0] < now - MAX_ROW_AGE):
+        raise NdbcDataUnavailableError("no recent water temperature reading")
+    latest_time, latest = readings[0]
+    earlier = next(
+        (
+            value
+            for when, value in readings
+            if timedelta(hours=20) <= latest_time - when <= timedelta(hours=28)
+        ),
+        None,
+    )
+    return BuoyWaterTemperature(
+        value_f=latest,
+        observed_at=latest_time,
+        change_24h_f=None if earlier is None else round(latest - earlier, 1),
+    )
+
+
+async def fetch_buoy_water_temperature(
+    client: BoundedHTTPClient, station_id: str, now: datetime | None = None
+) -> BuoyWaterTemperature:
+    # NDBC serves these files under upper-case ids only (bftn7 is a 404,
+    # BFTN7 is not); its station catalog lists them in lower case.
+    url = f"https://www.ndbc.noaa.gov/data/realtime2/{station_id.upper()}.txt"
+    return parse_water_temperature(await client.get_text(url), now=now)

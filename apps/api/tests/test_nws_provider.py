@@ -532,6 +532,8 @@ async def test_find_marine_zone_probes_around_a_point_on_land() -> None:
     from app.providers.nws import find_marine_zone
 
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/forecast"):
+            return httpx.Response(200, json={"periods": [{"name": "Tonight"}]})
         lat = float(str(request.url.params["point"]).split(",")[0])
         if lat > 39.0:  # only points north of the spot are over water
             return httpx.Response(
@@ -652,3 +654,70 @@ def test_cwf_issuers_look_in_the_likeliest_bulletin_first() -> None:
     assert _cwf_issuers("PKZ740")[0] == "AER"  # Cook Inlet
     assert set(_cwf_issuers("PKZ740")) == {"AER", "ALU", "AJK", "AEG", "YAK"}
     assert _cwf_issuers("ANZ250") == ()
+
+
+@pytest.mark.asyncio
+async def test_find_point_state_reads_the_county() -> None:
+    """The county decides the state, not the nearest tide station."""
+    from app.providers.nws import find_point_state
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["type"] == "county"
+        lat = float(str(request.url.params["point"]).split(",")[0])
+        if lat > 38.0:
+            features = [{"properties": {"id": "DEC005", "state": "DE"}}]
+        else:  # open water: no county
+            features = []
+        return httpx.Response(200, json={"features": features})
+
+    async with BoundedHTTPClient(
+        transport=httpx.MockTransport(handler), max_retries=0, backoff_base_seconds=0.0
+    ) as client:
+        assert await find_point_state(client, 38.64, -75.61) == "DE"
+        assert await find_point_state(client, 35.3, -75.9) is None
+
+
+@pytest.mark.asyncio
+async def test_find_marine_zone_skips_a_zone_with_no_forecast() -> None:
+    """Humboldt Bay's zone (PZZ415) has no forecast at all: use the
+    coastal waters zone next to it."""
+    from app.providers.nws import find_marine_zone
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/PZZ415/forecast"):
+            return httpx.Response(404, json={})
+        if request.url.path.endswith("/forecast"):
+            return httpx.Response(200, json={"periods": [{"name": "Tonight"}]})
+        lat = float(str(request.url.params["point"]).split(",")[0])
+        features = [{"properties": {"id": "PZZ415", "name": "Humboldt Bay"}}]
+        if abs(lat - 40.75) > 0.01:  # the rings reach the coastal waters
+            features.append({"properties": {"id": "PZZ450", "name": "Coastal waters"}})
+        return httpx.Response(200, json={"features": features})
+
+    async with BoundedHTTPClient(
+        transport=httpx.MockTransport(handler), max_retries=0, backoff_base_seconds=0.0
+    ) as client:
+        assert await find_marine_zone(client, 40.75, -124.2) == "PZZ450"
+
+
+def test_bay_water_words_read_as_heights() -> None:
+    """Gulf bay zones forecast the water in words, not feet."""
+    from app.providers.nws import _sea_range
+
+    assert _sea_range("S winds 5 to 10 knots. Bay and inland waters light chop.") == (
+        1.0,
+        1.0,
+    )
+    assert _sea_range(
+        "N winds 20 to 25 knots. Bay and inland waters choppy to rough."
+    ) == (
+        2.0,
+        5.0,
+    )
+    assert _sea_range("Bay and inland waters smooth.") == (0.0, 1.0)
+    assert _sea_range(
+        "Bay and inland waters slightly choppy to occasionally choppy."
+    ) == (1.0, 3.0)
+    # Feet win when given; no description at all is no range.
+    assert _sea_range("Seas 4 to 6 ft. Bay waters rough.") == (4.0, 6.0)
+    assert _sea_range("NE wind around 5 kt.") is None

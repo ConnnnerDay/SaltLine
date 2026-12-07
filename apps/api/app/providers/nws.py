@@ -44,7 +44,12 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.infra.http_client import BoundedHTTPClient, ProviderError, ProviderParseError
+from app.infra.http_client import (
+    BoundedHTTPClient,
+    ProviderError,
+    ProviderHTTPStatusError,
+    ProviderParseError,
+)
 from app.providers.surf_zone import SurfZoneForecast, fetch_surf_zone
 
 logger = logging.getLogger(__name__)
@@ -105,13 +110,51 @@ def _sea_range(text: str) -> tuple[float, float] | None:
     low-high range; the wave-detail sentence and "occasionally to" sets
     excluded."""
     match = _SEAS_SENTENCE_RE.search(_WAVE_DETAIL_STRIP_RE.sub("", text))
-    if not match:
-        return None
-    heights = _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", match.group(0)))
+    heights = (
+        _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", match.group(0))) if match else []
+    )
     if not heights:
-        return None
+        return _bay_state_range(text)
     lows = [float(low) for low, _ in heights]
     highs = [float(high or low) for low, high in heights]
+    return min(lows), max(highs)
+
+
+# Bay and inland-water forecasts describe the water instead of giving a
+# height ("Bay and inland waters light chop"): NWS's own scale.
+_BAY_STATES: tuple[tuple[re.Pattern[str], tuple[float, float]], ...] = (
+    (re.compile(r"\bvery rough\b", re.IGNORECASE), (5.0, 7.0)),
+    (re.compile(r"(?<!very )\brough\b", re.IGNORECASE), (3.0, 5.0)),
+    (re.compile(r"\b(?:slightly|occasionally )?choppy\b", re.IGNORECASE), (2.0, 3.0)),
+    (re.compile(r"\bmoderate chop\b", re.IGNORECASE), (1.0, 2.0)),
+    (re.compile(r"\blight chop\b", re.IGNORECASE), (1.0, 1.0)),
+    (re.compile(r"\bsmooth\b", re.IGNORECASE), (0.0, 1.0)),
+)
+_BAY_SENTENCE_RE = re.compile(
+    r"\b(?:bay|inland|sound|harbor|lake|lagoon|river)s?\b[^.]*\bwaters?\b[^.]*"
+    r"|\bwaters?\b[^.]*",
+    re.IGNORECASE,
+)
+_SLIGHTLY_CHOPPY_RE = re.compile(r"\bslightly choppy\b", re.IGNORECASE)
+
+
+def _bay_state_range(text: str) -> tuple[float, float] | None:
+    """A height range from bay-water words ("light chop", "choppy to
+    rough"), or None when the period doesn't describe the water."""
+    lows: list[float] = []
+    highs: list[float] = []
+    for sentence in _BAY_SENTENCE_RE.findall(text):
+        rest = sentence
+        if _SLIGHTLY_CHOPPY_RE.search(rest):
+            lows.append(1.0)
+            highs.append(2.0)
+            rest = _SLIGHTLY_CHOPPY_RE.sub("", rest)
+        for pattern, (low, high) in _BAY_STATES:
+            if pattern.search(rest):
+                lows.append(low)
+                highs.append(high)
+    if not lows:
+        return None
     return min(lows), max(highs)
 
 
@@ -766,24 +809,78 @@ async def fetch_point_weather(
     (lat, lng): air temperature, sky and rain chance, plus the barometer
     at the nearest observation station. Enrichment only: degrades to
     `None` (or no barometer) on any failure."""
-    try:
-        points = await client.get_json(
-            f"https://api.weather.gov/points/{lat:.4f},{lng:.4f}", headers=_NWS_HEADERS
+    key = (round(lat, 2), round(lng, 2))
+    if key in _LAND_POINT:
+        land = _LAND_POINT[key]
+        if land is None:
+            return None
+        rings: list[list[tuple[float, float]]] = [[land]]
+    else:
+        # Over water NWS has no point forecast ("Marine Forecast Not
+        # Supported"): the nearest land around a bay or sound pin, a ring
+        # at a time.
+        rings = [[(lat, lng)], *(_ring(lat, lng, m) for m in _LAND_PROBE_MILES)]
+    for ring in rings:
+        results = await asyncio.gather(
+            *(_point_weather_at(client, a, b, names) for a, b in ring),
+            return_exceptions=True,
         )
-        forecast_url = _field(points, "forecast", "points")
-        stations_url = _field(points, "observationStations", "points")
-        forecast, barometer, surf_zone = await asyncio.gather(
-            client.get_json(forecast_url, headers=_NWS_HEADERS),
-            _fetch_barometer(client, str(stations_url)),
-            _fetch_surf_zone(client, points, names or []),
+        for spot, result in zip(ring, results, strict=True):
+            if isinstance(result, PointWeather):
+                _remember_land(key, spot)
+                return result
+        water = all(
+            isinstance(r, ProviderHTTPStatusError) and r.status_code == 404
+            for r in results
         )
-        weather = parse_point_weather(_field(forecast, "periods", forecast_url))
-        weather.barometer = barometer
-        weather.surf_zone = surf_zone
-        return weather
-    except Exception:  # enrichment only: any failure just means no weather
-        logger.warning("NWS point weather forecast unavailable", exc_info=True)
-        return None
+        if not water:
+            # Not just water: NWS is down or erroring; try again next time.
+            logger.warning("NWS point weather forecast unavailable: %s", results[0])
+            return None
+    _remember_land(key, None)
+    return None
+
+
+def _remember_land(key: tuple[float, float], land: tuple[float, float] | None) -> None:
+    if len(_LAND_POINT) >= 4096:
+        _LAND_POINT.clear()
+    _LAND_POINT[key] = land
+
+
+_LAND_PROBE_MILES = (2.0, 5.0, 10.0)
+_LAND_POINT: dict[tuple[float, float], tuple[float, float] | None] = {}
+
+
+def _ring(lat: float, lng: float, miles: float) -> list[tuple[float, float]]:
+    return [
+        (
+            lat + miles / 69.0 * math.cos(math.radians(bearing)),
+            lng
+            + miles
+            / (69.0 * math.cos(math.radians(lat)))
+            * math.sin(math.radians(bearing)),
+        )
+        for bearing in range(0, 360, 45)
+    ]
+
+
+async def _point_weather_at(
+    client: BoundedHTTPClient, lat: float, lng: float, names: list[str] | None
+) -> PointWeather:
+    points = await client.get_json(
+        f"https://api.weather.gov/points/{lat:.4f},{lng:.4f}", headers=_NWS_HEADERS
+    )
+    forecast_url = _field(points, "forecast", "points")
+    stations_url = _field(points, "observationStations", "points")
+    forecast, barometer, surf_zone = await asyncio.gather(
+        client.get_json(forecast_url, headers=_NWS_HEADERS),
+        _fetch_barometer(client, str(stations_url)),
+        _fetch_surf_zone(client, points, names or []),
+    )
+    weather = parse_point_weather(_field(forecast, "periods", forecast_url))
+    weather.barometer = barometer
+    weather.surf_zone = surf_zone
+    return weather
 
 
 async def fetch_point_alerts(
@@ -832,6 +929,18 @@ _INNER_ZONE = re.compile(
 _ZONE_PROBE_MILES = (2.0, 5.0, 9.0)
 
 
+_ZONE_NAMES: dict[str, str] = {}
+
+
+def is_inner_zone(zone: str) -> bool | None:
+    """Whether a zone `find_marine_zone` returned is a bay, sound, harbor or
+    river zone (None if its name wasn't seen)."""
+    name = _ZONE_NAMES.get(zone)
+    if name is None:
+        return None
+    return bool(_INNER_ZONE.search(name)) and "coastal" not in name.lower()
+
+
 def pick_marine_zone(candidates: dict[str, tuple[str, float]]) -> str | None:
     """The zone to forecast a coastal point from, among `{id: (name,
     miles from the point)}`. A zone that contains the point itself (0 mi)
@@ -876,6 +985,26 @@ async def _zones_at_point(
     ]
 
 
+async def find_point_state(
+    client: BoundedHTTPClient, lat: float, lng: float
+) -> str | None:
+    """The state whose county contains (lat, lng), from NWS's county
+    zones: the real line, where the nearest tide station can be across it
+    (Seaford, Delaware's nearest station is in Maryland). None out on open
+    water, where no county covers the point. Raises `ProviderError` when
+    NWS can't be reached (so callers don't cache a blip as "no state")."""
+    data: Any = await client.get_json(
+        f"https://api.weather.gov/zones?type=county&point={lat:.4f},{lng:.4f}",
+        headers={**_NWS_HEADERS, "Accept": "application/geo+json"},
+    )
+    for feature in data.get("features", []) if isinstance(data, dict) else []:
+        props = feature.get("properties") if isinstance(feature, dict) else None
+        state = props.get("state") if isinstance(props, dict) else None
+        if isinstance(state, str) and len(state) == 2 and state.isalpha():
+            return state.upper()
+    return None
+
+
 async def find_marine_zone(
     client: BoundedHTTPClient, lat: float, lng: float
 ) -> str | None:
@@ -904,5 +1033,56 @@ async def find_marine_zone(
                 if zone not in found or miles < found[zone][1]:
                     found[zone] = (name, miles)
         if found:
-            break
-    return pick_marine_zone(found)
+            pick = await _pick_forecast_zone(client, found)
+            if pick:
+                return pick
+    return None
+
+
+_ZONE_HAS_FORECAST: dict[str, bool] = {}
+
+
+async def _zone_has_forecast(client: BoundedHTTPClient, zone: str) -> bool:
+    """Whether NWS issues a forecast for *zone*: some zones have none at
+    all (Humboldt Bay, PZZ415). CWF-covered zones count; a failure other
+    than a 404 counts too (a blip shouldn't drop a real zone)."""
+    if zone in _ZONE_HAS_FORECAST:
+        return _ZONE_HAS_FORECAST[zone]
+    if zone[:3] in _CWF_LOCATIONS:
+        return True
+    try:
+        data: Any = await client.get_json(
+            f"https://api.weather.gov/zones/forecast/{zone}/forecast",
+            headers=_NWS_HEADERS,
+        )
+    except ProviderHTTPStatusError as exc:
+        if exc.status_code != 404:
+            return True
+        has = False
+    except ProviderError:
+        return True
+    else:
+        has = bool(isinstance(data, dict) and data.get("periods"))
+    if len(_ZONE_HAS_FORECAST) >= 4096:
+        _ZONE_HAS_FORECAST.clear()
+    _ZONE_HAS_FORECAST[zone] = has
+    return has
+
+
+async def _pick_forecast_zone(
+    client: BoundedHTTPClient, found: dict[str, tuple[str, float]]
+) -> str | None:
+    """`pick_marine_zone`'s choice, passing over zones with no forecast."""
+    for zone_id, (name, _miles) in found.items():
+        if len(_ZONE_NAMES) >= 4096:
+            _ZONE_NAMES.clear()
+        _ZONE_NAMES[zone_id] = name
+    candidates = dict(found)
+    while candidates:
+        zone = pick_marine_zone(candidates)
+        if zone is None:
+            return None
+        if await _zone_has_forecast(client, zone):
+            return zone
+        del candidates[zone]
+    return None

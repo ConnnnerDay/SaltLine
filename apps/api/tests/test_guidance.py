@@ -1404,6 +1404,77 @@ def test_tackle_advice_follows_local_gear_rules() -> None:
     assert "barbless" in sculpin["hook_size"]
 
 
+def test_rigs_follow_hook_limits() -> None:
+    from app.domain.guidance import _fit_hooks, fit_tackle, hook_limit
+    from app.domain.regulation_areas import regulation_areas
+
+    # Florida: one hook with natural bait, but lures and sabikis are fine;
+    # a "two treble hooks per lure" rule isn't a line limit.
+    assert hook_limit(
+        ["No multiple hooks with live or dead natural bait; no snatching"]
+    ) == (1, True)
+    assert hook_limit(
+        ["One closely attended line with no more than two hooks, or one plug"]
+    ) == (2, False)
+    assert hook_limit(["No more than two treble hooks per lure"]) == (None, False)
+    assert hook_limit(["Only one line with no more than three hooks"]) == (3, False)
+    assert _fit_hooks("Hi-lo rig or fish finder rig", 1, True) == (
+        "Fish finder rig",
+        True,
+    )
+    assert "jig" in _fit_hooks("Hi-lo rig or jig", 1, True)[0]
+    assert "dropper loop (one hook)" in _fit_hooks("Hi-lo rig or jig", 1, True)[0]
+    assert _fit_hooks("Sabiki rig or cast net", 1, True) == (
+        "Sabiki rig or cast net",
+        False,
+    )
+    assert _fit_hooks("Multi-hook Sabiki rig", 2, False)[0].endswith(
+        "(cut down to 2 hooks)"
+    )
+    assert _fit_hooks("Hi-lo rig with small hooks", 2, False) == (
+        "Hi-lo rig with small hooks",
+        False,
+    )
+
+    catalogue = {s["id"]: s for s in load_catalogue()}
+    today = date(2026, 12, 6)
+    cocoa = regulation_areas("FL", 28.32, -80.61)
+    pompano = fit_tackle(
+        catalogue["pompano"], regulation_for("pompano", "FL", today, cocoa)
+    )
+    assert "pompano rig" not in pompano["rig"].lower() and pompano["tackle_notes"]
+    assert pompano["max_hooks"] == 1 and pompano["max_hooks_bait_only"]
+    # Descriptions stay; only rig choices are dropped or cut down.
+    assert _fit_hooks(
+        "Deep-drop rig with multiple dropper loops; heavy leaders; electric reels",
+        2,
+        False,
+    )[0] == (
+        "Deep-drop rig with multiple dropper loops (cut down to 2 hooks); "
+        "heavy leaders; electric reels"
+    )
+    assert _fit_hooks("Sabiki rig at 5-30 ft from pier or boat", 3, False)[0] == (
+        "Sabiki rig at 5-30 ft from pier or boat (cut down to 3 hooks)"
+    )
+    assert _fit_hooks("Small jig or shrimp fly under a bobber", 2, False)[1] is False
+    assert _fit_hooks("Multi-hook Sabiki rig", 2, False, sabiki_ok=True)[1] is False
+    # Oregon's "once a salmon is aboard" limit isn't a bottomfish rule.
+    assert hook_limit(
+        ["Once a salmon is aboard: no more than 2 single-point barbless hooks"]
+    ) == (None, False)
+    assert hook_limit(["One line with up to 2 hooks unless noted"]) == (2, False)
+    newport = regulation_areas("OR", 44.6, -124.06)
+    rockfish = fit_tackle(
+        catalogue["blue-rockfish"],
+        regulation_for("blue-rockfish", "OR", today, newport),
+    )
+    assert "barbless" not in rockfish["hook_size"].lower()
+    assert rockfish["max_hooks"] == 3
+    # North Carolina has no such rule: the pompano rig stays.
+    nc = fit_tackle(catalogue["pompano"], regulation_for("pompano", "NC", today))
+    assert nc["rig"] == catalogue["pompano"]["rig"] and nc["max_hooks"] is None
+
+
 def test_residents_and_nonresidents_get_their_own_limits() -> None:
     from app.domain.guidance import apply_residency, has_residency_rules
 
@@ -1640,3 +1711,65 @@ def test_southern_california_fish_are_not_suggested_up_north() -> None:
         assert not lives_in(catalogue[fish], "pacific", "oregon"), fish
         assert not lives_in(catalogue[fish], "pacific", "puget_sound"), fish
     assert lives_in(catalogue["blacksmith-pacific"], "pacific_south", "san_diego")
+
+
+def test_gear_rules_follow_place_and_date() -> None:
+    from app.domain.regulation_areas import regulation_areas
+
+    winter, summer = date(2026, 12, 6), date(2026, 7, 6)
+    # Boca Grande Pass's tarpon rule only at the pass.
+    boca = regulation_areas("FL", 26.72, -82.26, "gulf")
+    naples = regulation_areas("FL", 26.14, -81.8, "gulf")
+    at_pass = regulation_for("tarpon", "FL", winter, boca)
+    elsewhere = regulation_for("tarpon", "FL", winter, naples)
+    assert at_pass is not None and elsewhere is not None
+    assert any("Boca Grande" in rule for rule in at_pass.gear)
+    assert not any("Boca Grande" in rule for rule in elsewhere.gear)
+    # South Carolina's winter gigging ban only in winter.
+    sc = regulation_areas("SC", 32.75, -79.9)
+    gig = "No gigging Dec 1 - Feb 28"
+    in_winter = regulation_for("red-drum", "SC", winter, sc)
+    in_summer = regulation_for("red-drum", "SC", summer, sc)
+    assert in_winter is not None and in_summer is not None
+    assert gig in in_winter.gear and gig not in in_summer.gear
+    # Oregon's Columbia River salmon rule only at the river mouth.
+    astoria = regulation_areas("OR", 46.2, -123.95)
+    newport = regulation_areas("OR", 44.6, -124.06)
+    zone = "Columbia River Control Zone"
+    for areas, expected in ((astoria, True), (newport, False)):
+        rule = regulation_for("chinook-salmon", "OR", summer, areas)
+        assert rule is not None
+        assert any(zone in g for g in rule.gear) is expected
+
+
+def test_seasons_follow_the_water_body() -> None:
+    """A fish open in one water and closed in the next shows the rule for
+    the angler's spot, not a blanket one."""
+    from app.domain.regulation_areas import regulation_areas
+
+    today = date(2026, 12, 6)
+
+    def status(fish: str, state: str, lat: float, lng: float) -> str | None:
+        reg = regulation_for(fish, state, today, regulation_areas(state, lat, lng))
+        assert reg is not None, (fish, state)
+        return reg.season_status
+
+    # North Carolina striped bass: open on the ocean, not in the sounds.
+    assert status("striped-bass", "NC", 34.2, -77.79) == "open"
+    assert status("striped-bass", "NC", 35.3, -76.6) == "prohibited"
+    # Washington shiner perch: closed only in Hood Canal.
+    assert status("shiner-perch", "WA", 47.6, -122.34) == "open"
+    assert status("shiner-perch", "WA", 47.65, -122.95) in ("closed", "no_fishing")
+    # Delaware shad: closed only in the Nanticoke.
+    assert status("american-shad", "DE", 38.77, -75.14) == "open"
+    assert status("american-shad", "DE", 38.6, -75.6) in ("closed", "no_fishing")
+    # Alabama's cast-net rule for mullet only in the west Mobile Bay rivers.
+    river = regulation_for(
+        "striped-mullet", "AL", today, regulation_areas("AL", 30.52, -88.1)
+    )
+    beach = regulation_for(
+        "striped-mullet", "AL", today, regulation_areas("AL", 30.23, -87.9)
+    )
+    assert river is not None and beach is not None
+    assert any("Dog River" in rule for rule in river.gear)
+    assert not any("Dog River" in rule for rule in beach.gear)

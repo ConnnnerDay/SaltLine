@@ -102,13 +102,25 @@ def regulation_areas(
     """The regulation areas of *state* the point is in ("FL:southwest",
     "FL:gulf_coast"...); empty for a state that sets every rule statewide."""
     if state == "FL":
-        return frozenset(_florida(lat, lng, region, zone))
+        areas = _florida(lat, lng, region, zone)
+        # Boca Grande Pass has its own tarpon gear rules.
+        if 26.69 <= lat <= 26.74 and -82.29 <= lng <= -82.23:
+            areas.add("FL:boca_grande_pass")
+        return frozenset(areas)
     if state == "NC":
         # Cape Hatteras (35°13' N): black sea bass and scup rules split here;
         # the Outer Banks north of the cape are "north", Hatteras village,
         # Ocracoke and everything south and west of it "south".
         north = lat >= _CAPE_HATTERAS_LAT and lng > -76.0
-        return frozenset({"NC:north_of_hatteras" if north else "NC:south_of_hatteras"})
+        areas = {"NC:north_of_hatteras" if north else "NC:south_of_hatteras"}
+        # Striped bass: open in the ocean, unlawful to possess in the sounds
+        # and rivers. A spot on an ocean beach or clearly in a sound says
+        # which; anything between keeps the rule that names both.
+        if _nc_inside(lat, lng):
+            areas.add("NC:inside")
+        elif _nc_ocean(lat, lng):
+            areas.add("NC:ocean")
+        return frozenset(areas)
     if state == "SC":
         # Jeremy Inlet, Edisto Island (32°31.0' N): cobia rules split here.
         south = lat < _JEREMY_INLET_LAT
@@ -161,19 +173,40 @@ def regulation_areas(
         return frozenset({"NJ:ocean"})
     if state == "DE":
         # Cape Henlopen (38.78 N) divides the ocean beaches from Delaware Bay.
-        return frozenset(
-            {"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"}
-        )
+        areas = {"DE:ocean" if lat < _CAPE_HENLOPEN_LAT else "DE:delaware_bay"}
+        # The Delaware River above the C&D Canal and the Nanticoke basin
+        # inland: striper spawning grounds, and the Nanticoke's closed shad.
+        if lat >= 39.55 and lng < -75.45:
+            areas.add("DE:upper_delaware")
+        if lat < 38.78 and lng < -75.45:
+            areas.add("DE:nanticoke")
+        return frozenset(areas)
     if state == "MD":
         # Ocean City and the coastal bays versus the Chesapeake side: the
         # Eastern Shore's spine runs well west of -75.4 in Maryland.
         return frozenset({"MD:atlantic" if lng > -75.4 else "MD:chesapeake_bay"})
     if state == "VA":
-        return frozenset(
-            {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
-        )
+        areas = {"VA:chesapeake_bay" if _in_chesapeake(lat, lng) else "VA:coastal"}
+        # Virginia's Potomac shore, above Smith Point: PRFC waters.
+        if lat >= 37.88 and lng < -76.25:
+            areas.add("VA:potomac")
+        return frozenset(areas)
     if state == "ME":
-        return frozenset({"ME:kennebec" if _in_kennebec(lat, lng) else "ME:coastal"})
+        areas = {"ME:kennebec" if _in_kennebec(lat, lng) else "ME:coastal"}
+        # The Saco River from Camp Ellis up to the Cataract Dam.
+        if 43.455 <= lat <= 43.51 and -70.46 <= lng <= -70.37:
+            areas.add("ME:saco_river")
+        return frozenset(areas)
+    if state == "AL":
+        # Mobile Bay's west shore rivers (Dog River, Fowl River, the
+        # Theodore Industrial Canal): no cast netting or snagging mullet.
+        west_rivers = 30.40 <= lat <= 30.62 and -88.20 <= lng <= -88.05
+        return frozenset({"AL:west_mobile_bay_rivers" if west_rivers else "AL:coast"})
+    if state == "OR":
+        # The Columbia River mouth (Buoy 10 to Tongue Point): its own
+        # salmon rules.
+        mouth = 46.15 <= lat <= 46.30 and -124.12 <= lng <= -123.75
+        return frozenset({"OR:columbia_control_zone" if mouth else "OR:coast"})
     return frozenset()
 
 
@@ -303,3 +336,36 @@ def _in_chesapeake(lat: float, lng: float) -> bool:
         return lng < _CAPE_HENRY[1]
     spine = -75.97 + (lat - 37.12) / (37.9 - 37.12) * (75.97 - 75.6)
     return lng < spine
+
+
+# North Carolina's ocean beaches the app's spots sit on (Outer Banks to Oak
+# Island): within about 2 km of one, a spot is on the ocean side.
+_NC_OCEAN_BEACHES = (
+    (35.958, -75.625),
+    (35.223, -75.635),
+    (34.698, -76.740),
+    (34.210, -77.796),
+    (34.035, -77.894),
+    (34.397, -77.636),
+    (33.911, -78.113),
+)
+
+
+def _nc_ocean(lat: float, lng: float) -> bool:
+    return any(
+        abs(lat - b_lat) < 0.018 and abs(lng - b_lng) < 0.022
+        for b_lat, b_lng in _NC_OCEAN_BEACHES
+    )
+
+
+def _nc_inside(lat: float, lng: float) -> bool:
+    """North Carolina's sounds and coastal rivers, the waters that are
+    clearly inside the barrier islands: Currituck, Albemarle, Pamlico and
+    Core sounds, the Pamlico and Neuse rivers, and the lower Cape Fear."""
+    currituck = 36.2 <= lat <= 36.55 and -76.05 <= lng <= -75.82
+    albemarle = 35.85 <= lat < 36.2 and -76.9 <= lng <= -75.73
+    pamlico = 35.15 <= lat < 35.85 and -76.5 <= lng <= -75.73
+    rivers = 34.9 <= lat < 35.6 and -77.1 <= lng < -76.5
+    core = 34.72 <= lat < 35.0 and -76.55 <= lng <= -76.3
+    cape_fear = 33.88 <= lat <= 34.3 and -78.05 <= lng <= -77.93
+    return currituck or albemarle or pamlico or rivers or core or cape_fear

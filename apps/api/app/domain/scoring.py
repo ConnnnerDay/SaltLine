@@ -134,6 +134,8 @@ _HAZARD_ALERTS: tuple[tuple[str, float, str], ...] = (
 )
 
 
+# Past this the surf, a jetty or a kayak launch is no place to be.
+_SURF_POOR_FT = 10.0
 _WAVE_LIMITS_FT = (_WAVE_FLAT_FT, _WAVE_MODERATE_FT, _WAVE_ROUGH_FT, _WAVE_HEAVY_FT)
 
 
@@ -160,6 +162,9 @@ class StyleProfile:
     # A strong tidal current (2 kt+ at the nearest current station): feeds
     # bridges and jetties, a hazard for a kayak.
     strong_current_points: float = 0
+    # In or at the water's edge (or launching through it): big surf is a
+    # safety limit, not just points to be made up by a good bite.
+    surf_cap: bool = False
 
 
 _SHORE_WIND = (8.0, 12.0, 16.0, 20.0, 25.0)
@@ -174,8 +179,12 @@ _AFLOAT_ALERTS: dict[str, float] = {
 
 STYLE_PROFILES: dict[str, StyleProfile] = {
     # From the beach: the original scoring, unchanged.
-    "surf": StyleProfile("surf", _SHORE_WIND, _SHORE_WIND_POINTS, _SURF_POINTS),
-    "wade": StyleProfile("wading", _SHORE_WIND, _SHORE_WIND_POINTS, _SURF_POINTS),
+    "surf": StyleProfile(
+        "surf", _SHORE_WIND, _SHORE_WIND_POINTS, _SURF_POINTS, surf_cap=True
+    ),
+    "wade": StyleProfile(
+        "wading", _SHORE_WIND, _SHORE_WIND_POINTS, _SURF_POINTS, surf_cap=True
+    ),
     # Above the waves: surf barely matters until it's big enough to close
     # the pier; no rip currents; small craft advisories don't apply.
     "pier": StyleProfile(
@@ -222,6 +231,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         (8.0, 5.0, -6.0, -16.0, -30.0),
         onshore_points=-2,
         rip_current=False,
+        surf_cap=True,
         groundswell_points=-8,
         big_tide_points=4,
         small_tide_points=-3,
@@ -242,6 +252,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         offshore_points=-6,
         onshore_points=-2,
         rip_current=False,
+        surf_cap=True,
         big_tide_points=-3,
         small_tide_points=1,
         strong_current_points=-5,
@@ -501,6 +512,7 @@ def score_conditions(
     wind_gust_kt: float | None = None,
     swell: list[tuple[float, int]] | None = None,
     air_temp_f: float | None = None,
+    waves_not_forecast: bool = False,
     water_temp_change_24h: float | None = None,
     fish_in_season: tuple[int, int] | None = None,
     style: str = "surf",
@@ -510,9 +522,11 @@ def score_conditions(
 ) -> ForecastScore:
     """Score fishability from the marine and astronomical signals given.
 
-    Returns `ForecastScore(score=None, verdict=UNKNOWN, ...)` if neither
-    *wind_range* nor *wave_range* is available — the legacy function's
-    behavior for "conditions unknown."
+    Returns `ForecastScore(score=None, verdict=UNKNOWN, ...)` without a
+    *wind_range*, or without a *wave_range* unless *waves_not_forecast*:
+    the marine forecast came in but this water's zone forecasts wind
+    alone (Charleston Harbor, San Francisco Bay), so the day is scored on
+    everything else rather than "Unknown".
 
     Beyond wind, surf and the sun and moon, the day also reads the
     barometer's 3-hour *pressure_trend* ("falling", "rising rapidly"...),
@@ -525,18 +539,16 @@ def score_conditions(
     wave bands, what wind direction means, and which hazards count. Unknown
     styles score as surf, the default.
     """
-    if wind_range is None or wave_range is None:
+    if wind_range is None or (wave_range is None and not waves_not_forecast):
         return ForecastScore(
             score=None, verdict=ScoreVerdict.UNKNOWN, factors=[], summary=""
         )
 
     score = _SCORE_BASELINE
     wind_max = wind_range[1]
-    wave_max = wave_range[1]
     factors: list[ScoreFactor] = []
 
     wind_lbl = _range_label(wind_range, "kt", step=1.0)
-    wave_lbl = _range_label(wave_range, "ft", step=0.5)
 
     profile = STYLE_PROFILES.get(style, STYLE_PROFILES["surf"])
 
@@ -552,23 +564,28 @@ def score_conditions(
         ScoreFactor(impact=impact, description=f"{_wind_name(wind_max)} ({wind_lbl})")
     )
 
-    surf_names = (
-        ("Flat", "Light", "Moderate", "Rough", "Heavy")
-        if profile.wave_noun == "surf"
-        else ("Calm", "Light", "Moderate", "Rough", "Heavy")
-    )
-    band = next(
-        (i for i, limit in enumerate(_WAVE_LIMITS_FT) if wave_max <= limit),
-        len(_WAVE_LIMITS_FT),
-    )
-    impact = profile.wave_points[band]
-    score += impact
-    factors.append(
-        ScoreFactor(
-            impact=impact,
-            description=f"{surf_names[band]} {profile.wave_noun} ({wave_lbl})",
+    # Harbor and bay zones often forecast wind alone (Charleston Harbor,
+    # San Francisco Bay): score the day on the wind rather than "Unknown".
+    if wave_range is not None:
+        wave_max = wave_range[1]
+        wave_lbl = _range_label(wave_range, "ft", step=0.5)
+        surf_names = (
+            ("Flat", "Light", "Moderate", "Rough", "Heavy")
+            if profile.wave_noun == "surf"
+            else ("Calm", "Light", "Moderate", "Rough", "Heavy")
         )
-    )
+        band = next(
+            (i for i, limit in enumerate(_WAVE_LIMITS_FT) if wave_max <= limit),
+            len(_WAVE_LIMITS_FT),
+        )
+        impact = profile.wave_points[band]
+        score += impact
+        factors.append(
+            ScoreFactor(
+                impact=impact,
+                description=f"{surf_names[band]} {profile.wave_noun} ({wave_lbl})",
+            )
+        )
 
     if wind_direction:
         onshore_dirs, offshore_dirs = onshore_offshore_dirs(coast)
@@ -951,6 +968,13 @@ def score_conditions(
         score = min(score, _VERDICT_CHALLENGING - 1)
     elif storms:
         score = min(score, _VERDICT_FAIR - 1)
+    # Big surf: 9-14 ft seas at Brookings were rating Good for surf
+    # fishing because calm wind and a strong bite made up the points.
+    if profile.surf_cap and wave_range is not None:
+        if wave_range[1] > _SURF_POOR_FT:
+            score = min(score, _VERDICT_CHALLENGING - 1)
+        elif wave_range[1] > _WAVE_HEAVY_FT:
+            score = min(score, _VERDICT_FAIR - 1)
     if score >= _VERDICT_EXCELLENT:
         verdict = ScoreVerdict.EXCELLENT
     elif score >= _VERDICT_GOOD:

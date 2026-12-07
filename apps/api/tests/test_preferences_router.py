@@ -79,6 +79,7 @@ def test_get_with_no_row_returns_defaults(client: TestClient) -> None:
         "surf_threshold_ft": None,
         "default_location_id": None,
         "fishing_types": None,
+        "fishing_methods": None,
         "uses_lures": None,
         "uses_live_bait": None,
         "uses_cut_bait": None,
@@ -220,6 +221,7 @@ def test_fishing_profile_round_trips(client: TestClient) -> None:
         "/v1/me/preferences",
         json={
             "fishing_types": ["surf", "pier"],
+            "fishing_methods": ["trolling", "drifting", "bait"],
             "uses_lures": "sometimes",
             "uses_live_bait": "yes",
             "uses_cut_bait": "no",
@@ -232,6 +234,7 @@ def test_fishing_profile_round_trips(client: TestClient) -> None:
     assert resp.status_code == 200, resp.text
     body = client.get("/v1/me/preferences").json()
     assert body["fishing_types"] == ["surf", "pier"]
+    assert body["fishing_methods"] == ["trolling", "drifting", "bait"]
     assert body["uses_cut_bait"] == "no"
     assert body["experience"] == "beginner"
     assert body["profile_completed"] is True
@@ -249,6 +252,7 @@ def test_profile_completed_null_leaves_it_alone(client: TestClient) -> None:
     "bad",
     [
         {"fishing_types": ["skydiving"]},
+        {"fishing_methods": ["dynamite"]},
         {"uses_lures": "maybe"},
         {"experience": "guru"},
     ],

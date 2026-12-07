@@ -158,3 +158,25 @@ def test_stale_rows_are_ignored_when_now_is_given() -> None:
         parse_realtime_text(feed, now=datetime(2026, 11, 17, 20, tzinfo=UTC))
     fresh = datetime(2026, 10, 10, 23, tzinfo=UTC)
     assert parse_realtime_text(feed, now=fresh).pressure_mb == 1019.3
+
+
+def test_water_temperature_and_its_change_over_a_day() -> None:
+    from datetime import UTC, datetime
+
+    from app.providers.ndbc import NdbcDataUnavailableError, parse_water_temperature
+
+    rows = ["#YY  MM DD hh mm WDIR WTMP", "#yr  mo dy hr mn degT degC"]
+    for hours_back in range(30):
+        hour = 22 - hours_back
+        day = 6 if hour >= 0 else 5
+        rows.append(
+            f"2026 12 {day:02d} {hour % 24:02d} 00 MM {10.0 + hours_back / 10:.1f}"
+        )
+    reading = parse_water_temperature(
+        "\n".join(rows), now=datetime(2026, 12, 6, 23, tzinfo=UTC)
+    )
+    assert reading.value_f == 50.0
+    # 24 hours earlier it was 12.4 C (54.3 F): cooling.
+    assert reading.change_24h_f is not None and reading.change_24h_f < -3
+    with pytest.raises(NdbcDataUnavailableError):
+        parse_water_temperature("\n".join(rows), now=datetime(2026, 12, 8, tzinfo=UTC))

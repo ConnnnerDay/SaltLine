@@ -14,6 +14,18 @@ export const FISHING_TYPES: { value: string; label: string }[] = [
   { value: 'offshore', label: 'Offshore boat' },
 ]
 
+/** How someone fishes once they're there (apps/api FishingMethod): picks
+ * the rigs and knots they're shown (lib/rig-fit.ts). */
+export const FISHING_METHODS: { value: string; label: string; hint: string }[] = [
+  { value: 'bottom', label: 'Bait on the bottom', hint: 'Sinker down, wait for the bite' },
+  { value: 'float', label: 'Under a float', hint: 'Or live-lining bait' },
+  { value: 'casting', label: 'Casting lures', hint: 'Plugs, spoons, soft plastics' },
+  { value: 'jigging', label: 'Jigging', hint: 'Hopped or straight down' },
+  { value: 'trolling', label: 'Trolling', hint: 'Pulling lures or bait behind a moving boat or kayak' },
+  { value: 'drifting', label: 'Drifting', hint: 'Letting the wind or tide move the boat over fish' },
+  { value: 'bait', label: 'Catching my own bait', hint: 'Sabiki rigs for cigar minnows, pinfish, menhaden' },
+]
+
 /** The original app's condition-tolerance presets, as comfort limits. */
 export const COMFORT_PRESETS = [
   { value: 'calm', label: 'Calm days only', wind: 10, surf: 2 },

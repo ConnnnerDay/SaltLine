@@ -9,6 +9,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { LocationSearch } from '@/app/components/location-search'
 import {
   FISHING_TIMES,
+  FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
   TIDE_PREFERENCES,
@@ -22,6 +23,7 @@ const EMPTY: Preferences = {
   surf_threshold_ft: null,
   default_location_id: null,
   fishing_types: null,
+  fishing_methods: null,
   uses_lures: null,
   uses_live_bait: null,
   uses_cut_bait: null,
@@ -263,6 +265,15 @@ export function PreferencesForm({
               </p>
             </div>
           )}
+          <Chips
+            label="How you fish there"
+            options={FISHING_METHODS}
+            isOn={(value) => preferences.fishing_methods?.includes(value) ?? false}
+            onToggle={(value) =>
+              setPreferences((p) => ({ ...p, fishing_methods: toggleIn(p.fishing_methods ?? null, value) }))
+            }
+          />
+          <p className="-mt-1 text-xs text-text-muted">Picks the rigs and knots you&apos;re shown.</p>
           <Chips
             label="Mostly fishing for"
             options={TARGET_GROUPS}

@@ -227,7 +227,12 @@ from app.providers.federal_register import (
 )
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
-from app.providers.ndbc import BuoyObservation, fetch_buoy_observation
+from app.providers.ndbc import (
+    BuoyObservation,
+    BuoyWaterTemperature,
+    fetch_buoy_observation,
+    fetch_buoy_water_temperature,
+)
 from app.providers.nhc import (
     TropicalSystem,
     fetch_tropical_systems,
@@ -235,6 +240,7 @@ from app.providers.nhc import (
 )
 from app.providers.noaa_coops import (
     CoopsWindReading,
+    NoaaDataUnavailableError,
     TidePrediction,
     WaterTemperatureReading,
     fetch_coops_wind,
@@ -253,6 +259,11 @@ from app.providers.nws import (
     fetch_marine_zone_conditions,
     fetch_point_alerts,
     fetch_point_weather,
+)
+from app.providers.stations import (
+    NdbcLatestObservation,
+    ndbc_latest,
+    nearest_live_water_temp,
 )
 from app.providers.usgs import RiverFlow, fetch_river_flow
 
@@ -410,6 +421,30 @@ async def _fetch_marine_zone(
     return _FetchResult(value=value, error=None)
 
 
+async def _ndbc_latest_or_empty(
+    client: BoundedHTTPClient,
+) -> list[NdbcLatestObservation]:
+    try:
+        return await ndbc_latest(client)
+    except Exception:
+        _logger.exception("NDBC latest observations failed")
+        return []
+
+
+async def _bay_water_temp(
+    client: BoundedHTTPClient, station_id: str, now: datetime
+) -> BuoyWaterTemperature | None:
+    """The closer NDBC station's water temperature; None on any failure
+    (the CO-OPS station is the fallback)."""
+    try:
+        return await fetch_buoy_water_temperature(client, station_id, now=now)
+    except ProviderError:
+        return None
+    except Exception:
+        _logger.exception("bay water temperature lookup failed")
+        return None
+
+
 async def _fetch_water_temp(
     client: BoundedHTTPClient, station_id: str
 ) -> _FetchResult[WaterTemperatureReading]:
@@ -547,9 +582,17 @@ async def _fetch_tides(
     begin_date = local_today.strftime("%Y%m%d")
     end_date = (local_today + timedelta(days=_TIDE_WINDOW_DAYS)).strftime("%Y%m%d")
     try:
-        value = await fetch_tide_predictions(
-            client, station_id, begin_date, end_date, tz_name=tz_name
-        )
+        try:
+            value = await fetch_tide_predictions(
+                client, station_id, begin_date, end_date, tz_name=tz_name
+            )
+        except NoaaDataUnavailableError:
+            # Tides are the heart of the forecast, and CO-OPS now and then
+            # answers a good station with an empty or error body: ask once
+            # more before giving up.
+            value = await fetch_tide_predictions(
+                client, station_id, begin_date, end_date, tz_name=tz_name
+            )
     except ProviderError as exc:
         return _FetchResult(value=None, error=str(exc))
     except Exception as exc:  # a parser bug must not 500 the whole forecast
@@ -668,6 +711,13 @@ async def assemble_forecast(
     # Alongside the main fetches (gather's typing stops at six).
     water_temp_change_task = asyncio.create_task(
         fetch_water_temperature_change(client, location.water_temp_station)
+    )
+    # A sound, bay or inlet whose nearest water-temperature sensor is an
+    # NDBC station rather than a CO-OPS one (ResolvedLocation.water_temp_buoy).
+    bay_temp_task = (
+        asyncio.create_task(_bay_water_temp(client, location.water_temp_buoy, now))
+        if location.water_temp_buoy
+        else None
     )
     local_today = now.astimezone(safe_zone(location.timezone)).date()
     currents_task = asyncio.create_task(
@@ -822,9 +872,34 @@ async def assemble_forecast(
     buoy_water_f = (
         buoy_result.value.water_temp_f if buoy_result.value is not None else None
     )
-    if water_temp_result.value is not None:
+    bay_temp = await bay_temp_task if bay_temp_task is not None else None
+    if bay_temp is not None and location.water_temp_buoy:
+        water_temperature = Observation(
+            value=bay_temp.value_f,
+            unit="degF",
+            provider="ndbc",
+            station_id=location.water_temp_buoy,
+            observed_at=bay_temp.observed_at,
+        )
+        water_temp_change = bay_temp.change_24h_f
+    elif water_temp_result.value is not None:
         water_temperature = normalize_water_temperature(
             water_temp_result.value, station_id=location.water_temp_station
+        )
+    elif (
+        live_temp := nearest_live_water_temp(
+            await _ndbc_latest_or_empty(client), location.lat, location.lng, now
+        )
+    ) is not None:
+        # The spot's own sensor is down (22 of 165 checked spots on one
+        # day): the nearest station measuring water temperature right now.
+        station, reading, _miles = live_temp
+        water_temperature = Observation(
+            value=reading,
+            unit="degF",
+            provider="ndbc",
+            station_id=station.id,
+            observed_at=station.observed_at or now,
         )
     elif buoy_water_f is not None and buoy_result.value is not None:
         # The tide station's sensor is down (or it has none), but the
@@ -1087,6 +1162,13 @@ async def assemble_forecast(
     ]
     score_inputs["tide_strength"] = (tide_strength or {}).get(local_today)
     score_inputs["max_current_kt"] = _max_current_on(currents, local_today)
+    # A marine forecast that came in with wind but no seas is a harbor or
+    # bay zone that doesn't forecast waves, not missing data.
+    score_inputs["waves_not_forecast"] = (
+        marine_zone_conditions is not None
+        and marine_zone_wind is not None
+        and wave_range is None
+    )
     score_by_style = {
         style: score_conditions(wind_range, wave_range, style=style, **score_inputs)
         for style in STYLE_PROFILES

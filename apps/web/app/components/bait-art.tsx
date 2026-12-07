@@ -34,7 +34,10 @@ const SAND_LINE = '#bfa772'
 export const CRAB = '#e76f51'
 const BLUE_CRAB = '#7f9fb8'
 const BLUE_CLAW = '#4f7fb8'
+const ROCK_CRAB = '#7d8a4a'
+const ROCK_CRAB_LINE = '#5c6634'
 const FIDDLER = '#d4a373'
+const GHOST_CRAB = '#eadcb8'
 export const WORM = '#c9584f'
 export const WORM_LINE = '#9e3b35'
 export const CLAM = '#f5deb3'
@@ -325,6 +328,65 @@ export function BlueCrab({ x, y, s = 1, clawless = false }: { x: number; y: numb
       <path d="M-30 -2 C-16 -8 16 -8 30 -2" fill="none" stroke="#5f7f99" strokeWidth={1.4} />
       <circle cx="-8" cy="-19" r="2" fill={PUPIL} />
       <circle cx="8" cy="-19" r="2" fill={PUPIL} />
+    </g>
+  )
+}
+
+/** A green or rock crab from above, centered on (x, y): a rounded,
+ * toothed shell with no side spines, pointed walking legs (no swimming
+ * paddles, unlike the blue crab) and heavy dark-tipped claws forward. */
+export function RockCrab({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  const side = (m: 1 | -1) => (
+    <g key={m} transform={`scale(${m} 1)`}>
+      {[0, 1, 2, 3].map((i) => (
+        <path key={i} d={`M${26 + i * 2} ${-2 + i * 6} L${42 + i * 2} ${2 + i * 7} L${48 + i} ${12 + i * 7}`} fill="none" {...ink} strokeWidth={2.6} />
+      ))}
+      <path d="M22 -12 L34 -20 L40 -30" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 -12 L34 -20 L40 -30" fill="none" stroke={ROCK_CRAB} strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M34 -30 C30 -42 38 -52 46 -52 C52 -52 54 -44 50 -36 L44 -42 L46 -32 C44 -28 38 -26 34 -30 Z" fill={ROCK_CRAB} {...ink} strokeWidth={1.8} />
+      <path d="M44 -51 C48 -50 50 -46 49 -40 M44 -42 L46 -32" fill="none" stroke="#2b2a22" strokeWidth={2.4} />
+    </g>
+  )
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {side(1)}
+      {side(-1)}
+      <path
+        d="M-34 -10 L-30 -14 L-26 -12 L-22 -18 L-16 -16 L-10 -21 L-4 -18 L0 -22 L4 -18 L10 -21 L16 -16 L22 -18 L26 -12 L30 -14 L34 -10 C40 0 30 20 0 22 C-30 20 -40 0 -34 -10 Z"
+        fill={ROCK_CRAB}
+        {...ink}
+        strokeWidth={2.6}
+      />
+      <path d="M-22 0 C-10 -6 10 -6 22 0 M-12 10 C-4 6 4 6 12 10" fill="none" stroke={ROCK_CRAB_LINE} strokeWidth={1.4} />
+      <circle cx="-6" cy="-21" r="2" fill={PUPIL} />
+      <circle cx="6" cy="-21" r="2" fill={PUPIL} />
+    </g>
+  )
+}
+
+/** A ghost crab (Hawaii's ʻōhiki), front view, centered on (x, y): a
+ * pale, square, sand-colored shell, tall eye stalks with dark eyes and
+ * two equal claws, legs out to x≈±40. */
+export function GhostCrab({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <path d={`M-18 ${-2 + i * 4} L-32 ${0 + i * 5} L-40 ${12 + i * 4}`} fill="none" {...ink} strokeWidth={2.4} />
+          <path d={`M18 ${-2 + i * 4} L32 ${0 + i * 5} L40 ${12 + i * 4}`} fill="none" {...ink} strokeWidth={2.4} />
+        </g>
+      ))}
+      <path d="M-22 -10 C-22 -16 22 -16 22 -10 L20 10 C10 14 -10 14 -20 10 Z" fill={GHOST_CRAB} {...ink} strokeWidth={2.6} />
+      <path d="M-7 -14 L-9 -30 M7 -14 L9 -30" {...ink} strokeWidth={2.4} />
+      <ellipse cx="-9" cy="-32" rx="3" ry="4.2" fill={PUPIL} />
+      <ellipse cx="9" cy="-32" rx="3" ry="4.2" fill={PUPIL} />
+      {[-1, 1].map((m) => (
+        <g key={m} transform={`scale(${m} 1)`}>
+          <path d="M18 -6 L28 -14" {...ink} strokeWidth={3} />
+          <path d="M26 -12 C28 -22 38 -24 40 -16 C42 -10 36 -6 30 -8 Z" fill={GHOST_CRAB} {...ink} strokeWidth={2} />
+        </g>
+      ))}
+      <path d="M-14 0 C-6 -4 6 -4 14 0" fill="none" stroke="#c7b48a" strokeWidth={1.4} />
     </g>
   )
 }

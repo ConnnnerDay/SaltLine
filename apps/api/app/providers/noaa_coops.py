@@ -317,8 +317,13 @@ async def fetch_tide_predictions(
     data = cast("dict[str, Any]", await client.get_json(url, headers=_COOPS_HEADERS))
     predictions = data.get("predictions") or []
     if not predictions:
+        # Say what NOAA said: "no predictions" and a passing server error
+        # look the same otherwise.
+        error = data.get("error")
+        said = error.get("message") if isinstance(error, dict) else None
         raise NoaaDataUnavailableError(
             f"station {station_id} has no tide predictions for {begin_date}-{end_date}"
+            + (f" (NOAA: {str(said)[:160]})" if said else "")
         )
 
     out: list[TidePrediction] = []

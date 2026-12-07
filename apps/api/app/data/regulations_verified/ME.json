@@ -13,9 +13,9 @@
     "areas": [],
     "gear": [
      "Register with the Maine Saltwater Recreational Fishing Registry when Maine law requires it",
-     "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species",
+     {"text": "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species", "areas": ["ME:saco_river", "ME:kennebec"]},
      "Selling fish caught recreationally is prohibited",
-     "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)"
+     {"text": "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)", "areas": ["ME:saco_river", "ME:kennebec"]}
     ]
    }
   ],
@@ -24,10 +24,10 @@
     "areas": [],
     "gear": [
      "Register with the Maine Saltwater Recreational Fishing Registry when Maine law requires it",
-     "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species",
+     {"text": "Dams with fishways, and within 150 feet of any such dam or any part of a fishway, are closed to fishing for any species", "areas": ["ME:saco_river", "ME:kennebec"]},
      "Selling fish caught recreationally is prohibited",
      "Speargun, harpoon, minnow trap, hand dip net or hook and line only, for personal use",
-     "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)"
+     {"text": "Tidal rivers have their own closed areas and gear limits (DMR Chapter 55, amended for the Androscoggin Aug 19, 2026)", "areas": ["ME:saco_river", "ME:kennebec"]}
     ]
    }
   ]
@@ -45,7 +45,7 @@
     "Striped bass caught on an unapproved hook must be released right away",
     "Fish must stay whole and intact; personal use only",
     "Closed in federal waters (more than 3 miles from shore)",
-    "Saco River: no fishing upstream of the Route 9/Main Street bridge (Factory Island, Saco - Mechanics Park, Biddeford) to the Cataract Dam"
+    {"text": "Saco River: no fishing upstream of the Route 9/Main Street bridge (Factory Island, Saco - Mechanics Park, Biddeford) to the Cataract Dam", "areas": ["ME:saco_river"]}
    ],
    "variants": [
     {

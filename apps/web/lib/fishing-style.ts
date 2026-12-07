@@ -3,8 +3,8 @@
  * which kind of water they fish (`waterFor`), the craft limits that
  * apply when they haven't set their own (`limitsFor`), what the tide is
  * doing right now for their kind of water (`tideNow`, `TIDE_TIPS`), and
- * which rigs suit how they fish (`RIG_FIT`, `RIG_WATER_TIPS`, used by
- * "Rigs & tips"). Pure functions over the forecast and profile, so both
+ * and tips for fishing a rig on their kind of water (`RIG_WATER_TIPS`,
+ * the fallback in "Rigs & tips"; which rigs suit them is rig-fit.ts). Pure functions over the forecast and profile, so both
  * server components and tests can use them.
  */
 import type { Preferences } from '@/app/api/preferences/route'
@@ -31,15 +31,6 @@ export const WATER_LABEL: Record<Water, string> = {
   jetty: 'Jetty',
   flats: 'Flats & marsh',
   offshore: 'Offshore',
-}
-
-/** "Suits your pier fishing". */
-export const WATER_NOUN: Record<Water, string> = {
-  surf: 'surf',
-  pier: 'pier',
-  jetty: 'jetty',
-  flats: 'flats',
-  offshore: 'offshore',
 }
 
 /** "From the pier", used to introduce a water-specific tip. */
@@ -144,15 +135,6 @@ export const TIDE_TIPS: Record<Water, Record<TideNow['direction'], string>> = {
     incoming: 'Offshore, current matters more than tide: set up on the up-current side of structure.',
     outgoing: 'Offshore, current matters more than tide: set up on the up-current side of structure.',
   },
-}
-
-/** Rigs that suit each kind of water, best first. */
-export const RIG_FIT: Record<Water, RigId[]> = {
-  surf: ['fish_finder', 'hi_lo', 'pompano'],
-  pier: ['hi_lo', 'knocker', 'float', 'fish_finder'],
-  jetty: ['knocker', 'jig', 'fish_finder'],
-  flats: ['popping_cork', 'jig', 'float'],
-  offshore: ['jig', 'hi_lo'],
 }
 
 /** A tip for fishing a rig on a particular kind of water. */

@@ -17,7 +17,7 @@
         "areas": [],
         "gear": [
           "Massachusetts recreational saltwater fishing permit",
-          "No hook-and-line fishing in the Winter Cod Conservation Closure Nov 15 - Jan 31; no cod from the Spring Cod Conservation Closure Apr 16 - July 21 (maps in 322 CMR 8.07)",
+          {"text": "No hook-and-line fishing in the Winter Cod Conservation Closure until Jan 31 (maps in 322 CMR 8.07)", "areas": ["MA:gulf_of_maine"], "periods": [["11-15", "01-31"]]}, {"text": "No cod from the Spring Cod Conservation Closure until July 21 (maps in 322 CMR 8.07)", "areas": ["MA:gulf_of_maine"], "periods": [["04-16", "07-21"]]},
           "Federal rules apply beyond state waters"
         ]
       }

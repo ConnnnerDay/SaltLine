@@ -178,6 +178,9 @@ def build_day_outlook(
                 wind,
                 waves,
                 wind_direction=marine.wind_direction,
+                # The zone forecast this day's wind but no seas: a harbor
+                # or bay zone that doesn't forecast waves.
+                waves_not_forecast=wind is not None and waves is None,
                 water_temperature=water_temperature,
                 solunar=solunar,
                 coast=coast,

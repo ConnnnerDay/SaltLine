@@ -41,8 +41,9 @@ from app.providers.locations import (
     parse_dynamic_id,
     resolve_dynamic_location,
     resolved_from_curated,
+    timezone_for_point,
 )
-from app.providers.nws import find_marine_zone
+from app.providers.nws import find_marine_zone, find_point_state, is_inner_zone
 from app.providers.stations import (
     CoopsStationCatalogEntry,
     NdbcStationCatalogEntry,
@@ -50,6 +51,8 @@ from app.providers.stations import (
     fetch_coops_tide_catalog,
     fetch_coops_watertemp_catalog,
     fetch_ndbc_catalog,
+    ndbc_latest,
+    pick_tide_station,
 )
 
 _logger = logging.getLogger(__name__)
@@ -124,7 +127,7 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
         raise HTTPException(status_code=404, detail="unknown location_id")
     lat, lng = point
 
-    coops_tide, coops_watertemp, ndbc = await asyncio.gather(
+    coops_tide, coops_watertemp, ndbc, latest = await asyncio.gather(
         state.coops_tide_cache.get_or_refresh(
             lambda: fetch_coops_tide_catalog(state.http_client)
         ),
@@ -132,6 +135,7 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
             lambda: fetch_coops_watertemp_catalog(state.http_client)
         ),
         state.ndbc_cache.get_or_refresh(lambda: fetch_ndbc_catalog(state.http_client)),
+        ndbc_latest(state.http_client),
     )
 
     gate = gate_coastal_point(lat, lng, coops_tide, ndbc)
@@ -141,14 +145,54 @@ async def resolve_location_id(location_id: str, state: AppState) -> ResolvedLoca
         )
 
     location, _anchor_miles = resolve_dynamic_location(
-        lat, lng, curated, coops_tide, coops_watertemp, ndbc
+        lat, lng, curated, coops_tide, coops_watertemp, ndbc, latest
     )
     # The nearest curated spot's zone (inherited up to 75 mi away) is often
     # the next zone along the coast; ask NWS which zone covers this point.
-    zone = await _marine_zone_for(state.http_client, lat, lng)
+    zone, point_state = await asyncio.gather(
+        _marine_zone_for(state.http_client, lat, lng),
+        _state_for(state.http_client, lat, lng),
+    )
     if zone:
         location = location.model_copy(update={"nws_zone": zone})
+    # A beach pin's nearest tide station is often in the creek or sound
+    # behind the island; on the open coast, prefer the ocean-facing one.
+    if zone and is_inner_zone(zone) is False:
+        tide = pick_tide_station(coops_tide, lat, lng, open_coast=True)
+        if tide is not None and tide.id != location.coops_station:
+            location = location.model_copy(update={"coops_station": tide.id})
+    # The nearest tide station's state can be across a state line from the
+    # point (Seaford, DE -> a Maryland station): the county decides, so the
+    # angler gets their own state's rules.
+    if point_state and point_state != location.state:
+        location = location.model_copy(
+            update={
+                "state": point_state,
+                "timezone": timezone_for_point(point_state, lng, lat)
+                or location.timezone,
+            }
+        )
     return location
+
+
+_STATE_CACHE: dict[tuple[float, float], str | None] = {}
+_STATE_CACHE_MAX = 2048
+
+
+async def _state_for(client: BoundedHTTPClient, lat: float, lng: float) -> str | None:
+    """The state a dynamic point is in, cached by ~1 km cell."""
+    key = (round(lat, 2), round(lng, 2))
+    if key in _STATE_CACHE:
+        return _STATE_CACHE[key]
+    try:
+        found = await find_point_state(client, lat, lng)
+    except Exception:  # the station's state is a fine fallback
+        _logger.warning("state lookup failed", exc_info=True)
+        return None
+    if len(_STATE_CACHE) >= _STATE_CACHE_MAX:
+        _STATE_CACHE.clear()
+    _STATE_CACHE[key] = found
+    return found
 
 
 _MARINE_ZONE_CACHE: dict[tuple[float, float], str] = {}

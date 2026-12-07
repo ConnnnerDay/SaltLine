@@ -176,3 +176,62 @@ def test_parse_wave_detail_names_each_train_once() -> None:
         ("W", 4.0, 12),
         ("SW", 1.0, 5),
     ]
+
+
+def test_point_weather_over_water_uses_the_nearest_land() -> None:
+    """NWS has no point forecast over water ("Marine Forecast Not
+    Supported"): a bay pin gets the forecast from the land around it."""
+    import asyncio
+
+    import httpx
+
+    from app.infra.http_client import BoundedHTTPClient
+    from app.providers.nws import fetch_point_weather
+
+    pin = "37.8500,-76.0500"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.startswith("/points/"):
+            point = path.removeprefix("/points/")
+            return httpx.Response(
+                200,
+                json={
+                    "forecast": f"https://api.weather.gov/forecast/{point}",
+                    "observationStations": "https://api.weather.gov/stations-none",
+                },
+            )
+        if path.startswith("/forecast/"):
+            point = path.removeprefix("/forecast/")
+            # The pin and everything near it is water; land 5 mi out.
+            lat, lng = (float(part) for part in point.split(","))
+            if point == pin or (abs(lat - 37.85) < 0.05 and abs(lng + 76.05) < 0.06):
+                return httpx.Response(404, json={"title": "Marine Forecast"})
+            return httpx.Response(
+                200,
+                json={
+                    "periods": [
+                        _period(
+                            "Tonight",
+                            "2026-12-06T18:00:00-05:00",
+                            False,
+                            55,
+                            "Rain Showers",
+                            98,
+                        )
+                    ]
+                },
+            )
+        return httpx.Response(404, json={})
+
+    async def run() -> object:
+        async with BoundedHTTPClient(
+            transport=httpx.MockTransport(handler),
+            max_retries=0,
+            backoff_base_seconds=0.0,
+        ) as client:
+            return await fetch_point_weather(client, 37.85, -76.05)
+
+    weather = asyncio.run(run())
+    assert weather is not None
+    assert weather.now is not None and weather.now.temperature_f == 55  # type: ignore[attr-defined]

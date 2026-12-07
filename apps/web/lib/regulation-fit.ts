@@ -26,7 +26,7 @@ export function accessesFor(profile: Preferences | null | undefined): Access[] {
 export type GearFit = { applies: true } | { applies: false; reason: string }
 
 const BOAT_ONLY =
-  /\b(?:any (?:boat|vessel)|on (?:a |any )?boats?|from a (?:boat|vessel)|aboard|on board|onboard|boats? fishing|vessels? (?:fishing|must|with)|per vessel|for-hire|charter captain|captain and crew|landing net)\b/i
+  /\b(?:any (?:boat|vessel)|on (?:a |any )?boats?|from a (?:boat|vessel)|aboard|on board|onboard|boats? fishing|vessels? (?:fishing|must|with)|per vessel|for-hire|charter captain|captain and crew|landing net|federal waters|beyond 3 (?:nautical )?miles|more than 3 miles from shore|3-200 nautical miles|at sea)\b/i
 const SHORE_ONLY = /\b(?:from shore|from the beach|shore[- ]based|shore anglers?|from (?:a |the )?(?:pier|jetty|bridge)|on public piers?|beach)\b/i
 const BAIT_ONLY = /\b(?:natural bait|with bait|bait \(live or chunk\)|live or (?:dead|chunk)|whole or cut natural|baited)\b/i
 const SPEAR_ONLY = /\b(?:spear(?:ing|fish(?:ing)?)?|gig(?:ging)?|bow ?fishing|bow and arrow)\b/i

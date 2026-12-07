@@ -68,6 +68,13 @@ const TOOL_BUTTON =
 
 const MAX_EXTRA_TABS = 3
 
+/** Tabs that were folded into another one: old links (#gear) and saved
+ * "open on" choices land on the tab that now holds their sections.
+ * (Sections a user had placed in a removed tab fall back to their
+ * default tab in `arrange`.) */
+const MERGED_TABS: Record<string, string> = { gear: 'fish' }
+const current = (key: string | null | undefined) => (key ? (MERGED_TABS[key] ?? key) : key)
+
 export function ForecastTabs({
   tabs: baseTabs,
   sections,
@@ -100,8 +107,8 @@ export function ForecastTabs({
   ].map((tab) => (labels[tab.key] ? { ...tab, label: labels[tab.key], hint: undefined } : tab))
   const crowded = tabs.length > 4
   // The tab the page opens on: the user's choice, else the first.
-  const home = tabs.find((tab) => tab.key === layout.start)?.key ?? tabs[0]?.key
-  const active = tabs.find((tab) => tab.key === hash)?.key ?? home
+  const home = tabs.find((tab) => tab.key === current(layout.start))?.key ?? tabs[0]?.key
+  const active = tabs.find((tab) => tab.key === current(hash))?.key ?? home
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'error'>('idle')
   const beforeEdit = useRef<ForecastLayout>(layout)
 

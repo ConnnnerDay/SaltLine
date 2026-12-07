@@ -248,6 +248,7 @@ export function FishGuide({
 
       <BaitThisMonth
         region={mineOnly ? 'all' : region}
+        area={mineOnly ? null : zoneKey}
         month={month}
         units={units}
         fish={species.map((fish) => ({ name: fish.name, regions: fish.regions }))}

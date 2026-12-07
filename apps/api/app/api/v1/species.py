@@ -162,13 +162,17 @@ async def get_species(
     species_id: str,
     home: str | None = Query(default=None, pattern=r"^[A-Z]{2}$"),
     permits: str | None = Query(default=None, max_length=2000),
+    spot: str | None = Query(default=None, min_length=1, max_length=64),
+    state: AppState = Depends(get_app_state),  # noqa: B008
 ) -> SpeciesDetail:
     """*species_id* and its limits in every state. With *home* (the state of
     the angler's home spot) each state's limits are the ones for them:
     resident limits at home, nonresident limits everywhere else; without
     it, rules that differ say so for both. *permits* (comma-separated
     permit ids the angler holds; empty for none) marks each rule's permits
-    as on file or not; without it, nothing is assumed either way."""
+    as on file or not; without it, nothing is assumed either way. *spot*
+    (the angler's home spot) narrows its state's rules to the water it's
+    on: Boca Grande Pass's tarpon gear only there, not statewide."""
     species = next((s for s in load_catalogue() if s["id"] == species_id), None)
     if species is None:
         raise HTTPException(status_code=404, detail="unknown species")
@@ -178,16 +182,34 @@ async def get_species(
         if permits is None
         else frozenset(p for p in permits.split(",") if p in load_permit_catalog())
     )
+    here: tuple[str, frozenset[str]] | None = None
+    if spot is not None:
+        try:
+            location = await resolve_location_id(spot, state)
+        except HTTPException:
+            location = None
+        if location is not None:
+            here = (
+                location.state,
+                regulation_areas(
+                    location.state,
+                    location.lat,
+                    location.lng,
+                    location.conditions_region,
+                    location.season_zone,
+                ),
+            )
     states = set(load_regulations()["states"]) | set(load_verified_regulations())
     regulations = [
         regulation
-        for state in sorted(states)
+        for code in sorted(states)
         if (
             regulation := regulation_for(
                 species_id,
-                state,
+                code,
                 today,
-                resident=None if home is None else state == home,
+                here[1] if here and here[0] == code else frozenset(),
+                resident=None if home is None else code == home,
                 permits=held,
             )
         )

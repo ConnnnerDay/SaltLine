@@ -313,3 +313,89 @@ async def test_tide_catalog_larger_than_the_default_limit_still_loads() -> None:
         catalog = await fetch_coops_tide_catalog(client)
 
     assert len(catalog) == 5000
+
+
+def test_bay_water_temperature_comes_from_the_closer_station() -> None:
+    """A bay the CO-OPS temperature network misses reads the NDBC station
+    in it; a moored buoy offshore has to be clearly closer to win."""
+    from app.providers.stations import (
+        CoopsStationCatalogEntry,
+        nearest_live_water_temp,
+        parse_ndbc_latest,
+        pick_water_temp_buoy,
+        reporting_buoys,
+    )
+
+    latest = parse_ndbc_latest(
+        "#STN       LAT      LON  YYYY MM DD hh mm WSPD WVHT  WTMP\n"
+        "#text      deg      deg   yr mo day hr mn  m/s    m  degC\n"
+        "44069    40.69   -73.17  2026 12 06 22 00  5.0  0.4   8.1\n"
+        "44091    39.77   -73.77  2026 12 06 22 00   MM  1.2  11.0\n"
+        "EFLA1    30.52   -88.11  2026 12 06 22 00   MM   MM    MM\n"
+    )
+    assert [s.id for s in latest] == ["44069", "44091", "efla1"]
+    assert latest[0].reports_wind and latest[0].water_temp_f == 46.6
+    assert not latest[2].reports_wind and latest[2].water_temp_f is None
+    # Great South Bay: the CO-OPS sensor is 30+ miles off; the bay buoy is in it.
+    sandy_hook = CoopsStationCatalogEntry(
+        id="8531680", name="Sandy Hook", lat=40.47, lng=-74.01, state="NJ"
+    )
+    assert pick_water_temp_buoy([sandy_hook], latest, 40.68, -73.15) == "44069"
+    # Next to the CO-OPS station: keep it.
+    assert pick_water_temp_buoy([sandy_hook], latest, 40.46, -74.0) is None
+    # The offshore buoy ~19 mi out against a CO-OPS station ~25 mi inland:
+    # too close a call for an ocean buoy to win.
+    inland = CoopsStationCatalogEntry(
+        id="0000001", name="Inland", lat=39.8, lng=-74.6, state="NJ"
+    )
+    assert pick_water_temp_buoy([inland], latest, 39.8, -74.13) is None
+    # A spot whose own sensor is down reads the nearest live one in reach.
+    now = datetime(2026, 12, 6, 23, tzinfo=UTC)
+    found = nearest_live_water_temp(latest, 40.7, -73.2, now)
+    assert found is not None and found[0].id == "44069" and found[1] == 46.6
+    assert nearest_live_water_temp(latest, 45.0, -70.0, now) is None
+    assert nearest_live_water_temp(latest, 40.7, -73.2, now.replace(day=8)) is None
+    # Wind and waves only from stations that report them now.
+    from app.providers.stations import NdbcStationCatalogEntry
+
+    catalog = [
+        NdbcStationCatalogEntry(id="efla1", lat=30.52, lng=-88.11, has_met=True),
+        NdbcStationCatalogEntry(id="44069", lat=40.69, lng=-73.17, has_met=True),
+    ]
+    assert [s.id for s in reporting_buoys(catalog, latest)] == ["44069"]
+    assert reporting_buoys(catalog, []) == catalog
+
+
+def test_beach_pins_get_the_ocean_side_tide_station() -> None:
+    """A Daytona Beach pin's nearest station is up the Halifax River; on
+    the open coast the pier a little farther away is the right tide."""
+    from app.providers.stations import (
+        CoopsStationCatalogEntry,
+        faces_open_coast,
+        pick_tide_station,
+    )
+
+    river = CoopsStationCatalogEntry(
+        id="8720954",
+        name="Ormond Beach, Halifax River",
+        lat=29.28,
+        lng=-81.06,
+        state="FL",
+    )
+    pier = CoopsStationCatalogEntry(
+        id="8721120",
+        name="Daytona Beach Shores, Sunglow Pier",
+        lat=29.147,
+        lng=-80.963,
+        state="FL",
+    )
+    assert not faces_open_coast(river.name) and faces_open_coast(pier.name)
+
+    def pick(lat: float, lng: float, open_coast: bool) -> str | None:
+        found = pick_tide_station([river, pier], lat, lng, open_coast=open_coast)
+        return found.id if found else None
+
+    assert pick(29.21, -81.02, True) == "8721120"
+    # In the river (or any bay or sound zone): the nearest.
+    assert pick(29.21, -81.02, False) == "8720954"
+    assert pick(29.28, -81.06, True) == "8720954"

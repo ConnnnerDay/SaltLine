@@ -17,6 +17,7 @@ import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { RIGS, rigsFor } from '@/lib/rigs'
+import { orderForAngler, rigFit } from '@/lib/rig-fit'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
 import { requestUnits, setRequestUnits } from '@/lib/request-units'
 import { RegulationExtras } from '@/app/components/regulation-extras'
@@ -56,7 +57,7 @@ const ACCESS_NOTE: Record<FishDetail['access'], string> = {
   tidal: 'A freshwater fish of coastal rivers and brackish creeks: listed here, never suggested as a pick at a saltwater spot.',
   incidental: 'Bait fish or not a hook-and-line target: listed here, never suggested as a pick.',
   protected:
-    'Protected: keeping one is prohibited in federal waters and most states. If you hook one, release it right away. Never suggested as a pick.',
+    'Protected: if you hook one, release it right away. The rules below say where it can’t be kept. Never suggested as a pick.',
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -203,8 +204,10 @@ export default async function FishDetailPage({ params }: Props) {
   ] as string[]
   const units: Units = prefs?.units ?? 'imperial'
   setRequestUnits(units)
-  // The rigs this fish's setup describes (Rigs & tips' matcher), at most 2.
-  const rigIds = rigsFor(`${fish.rig} ${fish.sinker}`).slice(0, 2)
+  // The rigs this fish's setup describes (Rigs & tips' matcher), the one
+  // that suits how this angler fishes first (rig-fit.ts), at most 2.
+  const fit = rigFit(prefs)
+  const rigIds = orderForAngler(rigsFor(`${fish.rig} ${fish.sinker}`), fit).slice(0, 2)
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
   // The home spot's state is taken as where the angler lives: resident
@@ -231,6 +234,8 @@ export default async function FishDetailPage({ params }: Props) {
         : null
   const query = new URLSearchParams()
   if (homeState) query.set('home', homeState)
+  // Their home spot: its state's rules for the water it's on, today.
+  if (prefs?.default_location_id) query.set('spot', prefs.default_location_id)
   if (held) query.set('permits', held.join(','))
   if (query.size > 0) {
     fish = await internalApiFetch<FishDetail>(
@@ -442,7 +447,14 @@ export default async function FishDetailPage({ params }: Props) {
                             <RigDiagram id={rigId} className="h-auto w-full" />
                           </div>
                           <div className="flex flex-col gap-1.5">
-                            <h3 className="font-bold text-text">{rig.name}</h3>
+                            <h3 className="flex flex-wrap items-center gap-2 font-bold text-text">
+                              {rig.name}
+                              {fit.why[rigId] && (
+                                <span className="rounded-full bg-go-bg px-2 py-0.5 text-xs font-bold text-go-text">
+                                  Suits you: {fit.why[rigId]}
+                                </span>
+                              )}
+                            </h3>
                             <p className="text-sm leading-relaxed text-text-muted">{say(rig.summary)}</p>
                             <p className="text-xs text-text-muted">
                               <span className="font-semibold text-text">Line: </span>
@@ -633,7 +645,7 @@ export default async function FishDetailPage({ params }: Props) {
               </p>
             </Fold>
 
-            <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} />
+            <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} homeState={homeState} />
           </div>
         </div>
       </Container>

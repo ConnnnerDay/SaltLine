@@ -1008,6 +1008,20 @@
         "title": "ExportedSpotReport",
         "type": "object"
       },
+      "FishingMethod": {
+        "description": "How someone fishes once they're there (where is `FishingType`):\npicks the rigs and knots they're shown. A kayak angler who trolls and\none who drifts bait need different rigs.",
+        "enum": [
+          "bottom",
+          "float",
+          "casting",
+          "jigging",
+          "trolling",
+          "drifting",
+          "bait"
+        ],
+        "title": "FishingMethod",
+        "type": "string"
+      },
       "FishingTime": {
         "description": "The original profile's \"When do you typically go fishing?\".",
         "enum": [
@@ -1672,6 +1686,20 @@
             ],
             "title": "Favorite Species"
           },
+          "fishing_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FishingMethod"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fishing Methods"
+          },
           "fishing_style": {
             "anyOf": [
               {
@@ -1859,6 +1887,21 @@
               }
             ],
             "title": "Favorite Species"
+          },
+          "fishing_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FishingMethod"
+                },
+                "maxItems": 7,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fishing Methods"
           },
           "fishing_style": {
             "anyOf": [
@@ -2433,6 +2476,17 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
+          },
+          "water_temp_buoy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Temp Buoy"
           },
           "water_temp_station": {
             "title": "Water Temp Station",
@@ -4540,7 +4594,7 @@
     },
     "/v1/species/{species_id}": {
       "get": {
-        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both. *permits* (comma-separated\npermit ids the angler holds; empty for none) marks each rule's permits\nas on file or not; without it, nothing is assumed either way.",
+        "description": "*species_id* and its limits in every state. With *home* (the state of\nthe angler's home spot) each state's limits are the ones for them:\nresident limits at home, nonresident limits everywhere else; without\nit, rules that differ say so for both. *permits* (comma-separated\npermit ids the angler holds; empty for none) marks each rule's permits\nas on file or not; without it, nothing is assumed either way. *spot*\n(the angler's home spot) narrows its state's rules to the water it's\non: Boca Grande Pass's tarpon gear only there, not statewide.",
         "operationId": "get_species_v1_species__species_id__get",
         "parameters": [
           {
@@ -4584,6 +4638,24 @@
                 }
               ],
               "title": "Permits"
+            }
+          },
+          {
+            "in": "query",
+            "name": "spot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Spot"
             }
           }
         ],

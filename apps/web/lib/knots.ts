@@ -18,6 +18,7 @@ export type KnotId =
   | 'haywire_twist'
   | 'snell_knot'
   | 'albright_knot'
+  | 'non_slip_loop'
 
 export type Knot = {
   id: KnotId
@@ -153,15 +154,40 @@ export const KNOTS: Record<KnotId, Knot> = {
       'Pass the tag back through the loop where it entered. Moisten, pull tight, trim.',
     ],
   },
+  non_slip_loop: {
+    id: 'non_slip_loop',
+    name: 'Non-Slip Loop Knot',
+    use: 'A fixed loop at a jig or lure eye, so it swings and swims freely',
+    strength: 'Strong',
+    steps: [
+      'Tie a loose overhand knot in the line about 6 in from the end.',
+      'Pass the tag end through the lure eye, then back through the overhand knot the way it came out.',
+      'Wrap the tag around the standing line: 7 times for light line, 4–5 for heavier.',
+      'Pass the tag back through the overhand knot from the same side it left. Moisten, pull the loop and standing line to tighten, then trim.',
+    ],
+  },
 }
 
-/** The knots each rig is tied with (legacy _RIG_KNOTS, mapped to these rigs). */
+/** The knots each rig is tied with (legacy _RIG_KNOTS, mapped to these
+ * rigs), matching its tying steps (lib/rigs.ts): the fish-finder's
+ * snelled hook and wire for blues, the float rig's wire leader, the
+ * jig's loop knot. */
 export const RIG_KNOTS: Record<RigId, KnotId[]> = {
-  fish_finder: ['improved_clinch', 'uni_to_uni'],
+  fish_finder: ['improved_clinch', 'snell_knot', 'uni_to_uni', 'haywire_twist'],
   hi_lo: ['dropper_loop', 'snell_knot', 'improved_clinch'],
   pompano: ['dropper_loop', 'snell_knot', 'surgeons_loop'],
   knocker: ['palomar', 'uni_to_uni'],
   popping_cork: ['uni_knot', 'uni_to_uni'],
-  float: ['improved_clinch', 'uni_knot'],
-  jig: ['palomar', 'uni_to_uni'],
+  float: ['improved_clinch', 'uni_knot', 'haywire_twist'],
+  jig: ['non_slip_loop', 'uni_to_uni'],
+  trolling: ['improved_clinch', 'haywire_twist', 'uni_to_uni'],
+  drift: ['palomar', 'improved_clinch', 'snell_knot'],
+  sabiki: ['palomar', 'improved_clinch'],
+  deep_drop: ['palomar', 'dropper_loop', 'snell_knot'],
+  shark: ['uni_knot', 'haywire_twist', 'albright_knot'],
+}
+
+/** A knot's entry on the Rigs & knots page: /fish/rigs#knot-palomar. */
+export function knotAnchor(id: KnotId) {
+  return `knot-${id.replace(/_/g, '-')}`
 }

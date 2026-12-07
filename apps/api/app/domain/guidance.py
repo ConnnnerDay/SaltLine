@@ -195,6 +195,28 @@ def _in_period(today: date, start: str, end: str) -> bool:
     return lo <= key <= hi if lo <= hi else key >= lo or key <= hi
 
 
+def _gear_here(
+    rules: list[str | dict[str, Any]], areas: frozenset[str], today: date
+) -> list[str]:
+    """The gear rules that apply at the spot today. A rule can be for one
+    body of water (`areas`: Boca Grande Pass, the Saco River above the
+    Route 9 bridge) or part of the year (`periods`: South Carolina's winter
+    gigging ban); it's left out elsewhere and at other times. Without a spot
+    (*areas* empty) a place's rule stays: its text names the place."""
+    out: list[str] = []
+    for rule in rules:
+        if isinstance(rule, str):
+            out.append(rule)
+            continue
+        periods = rule.get("periods")
+        if periods and not any(_in_period(today, s, e) for s, e in periods):
+            continue
+        if rule.get("areas") and areas and not set(rule["areas"]) & areas:
+            continue
+        out.append(str(rule["text"]))
+    return out
+
+
 class SpeciesPick(BaseModel):
     id: str
     name: str
@@ -216,6 +238,14 @@ class SpeciesPick(BaseModel):
     """How the rig, hook and lure advice was changed to follow this
     spot's gear rules ("Wire leaders are illegal from shore here: use
     heavy fluorocarbon")."""
+    max_hooks: int | None = None
+    """The most hooks allowed on a line for this fish here, from the
+    spot's gear rules (Florida: one hook with natural bait for redfish,
+    trout, flounder and more; Alaska: two), or `None` when there's no
+    limit."""
+    max_hooks_bait_only: bool = False
+    """The limit is only with natural bait (Florida's): lures and an
+    unbaited sabiki aren't held to it."""
 
 
 _WIRE_BAN = re.compile(r"no wire or metal (?:lines or )?leaders", re.IGNORECASE)
@@ -233,6 +263,178 @@ _NON_CIRCLE = re.compile(
 )
 
 
+_WORD_NUMBER = {"one": 1, "two": 2, "three": 3, "four": 4}
+_MULTIPLE_WITH_BAIT = re.compile(
+    r"no (?:snagging, spearing, or )?multiple hooks with (?:live or dead )?natural bait",
+    re.IGNORECASE,
+)
+_HOOK_COUNT = re.compile(
+    r"(?:no more than|with no more than|one line,? no more than|up to) (one|two|three|four|\d) "
+    r"(?:single-point,? )?(?:single-shank )?(?:barbless )?(?:circle )?hooks?\b(?! per lure)",
+    re.IGNORECASE,
+)
+_ONE_HOOK = re.compile(r"\bone single-point barbless hook\b", re.IGNORECASE)
+# A rule that only applies in a case the advice doesn't know about:
+# Oregon's "Once a salmon is aboard: no more than 2 barbless hooks".
+_ONLY_IF = re.compile(r"^once an? [\w ]+ (?:is|are) aboard\b", re.IGNORECASE)
+
+
+def hook_limit(gear: list[str]) -> tuple[int | None, bool]:
+    """The fewest hooks a line may carry under *gear* (a spot's gear rules
+    for one fish), and whether that limit is only with natural bait:
+    Florida's "no multiple hooks with live or dead natural bait" is one
+    hook with bait; Alaska's "one line with no more than two hooks" is
+    two; a "no more than two treble hooks per lure" rule is about lures,
+    not lines, and is ignored. (None, False) when there's no limit."""
+    best: tuple[int, bool] | None = None
+    for rule in gear:
+        if _ONLY_IF.search(rule):
+            continue
+        found: list[tuple[int, bool]] = []
+        if _MULTIPLE_WITH_BAIT.search(rule):
+            found.append((1, True))
+        if _ONE_HOOK.search(rule):
+            found.append((1, False))
+        for match in _HOOK_COUNT.finditer(rule):
+            if re.search(r"treble", match.group(0), re.IGNORECASE):
+                continue
+            word = match.group(1).lower()
+            count = int(word) if word.isdigit() else _WORD_NUMBER[word]
+            found.append((count, False))
+        for count, bait_only in found:
+            # A limit for every line beats a bait-only one of the same size.
+            if (
+                best is None
+                or count < best[0]
+                or (count == best[0] and best[1] and not bait_only)
+            ):
+                best = (count, bait_only)
+    return best if best else (None, False)
+
+
+_LURE_OPTION = re.compile(
+    r"\b(?:jig|dart|swimbait|lure|spoon|fly|plug|iron|spinning)\b", re.IGNORECASE
+)
+_MANY_HOOKS = re.compile(
+    r"sabiki|multi-hook|multiple (?:hook|dropper)|(?<!on )deep-drop (?:bottom )?rig|chicken rig|shrimp fly rigs?|\d-\d small dropper",
+    re.IGNORECASE,
+)
+_TWO_HOOKS = re.compile(
+    r"hi-?lo|two-hook|2-hook|double[- ]dropper|two (?:small )?dropper loops|2 dropper loops|pompano rig|"
+    r"spreader|stinger|trailing treble|tandem",
+    re.IGNORECASE,
+)
+
+
+def _hooks_in(option: str) -> int:
+    """How many hooks a rig option carries, roughly: a sabiki 6, a hi-lo
+    or pompano rig 2, a fish finder 1."""
+    if _MANY_HOOKS.search(option):
+        return 6
+    if _TWO_HOOKS.search(option):
+        return 2
+    return 1
+
+
+def _fewer_hooks(option: str, limit: int) -> str:
+    """*option* rigged with no more than *limit* hooks."""
+    if re.search(
+        r"sabiki|multi-hook|multiple (?:hook|dropper)|(?<!on )deep-drop (?:bottom )?rig|shrimp fly rigs?|small dropper",
+        option,
+        re.IGNORECASE,
+    ):
+        hooks = "one hook" if limit == 1 else f"{limit} hooks"
+        return f"{option} (cut down to {hooks})"
+    if limit >= 2:
+        return option
+    if re.search(r"pompano rig", option, re.IGNORECASE):
+        return "Fish finder rig with a float bead above the hook"
+    if re.search(r"stinger|trailing treble", option, re.IGNORECASE):
+        return re.sub(
+            r"\s*(?:with|and) (?:a )?(?:trailing treble|stinger)(?: hook)?",
+            "",
+            re.sub(r"stinger rig", "rig", option, flags=re.IGNORECASE),
+            flags=re.IGNORECASE,
+        )
+    return "Fish finder rig or a single dropper loop (one hook)"
+
+
+_RIG_WORD = re.compile(
+    r"\b(?:rigs?|jigs?|hooks?|droppers?|sabiki|floats?|bobbers?|fly|flies|spoons?|lures?|"
+    r"leaders?|nets?|free-lined|plugs?|swimbaits?|darts?)\b",
+    re.IGNORECASE,
+)
+
+
+# A rig choice in its own right (a leader is part of one, not a choice).
+_RIG_CHOICE = re.compile(
+    r"\b(?:rigs?|jigs?|droppers?|sabiki|floats?|bobbers?|fly|flies|spoons?|lures?|"
+    r"nets?|free-lined|plugs?|swimbaits?|darts?)\b",
+    re.IGNORECASE,
+)
+# Washington exempts forage fish jigs (a sabiki is one) from its hook rules.
+_SABIKI_EXEMPT = {"WA"}
+
+
+def _rig_options(rig: str) -> list[tuple[str, str]]:
+    """*rig* as (separator, option) pairs: split at ";", and at "or" only
+    between two rigs ("Hi-lo rig or jig", not "from pier or boat")."""
+    parts: list[tuple[str, str]] = []
+    for index, clause in enumerate(rig.split(";")):
+        pieces = re.split(r"\s+or\s+", clause.strip())
+        if len(pieces) > 1 and not all(_RIG_WORD.search(piece) for piece in pieces):
+            pieces = [clause.strip()]
+        for number, piece in enumerate(pieces):
+            if piece:
+                parts.append(("; " if index and not number else " or ", piece))
+    return parts
+
+
+def _fit_hooks(
+    rig: str, limit: int, bait_only: bool, sabiki_ok: bool = False
+) -> tuple[str, bool]:
+    """*rig* with its options that carry more than *limit* hooks dropped
+    when another rig is left, or rigged down to fit; descriptions ("drift
+    over sandy bottom") stay. And whether anything changed."""
+    parts = _rig_options(rig)
+
+    def over(option: str) -> bool:
+        # A bait-only limit leaves lures and an unbaited sabiki alone.
+        if sabiki_ok and re.search(r"sabiki", option, re.IGNORECASE):
+            return False
+        if bait_only and (
+            _LURE_OPTION.search(option) or re.search(r"sabiki", option, re.IGNORECASE)
+        ):
+            return False
+        return _hooks_in(option) > limit
+
+    if not any(over(option) for _, option in parts):
+        return rig, False
+    # Another rig that fits, for bait when the dropped one was for bait.
+    fits = [
+        option for _, option in parts if not over(option) and _RIG_CHOICE.search(option)
+    ]
+    dropped = [option for _, option in parts if over(option)]
+    is_lure = lambda option: bool(_LURE_OPTION.search(option))
+    drop = bool(fits) and (
+        any(not is_lure(option) for option in fits)
+        or all(is_lure(option) for option in dropped)
+    )
+    kept: list[tuple[str, str]] = []
+    for separator, option in parts:
+        if over(option):
+            if drop:
+                continue
+            option = _fewer_hooks(option, limit)
+        if option not in (text for _, text in kept):
+            kept.append((separator, option))
+    text = "".join(
+        (separator if index else "") + option
+        for index, (separator, option) in enumerate(kept)
+    )
+    return text[0].upper() + text[1:], True
+
+
 def fit_tackle(
     species: dict[str, Any], regulation: Regulation | None
 ) -> dict[str, Any]:
@@ -244,7 +446,13 @@ def fit_tackle(
     hook = str(species["hook_size"])
     lures = str(species["lures"])
     notes: list[str] = []
-    gear = " ".join(regulation.gear) if regulation else ""
+    # Not rules for a case the advice can't know (a salmon aboard).
+    rules = (
+        [rule for rule in regulation.gear if not _ONLY_IF.search(rule)]
+        if regulation
+        else []
+    )
+    gear = " ".join(rules)
     where = f"in {regulation.state}" if regulation else "here"
     if _WIRE_BAN.search(gear) and _WIRE.search(rig):
         rig = _WIRE.sub("heavy fluorocarbon or mono leader", rig)
@@ -284,6 +492,24 @@ def fit_tackle(
         r"treble", f"{rig} {hook}", re.IGNORECASE
     ):
         notes.append(f"Treble hooks are prohibited with bait for this fish {where}.")
+    limit, bait_only = hook_limit(rules)
+    if limit is not None:
+        rig, changed = _fit_hooks(
+            rig,
+            limit,
+            bait_only,
+            sabiki_ok=bool(regulation and regulation.state in _SABIKI_EXEMPT),
+        )
+        if changed:
+            hooks = "one hook" if limit == 1 else f"{limit} hooks"
+            if bait_only:
+                notes.append(
+                    f"Only {hooks} on a line with natural bait for this fish {where}: no hi-lo, pompano or other multi-hook bait rigs."
+                )
+            else:
+                notes.append(
+                    f"No more than {hooks} on a line {where}: cut multi-hook rigs like a sabiki down to fit."
+                )
     if _BARBLESS_RULE.search(gear) and "barbless" not in hook.lower():
         hook = f"{hook}, barbless (or pinch the barbs flat)"
         notes.append(
@@ -295,6 +521,8 @@ def fit_tackle(
         "hook_size": hook,
         "lures": lures,
         "tackle_notes": notes,
+        "max_hooks": limit,
+        "max_hooks_bait_only": bait_only,
     }
 
 
@@ -809,7 +1037,7 @@ def _verified_regulation(
     entry = _with_changes_in_effect(entry, today)
     variants = entry.get("variants") or []
     matched = next((v for v in variants if set(v["areas"]) & areas), None)
-    fields = {k: v for k, v in entry.items() if k != "variants"}
+    fields = {k: v for k, v in entry.items() if k not in ("variants", "elsewhere")}
     if matched is not None:
         fields.update({k: v for k, v in matched.items() if k not in ("areas", "label")})
     # Residents and nonresidents: when we know which the angler is (their
@@ -824,7 +1052,7 @@ def _verified_regulation(
     fields.pop("nonresident", None)
     unlocks: dict[str, str] = dict(fields.pop("with_permit", None) or {})
 
-    gear = list(fields.get("gear") or [])
+    gear = _gear_here(fields.get("gear") or [], areas, today)
     for group in state.get("gear_groups", {}).get(fields.get("gear_group", ""), []):
         who = group.get("who")
         if (
@@ -840,12 +1068,12 @@ def _verified_regulation(
             if who and resident is None
             else ""
         )
+        lines = _gear_here(group["gear"], areas, today)
         if not group["areas"] or set(group["areas"]) & areas:
-            gear.extend(prefix + g for g in group["gear"])
+            gear.extend(prefix + g for g in lines)
         elif not areas:  # no spot: every area's rule, said for where
             gear.extend(
-                f"{group.get('label', 'Some areas')}: {prefix}{g}"
-                for g in group["gear"]
+                f"{group.get('label', 'Some areas')}: {prefix}{g}" for g in lines
             )
 
     status: str | None
@@ -854,10 +1082,14 @@ def _verified_regulation(
         status, note = "prohibited", "No harvest: release it"
     elif fields.get("release_only"):
         status, note = "release_only", "Catch-and-release only"
-    elif variants and matched is None:
+    elif variants and matched is None and not (areas and entry.get("elsewhere")):
+        # `elsewhere`: the base fields are the rule outside the listed
+        # areas (Washington's shiner perch, closed only in Hood Canal).
         status, note = "check", "Varies by area in this state: see each area below"
     elif (
-        fields.get("open_periods") or fields.get("closed_periods") or fields.get("year")
+        fields.get("open_periods") is not None
+        or fields.get("closed_periods")
+        or fields.get("year")
     ):
         status, note = _period_status(fields, today)
     else:

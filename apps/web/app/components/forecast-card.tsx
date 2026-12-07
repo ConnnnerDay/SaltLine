@@ -839,6 +839,7 @@ const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', '
  * carry raw degrees ("32.0") from the CO-OPS wind feed. */
 export function compassLabel(direction: string): string {
   const degrees = Number(direction)
+  if (/^variable$/i.test(direction)) return 'Variable'
   return Number.isFinite(degrees) && direction.trim() !== ''
     ? COMPASS[Math.round(degrees / 22.5) % 16]
     : direction

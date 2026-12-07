@@ -70,7 +70,7 @@ _DIR_MAP: dict[str, str] = {
     "southwest": "SW",
     "east": "E",
     "west": "W",
-    "variable": "VARIABLE",
+    "variable": "Variable",
 }
 
 _WIND_DIR_RE = re.compile(

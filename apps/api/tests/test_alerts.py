@@ -405,3 +405,11 @@ def test_alert_rules_are_capped(
     resp = client.put("/v1/me/alerts", json=other)
     assert resp.status_code == 403
     assert "limit reached" in resp.json()["detail"]
+
+
+def test_alert_ranges_read_naturally() -> None:
+    from app.domain.alerts import _pair
+
+    assert _pair(10, 15, "kt") == "10-15 kt"
+    assert _pair(10, 10, "kt") == "10 kt"
+    assert _pair(0, 10, "kt") == "up to 10 kt"

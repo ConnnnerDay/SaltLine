@@ -429,6 +429,8 @@ def test_range_labels_round_and_collapse_equal_ends() -> None:
     assert _range_label((10.4, 13.4), "kt", step=1.0) == "10–13 kt"
     assert _range_label((4.4, 4.6), "ft", step=0.5) == "4.5 ft"
     assert _range_label((4.0, 4.0), "ft", step=0.5) == "4 ft"
+    # "Variable wind less than 10 kt" is calm up to 10, never "0–10 kt".
+    assert _range_label((0.0, 10.0), "kt", step=1.0) == "up to 10 kt"
 
 
 def test_a_west_facing_gulf_beach_gets_west_winds_onshore() -> None:

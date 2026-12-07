@@ -488,7 +488,10 @@ def _range_label(
         return f"{rounded:g}"
 
     low, high = fmt(values[0]), fmt(values[1])
-    return f"{low} {unit}" if low == high else f"{low}–{high} {unit}"
+    if low == high:
+        return f"{low} {unit}"
+    # "Variable wind less than 10 kt": calm up to that, never "0–10 kt".
+    return f"up to {high} {unit}" if float(low) == 0 else f"{low}–{high} {unit}"
 
 
 def score_conditions(

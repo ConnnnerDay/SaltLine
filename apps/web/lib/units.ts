@@ -63,7 +63,9 @@ export function height(ft: number, units: Units, decimals = 1): string {
 }
 
 function formatPair(low: string, high: string): string {
-  return low === high ? low : `${low}–${high}`
+  if (low === high) return low
+  // "Variable wind less than 10 kt": calm up to that, never "0–10".
+  return Number(low) === 0 ? `up to ${high}` : `${low}–${high}`
 }
 
 /** [2, 4] -> "2–4 ft" / "0.6–1.2 m" (feet rounded to `step`). */

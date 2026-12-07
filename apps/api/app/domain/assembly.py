@@ -963,7 +963,7 @@ async def assemble_forecast(
             unit="degF",
             provider="ndbc",
             station_id=buoy_result.value.station_id,
-            observed_at=now,
+            observed_at=buoy_result.value.water_temp_at or now,
         )
     else:
         fallback_temps = monthly_water_temps_for_region(
@@ -1017,7 +1017,7 @@ async def assemble_forecast(
             # The buoy that actually reported (a later one when the first
             # was offline), not just the first on the list.
             station_id=buoy_observation.station_id or location.ndbc_stations[0],
-            observed_at=now,
+            observed_at=buoy_observation.observed_at or now,
         )
         if buoy_observation is not None
         else None

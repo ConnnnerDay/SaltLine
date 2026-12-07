@@ -1953,8 +1953,10 @@
     "lng": -149.898,
     "timezone": "America/Anchorage",
     "coops_station": "9455920",
+    "water_temp_station": "9455760",
     "ndbc_stations": [
-      "46081"
+      "apma2",
+      "nkta2"
     ],
     "nws_zone": "PKZ740",
     "temp_region": "alaska_southcentral",

@@ -29,7 +29,9 @@ export type WeatherAlert = {
 type Period = { start: string; end: string }
 
 export type SkyConditions = {
-  sun_times?: { sunrise: string; sunset: string } | null
+  /** polar: 'night' (the sun doesn't rise today) or 'day' (it doesn't set):
+   * far-north Alaska. Sunrise and sunset then aren't real events. */
+  sun_times?: { sunrise: string; sunset: string; polar?: 'night' | 'day' | null } | null
   twilight?: { civil_dawn: string; civil_dusk: string } | null
   lunar?: { moonrise: string; moonset: string; age_days: number } | null
   solunar?: {
@@ -377,13 +379,23 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
         {sky.sun_times && (
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold text-text">Daylight</h3>
-            <DaylightArc
-              sunrise={sky.sun_times.sunrise}
-              sunset={sky.sun_times.sunset}
-              timezone={timezone}
-              now={now}
-            />
-            {sky.twilight && (
+            {sky.sun_times.polar ? (
+              <p className="text-sm text-text">
+                <span className="text-lg font-bold">{sky.sun_times.polar === 'night' ? 'Polar night' : 'Midnight sun'}</span>
+                <br />
+                <span className="text-text-muted">
+                  {sky.sun_times.polar === 'night' ? 'The sun doesn’t rise today.' : 'The sun doesn’t set today.'}
+                </span>
+              </p>
+            ) : (
+              <DaylightArc
+                sunrise={sky.sun_times.sunrise}
+                sunset={sky.sun_times.sunset}
+                timezone={timezone}
+                now={now}
+              />
+            )}
+            {sky.twilight && !sky.sun_times.polar && (
               <p className="text-xs text-text-muted">
                 First light {timeIn(timezone, sky.twilight.civil_dawn)} · last light{' '}
                 {timeIn(timezone, sky.twilight.civil_dusk)}
@@ -421,8 +433,8 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
             <h3 className="text-sm font-semibold text-text">Solunar feeding periods</h3>
             <SolunarBar
               solunar={sky.solunar}
-              sunrise={sky.sun_times?.sunrise}
-              sunset={sky.sun_times?.sunset}
+              sunrise={sky.sun_times?.polar ? undefined : sky.sun_times?.sunrise}
+              sunset={sky.sun_times?.polar ? undefined : sky.sun_times?.sunset}
               timezone={timezone}
               now={now}
             />

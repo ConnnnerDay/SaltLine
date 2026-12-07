@@ -369,3 +369,23 @@ def test_moon_phase_names_centre_on_the_real_phases(phase: float, name: str) -> 
     from app.providers.astronomy import _moon_phase_name_and_rating
 
     assert _moon_phase_name_and_rating(phase)[0].value == name
+
+
+def test_polar_night_and_midnight_sun_have_no_dawn_or_dusk() -> None:
+    """Far-north Alaska: in polar night the sun never rises, under the
+    midnight sun it never sets. The placeholder times mean nothing, so no
+    hour is a dawn or dusk bite, no sun event is drawn, and in polar night
+    the whole day is dark for the styles that care."""
+    noon = _sun_times(12, 12)
+    for polar in ("night", "day"):
+        sun = noon.model_copy(update={"polar": polar})
+        outlook = _outlook(sun_times=sun)
+        assert all(h.sun_event is None for h in outlook.hours)
+        reasons = [r for h in outlook.hours for r in h.reasons] + [
+            r for hours in outlook.styles.values() for h in hours for r in h.reasons
+        ]
+        assert "Dawn" not in reasons and "Dusk" not in reasons, polar
+    dark = _outlook(sun_times=noon.model_copy(update={"polar": "night"}))
+    assert all("After dark" in h.reasons for h in dark.styles["wade"])
+    bright = _outlook(sun_times=noon.model_copy(update={"polar": "day"}))
+    assert "After dark" not in bright.styles["wade"][12].reasons

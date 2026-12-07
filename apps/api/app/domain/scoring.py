@@ -645,7 +645,7 @@ def score_conditions(
     # A tide turning within 45 minutes of sunrise or sunset: the water
     # starts moving in low light, the classic bite. (Tides turn about every
     # six hours, so a wider window would catch one most days.)
-    if sun_times and tide_turns:
+    if sun_times and not sun_times.polar and tide_turns:
         for edge, name in ((sun_times.sunrise, "dawn"), (sun_times.sunset, "dusk")):
             if any(abs(turn - edge) <= _TIDE_TURN_WINDOW for turn in tide_turns):
                 score += 3
@@ -767,7 +767,7 @@ def score_conditions(
         if not water_temperature.is_fallback:
             score += 1
 
-    if now and sun_times:
+    if now and sun_times and not sun_times.polar:
         if abs(now - sun_times.sunrise) <= _DAWN_DUSK_WINDOW:
             score += 4
             factors.append(ScoreFactor(impact=4, description="Dawn bite window"))

@@ -46,6 +46,7 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, timedelta
 from enum import Enum
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
@@ -84,6 +85,11 @@ class SolunarRating(str, Enum):
 class SunTimes(BaseModel):
     sunrise: datetime
     sunset: datetime
+    polar: Literal["night", "day"] | None = None
+    """"night" when the sun doesn't rise this day (polar night), "day" when
+    it doesn't set (midnight sun): far-north Alaska. *sunrise*/*sunset*
+    are then only the sun's lowest or highest point, not real events, and
+    nothing should treat them as dawn or dusk."""
 
 
 class TwilightTimes(BaseModel):
@@ -152,6 +158,17 @@ def _solar_decl(gamma: float) -> float:
     )
 
 
+def _cos_hour_angle(dt: datetime, lat: float, zenith_deg: float) -> float:
+    """Cosine of the sun's hour angle at *zenith_deg*: above 1 the sun
+    never gets that high this day, below -1 it never gets that low."""
+    gamma = 2 * math.pi / 365 * (dt.timetuple().tm_yday - 1)
+    decl = _solar_decl(gamma)
+    lat_rad = math.radians(lat)
+    return math.cos(math.radians(zenith_deg)) / (
+        math.cos(lat_rad) * math.cos(decl)
+    ) - math.tan(lat_rad) * math.tan(decl)
+
+
 def _sun_event_time(
     dt: datetime,
     lat: float,
@@ -166,11 +183,7 @@ def _sun_event_time(
     n = dt.timetuple().tm_yday
     gamma = 2 * math.pi / 365 * (n - 1)
     eqtime = _eqtime(gamma)
-    decl = _solar_decl(gamma)
-    lat_rad = math.radians(lat)
-    cos_ha = math.cos(math.radians(zenith_deg)) / (
-        math.cos(lat_rad) * math.cos(decl)
-    ) - math.tan(lat_rad) * math.tan(decl)
+    cos_ha = _cos_hour_angle(dt, lat, zenith_deg)
     cos_ha = max(-1.0, min(1.0, cos_ha))  # clamp for polar regions
     ha = math.degrees(math.acos(cos_ha))
     event_utc_minutes = 720 - 4 * (lng + ha if rising else lng - ha) - eqtime
@@ -226,7 +239,11 @@ def compute_sun_times(dt: datetime, lat: float, lng: float, tz_name: str) -> Sun
     sunset = _sun_event_time(
         dt, lat, lng, tz, zenith_deg=_SUNRISE_SUNSET_ZENITH_DEG, rising=False
     )
-    return SunTimes(sunrise=sunrise, sunset=sunset)
+    cos_ha = _cos_hour_angle(dt, lat, _SUNRISE_SUNSET_ZENITH_DEG)
+    polar: Literal["night", "day"] | None = (
+        "night" if cos_ha > 1 else "day" if cos_ha < -1 else None
+    )
+    return SunTimes(sunrise=sunrise, sunset=sunset, polar=polar)
 
 
 def compute_twilight_times(

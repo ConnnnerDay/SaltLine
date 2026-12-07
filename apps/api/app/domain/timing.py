@@ -287,8 +287,10 @@ def _style_levels(
 
     sr_h = _hour_of_day(sun_times.sunrise, tz)
     ss_h = _hour_of_day(sun_times.sunset, tz)
+    # No dawn or dusk in polar night or under the midnight sun.
+    edges = () if sun_times.polar else ((sr_h, "Dawn"), (ss_h, "Dusk"))
     for h in range(24):
-        for edge, name in ((sr_h, "Dawn"), (ss_h, "Dusk")):
+        for edge, name in edges:
             dist = abs(h - edge)
             if dist < _DAWN_DUSK_RADIUS_H:
                 boost = _DAWN_DUSK_MAX_BOOST * max(0.0, 1 - dist / _DAWN_DUSK_RADIUS_H)
@@ -359,7 +361,9 @@ def _style_levels(
                 activity[h] += weights.incoming
 
     night_hours = set(_NIGHT_HOURS)
-    if weights.dark:
+    if weights.dark and sun_times.polar == "night":
+        night_hours = set(range(24))
+    elif weights.dark and sun_times.polar is None:
         night_hours |= {h for h in range(24) if h + 1 <= sr_h - 1 or h >= ss_h + 1}
     for h in night_hours:
         activity[h] *= weights.night
@@ -475,10 +479,14 @@ def build_hourly_outlook(
                 if _hour_in_period(today, h, tz, period):
                     feeding_tag[h] = band
 
-    sun_events: dict[int, SunEvent] = {
-        round(_hour_of_day(sun_times.sunrise, tz)) % 24: SunEvent.SUNRISE,
-        round(_hour_of_day(sun_times.sunset, tz)) % 24: SunEvent.SUNSET,
-    }
+    sun_events: dict[int, SunEvent] = (
+        {}
+        if sun_times.polar
+        else {
+            round(_hour_of_day(sun_times.sunrise, tz)) % 24: SunEvent.SUNRISE,
+            round(_hour_of_day(sun_times.sunset, tz)) % 24: SunEvent.SUNSET,
+        }
+    )
     # A turn at 11:40 PM belongs to tonight's last hour, not this
     # morning's midnight.
     tide_events: dict[int, TidePrediction] = {

@@ -1666,7 +1666,11 @@ export function ForecastCard({
     },
     sunTimes && {
       key: 'sun',
-      ...(now < new Date(sunTimes.sunrise).getTime()
+      ...(sunTimes.polar
+        ? sunTimes.polar === 'night'
+          ? { label: 'Sun', value: 'Polar night', note: 'no sunrise today' }
+          : { label: 'Sun', value: 'Midnight sun', note: 'no sunset today' }
+        : now < new Date(sunTimes.sunrise).getTime()
         ? { label: 'Sunrise', value: clock(sunTimes.sunrise), note: `sunset ${clock(sunTimes.sunset)}` }
         : { label: 'Sunset', value: clock(sunTimes.sunset), note: `sunrise was ${clock(sunTimes.sunrise)}` }),
       rule: 'border-t-border',
@@ -1998,7 +2002,10 @@ export function ForecastCard({
                               ...forecast.location,
                               at: forecast.generated_at,
                               tides: forecast.tides?.predictions,
-                              sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+                              // No real sunrise or sunset to time bait by.
+                              sun: (forecast.conditions as SkyConditions | null)?.sun_times?.polar
+                                ? null
+                                : (forecast.conditions as SkyConditions | null)?.sun_times,
                             }}
                           />
                         </>

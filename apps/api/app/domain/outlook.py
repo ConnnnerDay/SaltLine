@@ -98,7 +98,9 @@ def best_window(
     running_points = weights.running / 8
     running = _running_tides(all_tides or tide_turns)
     best: tuple[float, DayWindow] | None = None
-    for edge, name in ((sun.sunrise, "Dawn"), (sun.sunset, "Dusk")):
+    # No dawn or dusk in polar night or under the midnight sun.
+    edges = () if sun.polar else ((sun.sunrise, "Dawn"), (sun.sunset, "Dusk"))
+    for edge, name in edges:
         start, end = edge - _LOW_LIGHT, edge + _LOW_LIGHT
         if not_before is not None and end <= not_before:
             continue

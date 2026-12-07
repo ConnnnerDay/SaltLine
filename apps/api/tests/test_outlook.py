@@ -237,3 +237,28 @@ def test_a_forecast_issued_before_midnight_starts_today_not_last_night() -> None
     assert [str(day.date) for day in out] == ["2026-11-17", "2026-11-18"]
     assert [day.label for day in out] == ["Today", "Tomorrow"]
     assert [day.wind_range_kt for day in out] == [(5, 10), (10, 15)]
+
+
+def test_best_window_has_no_dawn_or_dusk_in_polar_night() -> None:
+    from datetime import timedelta
+
+    from app.domain.outlook import best_window
+    from app.providers.astronomy import (
+        MoonPhaseName,
+        SolunarRating,
+        SolunarTimes,
+        SunTimes,
+    )
+
+    noon = datetime(2026, 12, 8, 22, 0, tzinfo=UTC)
+    quiet = SolunarTimes(
+        major_periods=[],
+        minor_periods=[],
+        moon_phase=MoonPhaseName.FULL,
+        illumination_pct=99,
+        rating=SolunarRating.GOOD,
+    )
+    turn = [TidePrediction(time=noon + timedelta(minutes=10), kind="low", height_ft=0)]
+    for polar in ("night", "day"):
+        sun = SunTimes(sunrise=noon, sunset=noon, polar=polar)  # type: ignore[arg-type]
+        assert best_window(sun, turn, quiet, tz_name="America/Anchorage") is None

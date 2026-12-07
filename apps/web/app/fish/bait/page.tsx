@@ -100,7 +100,10 @@ export default async function BaitPage() {
     forecast && foundIn(BAIT_METHODS[id], coast, zone) && inSeason(BAIT_METHODS[id], month, coast, zone)
       ? bestTime(id, {
           tides: forecast.tides?.predictions ?? [],
-          sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+          // No real sunrise or sunset to time bait by.
+          sun: (forecast.conditions as SkyConditions | null)?.sun_times?.polar
+            ? null
+            : (forecast.conditions as SkyConditions | null)?.sun_times,
           now,
           timeZone: forecast.location.timezone,
         })

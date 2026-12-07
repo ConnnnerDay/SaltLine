@@ -238,6 +238,15 @@ class TestWaterTemperature:
 
 
 class TestDawnDuskWindow:
+    def test_no_dawn_or_dusk_bonus_in_polar_night_or_midnight_sun(self) -> None:
+        noon = datetime(2024, 12, 15, 22, 0, tzinfo=UTC)
+        for polar in ("night", "day"):
+            sun = _sun_times(noon, noon).model_copy(update={"polar": polar})
+            result = score_conditions((5.0, 8.0), (1.0, 2.0), sun_times=sun, now=noon)
+            assert not any("bite window" in f.description for f in result.factors), (
+                polar
+            )
+
     def test_at_sunrise_gets_dawn_bonus(self) -> None:
         sunrise = datetime(2024, 7, 15, 6, 0, tzinfo=UTC)
         sunset = datetime(2024, 7, 15, 20, 0, tzinfo=UTC)

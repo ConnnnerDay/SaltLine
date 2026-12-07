@@ -435,6 +435,39 @@ async def _ndbc_latest_or_empty(
         return []
 
 
+# A tide station's water temperature is set aside when it reads this much
+# warmer than the nearest other live sensor, and this much above the
+# month's normal. Only warm: a bay legitimately runs far colder than an
+# offshore buoy in winter (Cape Hatteras beside the Gulf Stream).
+_WARM_OUTLIER_VS_NEIGHBOR_F = 8.0
+_WARM_OUTLIER_VS_NORMAL_F = 10.0
+
+
+async def _implausibly_warm(
+    client: BoundedHTTPClient,
+    location: ResolvedLocation,
+    reading_f: float,
+    profiles: Any,
+    now: datetime,
+) -> tuple[NdbcLatestObservation, float] | None:
+    """The nearest other live water temperature, when the spot's own
+    reading is a warm outlier against it and against the season."""
+    normal = monthly_water_temps_for_region(
+        location.temp_region, location.temp_offset, profiles
+    ).get(local_month(now, location.timezone))
+    if normal is None or reading_f - normal <= _WARM_OUTLIER_VS_NORMAL_F:
+        return None
+    live = nearest_live_water_temp(
+        await _ndbc_latest_or_empty(client), location.lat, location.lng, now
+    )
+    if live is None:
+        return None
+    station, neighbor, _miles = live
+    if reading_f - neighbor <= _WARM_OUTLIER_VS_NEIGHBOR_F:
+        return None
+    return station, neighbor
+
+
 async def _bay_water_temp(
     client: BoundedHTTPClient, station_id: str, now: datetime
 ) -> BuoyWaterTemperature | None:
@@ -886,6 +919,22 @@ async def assemble_forecast(
             observed_at=bay_temp.observed_at,
         )
         water_temp_change = bay_temp.change_24h_f
+    elif water_temp_result.value is not None and (
+        hot := await _implausibly_warm(
+            client, location, water_temp_result.value.value_f, water_temp_profiles, now
+        )
+    ):
+        # The tide station's sensor reads far warmer than both its
+        # neighbors and the season (Port Everglades: 92°F in December,
+        # beside warm discharge water): the nearest other live reading.
+        station, reading = hot
+        water_temperature = Observation(
+            value=reading,
+            unit="degF",
+            provider="ndbc",
+            station_id=station.id,
+            observed_at=station.observed_at or now,
+        )
     elif water_temp_result.value is not None:
         water_temperature = normalize_water_temperature(
             water_temp_result.value, station_id=location.water_temp_station
@@ -1308,7 +1357,7 @@ async def assemble_forecast(
             hourly_winds,
             now.astimezone(safe_zone(location.timezone)).date(),
             location.timezone,
-            wind_range[1] if wind_range else None,
+            wind_range,
         ),
     )
 

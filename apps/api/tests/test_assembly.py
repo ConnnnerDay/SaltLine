@@ -1175,3 +1175,46 @@ async def test_normal_river_and_extras_down_change_nothing() -> None:
     assert status["usgs:river_flow"] == "unavailable"
     # Extras being down never lowers confidence in the forecast itself.
     assert down.confidence.level == normal.confidence.level
+
+
+def test_a_warm_outlier_tide_sensor_gives_way_to_its_neighbor(monkeypatch) -> None:
+    """Port Everglades read 92°F in December beside warm discharge water;
+    Lake Worth and Virginia Key read 81°F."""
+    import asyncio
+
+    from app.domain import assembly
+    from app.providers.locations import (
+        load_curated_locations,
+        load_water_temp_profiles,
+        resolved_from_curated,
+    )
+    from app.providers.stations import NdbcLatestObservation
+
+    location = resolved_from_curated(
+        next(l for l in load_curated_locations() if l.id == "fort-lauderdale-fl")
+    )
+    now = datetime(2026, 12, 7, 3, tzinfo=UTC)
+    neighbor = NdbcLatestObservation(
+        id="41122",
+        lat=location.lat,
+        lng=location.lng + 0.1,
+        observed_at=now,
+        water_temp_f=80.2,
+    )
+
+    async def latest(_client: object) -> list[NdbcLatestObservation]:
+        return [neighbor]
+
+    monkeypatch.setattr(assembly, "_ndbc_latest_or_empty", latest)
+    profiles = load_water_temp_profiles()
+
+    def check(reading: float) -> object:
+        return asyncio.run(
+            assembly._implausibly_warm(None, location, reading, profiles, now)  # type: ignore[arg-type]
+        )
+
+    assert check(91.8) == (neighbor, 80.2)
+    # A warm reading its neighbor shares, or one near the season's: kept.
+    assert check(86.0) is None
+    neighbor.water_temp_f = 90.0
+    assert check(91.8) is None

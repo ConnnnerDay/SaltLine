@@ -50,7 +50,7 @@ the first (lowest) number in a "10-15 mph" string.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from datetime import time as dtime
 from enum import Enum
 from itertools import pairwise
@@ -60,7 +60,7 @@ from pydantic import BaseModel
 
 from app.domain.scoring import STYLE_PROFILES
 from app.infra.timezones import safe_zone
-from app.providers.astronomy import SolunarTimes, SunTimes
+from app.providers.astronomy import SolunarPeriod, SolunarTimes, SunTimes
 from app.providers.noaa_coops import TidePrediction
 
 _BASELINE = 15.0
@@ -246,12 +246,27 @@ def _wind_condition_multiplier(wind_range: tuple[float, float] | None) -> float:
     return 1.0
 
 
-def _in_window(hour: int, start_h: float, end_h: float) -> bool:
-    """Whether *hour* falls in a start..end hour-of-day window, including a
-    window that wraps past midnight (22.5 -> 0.5 covers 23 and 0)."""
-    if start_h <= end_h:
-        return start_h <= hour <= end_h
-    return hour >= start_h or hour <= end_h
+def _hour_start(today: date, hour: int, tz: ZoneInfo) -> datetime:
+    return datetime.combine(today, dtime(hour, 0), tzinfo=tz)
+
+
+def _hour_in_period(
+    today: date, hour: int, tz: ZoneInfo, period: SolunarPeriod
+) -> bool:
+    """Whether *hour* of *today* starts inside *period*, by the actual
+    date and time: a period running from 11 PM last night to 1 AM covers
+    this morning's midnight hour, not tonight's 11 PM."""
+    start = _hour_start(today, hour, tz)
+    return period.start <= start <= period.end
+
+
+def _hour_near_edge(
+    today: date, hour: int, tz: ZoneInfo, period: SolunarPeriod
+) -> bool:
+    start = _hour_start(today, hour, tz)
+    return abs(start - period.start) < timedelta(hours=1) or abs(
+        start - period.end
+    ) < timedelta(hours=1)
 
 
 def _style_levels(
@@ -296,13 +311,11 @@ def _style_levels(
         ),
     ):
         for period in periods:
-            s_h = _hour_of_day(period.start, tz)
-            e_h = _hour_of_day(period.end, tz)
             for h in range(24):
-                if _in_window(h, s_h, e_h):
+                if _hour_in_period(today, h, tz, period):
                     activity[h] += inside
                     reason_parts[h].append(label)
-                elif abs(h - s_h) < 1 or abs(h - e_h) < 1:
+                elif _hour_near_edge(today, h, tz, period):
                     activity[h] += edge_boost
 
     turns = sorted(tide_predictions or [], key=lambda p: p.time)
@@ -377,33 +390,35 @@ def _style_levels(
     return levels, reason_parts
 
 
-_LAND_WIND_MAX_SCALE = 2.0
-
-
 def hourly_wind_for_day(
     winds: list[tuple[datetime, float]],
     day: date,
     tz_name: str,
-    day_high_kt: float | None = None,
+    day_range_kt: tuple[float, float] | None = None,
 ) -> dict[int, float]:
     """Local hour -> wind (kt) on *day*, from an hourly forecast. That
-    forecast is the nearest land grid point's, which runs lighter than the
-    water: with the marine forecast's high for the day (*day_high_kt*),
-    the hours keep their shape (the calm morning, the afternoon sea
-    breeze) but are scaled up to it, at most double."""
+    forecast is the nearest land grid point's, which can run far lighter
+    than the water (a calm town, a 20-30 kt sound). With the marine
+    forecast's range for the day (*day_range_kt*), the hours keep the
+    land forecast's shape (the calm morning, the afternoon sea breeze)
+    but are mapped onto the marine range: the calmest hour gets its low,
+    the windiest its high."""
     tz = safe_zone(tz_name)
     hours = {
         moment.astimezone(tz).hour: speed
         for moment, speed in winds
         if moment.astimezone(tz).date() == day
     }
-    if not hours:
-        return {}
-    top = max(hours.values())
-    if day_high_kt and top > 0:
-        scale = min(_LAND_WIND_MAX_SCALE, max(1.0, day_high_kt / top))
-        hours = {hour: round(speed * scale, 1) for hour, speed in hours.items()}
-    return hours
+    if not hours or day_range_kt is None:
+        return hours
+    low, high = day_range_kt
+    calm, top = min(hours.values()), max(hours.values())
+    if top - calm < 1:
+        return {hour: round((low + high) / 2, 1) for hour in hours}
+    return {
+        hour: round(low + (speed - calm) / (top - calm) * (high - low), 1)
+        for hour, speed in hours.items()
+    }
 
 
 def _dedupe(reasons: list[str]) -> list[str]:
@@ -456,18 +471,18 @@ def build_hourly_outlook(
         (FeedingBand.MAJOR, solunar.major_periods),
     ):
         for period in periods:
-            s_h = _hour_of_day(period.start, tz)
-            e_h = _hour_of_day(period.end, tz)
             for h in range(24):
-                if _in_window(h, s_h, e_h):
+                if _hour_in_period(today, h, tz, period):
                     feeding_tag[h] = band
 
     sun_events: dict[int, SunEvent] = {
         round(_hour_of_day(sun_times.sunrise, tz)) % 24: SunEvent.SUNRISE,
         round(_hour_of_day(sun_times.sunset, tz)) % 24: SunEvent.SUNSET,
     }
+    # A turn at 11:40 PM belongs to tonight's last hour, not this
+    # morning's midnight.
     tide_events: dict[int, TidePrediction] = {
-        round(_hour_of_day(p.time, tz)) % 24: p
+        min(23, round(_hour_of_day(p.time, tz))): p
         for p in tide_predictions or []
         if p.time.astimezone(tz).date() == today
     }

@@ -222,12 +222,21 @@ class TestWind:
         assert [h.level for h in calm.hours] == [h.level for h in light.hours]
 
 
-def test_in_window_handles_midnight_wrap() -> None:
-    from app.domain.timing import _in_window
+def test_hour_in_period_handles_midnight_wrap() -> None:
+    from app.domain.timing import _hour_in_period
 
-    assert _in_window(23, 22.5, 0.5) and _in_window(0, 22.5, 0.5)
-    assert not _in_window(12, 22.5, 0.5)
-    assert _in_window(11, 10.5, 12.5) and not _in_window(13, 10.5, 12.5)
+    late = SolunarPeriod(start=_local(22, 30), end=_local(23, 59))
+    assert _hour_in_period(_TODAY, 23, _TZ, late)
+    assert not _hour_in_period(_TODAY, 12, _TZ, late)
+    noon = SolunarPeriod(start=_local(10, 30), end=_local(12, 30))
+    assert _hour_in_period(_TODAY, 11, _TZ, noon)
+    assert not _hour_in_period(_TODAY, 13, _TZ, noon)
+    # A period that wraps past midnight covers the hours it really spans.
+    overnight = SolunarPeriod(
+        start=_local(22, 30) - timedelta(days=1), end=_local(0, 30)
+    )
+    assert _hour_in_period(_TODAY, 0, _TZ, overnight)
+    assert not _hour_in_period(_TODAY, 23, _TZ, overnight)
 
 
 class TestStyles:
@@ -300,14 +309,42 @@ class TestStyles:
         assert offshore[20].level >= 0.8 * offshore[6].level
 
 
-def test_hourly_wind_for_day_scales_land_wind_up_to_the_marine_forecast() -> None:
+def test_hourly_wind_for_day_maps_land_wind_onto_the_marine_range() -> None:
     from app.domain.timing import hourly_wind_for_day
 
-    winds = [(_local(h), 5.0 if h < 12 else 10.0) for h in range(24)]
-    hours = hourly_wind_for_day(winds, _TODAY, _TZ_NAME, day_high_kt=15.0)
-    # Shape kept (calm morning, breezy afternoon), scaled 1.5x to 15 kt.
-    assert hours[6] == 7.5 and hours[15] == 15.0
-    # Never scaled down, never more than double.
-    assert hourly_wind_for_day(winds, _TODAY, _TZ_NAME, 8.0)[15] == 10.0
-    assert hourly_wind_for_day(winds, _TODAY, _TZ_NAME, 40.0)[15] == 20.0
+    winds = [(_local(h), 3.0 if h < 12 else 8.0) for h in range(24)]
+    # A near-calm town beside a 20-30 kt sound: the shape stays (calmer
+    # morning, windier afternoon), the numbers are the water's.
+    hours = hourly_wind_for_day(winds, _TODAY, _TZ_NAME, (20.0, 30.0))
+    assert hours[6] == 20.0 and hours[15] == 30.0
+    # No marine range: the land forecast as it is.
+    assert hourly_wind_for_day(winds, _TODAY, _TZ_NAME)[15] == 8.0
+    # A flat land forecast: the middle of the marine range.
+    flat = [(_local(h), 5.0) for h in range(24)]
+    assert hourly_wind_for_day(flat, _TODAY, _TZ_NAME, (10.0, 20.0))[9] == 15.0
     assert hourly_wind_for_day(winds, _TODAY.replace(day=16), _TZ_NAME) == {}
+
+
+def test_periods_and_tides_across_midnight_land_on_the_right_hours() -> None:
+    from datetime import date
+
+    def at(day: date, hour: int, minute: int = 0) -> datetime:
+        return datetime(day.year, day.month, day.day, hour, minute, tzinfo=_TZ)
+
+    yesterday = _TODAY - timedelta(days=1)
+    tomorrow = _TODAY + timedelta(days=1)
+    solunar = _solunar(
+        major_periods=[
+            # Last night 11 PM to 1 AM: this morning's 12 and 1 AM only.
+            SolunarPeriod(start=at(yesterday, 23), end=at(_TODAY, 1)),
+            # Tonight 11:30 PM into tomorrow: no hour of today starts in it.
+            SolunarPeriod(start=at(_TODAY, 23, 30), end=at(tomorrow, 1, 30)),
+        ]
+    )
+    late_high = TidePrediction(time=at(_TODAY, 23, 40), kind="high", height_ft=3.0)
+    outlook = _outlook(solunar=solunar, tide_predictions=[late_high])
+    major = [h.hour for h in outlook.hours if h.feeding == FeedingBand.MAJOR]
+    assert major == [0, 1]
+    # An 11:40 PM high tide is tonight's, not this morning's midnight.
+    assert outlook.hours[23].tide_event == TideEvent.HIGH
+    assert outlook.hours[0].tide_event is None

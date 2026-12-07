@@ -265,9 +265,7 @@ def build_day_outlook(
             for style in STYLE_PROFILES
         }
         score = by_style["surf"]
-        day_wind = hourly_wind_for_day(
-            hourly_winds or [], day, tz_name, wind[1] if wind else None
-        )
+        day_wind = hourly_wind_for_day(hourly_winds or [], day, tz_name, wind)
         day_turns = [
             p for p in tide_predictions or [] if p.time.astimezone(zone).date() == day
         ]

@@ -958,6 +958,11 @@ def test_exact_closure_dates_set_the_season_status() -> None:
     assert tx is not None and tx.min_size == "15 in" and tx.verified
 
 
+_LOBSTER = (
+    "From 6 p.m. on the Friday before the first Wednesday in October to the "
+    "first Wednesday after March 15"
+)
+
 # --- season status (this month, read from the snapshot's season text) -------
 
 
@@ -1001,6 +1006,113 @@ def test_exact_closure_dates_set_the_season_status() -> None:
         ),
         ("Seasonal — check NY DEC for open dates", 6, "check", None),
         ("Federal season (varies yearly; typically Jun-Oct)", 1, "check", None),
+        # Bans worded as possession or fishing rules.
+        ("Unlawful to possess", 6, "prohibited", "No harvest: release it"),
+        ("River herring moratorium: illegal to possess", 6, "prohibited", None),
+        ("Zero possession allowed", 6, "prohibited", None),
+        ("No coho (silver) salmon may be kept", 6, "prohibited", None),
+        ("May not be kept: release it in the water", 6, "prohibited", None),
+        ("Release: only black rockfish may be kept here", 6, "prohibited", None),
+        (
+            "Unlawful to possess (the only 2026 opening was Oct 9-11)",
+            10,
+            "prohibited",
+            None,
+        ),
+        ("Unlawful to fish for or keep green sturgeon", 6, "no_fishing", None),
+        # Days within one month, and "the rest of the year".
+        ("2026: open Sept 1-30 only", 9, "open", None),
+        (
+            "2026: open Sept 1-30 only",
+            12,
+            "closed",
+            "Closed season now: opens in September",
+        ),
+        (
+            "2026: open Sept 1-14 only; unlawful to possess the rest of the year",
+            9,
+            "check",
+            "Open only part of this month: check the dates",
+        ),
+        (
+            "2026: open Sept 1-14 only; unlawful to possess the rest of the year",
+            12,
+            "closed",
+            None,
+        ),
+        ("Open except March 1 - 31 (no possession)", 3, "closed", None),
+        ("Open except March 1 - 31 (no possession)", 4, "open", None),
+        # Closed in part of the state, by gear, from a boat or for visitors:
+        # never a blanket open or closed.
+        (
+            "Unlawful to possess Jan 1 - 31 north of the bridge and March 1 - 15 south of it",
+            1,
+            "check",
+            "Closed in part of this state now: check where before keeping",
+        ),
+        (
+            "Unlawful to possess Jan 1 - 31 north of the bridge and March 1 - 15 south of it",
+            6,
+            "open",
+            None,
+        ),
+        ("Pots: March 1 - Nov 30; other gear year-round", 6, "open", None),
+        ("Pots: March 1 - Nov 30; other gear year-round", 12, "check", None),
+        ("Open Jan 1 - Aug 31 (year-round with baited pots)", 10, "check", None),
+        ("Open Jan 1 - Aug 31 (year-round with baited pots)", 5, "open", None),
+        (
+            "Shore anglers and divers: open year-round. Boat anglers: March 1 - Dec 31",
+            1,
+            "check",
+            "Open from shore; closed from a boat now (opens in March)",
+        ),
+        (
+            "Residents: open year-round. Nonresidents: July 1 - Aug 25 only",
+            1,
+            "check",
+            "Open to residents; closed to nonresidents now (opens in July)",
+        ),
+        ("Open only north of Turner Creek, shallower than 120 ft", 6, "check", None),
+        ("Delaware River only", 6, "check", None),
+        ("Open in Texas state waters", 6, "check", None),
+        ("Federal HMS rules apply", 6, "check", None),
+        (
+            "No closed season in state waters; federal waters closed Jan 1 - Apr 30",
+            2,
+            "check",
+            "Closed in federal waters now; state waters stay open: check before keeping",
+        ),
+        (
+            "No closed season in state waters; federal waters open May 1 - June 30 only",
+            5,
+            "open",
+            None,
+        ),
+        (
+            "No closed season in state waters; federal waters open May 1 - June 30 only",
+            8,
+            "check",
+            None,
+        ),
+        (
+            _LOBSTER,
+            12,
+            "open",
+            None,
+        ),
+        (
+            _LOBSTER,
+            7,
+            "closed",
+            None,
+        ),
+        # A state's catch-all line is no season.
+        (
+            "Not on SCDNR's list; federal rules can apply in federal waters",
+            6,
+            None,
+            None,
+        ),
         # Descriptive dates (when the fish is around) are not a season.
         ("Rare stray — Jun–Sep", 1, None, None),
         ("Apr – Oct (rare)", 1, None, None),
@@ -1034,6 +1146,7 @@ def test_every_snapshot_season_parses_without_error() -> None:
                     "closed",
                     "release_only",
                     "prohibited",
+                    "no_fishing",
                     "check",
                 )
 

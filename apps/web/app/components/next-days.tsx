@@ -39,6 +39,9 @@ export type DayOutlook = {
   precip_pct?: number | null
   /** apps/api's best stretch of the day: dawn or dusk, with why. */
   best_window?: { start: string; end: string; reasons: string[] } | null
+  /** Set by the signed-in angler's profile: why this day is over their
+   * wind/surf limits (the verdict is already a level lower for it). */
+  comfort_reasons?: string[] | null
 }
 
 const METER: Record<string, string> = {
@@ -164,6 +167,11 @@ export function NextDays({
                   </dd>
                 </div>
               </dl>
+              {day.comfort_reasons && day.comfort_reasons.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  Over your limits: {day.comfort_reasons.join('; ')}
+                </p>
+              )}
               {day.best_window && (
                 <p className="rounded-md bg-primary-tint px-2.5 py-1.5 text-xs leading-snug text-text">
                   <span className="font-bold text-primary">

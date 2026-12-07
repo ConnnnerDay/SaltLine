@@ -743,3 +743,102 @@ def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
     )
     assert len(titles(offshore)) == 2
     assert titles(personalized_with(envelope, None)) == ["Red Snapper Season"]
+
+
+def test_comfort_limits_lower_every_outlook_day() -> None:
+    envelope = _envelope(wind=[5, 10], waves=[1, 2])
+    conditions = dict(envelope.conditions or {})
+    conditions["days"] = [
+        {"label": "Today", "verdict": "Good", "wind_range_kt": [5, 10]},
+        {"label": "Tue", "verdict": "Good", "wind_range_kt": [15, 25]},
+        {"label": "Wed", "verdict": "Good", "wind_range_kt": [5, 10]},
+    ]
+    envelope = envelope.model_copy(update={"conditions": conditions})
+    out = personalize(envelope, PreferencesOut(wind_threshold_kt=15))
+    days = (out.conditions or {})["days"]
+    assert days[0]["verdict"] == "Good" and "comfort_reasons" not in days[0]
+    # Tuesday blows past the 15 kt limit: a level lower, and says why.
+    assert days[1]["verdict"] == "Fair"
+    assert days[1]["personalized_from"] == "Good"
+    assert "your limit 15 kt" in days[1]["comfort_reasons"][0]
+    assert days[2]["verdict"] == "Good"
+
+
+def test_starred_fish_that_is_closed_stays_release_only() -> None:
+    from datetime import date
+
+    from app.domain.guidance import build_fishing_guidance
+
+    guidance = build_fishing_guidance(
+        region="atlantic_north",
+        water_temp_f=48.0,
+        water_temp_is_fallback=False,
+        month=12,
+        state="NY",
+        today=date(2026, 12, 7),
+    ).model_dump(mode="json")
+    assert "winter-flounder" in {p["id"] for p in guidance["release_species"]}
+    envelope = _envelope().model_copy(update={"recommendations": guidance})
+    prefs = PreferencesOut(
+        fishing_types=[FishingType.SURF], favorite_species=["winter-flounder"]
+    )
+    out = personalize(envelope, prefs, now=datetime(2026, 12, 7, 15, tzinfo=UTC))
+    recs = out.recommendations or {}
+    assert "winter-flounder" not in {p["id"] for p in recs["species"]}
+    first = recs["release_species"][0]
+    assert first["id"] == "winter-flounder"
+    assert "One of your fish" in first["reasons"]
+    assert first["regulation"]["season_status"] == "closed"
+
+
+def test_starred_fish_keep_the_spots_rules_without_shore_picks() -> None:
+    from datetime import date
+
+    from app.domain.guidance import build_fishing_guidance
+
+    guidance = build_fishing_guidance(
+        region="atlantic_north",
+        water_temp_f=48.0,
+        water_temp_is_fallback=False,
+        month=12,
+        state="NY",
+        today=date(2026, 12, 7),
+    ).model_dump(mode="json")
+    favorite = guidance["species"][0]["id"]
+    # Nothing on the shore list to borrow a state from: the spot's own.
+    emptied = {**guidance, "species": [], "release_species": []}
+    envelope = _envelope().model_copy(update={"recommendations": emptied})
+    out = personalize(
+        envelope,
+        PreferencesOut(favorite_species=[favorite]),
+        now=datetime(2026, 12, 7, 15, tzinfo=UTC),
+    )
+    pick = (out.recommendations or {})["species"][0]
+    assert pick["id"] == favorite and pick["regulation"]["state"] == "NY"
+
+
+def test_fish_out_of_reach_stay_out_even_starred() -> None:
+    from app.domain.guidance import build_fishing_guidance
+
+    guidance = build_fishing_guidance(
+        region="atlantic_south",
+        water_temp_f=80.0,
+        water_temp_is_fallback=False,
+        month=7,
+    ).model_dump(mode="json")
+    assert "skipjack-tuna" in {p["id"] for p in guidance["boat_species"]}
+    envelope = _envelope().model_copy(update={"recommendations": guidance})
+    starred = ["skipjack-tuna", "red-snapper"]
+
+    def ids(*kinds: FishingType) -> set[str]:
+        prefs = PreferencesOut(fishing_types=list(kinds), favorite_species=starred)
+        recs = personalize(envelope, prefs).recommendations or {}
+        return {p["id"] for p in recs["species"] + recs.get("release_species", [])}
+
+    # From the surf: no boat fish, starred or not.
+    assert not ids(FishingType.SURF) & set(starred)
+    # An inshore boat: snapper, but no offshore-only tuna.
+    inshore = ids(FishingType.INSHORE)
+    assert "red-snapper" in inshore and "skipjack-tuna" not in inshore
+    # Offshore: both.
+    assert set(starred) <= ids(FishingType.OFFSHORE)

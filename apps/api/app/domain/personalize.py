@@ -84,12 +84,32 @@ def _boat_only_ids() -> frozenset[str]:
 _BOAT_KINDS = {"inshore", "offshore"}
 
 
-def without_boat_release(recommendations: dict[str, Any]) -> dict[str, Any]:
-    """*recommendations* minus boat-only fish in "Catch and release only
-    right now": for anyone who doesn't fish from a boat (signed-out
-    visitors included), only fish they could hook from shore."""
+@lru_cache(maxsize=1)
+def _federal_only_ids() -> frozenset[str]:
+    """Fish that live only in federal waters, miles offshore (tunas,
+    billfish, tilefish): out of reach of an inshore boat."""
+    return frozenset(s["id"] for s in load_catalogue() if s.get("federal_waters_only"))
+
+
+def unreachable_ids(fishing_kinds: set[str]) -> frozenset[str]:
+    """Fish this angler can't get to the way they fish: boat-only fish
+    without a boat, offshore-only fish without an offshore boat."""
+    if "offshore" in fishing_kinds:
+        return frozenset()
+    if fishing_kinds & _BOAT_KINDS:
+        return _federal_only_ids()
+    return _boat_only_ids()
+
+
+def without_boat_release(
+    recommendations: dict[str, Any], fishing_kinds: set[str] | None = None
+) -> dict[str, Any]:
+    """*recommendations* minus fish in "Catch and release only right now"
+    the angler can't reach: from shore (signed-out visitors included), no
+    boat-only fish; from an inshore boat, no offshore-only fish."""
     release = recommendations.get("release_species") or []
-    reachable = [pick for pick in release if pick.get("id") not in _boat_only_ids()]
+    out_of_reach = unreachable_ids(fishing_kinds or set())
+    reachable = [pick for pick in release if pick.get("id") not in out_of_reach]
     if len(reachable) == len(release):
         return recommendations
     return {**recommendations, "release_species": reachable}
@@ -379,11 +399,13 @@ def _favorite_picks(
     if not basis.get("region"):
         return []
     cond = conditions or {}
-    # The state's limits: whatever state today's picks already carry.
-    state = next(
+    # The spot's own state (older envelopes: whatever state today's picks
+    # carry, from any list -- the shore list can be empty).
+    state = basis.get("state") or next(
         (
             pick["regulation"]["state"]
-            for pick in recommendations.get("species") or []
+            for key in ("species", "boat_species", "release_species")
+            for pick in recommendations.get(key) or []
             if pick.get("regulation")
         ),
         None,
@@ -406,15 +428,23 @@ def _favorite_picks(
     )
     # Freshwater and brackish river fish (`tidal_species`) never join a
     # saltwater spot's picks, even starred.
+    # Release-only fish stay release-only, starred or not: they're marked
+    # `release_only` so the caller files them under "Catch and release".
     scored = {
-        pick.id: pick
-        for pick in [*every.species, *every.boat_species, *every.release_species]
+        pick.id: (pick, release)
+        for pool, release in (
+            (every.species, False),
+            (every.boat_species, False),
+            (every.release_species, True),
+        )
+        for pick in pool
     }
     picks = []
     for species_id in favorite_ids:
-        pick = scored.get(species_id)
-        if pick is None:
+        found = scored.get(species_id)
+        if found is None:
             continue
+        pick, release = found
         boosted = pick.score + _FAVORITE_BONUS
         picks.append(
             {
@@ -423,6 +453,7 @@ def _favorite_picks(
                 "tier": _tier(boosted),
                 "reasons": [*pick.reasons, "One of your fish"],
                 "matches_profile": True,
+                "release_only": release,
             }
         )
     return sorted(picks, key=lambda pick: pick["score"], reverse=True)
@@ -546,10 +577,23 @@ def personalize(
             )
         )
 
-    # The outlook's "Today" is the headline: same final verdict, limits and all.
+    # The outlook's "Today" is the headline: same final verdict, limits and
+    # all. Every later day over the limits by its own forecast drops a
+    # level too, and says why.
     if conditions is not None and conditions.get("days") and conditions.get("score"):
         days = list(conditions["days"])
         days[0] = {**days[0], "verdict": conditions["score"].get("verdict")}
+        if breaches:
+            days[0]["comfort_reasons"] = breaches
+        for index, day in enumerate(days[1:], start=1):
+            over = comfort_breaches(day, prefs)
+            if over and day.get("verdict"):
+                days[index] = {
+                    **day,
+                    "verdict": _downgrade(day["verdict"]),
+                    "personalized_from": day["verdict"],
+                    "comfort_reasons": over,
+                }
         conditions["days"] = days
 
     # Anglers who only fish from a boat or kayak follow boat seasons:
@@ -559,8 +603,8 @@ def personalize(
     fishing_kinds = {
         str(getattr(kind, "value", kind)) for kind in prefs.fishing_types or []
     }
-    shore_kinds = {"surf", "pier", "jetty", "bridge", "wade"}
-    if recommendations and fishing_kinds and not fishing_kinds & shore_kinds:
+    shore_only_kinds = {"surf", "pier", "jetty", "bridge", "wade"}
+    if recommendations and fishing_kinds and not fishing_kinds & shore_only_kinds:
         keep: list[dict[str, Any]] = []
         closed: list[dict[str, Any]] = []
         for pick in recommendations.get("species") or []:
@@ -578,8 +622,8 @@ def personalize(
     # actually hook. Unless the profile says they fish from a boat (the
     # picks follow the same rule), deep offshore fish like tilefish and red
     # porgy are left out.
-    if recommendations and not fishing_kinds & _BOAT_KINDS:
-        recommendations = without_boat_release(recommendations)
+    if recommendations and "offshore" not in fishing_kinds:
+        recommendations = without_boat_release(recommendations, fishing_kinds)
     if conditions is not None and "offshore" not in fishing_kinds:
         conditions = without_offshore_notices(conditions)
 
@@ -601,7 +645,12 @@ def personalize(
         # own kind first (offshore-only anglers: boat fish lead).
         shore_kinds = {"surf", "pier", "jetty", "bridge", "wade", "kayak", "inshore"}
         shore = [list(recommendations.get("species") or [])]
-        extras = [list(recommendations.get(pool) or []) for pool in extra_pools]
+        # An inshore boat doesn't run out to federal waters.
+        far = unreachable_ids(fishing)
+        extras = [
+            [p for p in recommendations.get(pool) or [] if p["id"] not in far]
+            for pool in extra_pools
+        ]
         pools = shore + extras if fishing & shore_kinds else extras + shore
         # Best tier first (a Fair creek fish never above a Prime shore one),
         # taking turns between the lists within a tier.
@@ -636,14 +685,39 @@ def personalize(
             home_state=home_state,
             permits=permits,
         )
-        if favorites:
-            chosen = {pick["id"] for pick in favorites}
+        # Only fish they can reach the way they fish; one that's closed
+        # (or closed from the boat they fish from) leads "Catch and release
+        # only", never "What's biting".
+        # (No fishing types set: nothing to go on, so nothing is ruled out.)
+        out_of_reach = unreachable_ids(fishing_kinds) if fishing_kinds else frozenset()
+        boat_rules = bool(fishing_kinds) and not fishing_kinds & shore_only_kinds
+        keepers: list[dict[str, Any]] = []
+        released: list[dict[str, Any]] = []
+        for pick in favorites:
+            release = pick.pop("release_only")
+            if pick["id"] in out_of_reach:
+                continue
+            boat_closed = (pick.get("regulation") or {}).get(
+                "boat_season_status"
+            ) == "closed"
+            (released if release or (boat_rules and boat_closed) else keepers).append(
+                pick
+            )
+        chosen = {pick["id"] for pick in keepers + released}
+        if released:
+            rest = [
+                pick
+                for pick in recommendations.get("release_species") or []
+                if pick["id"] not in chosen
+            ]
+            recommendations["release_species"] = released + rest
+        if keepers:
             rest = [
                 pick
                 for pick in recommendations.get("species") or []
                 if pick["id"] not in chosen
             ]
-            recommendations["species"] = (favorites + rest)[:MAX_PICKS]
+            recommendations["species"] = (keepers + rest)[:MAX_PICKS]
             recommendations["pack"] = _rebuilt_pack(
                 recommendations, conditions, envelope
             )

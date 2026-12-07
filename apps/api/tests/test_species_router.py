@@ -106,7 +106,11 @@ def test_spots_rank_the_users_spots_for_this_fish(
             state=ForecastState.FRESH,
             confidence=Confidence(level=ConfidenceLevel.HIGH, reasons=[]),
             conditions={
-                "water_temperature": {"value": water[loc.id], "is_fallback": False},
+                "water_temperature": {
+                    "value": water[loc.id],
+                    # Sandy Hook has no live reading: the monthly average.
+                    "is_fallback": loc.id == "sandy-hook-nj",
+                },
                 "score": {"verdict": verdict[loc.id]},
             },
             recommendations={"basis": {"month": 11, "water_temp_is_fallback": False}},
@@ -143,6 +147,12 @@ def test_spots_rank_the_users_spots_for_this_fish(
         "sandy-hook-nj",
         "wrightsville-beach-nc",
         "carolina-beach-nc",
+    }
+    # A monthly average is flagged so the page doesn't show it as live.
+    assert {s["location_id"]: s["water_temp_is_fallback"] for s in spots} == {
+        "sandy-hook-nj": True,
+        "wrightsville-beach-nc": False,
+        "carolina-beach-nc": False,
     }
     biting = [s for s in spots if s["biting"]]
     assert biting and spots[: len(biting)] == biting

@@ -207,6 +207,9 @@ def compose_alert(
             if metric
             else f"Water {round(value)}°F"
         )
+        if water.get("is_fallback"):
+            # No live reading: the monthly average, never shown as live.
+            facts[-1] += " (monthly avg)"
     if conditions.get("wind_range_kt"):
         low, high = conditions["wind_range_kt"]
         direction = conditions.get("wind_direction") or ""

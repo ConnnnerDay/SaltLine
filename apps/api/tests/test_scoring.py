@@ -63,6 +63,14 @@ class TestUnknownWhenDataMissing:
         assert result.score is None
         assert result.verdict == ScoreVerdict.UNKNOWN
 
+    def test_wind_only_zone_is_scored_on_the_wind(self) -> None:
+        """A harbor or bay zone that forecasts wind and no seas still gets
+        a day score, without a wave factor."""
+        result = score_conditions((5.0, 10.0), None, waves_not_forecast=True)
+        assert result.score is not None
+        assert result.verdict != ScoreVerdict.UNKNOWN
+        assert not any("ft)" in f.description for f in result.factors)
+
     def test_both_none_returns_unknown(self) -> None:
         result = score_conditions(None, None)
         assert result.verdict == ScoreVerdict.UNKNOWN
@@ -851,3 +859,17 @@ class TestStormChance:
         assert delta("kayak", 2.4) == -5
         assert delta("surf", 2.4) == 0
         assert delta("bridge", 1.5) == 0  # an ordinary current changes nothing
+
+
+def test_big_surf_caps_the_day_for_anglers_at_the_waters_edge() -> None:
+    """Calm wind and a good bite can't make 9-14 ft surf a Good day to
+    stand in it, wade it, walk a jetty in it or launch a kayak through it."""
+    kwargs = {"fish_in_season": (8, 10), "pressure_trend": "falling slowly"}
+    for style in ("surf", "wade", "jetty", "kayak"):
+        huge = score_conditions((3.0, 5.0), (9.0, 14.0), style=style, **kwargs)
+        big = score_conditions((3.0, 5.0), (7.0, 9.0), style=style, **kwargs)
+        assert huge.score is not None and huge.score < 32, style
+        assert big.score is not None and big.score < 48, style
+    # From a pier, above the waves, the cap doesn't apply.
+    pier = score_conditions((3.0, 5.0), (7.0, 9.0), style="pier", **kwargs)
+    assert pier.score is not None

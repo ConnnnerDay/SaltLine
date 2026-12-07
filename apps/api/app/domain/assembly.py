@@ -1162,6 +1162,13 @@ async def assemble_forecast(
     ]
     score_inputs["tide_strength"] = (tide_strength or {}).get(local_today)
     score_inputs["max_current_kt"] = _max_current_on(currents, local_today)
+    # A marine forecast that came in with wind but no seas is a harbor or
+    # bay zone that doesn't forecast waves, not missing data.
+    score_inputs["waves_not_forecast"] = (
+        marine_zone_conditions is not None
+        and marine_zone_wind is not None
+        and wave_range is None
+    )
     score_by_style = {
         style: score_conditions(wind_range, wave_range, style=style, **score_inputs)
         for style in STYLE_PROFILES

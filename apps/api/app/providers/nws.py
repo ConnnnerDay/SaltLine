@@ -110,13 +110,51 @@ def _sea_range(text: str) -> tuple[float, float] | None:
     low-high range; the wave-detail sentence and "occasionally to" sets
     excluded."""
     match = _SEAS_SENTENCE_RE.search(_WAVE_DETAIL_STRIP_RE.sub("", text))
-    if not match:
-        return None
-    heights = _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", match.group(0)))
+    heights = (
+        _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", match.group(0))) if match else []
+    )
     if not heights:
-        return None
+        return _bay_state_range(text)
     lows = [float(low) for low, _ in heights]
     highs = [float(high or low) for low, high in heights]
+    return min(lows), max(highs)
+
+
+# Bay and inland-water forecasts describe the water instead of giving a
+# height ("Bay and inland waters light chop"): NWS's own scale.
+_BAY_STATES: tuple[tuple[re.Pattern[str], tuple[float, float]], ...] = (
+    (re.compile(r"\bvery rough\b", re.I), (5.0, 7.0)),
+    (re.compile(r"(?<!very )\brough\b", re.I), (3.0, 5.0)),
+    (re.compile(r"\b(?:slightly|occasionally )?choppy\b", re.I), (2.0, 3.0)),
+    (re.compile(r"\bmoderate chop\b", re.I), (1.0, 2.0)),
+    (re.compile(r"\blight chop\b", re.I), (1.0, 1.0)),
+    (re.compile(r"\bsmooth\b", re.I), (0.0, 1.0)),
+)
+_BAY_SENTENCE_RE = re.compile(
+    r"\b(?:bay|inland|sound|harbor|lake|lagoon|river)s?\b[^.]*\bwaters?\b[^.]*"
+    r"|\bwaters?\b[^.]*",
+    re.IGNORECASE,
+)
+_SLIGHTLY_CHOPPY_RE = re.compile(r"\bslightly choppy\b", re.IGNORECASE)
+
+
+def _bay_state_range(text: str) -> tuple[float, float] | None:
+    """A height range from bay-water words ("light chop", "choppy to
+    rough"), or None when the period doesn't describe the water."""
+    lows: list[float] = []
+    highs: list[float] = []
+    for sentence in _BAY_SENTENCE_RE.findall(text):
+        rest = sentence
+        if _SLIGHTLY_CHOPPY_RE.search(rest):
+            lows.append(1.0)
+            highs.append(2.0)
+            rest = _SLIGHTLY_CHOPPY_RE.sub("", rest)
+        for pattern, (low, high) in _BAY_STATES:
+            if pattern.search(rest):
+                lows.append(low)
+                highs.append(high)
+    if not lows:
+        return None
     return min(lows), max(highs)
 
 

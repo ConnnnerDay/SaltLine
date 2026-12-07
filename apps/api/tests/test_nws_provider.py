@@ -698,3 +698,26 @@ async def test_find_marine_zone_skips_a_zone_with_no_forecast() -> None:
         transport=httpx.MockTransport(handler), max_retries=0, backoff_base_seconds=0.0
     ) as client:
         assert await find_marine_zone(client, 40.75, -124.2) == "PZZ450"
+
+
+def test_bay_water_words_read_as_heights() -> None:
+    """Gulf bay zones forecast the water in words, not feet."""
+    from app.providers.nws import _sea_range
+
+    assert _sea_range("S winds 5 to 10 knots. Bay and inland waters light chop.") == (
+        1.0,
+        1.0,
+    )
+    assert _sea_range(
+        "N winds 20 to 25 knots. Bay and inland waters choppy to rough."
+    ) == (
+        2.0,
+        5.0,
+    )
+    assert _sea_range("Bay and inland waters smooth.") == (0.0, 1.0)
+    assert _sea_range(
+        "Bay and inland waters slightly choppy to occasionally choppy."
+    ) == (1.0, 3.0)
+    # Feet win when given; no description at all is no range.
+    assert _sea_range("Seas 4 to 6 ft. Bay waters rough.") == (4.0, 6.0)
+    assert _sea_range("NE wind around 5 kt.") is None

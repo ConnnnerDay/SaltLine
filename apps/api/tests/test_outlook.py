@@ -147,3 +147,118 @@ def test_best_window_prefers_the_low_light_edge_with_a_tide_turn() -> None:
         )
         is None
     )
+
+
+def test_best_window_follows_the_style() -> None:
+    from datetime import timedelta
+
+    from app.domain.outlook import best_window
+    from app.providers.astronomy import (
+        MoonPhaseName,
+        SolunarRating,
+        SolunarTimes,
+        SunTimes,
+    )
+
+    rise = datetime(2026, 11, 18, 11, 50, tzinfo=UTC)  # 6:50 AM in New York
+    sun = SunTimes(sunrise=rise, sunset=rise + timedelta(hours=10))
+    quiet = SolunarTimes(
+        major_periods=[],
+        minor_periods=[],
+        moon_phase=MoonPhaseName.FULL,
+        illumination_pct=10,
+        rating=SolunarRating.GOOD,
+    )
+    # High tide right at dawn; dusk falls mid-way through an outgoing.
+    tides = [
+        TidePrediction(time=rise, kind="high", height_ft=3.0),
+        TidePrediction(time=rise + timedelta(hours=6), kind="low", height_ft=0.2),
+        TidePrediction(
+            time=sun.sunset - timedelta(hours=3), kind="high", height_ft=3.0
+        ),
+        TidePrediction(time=sun.sunset + timedelta(hours=3), kind="low", height_ft=0.2),
+    ]
+    surf = best_window(sun, tides[:1], quiet, tz_name="America/New_York")
+    bridge = best_window(
+        sun,
+        tides[:1],
+        quiet,
+        tz_name="America/New_York",
+        style="bridge",
+        all_tides=tides,
+    )
+    # The surf wants the turn at dawn; a bridge the tide running at dusk.
+    assert surf is not None and surf.reasons[0] == "Dawn, low light"
+    assert bridge is not None and bridge.reasons[0] == "Dusk, low light"
+    assert "outgoing tide running" in bridge.reasons
+
+    # A calm dawn and a 20 kt dusk: a kayak skips dusk outright.
+    zone_hours = {6: 4.0, 7: 4.0, 8: 4.0, 16: 20.0, 17: 20.0, 18: 20.0}
+    kayak = best_window(
+        sun,
+        [],
+        quiet,
+        tz_name="America/New_York",
+        style="kayak",
+        hourly_wind=zone_hours,
+        not_before=rise + timedelta(hours=2),
+    )
+    assert kayak is None
+    kayak = best_window(
+        sun,
+        [],
+        quiet,
+        tz_name="America/New_York",
+        style="kayak",
+        hourly_wind=zone_hours,
+    )
+    assert kayak is not None and kayak.reasons == ["Dawn, low light", "light wind"]
+
+
+def test_a_forecast_issued_before_midnight_starts_today_not_last_night() -> None:
+    """At 2 AM the latest zone forecast can still open with last night's
+    "Tonight": its "Tue" is today (Tuesday), not tomorrow."""
+    days = [
+        MarineDay(label="Tonight", wind_low_kt=20, wind_high_kt=25),
+        MarineDay(label="Tue", wind_low_kt=5, wind_high_kt=10),
+        MarineDay(label="Wed", wind_low_kt=10, wind_high_kt=15),
+    ]
+    out = build_day_outlook(
+        days,
+        # 2 AM Tuesday Nov 17 in New York.
+        now=datetime(2026, 11, 17, 7, tzinfo=UTC),
+        tz_name="America/New_York",
+        lat=34.2,
+        lng=-77.8,
+        coast="east",
+        water_temperature=None,
+        tide_predictions=[],
+    )
+    assert [str(day.date) for day in out] == ["2026-11-17", "2026-11-18"]
+    assert [day.label for day in out] == ["Today", "Tomorrow"]
+    assert [day.wind_range_kt for day in out] == [(5, 10), (10, 15)]
+
+
+def test_best_window_has_no_dawn_or_dusk_in_polar_night() -> None:
+    from datetime import timedelta
+
+    from app.domain.outlook import best_window
+    from app.providers.astronomy import (
+        MoonPhaseName,
+        SolunarRating,
+        SolunarTimes,
+        SunTimes,
+    )
+
+    noon = datetime(2026, 12, 8, 22, 0, tzinfo=UTC)
+    quiet = SolunarTimes(
+        major_periods=[],
+        minor_periods=[],
+        moon_phase=MoonPhaseName.FULL,
+        illumination_pct=99,
+        rating=SolunarRating.GOOD,
+    )
+    turn = [TidePrediction(time=noon + timedelta(minutes=10), kind="low", height_ft=0)]
+    for polar in ("night", "day"):
+        sun = SunTimes(sunrise=noon, sunset=noon, polar=polar)  # type: ignore[arg-type]
+        assert best_window(sun, turn, quiet, tz_name="America/Anchorage") is None

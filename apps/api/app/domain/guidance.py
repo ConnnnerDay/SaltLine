@@ -635,12 +635,21 @@ _MONTH_NAMES = (
     "January", "February", "March", "April", "May", "June", "July",
     "August", "September", "October", "November", "December",
 )  # fmt: skip
-_MONTH = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+\d{1,2})?"
+_MONTH = (
+    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+    r"(?:\s+\d{1,2})?(?:,\s*20\d\d)?"
+)
 _RANGE = re.compile(_MONTH + r"\s*(?:–|-|—|through|to)\s*" + _MONTH, re.IGNORECASE)
+_DAYS_IN_MONTH = re.compile(
+    r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})"
+    r"\s*(?:–|-|—)\s*(\d{1,2})\b",
+    re.IGNORECASE,
+)
 # Dates that describe when the fish is around or typically allowed, not
 # the legal season: never read as a closure.
 _NOT_A_SEASON = re.compile(
-    r"peak|rare|stray|occasional|typically|when open|run\b|runs\b|years?\b|in most",
+    r"peak|rare|stray|occasional|typically|when open|run\b|runs\b"
+    r"|(?<!rest of the )years?\b|in most",
     re.IGNORECASE,
 )
 
@@ -649,6 +658,9 @@ def _months_in(text: str) -> set[int]:
     """Every month covered by the "Apr 1 – Jun 30", "Dec–Jan" ranges in
     *text* (ranges can wrap the new year)."""
     months: set[int] = set()
+    # Days within one month ("Sept 1-30", "Oct 9-11").
+    for match in _DAYS_IN_MONTH.finditer(text):
+        months.add(_MONTHS[match.group(1).lower()])
     for match in _RANGE.finditer(text):
         start, end = _MONTHS[match.group(1).lower()], _MONTHS[match.group(2).lower()]
         month = start
@@ -661,9 +673,18 @@ def _months_in(text: str) -> set[int]:
 
 
 _CHECK = "Season varies: check the official rules before keeping"
+_FEDERAL_CLOSED = (
+    "Closed in federal waters now; state waters stay open: check before keeping"
+)
 
 
-def season_status(season: str | None, month: int) -> tuple[str | None, str | None]:
+def season_status(
+    season: str | None,
+    month: int,
+    *,
+    resident: bool | None = None,
+    year: int | None = None,
+) -> tuple[str | None, str | None]:
     """(status, note) for *month* from a snapshot season line: no harvest,
     catch-and-release only, closed or open by its dates, or "check" when it
     varies. Descriptive dates ("peak Apr–Sep", "rare stray Jun–Sep") are
@@ -672,6 +693,27 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
         return None, None
     text = season.strip()
     low = text.lower()
+    # "2026: open Sept 1-30 only", "Unlawful ... in 2026": one year's rule
+    # says nothing about the next.
+    # Not a proclamation's number ("FF-45-2026"), a start ("since 2026",
+    # "effective 2022") or a side note's year.
+    dated = re.sub(
+        r"\b[A-Z]{1,3}-\d+-20\d\d\b",
+        "",
+        # A bare "(2026)" is the season's own year, not a side note.
+        _without_asides(re.sub(r"\((20\d\d)\)", r"\1", text)),
+    )
+    years = [
+        int(y)
+        for y in re.findall(
+            r"(?<!since )(?<!effective )(?<!from )\b(20\d\d)\b", dated, re.IGNORECASE
+        )
+    ]
+    if year is not None and years and max(years) < year:
+        return "check", f"The {max(years)} season is over: check this year's dates"
+    special = _special_season(text, low, month, resident)
+    if special is not None:
+        return special
     if re.search(
         r"prohibit|closed to retention|closed year-round|no harvest|no take", low
     ) and not re.search(r"many areas|some areas", low):
@@ -686,6 +728,10 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
     if closed_part:
         closed = _months_in(closed_part.group(0)) or _months_in(text)
         if month in closed:
+            if "federal" in closed_part.group(0).lower() and "state waters" in low:
+                # Federal waters closed, state waters open: not closed to
+                # someone fishing from shore.
+                return "check", _FEDERAL_CLOSED
             where = " in federal waters" if "federal" in low else ""
             return "closed", f"Closed season now{where}: check before keeping"
         if closed:
@@ -695,6 +741,8 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
     if not closed_part and not _NOT_A_SEASON.search(low):
         open_months = _months_in(text)
         if open_months:
+            if month in _part_months(text):
+                return "check", "Open only part of this month: check the dates"
             if month in open_months:
                 return "open", None
             following = [(month + step - 1) % 12 + 1 for step in range(1, 13)]
@@ -709,7 +757,189 @@ def season_status(season: str | None, month: int) -> tuple[str | None, str | Non
         r"season|varies|vary|check|set annually|quota|closure|closed|restricted", low
     ):
         return "check", _CHECK
+    # The state's own catch-all line ("Not on ...'s list; federal rules can
+    # apply in federal waters") is no season at all.
+    if re.search(r"\brules\b|federal|permit|proclamation", low) and not low.startswith(
+        "not on"
+    ):
+        if "federal" in low:
+            return (
+                "check",
+                "Federal rules apply: check the current season before keeping",
+            )
+        return "check", _CHECK
     return None, None
+
+
+def _part_months(text: str) -> set[int]:
+    """Months a "Sept 1-14" window covers only part of."""
+    return {
+        _MONTHS[match.group(1).lower()]
+        for match in _DAYS_IN_MONTH.finditer(text)
+        if int(match.group(2)) > 1 or int(match.group(3)) < 28
+    }
+
+
+def _opens_in(open_months: set[int], month: int) -> str:
+    following = [(month + step - 1) % 12 + 1 for step in range(1, 13)]
+    return _MONTH_NAMES[next(m for m in following if m in open_months) - 1]
+
+
+def _without_asides(text: str) -> str:
+    return re.sub(r"\([^)]*\)", "", text)
+
+
+_POSSESSION_BAN = re.compile(
+    r"illegal to possess|unlawful to (?:possess|keep)|zero possession"
+    r"|no possession allowed|may not (?:be kept|keep)|no retention"
+    r"|^no\b.*\bmay be kept|^release\b",
+    re.IGNORECASE,
+)
+_PART_OF_AREA = re.compile(
+    r"\b(?:north|south|east|west) of\b|\briver only\b|^\w+ river only"
+    r"|shallower than|deeper than",
+    re.IGNORECASE,
+)
+
+
+def _special_season(
+    text: str, low: str, month: int, resident: bool | None = None
+) -> tuple[str | None, str | None] | None:
+    """Season lines whose answer depends on more than the month: bans worded
+    as "unlawful to possess", seasons that differ by gear, boat or shore,
+    residency or part of the water. Each says which part is closed instead
+    of a blanket open or closed; None when the line is none of these."""
+    bare = _without_asides(text)
+    # "Open year-round in state waters (Atlantic federal waters closed Mar
+    # 27 - Dec 31)", "Open year-round (west-side Kodiak closed May 1 - June
+    # 30)": the closure is for part of the water only.
+    partial = re.match(r"open year-round[^(]*\(([^)]*\bclosed\b[^)]*)\)", low)
+    if partial and _months_in(partial.group(1)):
+        if month not in _months_in(partial.group(1)):
+            return "open", None
+        if "federal" in partial.group(1):
+            return "check", _FEDERAL_CLOSED
+        return "check", "Closed in part of this water now: check where before keeping"
+    # "No closed season in state waters (out to 3 miles); federal waters
+    # closed Jan 1 - Apr 30" / "... federal waters open May 1 - June 30 only".
+    if re.match(r"no closed season in state waters", low):
+        federal = low.partition("federal waters")[2]
+        months = _months_in(federal)
+        if not federal or not months:
+            return (
+                "check",
+                "Open in state waters; federal waters have their own season: check before keeping",
+            )
+        federal_closed = month in months if "closed" in federal else month not in months
+        if federal_closed:
+            return "check", _FEDERAL_CLOSED
+        return "open", None
+    if re.search(r"unlawful to (?:fish for|intentionally capture)", low):
+        return "no_fishing", "Closed to fishing for it: don't target it"
+    if _POSSESSION_BAN.search(bare) and not _months_in(bare):
+        return "prohibited", "No harvest: release it"
+    # "Unlawful to possess Jan 1 - 31 north of the bridge and March 1 - 15
+    # south of it": a closure by date, maybe only in part of the state.
+    ban = re.match(r"(?:unlawful|illegal) to possess\b(.*)", low)
+    if ban and _months_in(ban.group(1)):
+        if month not in _months_in(ban.group(1)):
+            return "open", None
+        if _PART_OF_AREA.search(ban.group(1)):
+            return (
+                "check",
+                "Closed in part of this state now: check where before keeping",
+            )
+        return "closed", "Closed season now: check before keeping"
+    # "Open except March 1 - 31 (no possession)".
+    exception = re.match(r"open (?:year-round )?except\b(.*)", low)
+    if exception and _months_in(exception.group(1)):
+        closed = _months_in(exception.group(1))
+        if month in closed:
+            opens = _opens_in(set(range(1, 13)) - closed, month)
+            return "closed", f"Closed season now: opens in {opens}"
+        return "open", None
+    # Gear: "Pots: March 1 - Nov 30; other gear year-round" and "Open Jan 1 -
+    # Aug 31 (year-round with baited pots)".
+    pots = re.match(r"pots?:([^;]*);\s*other gear year-round", low)
+    if pots and _months_in(pots.group(1)):
+        if month in _months_in(pots.group(1)):
+            return "open", None
+        return (
+            "check",
+            "Closed to pots now; other gear stays open: check before keeping",
+        )
+    gear = re.search(r"\((year-round (?:with|for) [^)]*)\)", text, re.IGNORECASE)
+    if gear and _months_in(bare):
+        if month in _months_in(bare):
+            return "open", None
+        opens = _opens_in(_months_in(bare), month)
+        return (
+            "check",
+            f"Closed to hook and line now (opens in {opens}); open {gear.group(1)}",
+        )
+    # Shore and boat: "Shore anglers and divers: open year-round. Boat
+    # anglers: March 1 - Dec 31".
+    boat = re.search(r"boat anglers?:(.*)", low)
+    if boat and "open year-round" in low[: boat.start()] and _months_in(boat.group(1)):
+        boat_months = _months_in(boat.group(1))
+        if month in boat_months:
+            return "open", None
+        opens = _opens_in(boat_months, month)
+        return "check", f"Open from shore; closed from a boat now (opens in {opens})"
+    # Residency: "Residents: open year-round. Nonresidents: July 1 - Aug 25 only".
+    visitors = re.search(r"nonresidents?:(.*)", low)
+    if visitors and re.match(r"residents?: open year-round", low):
+        visitor_months = _months_in(visitors.group(1))
+        if visitor_months and month not in visitor_months:
+            opens = _opens_in(visitor_months, month)
+            # Known residency: the rule for them, not both.
+            if resident is True:
+                return "open", None
+            if resident is False:
+                return "closed", f"Closed to nonresidents now: opens in {opens}"
+            return (
+                "check",
+                f"Open to residents; closed to nonresidents now (opens in {opens})",
+            )
+        if visitor_months:
+            return "open", None
+    # "From 6 p.m. on the Friday before the first Wednesday in October to the
+    # first Wednesday after March 15": whole months between are open, the
+    # edge months open or close partway through.
+    span = re.match(r"from\b(.*?)\bto\b(.*)", low)
+    if span:
+        starts = re.findall(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", span.group(1)
+        )
+        ends = re.findall(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", span.group(2)
+        )
+        if starts and ends:
+            first, last = _MONTHS[starts[-1]], _MONTHS[ends[-1]]
+            if month in (first, last):
+                return (
+                    "check",
+                    "Opens or closes partway through this month: check the dates",
+                )
+            inside = _months_in(f"{_MONTH_NAMES[first - 1]}-{_MONTH_NAMES[last - 1]}")
+            if month in inside:
+                return "open", None
+            return "closed", f"Closed season now: opens in {_MONTH_NAMES[first - 1]}"
+    if re.search(r"may be kept only alive", low):
+        return (
+            "check",
+            "Marine-life rules: may be kept only alive, with limits: check before keeping",
+        )
+    if re.match(r"open in (?:\w+ )?state waters", low):
+        return (
+            "check",
+            "Open in state waters; federal waters have their own season: check before keeping",
+        )
+    if _PART_OF_AREA.search(low) and re.search(r"\bonly\b", low):
+        return "check", "Open only in part of this water: check where before keeping"
+    if re.match(r"open with the\b", low):
+        return "check", _CHECK
+    return None
 
 
 _VERIFIED_DIR = _DATA_DIR / "regulations_verified"
@@ -1093,7 +1323,9 @@ def _verified_regulation(
     ):
         status, note = _period_status(fields, today)
     else:
-        status, note = season_status(fields.get("season"), today.month)
+        status, note = season_status(
+            fields.get("season"), today.month, resident=resident, year=today.year
+        )
     if group_note is not None and status not in _RESTRICTED:
         status, note = "check", group_note
     # Some closures ban fishing for the fish, not just keeping it: then it's
@@ -1240,7 +1472,7 @@ def regulation_for(
         value = entry.get(field)
         return None if value is None else str(value)
 
-    status, note = season_status(text("season"), today.month)
+    status, note = season_status(text("season"), today.month, year=today.year)
     # Exact closure dates (`closed_periods`, "MM-DD" pairs from
     # scripts/guidance_corrections.py) beat the month-level reading of the
     # season text: "Closed Oct 15 - Nov 30" is open on Oct 10.
@@ -1416,37 +1648,41 @@ def _conditions_modifier(
                     f"Onshore {wind_direction} wind muddies the water it likes"
                 )
 
+    # The day's top end decides too: "5 to 30 kt" is a near-gale by
+    # afternoon, not a moderate 17 kt.
     if wind_range_kt is not None:
         wind_avg = sum(wind_range_kt) / 2
+        wind_high = wind_range_kt[1]
         if "rough_surf" in tags:
-            if 10 <= wind_avg <= 18:
+            if 10 <= wind_avg <= 18 and wind_high <= 22:
                 points += 3
                 reasons.append("Moderate wind stirs up bait")
-            elif wind_avg < 5:
+            elif wind_high < 7:
                 points -= 2
                 reasons.append("Too calm to stir up bait")
         elif "calm_water" in tags:
-            if wind_avg < 8:
+            if wind_high <= 10:
                 points += 3
                 reasons.append("Light wind suits it")
-            elif wind_avg > 15:
+            elif wind_avg > 15 or wind_high > 20:
                 points -= 2
                 reasons.append("Windier than it likes")
 
     if wave_range_ft is not None:
         wave_avg = sum(wave_range_ft) / 2
+        wave_high = wave_range_ft[1]
         if "rough_surf" in tags:
-            if 2 <= wave_avg <= 5:
+            if 2 <= wave_avg <= 5 and wave_high <= 6:
                 points += 4
                 reasons.append("Surf is concentrating bait in the troughs")
-            elif wave_avg < 1:
+            elif wave_high < 1:
                 points -= 1
                 reasons.append("Flat surf")
         elif "calm_water" in tags:
-            if wave_avg < 2:
+            if wave_high <= 2:
                 points += 4
                 reasons.append("Calm surf suits it")
-            elif wave_avg > 4:
+            elif wave_avg > 4 or wave_high > 6:
                 points -= 2
                 reasons.append("Rougher surf than it likes")
 
@@ -2088,9 +2324,16 @@ def build_fishing_guidance(
                         _temperature_reason(
                             species, water_temp_f, water_temp_is_fallback
                         ),
-                        _season_reason(species, month),
+                        # A run on here now outranks the fish's general
+                        # months: never "Off-season" beside the run.
+                        *(
+                            []
+                            if run and _season_reason(species, month).startswith("Off")
+                            else [_season_reason(species, month)]
+                        ),
                         *_spawn_reasons(species, month, water_temp_f),
-                        *([f"The {run['title'].lower()} is on"] if run else []),
+                        # "Winter feeder kings: on now", never "... is on".
+                        *([f"{run['title']}: on now"] if run else []),
                         *condition_reasons,
                     ],
                     explanation=explanation,

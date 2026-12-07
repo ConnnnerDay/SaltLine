@@ -160,7 +160,7 @@ def test_red_drum_in_october_at_65f_is_a_good_pick_with_reasons() -> None:
         "October is a peak month",
         # Aug-Nov spawners, but 65°F is below their 70-82°F spawning water.
         "Spawning season",
-        "The fall red drum run is on",
+        "Fall red drum run: on now",
     ]
     assert red_drum.rig and red_drum.bait and red_drum.hook_size and red_drum.sinker
 
@@ -839,7 +839,24 @@ def test_fish_in_an_active_run_get_the_bonus() -> None:
         max_picks=200,
     )
     red = next(pick for pick in fall.species if pick.id == "red-drum")
-    assert any(reason.endswith("run is on") for reason in red.reasons)
+    assert any(reason.endswith(": on now") for reason in red.reasons)
+
+
+def test_a_fish_in_its_run_is_never_called_off_season() -> None:
+    """December is outside summer flounder's usual months but inside the
+    fall flounder run here: the run says why it's listed, never beside
+    "Off-season in December"."""
+    late = build_fishing_guidance(
+        region="atlantic_mid",
+        water_temp_f=60.0,
+        water_temp_is_fallback=False,
+        month=12,
+        max_picks=400,
+    )
+    picks = [*late.species, *late.release_species, *late.boat_species]
+    flounder = next(pick for pick in picks if pick.id == "flounder")
+    assert "Fall flounder run: on now" in flounder.reasons
+    assert not any(reason.startswith("Off-season") for reason in flounder.reasons)
 
 
 # --- real-world corrections (scripts/guidance_corrections.py) --------------
@@ -958,6 +975,11 @@ def test_exact_closure_dates_set_the_season_status() -> None:
     assert tx is not None and tx.min_size == "15 in" and tx.verified
 
 
+_LOBSTER = (
+    "From 6 p.m. on the Friday before the first Wednesday in October to the "
+    "first Wednesday after March 15"
+)
+
 # --- season status (this month, read from the snapshot's season text) -------
 
 
@@ -1001,6 +1023,113 @@ def test_exact_closure_dates_set_the_season_status() -> None:
         ),
         ("Seasonal — check NY DEC for open dates", 6, "check", None),
         ("Federal season (varies yearly; typically Jun-Oct)", 1, "check", None),
+        # Bans worded as possession or fishing rules.
+        ("Unlawful to possess", 6, "prohibited", "No harvest: release it"),
+        ("River herring moratorium: illegal to possess", 6, "prohibited", None),
+        ("Zero possession allowed", 6, "prohibited", None),
+        ("No coho (silver) salmon may be kept", 6, "prohibited", None),
+        ("May not be kept: release it in the water", 6, "prohibited", None),
+        ("Release: only black rockfish may be kept here", 6, "prohibited", None),
+        (
+            "Unlawful to possess (the only 2026 opening was Oct 9-11)",
+            10,
+            "prohibited",
+            None,
+        ),
+        ("Unlawful to fish for or keep green sturgeon", 6, "no_fishing", None),
+        # Days within one month, and "the rest of the year".
+        ("2026: open Sept 1-30 only", 9, "open", None),
+        (
+            "2026: open Sept 1-30 only",
+            12,
+            "closed",
+            "Closed season now: opens in September",
+        ),
+        (
+            "2026: open Sept 1-14 only; unlawful to possess the rest of the year",
+            9,
+            "check",
+            "Open only part of this month: check the dates",
+        ),
+        (
+            "2026: open Sept 1-14 only; unlawful to possess the rest of the year",
+            12,
+            "closed",
+            None,
+        ),
+        ("Open except March 1 - 31 (no possession)", 3, "closed", None),
+        ("Open except March 1 - 31 (no possession)", 4, "open", None),
+        # Closed in part of the state, by gear, from a boat or for visitors:
+        # never a blanket open or closed.
+        (
+            "Unlawful to possess Jan 1 - 31 north of the bridge and March 1 - 15 south of it",
+            1,
+            "check",
+            "Closed in part of this state now: check where before keeping",
+        ),
+        (
+            "Unlawful to possess Jan 1 - 31 north of the bridge and March 1 - 15 south of it",
+            6,
+            "open",
+            None,
+        ),
+        ("Pots: March 1 - Nov 30; other gear year-round", 6, "open", None),
+        ("Pots: March 1 - Nov 30; other gear year-round", 12, "check", None),
+        ("Open Jan 1 - Aug 31 (year-round with baited pots)", 10, "check", None),
+        ("Open Jan 1 - Aug 31 (year-round with baited pots)", 5, "open", None),
+        (
+            "Shore anglers and divers: open year-round. Boat anglers: March 1 - Dec 31",
+            1,
+            "check",
+            "Open from shore; closed from a boat now (opens in March)",
+        ),
+        (
+            "Residents: open year-round. Nonresidents: July 1 - Aug 25 only",
+            1,
+            "check",
+            "Open to residents; closed to nonresidents now (opens in July)",
+        ),
+        ("Open only north of Turner Creek, shallower than 120 ft", 6, "check", None),
+        ("Delaware River only", 6, "check", None),
+        ("Open in Texas state waters", 6, "check", None),
+        ("Federal HMS rules apply", 6, "check", None),
+        (
+            "No closed season in state waters; federal waters closed Jan 1 - Apr 30",
+            2,
+            "check",
+            "Closed in federal waters now; state waters stay open: check before keeping",
+        ),
+        (
+            "No closed season in state waters; federal waters open May 1 - June 30 only",
+            5,
+            "open",
+            None,
+        ),
+        (
+            "No closed season in state waters; federal waters open May 1 - June 30 only",
+            8,
+            "check",
+            None,
+        ),
+        (
+            _LOBSTER,
+            12,
+            "open",
+            None,
+        ),
+        (
+            _LOBSTER,
+            7,
+            "closed",
+            None,
+        ),
+        # A state's catch-all line is no season.
+        (
+            "Not on SCDNR's list; federal rules can apply in federal waters",
+            6,
+            None,
+            None,
+        ),
         # Descriptive dates (when the fish is around) are not a season.
         ("Rare stray — Jun–Sep", 1, None, None),
         ("Apr – Oct (rare)", 1, None, None),
@@ -1034,6 +1163,7 @@ def test_every_snapshot_season_parses_without_error() -> None:
                     "closed",
                     "release_only",
                     "prohibited",
+                    "no_fishing",
                     "check",
                 )
 
@@ -1773,3 +1903,99 @@ def test_seasons_follow_the_water_body() -> None:
     assert river is not None and beach is not None
     assert any("Dog River" in rule for rule in river.gear)
     assert not any("Dog River" in rule for rule in beach.gear)
+
+
+def test_a_residency_split_season_answers_for_the_angler_when_known() -> None:
+    from app.domain.guidance import season_status
+
+    line = "Residents: open year-round. Nonresidents: July 1 - Aug 25 only"
+    assert season_status(line, 1, resident=True) == ("open", None)
+    assert season_status(line, 1, resident=False) == (
+        "closed",
+        "Closed to nonresidents now: opens in July",
+    )
+    assert season_status(line, 7, resident=False) == ("open", None)
+    assert season_status(line, 1)[0] == "check"
+
+
+@pytest.mark.parametrize(
+    ("season", "month", "status"),
+    [
+        # A closure in a side note is for part of the water only.
+        (
+            "Open year-round in state waters (federal: closed Feb 1 - Mar 31)",
+            2,
+            "check",
+        ),
+        ("Open year-round in state waters (federal: closed Feb 1 - Mar 31)", 6, "open"),
+        ("Open year-round (west-side Kodiak closed May 1 - June 30)", 6, "check"),
+    ],
+)
+def test_a_side_note_closure_is_never_a_blanket_closure(
+    season: str, month: int, status: str
+) -> None:
+    from app.domain.guidance import season_status
+
+    assert season_status(season, month)[0] == status
+
+
+@pytest.mark.parametrize(
+    ("season", "status_2027"),
+    [
+        ("2026: open Sept 1-30 only", "check"),
+        ("Jun 15 – Sep 20 (2026)", "check"),
+        ("Unlawful to fish for, keep or possess in all Marine Areas in 2026", "check"),
+        # A start date, a proclamation number or another year still holding:
+        # the rule stands.
+        ("Prohibited species since 2026: must be released", "prohibited"),
+        ("Open year-round (Proclamation FF-45-2026)", "open"),
+        ("2026-27 season: Nov 7, 2026 - June 30, 2027", "open"),
+    ],
+)
+def test_one_years_season_says_nothing_about_the_next(
+    season: str, status_2027: str
+) -> None:
+    from app.domain.guidance import season_status
+
+    status, note = season_status(season, 1, year=2027)
+    assert status == status_2027
+    if "2026: open" in season:
+        assert note == "The 2026 season is over: check this year's dates"
+
+
+@pytest.mark.parametrize(
+    ("tags", "wind", "waves", "reason", "present"),
+    [
+        (["rough_surf"], (10.0, 15.0), None, "Moderate wind stirs up bait", True),
+        # "5 to 30 kt" is a near-gale by afternoon, not a moderate 17 kt.
+        (["rough_surf"], (5.0, 30.0), None, "Moderate wind stirs up bait", False),
+        (["calm_water"], (0.0, 15.0), None, "Light wind suits it", False),
+        (["calm_water"], (5.0, 25.0), None, "Windier than it likes", True),
+        (
+            ["rough_surf"],
+            None,
+            (2.0, 7.0),
+            "Surf is concentrating bait in the troughs",
+            False,
+        ),
+        (["calm_water"], None, (1.0, 7.0), "Rougher surf than it likes", True),
+    ],
+)
+def test_condition_reasons_read_the_whole_day(
+    tags: list[str],
+    wind: tuple[float, float] | None,
+    waves: tuple[float, float] | None,
+    reason: str,
+    present: bool,
+) -> None:
+    from app.domain.guidance import _conditions_modifier
+
+    _, reasons = _conditions_modifier(
+        tags,
+        coast=None,
+        wind_direction=None,
+        wind_range_kt=wind,
+        wave_range_ft=waves,
+        hour=None,
+    )
+    assert (reason in reasons) is present

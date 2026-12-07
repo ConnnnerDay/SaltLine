@@ -100,7 +100,10 @@ export default async function BaitPage() {
     forecast && foundIn(BAIT_METHODS[id], coast, zone) && inSeason(BAIT_METHODS[id], month, coast, zone)
       ? bestTime(id, {
           tides: forecast.tides?.predictions ?? [],
-          sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+          // No real sunrise or sunset to time bait by.
+          sun: (forecast.conditions as SkyConditions | null)?.sun_times?.polar
+            ? null
+            : (forecast.conditions as SkyConditions | null)?.sun_times,
           now,
           timeZone: forecast.location.timezone,
         })
@@ -114,7 +117,7 @@ export default async function BaitPage() {
   const homeState = legal ? (Object.values(legal)[0]?.state ?? null) : null
   const closedHere = new Set(
     Object.entries(legal ?? {})
-      .filter(([, rule]) => rule.status === 'prohibited' || rule.status === 'closed')
+      .filter(([, rule]) => rule.status === 'prohibited' || rule.status === 'closed' || rule.status === 'no_fishing')
       .map(([id]) => id),
   )
   const notesFor = (id: BaitMethodId) => localNotes(BAIT_METHODS[id], { state: homeState, month, closed: closedHere })

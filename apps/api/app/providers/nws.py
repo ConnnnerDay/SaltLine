@@ -42,7 +42,7 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.infra.http_client import (
     BoundedHTTPClient,
@@ -70,7 +70,7 @@ _DIR_MAP: dict[str, str] = {
     "southwest": "SW",
     "east": "E",
     "west": "W",
-    "variable": "VARIABLE",
+    "variable": "Variable",
 }
 
 _WIND_DIR_RE = re.compile(
@@ -78,7 +78,10 @@ _WIND_DIR_RE = re.compile(
     r"NE|NW|SE|SW|N|E|S|W|VARIABLE)\s+wind",
     re.IGNORECASE,
 )
-_WIND_SPEED_RE = re.compile(r"(\d+)(?:\s*to\s*(\d+))?\s*(?:kt|knots?)", re.IGNORECASE)
+_WIND_SPEED_RE = re.compile(
+    r"(less than\s+|up to\s+)?(\d+)(?:\s*to\s*(\d+))?\s*(?:kt|knots?)(\s+or less)?",
+    re.IGNORECASE,
+)
 # Gusts aren't sustained wind, and "occasionally to 13 feet" is the odd
 # bigger set, not the sea state: both are left out of the ranges.
 _GUSTS_RE = re.compile(
@@ -99,8 +102,11 @@ def _wind_range(text: str) -> tuple[float, float] | None:
     speeds = _WIND_SPEED_RE.findall(_GUSTS_RE.sub("", text))
     if not speeds:
         return None
-    lows = [float(low) for low, _ in speeds]
-    highs = [float(high or low) for low, high in speeds]
+    # "Variable wind less than 10 kt", "5 kt or less": calm up to that.
+    lows = [
+        0.0 if under or or_less else float(low) for under, low, _, or_less in speeds
+    ]
+    highs = [float(high or low) for _, low, high, _ in speeds]
     return min(lows), max(highs)
 
 
@@ -246,11 +252,47 @@ class Barometer(BaseModel):
     history: list[PressurePoint] = []
 
 
+class HourlyWind(BaseModel):
+    """One hour of the NWS hourly forecast's wind (the land grid point's)."""
+
+    time: datetime
+    speed_kt: float
+    direction: str | None = None
+
+
 class PointWeather(BaseModel):
     now: WeatherNow | None = None
     days: list[WeatherDay] = []
     barometer: Barometer | None = None
     surf_zone: SurfZoneForecast | None = None
+    # Hour-by-hour wind for the next several days (empty when NWS's hourly
+    # forecast isn't available).
+    hourly_wind: list[HourlyWind] = Field(default_factory=list, exclude=True)
+
+
+def parse_hourly_wind(periods: list[dict[str, Any]]) -> list[HourlyWind]:
+    """Each hour's wind from NWS's hourly forecast ("10 mph", or the top
+    of "5 to 10 mph"), in knots. Hours without a readable speed are left
+    out."""
+    out: list[HourlyWind] = []
+    for period in periods:
+        match = _GRIDPOINT_WIND_SPEED_RE.search(str(period.get("windSpeed") or ""))
+        start = period.get("startTime")
+        if not match or not start:
+            continue
+        try:
+            moment = datetime.fromisoformat(str(start))
+        except ValueError:
+            continue
+        top = float(match.group(2) or match.group(1))
+        out.append(
+            HourlyWind(
+                time=moment,
+                speed_kt=round(top * _MPH_TO_KNOTS, 1),
+                direction=str(period.get("windDirection") or "") or None,
+            )
+        )
+    return out
 
 
 class GridpointWindForecast(BaseModel):
@@ -349,7 +391,10 @@ def parse_wave_detail(text: str) -> list[SwellComponent]:
 
 
 def _is_night_period(name: str) -> bool:
-    return "night" in name.lower()
+    """ "Tonight", "Wed Night", "Overnight"; never "Wed and Wed Night", a
+    whole day the NWS rolls into one period further out."""
+    low = name.lower()
+    return ("night" in low) and " and " not in low
 
 
 def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
@@ -363,7 +408,10 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
         name = str(period.get("name") or "")
         text = str(period.get("detailedForecast") or "")
         if index == 0 or not _is_night_period(name):
-            grouped.append((name, [text]))
+            # "Wed and Wed Night" is one day: "Wed".
+            grouped.append(
+                (re.split(r"\s+and\s+", name, flags=re.IGNORECASE)[0], [text])
+            )
         else:
             grouped[-1][1].append(text)
 
@@ -542,6 +590,23 @@ def _ugc_zones(header: str) -> set[str]:
     return zones
 
 
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _days_through(name: str) -> list[str]:
+    """ "Wed Through Fri" -> ["Wed", "Thu", "Fri"]; any other name as is."""
+    first, sep, last = name.partition(" Through ")
+    start, end = first[:3], last[:3]
+    if not sep or start not in _WEEKDAYS or end not in _WEEKDAYS:
+        return [name]
+    days = [start]
+    index = _WEEKDAYS.index(start)
+    while _WEEKDAYS[index] != end and len(days) < 7:
+        index = (index + 1) % 7
+        days.append(_WEEKDAYS[index])
+    return days
+
+
 def parse_cwf_zone_periods(text: str, zone: str) -> list[dict[str, Any]]:
     """*zone*'s forecast periods from a Coastal Waters Forecast bulletin, in
     the shape the zone endpoint returns ({"name", "detailedForecast"}), so
@@ -570,13 +635,16 @@ def parse_cwf_zone_periods(text: str, zone: str) -> list[dict[str, Any]]:
                 break
         if zone not in _ugc_zones(" ".join(header)):
             continue
-        periods = []
+        periods: list[dict[str, Any]] = []
         for match in _CWF_PERIOD.finditer(section):
             name = match.group(1).strip().title()
             if " And " in name:  # "Sun And Sun Night": one day
                 name = name.split(" And ")[0]
             detail = " ".join(match.group(2).split())
-            periods.append({"name": name, "detailedForecast": detail})
+            # "Wed Through Fri": the same forecast for each of those days.
+            periods.extend(
+                {"name": day, "detailedForecast": detail} for day in _days_through(name)
+            )
         return periods
     return []
 
@@ -872,15 +940,30 @@ async def _point_weather_at(
     )
     forecast_url = _field(points, "forecast", "points")
     stations_url = _field(points, "observationStations", "points")
-    forecast, barometer, surf_zone = await asyncio.gather(
+    forecast, barometer, surf_zone, hourly = await asyncio.gather(
         client.get_json(forecast_url, headers=_NWS_HEADERS),
         _fetch_barometer(client, str(stations_url)),
         _fetch_surf_zone(client, points, names or []),
+        _fetch_hourly_wind(client, points),
     )
     weather = parse_point_weather(_field(forecast, "periods", forecast_url))
     weather.barometer = barometer
     weather.surf_zone = surf_zone
+    weather.hourly_wind = hourly
     return weather
+
+
+async def _fetch_hourly_wind(
+    client: BoundedHTTPClient, points: object
+) -> list[HourlyWind]:
+    """The hourly forecast's wind; enrichment only, so [] on any failure."""
+    try:
+        url = _field(points, "forecastHourly", "points")
+        hourly = await client.get_json(str(url), headers=_NWS_HEADERS)
+        return parse_hourly_wind(_field(hourly, "periods", str(url)))
+    except Exception:
+        logger.warning("NWS hourly forecast unavailable", exc_info=True)
+        return []
 
 
 async def fetch_point_alerts(

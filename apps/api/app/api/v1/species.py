@@ -233,6 +233,8 @@ class SpotForSpecies(BaseModel):
     tier: str | None = None
     reasons: list[str] = []
     water_temp_f: float | None = None
+    water_temp_is_fallback: bool = False
+    """True when *water_temp_f* is the monthly average, not a live reading."""
     day_verdict: str | None = None
     """The spot's overall verdict today (wind, waves...)."""
 
@@ -269,12 +271,16 @@ async def _spot_for(
     conditions = envelope.conditions or {}
     basis = (envelope.recommendations or {}).get("basis") or {}
     water = (conditions.get("water_temperature") or {}).get("value")
+    water_is_fallback = bool(
+        (conditions.get("water_temperature") or {}).get("is_fallback", False)
+    )
     verdict = (conditions.get("score") or {}).get("verdict")
     out = SpotForSpecies(
         location_id=location.id,
         label=envelope.location.label,
         biting=False,
         water_temp_f=water,
+        water_temp_is_fallback=water_is_fallback,
         day_verdict=verdict,
     )
     if water is None:

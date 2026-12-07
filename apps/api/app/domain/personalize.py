@@ -178,6 +178,10 @@ def _score_for_style(
                 "score": styled.get("score"),
                 "verdict": styled.get("verdict"),
             }
+        # The day's "Go..." window for this style too.
+        windows = day.get("best_window_by_style") or {}
+        if style in windows:
+            days[index] = {**days[index], "best_window": windows[style]}
     if days:
         out["days"] = days
 
@@ -198,6 +202,35 @@ def _score_for_style(
             "verdict": by_style[best[1]].get("verdict"),
             "score": by_style[best[1]].get("score"),
         }
+    return out
+
+
+def hours_for_style(hourly: dict[str, Any], style: str | None) -> dict[str, Any]:
+    """*hourly* (the day's hourly outlook) with each hour's level, tag,
+    peak and reasons as *style* sees them (`styles`), so the timeline and
+    "your window" follow the way the angler fishes. Unchanged for surf,
+    no style, or an outlook cached before per-style hours."""
+    by_style = (hourly.get("styles") or {}).get(style or "")
+    out = dict(hourly)
+    # Only one way of fishing is shown: the rest stay in the cache.
+    out.pop("styles", None)
+    if (
+        not by_style
+        or style == "surf"
+        or len(by_style) != len(hourly.get("hours") or [])
+    ):
+        return out
+    out["hours"] = [
+        {
+            **hour,
+            "level": mine["level"],
+            "tag": mine["tag"],
+            "peak": mine["peak"],
+            "reasons": mine["reasons"],
+        }
+        for hour, mine in zip(hourly["hours"], by_style, strict=True)
+    ]
+    out["style"] = STYLE_PROFILES[style].label if style in STYLE_PROFILES else style
     return out
 
 
@@ -488,6 +521,10 @@ def legal_today(
     ever shown from yesterday's seasons. *shore_only* (no profile) also
     drops boat-only fish from the release list and offshore-only federal
     notices."""
+    if envelope.hourly_outlook and "styles" in envelope.hourly_outlook:
+        envelope = envelope.model_copy(
+            update={"hourly_outlook": hours_for_style(envelope.hourly_outlook, None)}
+        )
     if shore_only and envelope.conditions:
         kept = without_offshore_notices(envelope.conditions)
         if kept is not envelope.conditions:
@@ -523,6 +560,8 @@ def personalize(
     *home_state* is the state of the angler's home spot (their saved
     default): they're taken to live there, so they get resident limits in
     that state and nonresident limits everywhere else."""
+    # Every way of fishing's hours, before `legal_today` trims them to one.
+    all_hours = envelope.hourly_outlook
     envelope = legal_today(envelope, now)
     conditions = dict(envelope.conditions) if envelope.conditions else None
     recommendations = (
@@ -745,7 +784,7 @@ def personalize(
                 pack = {**pack, "rows": [tip, *pack["rows"]]}
         recommendations["pack"] = pack
 
-    hourly = dict(envelope.hourly_outlook) if envelope.hourly_outlook else None
+    hourly = hours_for_style(all_hours, main_style(prefs)) if all_hours else None
     window = your_window(
         hourly,
         envelope.tides,

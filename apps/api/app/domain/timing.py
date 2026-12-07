@@ -49,15 +49,18 @@ the first (lowest) number in a "10-15 mph" string.
 
 from __future__ import annotations
 
-from datetime import datetime
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from datetime import time as dtime
 from enum import Enum
+from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
+from app.domain.scoring import STYLE_PROFILES
 from app.infra.timezones import safe_zone
-from app.providers.astronomy import SolunarTimes, SunTimes
+from app.providers.astronomy import SolunarPeriod, SolunarTimes, SunTimes
 from app.providers.noaa_coops import TidePrediction
 
 _BASELINE = 15.0
@@ -136,13 +139,85 @@ class HourlyActivity(BaseModel):
     feeding: FeedingBand | None
 
 
+class StyleHour(BaseModel):
+    """One hour as one way of fishing sees it (`HourlyOutlook.styles`)."""
+
+    level: int
+    tag: ActivityTag
+    peak: bool
+    reasons: list[str]
+
+
 class HourlyOutlook(BaseModel):
     """The sprint-34-designed shape of `ForecastEnvelope.hourly_outlook`
     -- exactly 24 entries, hour 0 (midnight) through hour 23, for the
-    calendar day containing the forecast's `now`.
+    calendar day containing the forecast's `now`. `hours` is the surf
+    angler's day; `styles` has every way of fishing's own 24 hours (the
+    tide, the dark and each hour's wind weigh differently from a bridge
+    or a kayak), which personalization swaps in for the angler's style.
     """
 
     hours: list[HourlyActivity]
+    styles: dict[str, list[StyleHour]] = {}
+
+
+@dataclass(frozen=True)
+class HourStyle:
+    """How one way of fishing weighs the hours of a day.
+
+    *turn*: share of the boost around high and low tide (the turn, when
+    the beach's bar and trough flood or drain). *running*: points at the
+    tide's mid-point, when the current runs hardest -- what feeds a
+    bridge, jetty or pier, and little use offshore. *incoming*: points
+    across the rising tide (water flooding the flats). *night*: the
+    multiplier for 11 PM to 4 AM. *bright_moon*: whether a bright moon
+    lifts the night hours."""
+
+    turn: float
+    running: float
+    incoming: float
+    night: float
+    bright_moon: bool = True
+    # The night multiplier covers every dark hour (from an hour after
+    # sunset to an hour before sunrise), not just 11 PM to 4 AM: for
+    # anyone for whom the dark is a safety matter, not just a slow bite.
+    dark: bool = False
+
+
+HOUR_STYLES: dict[str, HourStyle] = {
+    # The original timeline, unchanged.
+    "surf": HourStyle(turn=1.0, running=0.0, incoming=0.0, night=_NIGHT_PENALTY),
+    "wade": HourStyle(turn=1.0, running=6.0, incoming=6.0, night=0.5, dark=True),
+    "pier": HourStyle(turn=0.5, running=14.0, incoming=0.0, night=1.0),
+    "bridge": HourStyle(turn=0.2, running=20.0, incoming=0.0, night=1.0),
+    # Wet, slick rocks in the dark.
+    "jetty": HourStyle(turn=0.4, running=16.0, incoming=0.0, night=0.5, dark=True),
+    "kayak": HourStyle(
+        turn=0.6, running=6.0, incoming=8.0, night=0.3, bright_moon=False, dark=True
+    ),
+    "inshore": HourStyle(turn=0.6, running=10.0, incoming=6.0, night=0.5),
+    "offshore": HourStyle(
+        turn=0.2, running=0.0, incoming=0.0, night=0.5, bright_moon=False
+    ),
+}
+
+_RUNNING_RADIUS_H = 1.5
+
+
+def hourly_wind_multiplier(style: str, wind_kt: float) -> float:
+    """An hour's wind against this style's own limits (`STYLE_PROFILES`
+    wind bands): full marks through its second band, less and less past
+    it."""
+    limits = STYLE_PROFILES[style].wind_limits_kt
+    if wind_kt <= limits[1]:
+        return 1.0
+    if wind_kt <= limits[2]:
+        return 0.85
+    if wind_kt <= limits[3]:
+        return 0.65
+    if wind_kt <= limits[4]:
+        return 0.45
+    return 0.3
 
 
 def _hour_of_day(dt: datetime, tz: ZoneInfo) -> float:
@@ -171,12 +246,187 @@ def _wind_condition_multiplier(wind_range: tuple[float, float] | None) -> float:
     return 1.0
 
 
-def _in_window(hour: int, start_h: float, end_h: float) -> bool:
-    """Whether *hour* falls in a start..end hour-of-day window, including a
-    window that wraps past midnight (22.5 -> 0.5 covers 23 and 0)."""
-    if start_h <= end_h:
-        return start_h <= hour <= end_h
-    return hour >= start_h or hour <= end_h
+def _hour_start(today: date, hour: int, tz: ZoneInfo) -> datetime:
+    return datetime.combine(today, dtime(hour, 0), tzinfo=tz)
+
+
+def _hour_in_period(
+    today: date, hour: int, tz: ZoneInfo, period: SolunarPeriod
+) -> bool:
+    """Whether *hour* of *today* starts inside *period*, by the actual
+    date and time: a period running from 11 PM last night to 1 AM covers
+    this morning's midnight hour, not tonight's 11 PM."""
+    start = _hour_start(today, hour, tz)
+    return period.start <= start <= period.end
+
+
+def _hour_near_edge(
+    today: date, hour: int, tz: ZoneInfo, period: SolunarPeriod
+) -> bool:
+    start = _hour_start(today, hour, tz)
+    return abs(start - period.start) < timedelta(hours=1) or abs(
+        start - period.end
+    ) < timedelta(hours=1)
+
+
+def _style_levels(
+    style: str,
+    *,
+    today: date,
+    tz: ZoneInfo,
+    sun_times: SunTimes,
+    solunar: SolunarTimes,
+    tide_predictions: list[TidePrediction] | None,
+    wind_range: tuple[float, float] | None,
+    hourly_wind: dict[int, float] | None,
+) -> tuple[list[int], list[list[str]]]:
+    """The day's 24 activity levels and reasons for one way of fishing."""
+    weights = HOUR_STYLES[style]
+    activity = [_BASELINE] * 24
+    reason_parts: list[list[str]] = [[] for _ in range(24)]
+
+    sr_h = _hour_of_day(sun_times.sunrise, tz)
+    ss_h = _hour_of_day(sun_times.sunset, tz)
+    # No dawn or dusk in polar night or under the midnight sun.
+    edges = () if sun_times.polar else ((sr_h, "Dawn"), (ss_h, "Dusk"))
+    for h in range(24):
+        for edge, name in edges:
+            dist = abs(h - edge)
+            if dist < _DAWN_DUSK_RADIUS_H:
+                boost = _DAWN_DUSK_MAX_BOOST * max(0.0, 1 - dist / _DAWN_DUSK_RADIUS_H)
+                activity[h] += boost
+                if boost > _DAWN_DUSK_REASON_THRESHOLD:
+                    reason_parts[h].append(name)
+
+    for periods, inside, edge_boost, label in (
+        (
+            solunar.major_periods,
+            _MAJOR_SOLUNAR_BOOST,
+            _MAJOR_SOLUNAR_EDGE_BOOST,
+            "Major solunar",
+        ),
+        (
+            solunar.minor_periods,
+            _MINOR_SOLUNAR_BOOST,
+            _MINOR_SOLUNAR_EDGE_BOOST,
+            "Minor solunar",
+        ),
+    ):
+        for period in periods:
+            for h in range(24):
+                if _hour_in_period(today, h, tz, period):
+                    activity[h] += inside
+                    reason_parts[h].append(label)
+                elif _hour_near_edge(today, h, tz, period):
+                    activity[h] += edge_boost
+
+    turns = sorted(tide_predictions or [], key=lambda p: p.time)
+    for prediction in turns:
+        if prediction.time.astimezone(tz).date() != today or not weights.turn:
+            continue
+        t_h = _hour_of_day(prediction.time, tz)
+        ceiling = _HIGH_TIDE_BOOST if prediction.kind == "high" else _LOW_TIDE_BOOST
+        for h in range(24):
+            dist = abs(h - t_h)
+            if dist < _TIDE_RADIUS_H:
+                activity[h] += (
+                    weights.turn * ceiling * max(0.0, 1 - dist / _TIDE_RADIUS_H)
+                )
+                if dist < 1:
+                    reason_parts[h].append(
+                        "High tide" if prediction.kind == "high" else "Low tide"
+                    )
+    # Between one turn and the next (across midnight too): the current
+    # peaks mid-way, and a rising tide floods the flats.
+    day_start = datetime.combine(today, dtime(0), tzinfo=tz)
+    for before, after in pairwise(turns):
+        start_h = (before.time - day_start).total_seconds() / 3600
+        end_h = (after.time - day_start).total_seconds() / 3600
+        if end_h < 0 or start_h > 24:
+            continue
+        mid_h = (start_h + end_h) / 2
+        rising = after.kind == "high"
+        for h in range(24):
+            if weights.running:
+                dist = abs(h + 0.5 - mid_h)
+                if dist < _RUNNING_RADIUS_H:
+                    activity[h] += weights.running * (1 - dist / _RUNNING_RADIUS_H)
+                    if dist < 1:
+                        reason_parts[h].append(
+                            "Incoming tide running"
+                            if rising
+                            else "Outgoing tide running"
+                        )
+            if weights.incoming and rising and start_h <= h + 0.5 <= end_h:
+                activity[h] += weights.incoming
+
+    night_hours = set(_NIGHT_HOURS)
+    if weights.dark and sun_times.polar == "night":
+        night_hours = set(range(24))
+    elif weights.dark and sun_times.polar is None:
+        night_hours |= {h for h in range(24) if h + 1 <= sr_h - 1 or h >= ss_h + 1}
+    for h in night_hours:
+        activity[h] *= weights.night
+        if weights.dark:
+            reason_parts[h].append("After dark")
+
+    if (
+        weights.bright_moon
+        and solunar.illumination_pct >= _BRIGHT_MOON_ILLUMINATION_PCT
+    ):
+        for h in _BRIGHT_MOON_HOURS:
+            activity[h] *= _BRIGHT_MOON_BOOST
+
+    max_val = max(activity) if max(activity) > 0 else 1.0
+    normalized = [min(100.0, activity[h] / max_val * 100) for h in range(24)]
+
+    levels: list[int] = []
+    for h in range(24):
+        wind = (hourly_wind or {}).get(h)
+        if wind is None:
+            # No hour-by-hour wind: the day's (the legacy rule).
+            mult = _wind_condition_multiplier(wind_range)
+        else:
+            mult = hourly_wind_multiplier(style, wind)
+            if mult < 1:
+                reason_parts[h].append(f"Wind {wind:.0f} kt")
+        levels.append(min(100, round(normalized[h] * mult)))
+    return levels, reason_parts
+
+
+def hourly_wind_for_day(
+    winds: list[tuple[datetime, float]],
+    day: date,
+    tz_name: str,
+    day_range_kt: tuple[float, float] | None = None,
+) -> dict[int, float]:
+    """Local hour -> wind (kt) on *day*, from an hourly forecast. That
+    forecast is the nearest land grid point's, which can run far lighter
+    than the water (a calm town, a 20-30 kt sound). With the marine
+    forecast's range for the day (*day_range_kt*), the hours keep the
+    land forecast's shape (the calm morning, the afternoon sea breeze)
+    but are mapped onto the marine range: the calmest hour gets its low,
+    the windiest its high."""
+    tz = safe_zone(tz_name)
+    hours = {
+        moment.astimezone(tz).hour: speed
+        for moment, speed in winds
+        if moment.astimezone(tz).date() == day
+    }
+    if not hours or day_range_kt is None:
+        return hours
+    low, high = day_range_kt
+    calm, top = min(hours.values()), max(hours.values())
+    if top - calm < 1:
+        return {hour: round((low + high) / 2, 1) for hour in hours}
+    return {
+        hour: round(low + (speed - calm) / (top - calm) * (high - low), 1)
+        for hour, speed in hours.items()
+    }
+
+
+def _dedupe(reasons: list[str]) -> list[str]:
+    return list(dict.fromkeys(reasons))
 
 
 def build_hourly_outlook(
@@ -187,112 +437,78 @@ def build_hourly_outlook(
     wind_range: tuple[float, float] | None,
     now: datetime,
     tz_name: str,
+    hourly_wind: dict[int, float] | None = None,
 ) -> HourlyOutlook:
+    """*hourly_wind*: local hour -> forecast wind (kt) for today, when
+    there is an hour-by-hour forecast; each style weighs it against its
+    own limits."""
     tz = safe_zone(tz_name)
     local_now = now.astimezone(tz)
     today = local_now.date()
 
-    activity = [_BASELINE] * 24
-    reason_parts: list[list[str]] = [[] for _ in range(24)]
-    feeding_tag: list[FeedingBand | None] = [None] * 24
-    sun_events: dict[int, SunEvent] = {}
-    tide_events: dict[int, TidePrediction] = {}
-
-    sr_h = _hour_of_day(sun_times.sunrise, tz)
-    ss_h = _hour_of_day(sun_times.sunset, tz)
-    sun_events[round(sr_h) % 24] = SunEvent.SUNRISE
-    sun_events[round(ss_h) % 24] = SunEvent.SUNSET
-    for h in range(24):
-        dist = abs(h - sr_h)
-        if dist < _DAWN_DUSK_RADIUS_H:
-            boost = _DAWN_DUSK_MAX_BOOST * max(0.0, 1 - dist / _DAWN_DUSK_RADIUS_H)
-            activity[h] += boost
-            if boost > _DAWN_DUSK_REASON_THRESHOLD:
-                reason_parts[h].append("Dawn")
-        dist = abs(h - ss_h)
-        if dist < _DAWN_DUSK_RADIUS_H:
-            boost = _DAWN_DUSK_MAX_BOOST * max(0.0, 1 - dist / _DAWN_DUSK_RADIUS_H)
-            activity[h] += boost
-            if boost > _DAWN_DUSK_REASON_THRESHOLD:
-                reason_parts[h].append("Dusk")
-
-    for period in solunar.major_periods:
-        s_h = _hour_of_day(period.start, tz)
-        e_h = _hour_of_day(period.end, tz)
-        for h in range(24):
-            if _in_window(h, s_h, e_h):
-                activity[h] += _MAJOR_SOLUNAR_BOOST
-                reason_parts[h].append("Major solunar")
-                feeding_tag[h] = FeedingBand.MAJOR
-            elif abs(h - s_h) < 1 or abs(h - e_h) < 1:
-                activity[h] += _MAJOR_SOLUNAR_EDGE_BOOST
-
-    for period in solunar.minor_periods:
-        s_h = _hour_of_day(period.start, tz)
-        e_h = _hour_of_day(period.end, tz)
-        for h in range(24):
-            if _in_window(h, s_h, e_h):
-                activity[h] += _MINOR_SOLUNAR_BOOST
-                reason_parts[h].append("Minor solunar")
-                if feeding_tag[h] != FeedingBand.MAJOR:
-                    feeding_tag[h] = FeedingBand.MINOR
-            elif abs(h - s_h) < 1 or abs(h - e_h) < 1:
-                activity[h] += _MINOR_SOLUNAR_EDGE_BOOST
-
-    for prediction in tide_predictions or []:
-        local_time = prediction.time.astimezone(tz)
-        if local_time.date() != today:
-            continue
-        t_h = _hour_of_day(prediction.time, tz)
-        tide_events[round(t_h) % 24] = prediction
-        boost_ceiling = (
-            _HIGH_TIDE_BOOST if prediction.kind == "high" else _LOW_TIDE_BOOST
+    styles: dict[str, list[StyleHour]] = {}
+    for style in HOUR_STYLES:
+        levels, reasons = _style_levels(
+            style,
+            today=today,
+            tz=tz,
+            sun_times=sun_times,
+            solunar=solunar,
+            tide_predictions=tide_predictions,
+            wind_range=wind_range,
+            hourly_wind=hourly_wind,
         )
-        for h in range(24):
-            dist = abs(h - t_h)
-            if dist < _TIDE_RADIUS_H:
-                activity[h] += boost_ceiling * max(0.0, 1 - dist / _TIDE_RADIUS_H)
-                if dist < 1:
-                    reason_parts[h].append(
-                        "High tide" if prediction.kind == "high" else "Low tide"
-                    )
+        peak_level = max(levels) if levels else 0
+        styles[style] = [
+            StyleHour(
+                level=level,
+                tag=_tag_for_level(level),
+                peak=level == peak_level and level >= _PEAK_MIN_LEVEL,
+                reasons=_dedupe(reasons[h]),
+            )
+            for h, level in enumerate(levels)
+        ]
 
-    for h in _NIGHT_HOURS:
-        activity[h] *= _NIGHT_PENALTY
+    feeding_tag: list[FeedingBand | None] = [None] * 24
+    for band, periods in (
+        (FeedingBand.MINOR, solunar.minor_periods),
+        (FeedingBand.MAJOR, solunar.major_periods),
+    ):
+        for period in periods:
+            for h in range(24):
+                if _hour_in_period(today, h, tz, period):
+                    feeding_tag[h] = band
 
-    if solunar.illumination_pct >= _BRIGHT_MOON_ILLUMINATION_PCT:
-        for h in _BRIGHT_MOON_HOURS:
-            activity[h] *= _BRIGHT_MOON_BOOST
-
-    max_val = max(activity) if max(activity) > 0 else 1.0
-    normalized = [min(100.0, activity[h] / max_val * 100) for h in range(24)]
-
-    condition_mult = _wind_condition_multiplier(wind_range)
-    levels = [min(100, round(v * condition_mult)) for v in normalized]
-    peak_level = max(levels) if levels else 0
+    sun_events: dict[int, SunEvent] = (
+        {}
+        if sun_times.polar
+        else {
+            round(_hour_of_day(sun_times.sunrise, tz)) % 24: SunEvent.SUNRISE,
+            round(_hour_of_day(sun_times.sunset, tz)) % 24: SunEvent.SUNSET,
+        }
+    )
+    # A turn at 11:40 PM belongs to tonight's last hour, not this
+    # morning's midnight.
+    tide_events: dict[int, TidePrediction] = {
+        min(23, round(_hour_of_day(p.time, tz))): p
+        for p in tide_predictions or []
+        if p.time.astimezone(tz).date() == today
+    }
 
     now_hour = local_now.hour
-
     hours: list[HourlyActivity] = []
     for h in range(24):
-        level = levels[h]
-        seen: set[str] = set()
-        deduped: list[str] = []
-        for reason in reason_parts[h]:
-            if reason not in seen:
-                seen.add(reason)
-                deduped.append(reason)
-
+        surf = styles["surf"][h]
         tide_prediction = tide_events.get(h)
         hours.append(
             HourlyActivity(
                 hour=h,
                 time=datetime.combine(today, dtime(h, 0), tzinfo=tz),
-                level=level,
-                tag=_tag_for_level(level),
+                level=surf.level,
+                tag=surf.tag,
                 is_now=h == now_hour,
-                peak=level == peak_level and level >= _PEAK_MIN_LEVEL,
-                reasons=deduped,
+                peak=surf.peak,
+                reasons=surf.reasons,
                 sun_event=sun_events.get(h),
                 tide_event=(
                     TideEvent(tide_prediction.kind)
@@ -303,16 +519,18 @@ def build_hourly_outlook(
                 feeding=feeding_tag[h],
             )
         )
-
-    return HourlyOutlook(hours=hours)
+    return HourlyOutlook(hours=hours, styles=styles)
 
 
 __all__ = [
+    "HOUR_STYLES",
     "ActivityTag",
     "FeedingBand",
     "HourlyActivity",
     "HourlyOutlook",
+    "StyleHour",
     "SunEvent",
     "TideEvent",
     "build_hourly_outlook",
+    "hourly_wind_for_day",
 ]

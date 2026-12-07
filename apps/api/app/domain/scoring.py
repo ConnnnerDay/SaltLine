@@ -488,7 +488,10 @@ def _range_label(
         return f"{rounded:g}"
 
     low, high = fmt(values[0]), fmt(values[1])
-    return f"{low} {unit}" if low == high else f"{low}–{high} {unit}"
+    if low == high:
+        return f"{low} {unit}"
+    # "Variable wind less than 10 kt": calm up to that, never "0–10 kt".
+    return f"up to {high} {unit}" if float(low) == 0 else f"{low}–{high} {unit}"
 
 
 def score_conditions(
@@ -642,7 +645,7 @@ def score_conditions(
     # A tide turning within 45 minutes of sunrise or sunset: the water
     # starts moving in low light, the classic bite. (Tides turn about every
     # six hours, so a wider window would catch one most days.)
-    if sun_times and tide_turns:
+    if sun_times and not sun_times.polar and tide_turns:
         for edge, name in ((sun_times.sunrise, "dawn"), (sun_times.sunset, "dusk")):
             if any(abs(turn - edge) <= _TIDE_TURN_WINDOW for turn in tide_turns):
                 score += 3
@@ -764,7 +767,7 @@ def score_conditions(
         if not water_temperature.is_fallback:
             score += 1
 
-    if now and sun_times:
+    if now and sun_times and not sun_times.polar:
         if abs(now - sun_times.sunrise) <= _DAWN_DUSK_WINDOW:
             score += 4
             factors.append(ScoreFactor(impact=4, description="Dawn bite window"))

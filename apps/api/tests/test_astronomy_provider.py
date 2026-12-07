@@ -9,8 +9,10 @@ this module's NOAA/synodic-month formulas are explicitly approximations.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
+
+import pytest
 
 from app.providers.astronomy import (
     MoonPhaseName,
@@ -234,3 +236,20 @@ def test_utc_now_gives_the_same_local_times_as_local_now() -> None:
     evening = datetime(2026, 11, 19, 21, 0, tzinfo=ZoneInfo(tz_name))
     sun = compute_sun_times(evening.astimezone(UTC), lat, lng, tz_name)
     assert sun.sunrise.astimezone(ZoneInfo(tz_name)).date() == evening.date()
+
+
+@pytest.mark.parametrize(
+    ("when", "lat", "polar"),
+    [
+        (datetime(2026, 12, 8, 21, tzinfo=UTC), 71.29, "night"),  # Utqiagvik
+        (datetime(2026, 6, 21, 21, tzinfo=UTC), 71.29, "day"),
+        (datetime(2026, 12, 8, 21, tzinfo=UTC), 64.5, None),  # Nome: a short day
+        (datetime(2026, 6, 21, 21, tzinfo=UTC), 61.22, None),  # Anchorage
+    ],
+)
+def test_sun_times_flag_polar_night_and_midnight_sun(
+    when: datetime, lat: float, polar: str | None
+) -> None:
+    from app.providers.astronomy import compute_sun_times
+
+    assert compute_sun_times(when, lat, -156.0, "America/Anchorage").polar == polar

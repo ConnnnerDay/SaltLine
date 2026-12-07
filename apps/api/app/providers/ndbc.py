@@ -83,6 +83,10 @@ class BuoyObservation(BaseModel):
     wave_height_ft: float | None = None
     pressure_mb: float | None = None
     water_temp_f: float | None = None
+    water_temp_at: datetime | None = None
+    """When the water temperature row was measured (None when unknown)."""
+    observed_at: datetime | None = None
+    """When the newest row used was measured (None when unknown)."""
     station_id: str | None = None
     """Which buoy this came from (set by the caller that picked it)."""
 
@@ -135,15 +139,16 @@ def parse_realtime_text(text: str, now: datetime | None = None) -> BuoyObservati
     wave_height_ft: float | None = None
     pressure_mb: float | None = None
     water_temp_f: float | None = None
+    water_temp_at: datetime | None = None
+    observed_at: datetime | None = None
 
     for line in lines[2:12]:
         fields = line.split()
         if len(fields) < len(header):
             continue
-        if now is not None:
-            row_time = _row_time(fields, col)
-            if row_time is not None and row_time < now - MAX_ROW_AGE:
-                break  # rows are newest first: everything after is older
+        row_time = _row_time(fields, col)
+        if now is not None and row_time is not None and row_time < now - MAX_ROW_AGE:
+            break  # rows are newest first: everything after is older
 
         wspd_raw = fields[col["WSPD"]] if "WSPD" in col else "MM"
         gst_raw = fields[col["GST"]] if "GST" in col else "MM"
@@ -171,6 +176,11 @@ def parse_realtime_text(text: str, now: datetime | None = None) -> BuoyObservati
 
         if water_temp_f is None and wtmp_raw not in _MISSING:
             water_temp_f = round(float(wtmp_raw) * 9 / 5 + 32, 1)
+            water_temp_at = row_time
+        if observed_at is None and any(
+            raw not in _MISSING for raw in (wspd_raw, wdir_raw, wvht_raw, pres_raw)
+        ):
+            observed_at = row_time
 
         if (
             wind_speed_kt is not None
@@ -200,6 +210,8 @@ def parse_realtime_text(text: str, now: datetime | None = None) -> BuoyObservati
         wave_height_ft=wave_height_ft,
         pressure_mb=pressure_mb,
         water_temp_f=water_temp_f,
+        water_temp_at=water_temp_at,
+        observed_at=observed_at,
     )
 
 

@@ -53,24 +53,24 @@ _EVENTS = {
                 "Type": "flood",
                 "meanFloodDir": 310,
                 "meanEbbDir": 130,
-                "Time": "2026-11-22 02:22",
+                "Time": "2026-11-22 12:22",
                 "Velocity_Major": 2.04,
             },
             {
                 "Type": "slack",
                 "meanFloodDir": 310,
                 "meanEbbDir": 130,
-                "Time": "2026-11-22 05:41",
+                "Time": "2026-11-22 15:41",
                 "Velocity_Major": 0,
             },
             {
                 "Type": "ebb",
                 "meanFloodDir": 310,
                 "meanEbbDir": 130,
-                "Time": "2026-11-22 09:05",
+                "Time": "2026-11-22 19:05",
                 "Velocity_Major": -1.93,
             },
-            {"Type": "bogus", "Time": "2026-11-22 10:00", "Velocity_Major": 1},
+            {"Type": "bogus", "Time": "2026-11-22 20:00", "Velocity_Major": 1},
         ]
     }
 }

@@ -164,6 +164,13 @@ def should_alert(
     return last_sent_on != local_date.isoformat()
 
 
+def _pair(low: float, high: float, unit: str) -> str:
+    """ "10-15 kt", "10 kt" when both ends match, "up to 10 kt" from calm."""
+    if low == high:
+        return f"{low:g} {unit}"
+    return f"up to {high:g} {unit}" if low == 0 else f"{low:g}-{high:g} {unit}"
+
+
 def compose_alert(
     *,
     location_name: str,
@@ -200,21 +207,27 @@ def compose_alert(
             if metric
             else f"Water {round(value)}°F"
         )
+        if water.get("is_fallback"):
+            # No live reading: the monthly average, never shown as live.
+            facts[-1] += " (monthly avg)"
     if conditions.get("wind_range_kt"):
         low, high = conditions["wind_range_kt"]
         direction = conditions.get("wind_direction") or ""
         speed = (
-            f"{round(low * _KT_TO_KMH)}-{round(high * _KT_TO_KMH)} km/h"
+            _pair(round(low * _KT_TO_KMH), round(high * _KT_TO_KMH), "km/h")
             if metric
-            else f"{low:g}-{high:g} kt"
+            else _pair(low, high, "kt")
         )
         facts.append(f"Wind {direction} {speed}".replace("  ", " "))
     if conditions.get("wave_range_ft"):
         low, high = conditions["wave_range_ft"]
         facts.append(
-            f"Waves {low * _FT_TO_M:.1f}-{high * _FT_TO_M:.1f} m"
-            if metric
-            else f"Waves {low:g}-{high:g} ft"
+            "Waves "
+            + (
+                _pair(round(low * _FT_TO_M, 1), round(high * _FT_TO_M, 1), "m")
+                if metric
+                else _pair(low, high, "ft")
+            )
         )
     if facts:
         lines.append(" · ".join(facts))

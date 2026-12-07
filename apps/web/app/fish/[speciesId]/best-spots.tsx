@@ -13,6 +13,7 @@ type SpotForSpecies = {
   tier: 'prime' | 'good' | 'fair' | null
   reasons: string[]
   water_temp_f: number | null
+  water_temp_is_fallback?: boolean
   day_verdict: string | null
 }
 
@@ -94,7 +95,9 @@ export async function BestSpots({
                       ? localizeText(spot.reasons.slice(0, 2).join(' · '), units)
                       : // The heading above already says none are biting.
                         biting.length > 0 && 'Not biting here today',
-                    !spot.biting && spot.water_temp_f !== null && `water ${temp(spot.water_temp_f, units)}`,
+                    !spot.biting &&
+                      spot.water_temp_f !== null &&
+                      `water ${temp(spot.water_temp_f, units)}${spot.water_temp_is_fallback ? ' (monthly avg)' : ''}`,
                     spot.day_verdict && `day rated ${spot.day_verdict}`,
                   ]
                     .filter(Boolean)

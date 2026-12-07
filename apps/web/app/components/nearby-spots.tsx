@@ -4,7 +4,7 @@ import { distance, heightRange, speedRange } from '@/lib/units'
 import { Suspense } from 'react'
 import { fetchForecast } from '@/lib/get-forecast'
 import { internalApiFetch } from '@/lib/internal-api-client'
-import { VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
+import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
 import { Card } from './ui'
 import { cx } from './ui/cx'
 
@@ -86,7 +86,7 @@ async function NearbyList({
                 </span>
                 <span className="text-sm tabular-nums text-text-muted">
                   {[
-                    conditions.wind_range_kt && `${conditions.wind_direction ?? ''} ${speedRange(conditions.wind_range_kt, requestUnits())}`.trim(),
+                    conditions.wind_range_kt && `${conditions.wind_direction ? compassLabel(conditions.wind_direction) : ''} ${speedRange(conditions.wind_range_kt, requestUnits())}`.trim(),
                     conditions.wave_range_ft && heightRange(conditions.wave_range_ft, requestUnits()),
                   ]
                     .filter(Boolean)

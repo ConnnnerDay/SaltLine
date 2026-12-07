@@ -3064,6 +3064,11 @@
               }
             ],
             "title": "Water Temp F"
+          },
+          "water_temp_is_fallback": {
+            "default": false,
+            "title": "Water Temp Is Fallback",
+            "type": "boolean"
           }
         },
         "required": [

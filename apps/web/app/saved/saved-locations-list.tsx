@@ -242,7 +242,8 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
   const conditions = forecast.conditions
   const bestWindow = forecast.hourly_outlook ? deriveBestWindow(forecast.hourly_outlook) : null
   const facts = [
-    conditions?.water_temperature && `${temp(conditions.water_temperature.value, units)} water`,
+    conditions?.water_temperature &&
+      `${temp(conditions.water_temperature.value, units)} water${conditions.water_temperature.is_fallback ? ' (monthly avg)' : ''}`,
     conditions?.wind_range_kt && `${speedRange(conditions.wind_range_kt, units)} wind`,
     conditions?.wave_range_ft && `${heightRange(conditions.wave_range_ft, units)} waves`,
   ].filter(Boolean)

@@ -177,22 +177,48 @@ async def test_fetch_coops_wind_degrades_to_none_on_provider_error() -> None:
 async def test_fetch_tide_predictions_success() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert "product=predictions" in str(request.url)
-        assert "begin_date=20240715" in str(request.url)
+        # UTC, a day either side of the local days asked for.
+        assert "begin_date=20240714&end_date=20240717" in str(request.url)
+        assert "time_zone=gmt" in str(request.url)
         return _datagetter_response(
             predictions=[
+                {"t": "2024-07-15 02:10", "v": "4.9", "type": "H"},  # Jul 14 EDT
                 {"t": "2024-07-15 06:32", "v": "5.234", "type": "H"},
                 {"t": "2024-07-15 12:48", "v": "0.512", "type": "L"},
+                {"t": "2024-07-17 05:00", "v": "0.4", "type": "L"},  # Jul 17 EDT
             ]
         )
 
     transport = httpx.MockTransport(handler)
     async with BoundedHTTPClient(transport=transport) as client:
-        tides = await fetch_tide_predictions(client, "8658163", "20240715", "20240716")
+        tides = await fetch_tide_predictions(
+            client, "8658163", "20240715", "20240716", tz_name="America/New_York"
+        )
 
+    # Only the local days asked for, on the spot's clock.
     assert len(tides) == 2
     assert tides[0].kind == "high"
     assert tides[0].height_ft == 5.234
+    assert tides[0].time.isoformat() == "2024-07-15T02:32:00-04:00"
     assert tides[1].kind == "low"
+
+
+@pytest.mark.asyncio
+async def test_tide_times_follow_the_spot_not_the_stations_catalog_offset() -> None:
+    """Okaloosa Island's catalog offset is UTC-5 though it sits in
+    Central-time Destin: its local-time (lst_ldt) low of 06:16 was really
+    5:16 AM CST. Read from UTC, the time is the spot's own."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _datagetter_response(
+            predictions=[{"t": "2026-12-08 11:16", "v": "-0.46", "type": "L"}]
+        )
+
+    async with BoundedHTTPClient(transport=httpx.MockTransport(handler)) as client:
+        tides = await fetch_tide_predictions(
+            client, "8729547", "20261208", "20261208", tz_name="America/Chicago"
+        )
+    assert tides[0].time.isoformat() == "2026-12-08T05:16:00-06:00"
 
 
 @pytest.mark.asyncio
@@ -239,23 +265,26 @@ async def test_fetch_tide_predictions_all_rows_unusable_raises() -> None:
 @pytest.mark.asyncio
 async def test_fetch_tide_predictions_dst_fall_back_does_not_raise() -> None:
     """2024-11-03 is the US fall-back DST transition in America/New_York;
-    01:30 occurs twice that day. zoneinfo resolves the ambiguity
-    deterministically (fold=0, the first/earlier occurrence) rather than
-    raising, unlike pytz's bare .replace(tzinfo=...) which silently
-    picks the wrong offset half the time.
+    01:30 local happens twice that day. Read from UTC, the two are told
+    apart (EDT then EST, an hour apart) instead of guessed.
     """
 
     def handler(request: httpx.Request) -> httpx.Response:
         return _datagetter_response(
-            predictions=[{"t": "2024-11-03 01:30", "v": "3.1", "type": "H"}]
+            predictions=[
+                {"t": "2024-11-03 05:30", "v": "3.1", "type": "H"},
+                {"t": "2024-11-03 06:30", "v": "3.0", "type": "H"},
+            ]
         )
 
     transport = httpx.MockTransport(handler)
     async with BoundedHTTPClient(transport=transport) as client:
-        tides = await fetch_tide_predictions(client, "8658163", "20241103", "20241104")
+        tides = await fetch_tide_predictions(
+            client, "8658163", "20241103", "20241104", tz_name="America/New_York"
+        )
 
-    assert len(tides) == 1
-    assert tides[0].time.fold == 0
+    assert [t.time.strftime("%H:%M %Z") for t in tides] == ["01:30 EDT", "01:30 EST"]
+    assert tides[1].time.timestamp() - tides[0].time.timestamp() == 3600
 
 
 def test_coops_direction_prefers_compass_label_then_degrees() -> None:
@@ -303,8 +332,8 @@ async def test_tide_strength_compares_today_with_the_fortnight() -> None:
     for day in range(1, 15):
         swing = 6.0 if day == 1 else 4.0  # today is a big (spring) tide
         rows += [
-            {"t": f"2024-07-{day:02d} 03:00", "v": f"{swing:.1f}", "type": "H"},
-            {"t": f"2024-07-{day:02d} 09:00", "v": "0.0", "type": "L"},
+            {"t": f"2024-07-{day:02d} 13:00", "v": f"{swing:.1f}", "type": "H"},
+            {"t": f"2024-07-{day:02d} 19:00", "v": "0.0", "type": "L"},
         ]
 
     def handler(request: httpx.Request) -> httpx.Response:

@@ -15,13 +15,14 @@ too -- any failure returns None and the forecast simply has no currents.
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal, cast
 
 from pydantic import BaseModel
 
 from app.infra.http_client import BoundedHTTPClient, ProviderError
 from app.infra.timezones import safe_zone
+from app.providers.noaa_coops import utc_request_days
 from app.providers.stations import (
     CATALOG_MAX_BYTES,
     StationCatalogCache,
@@ -119,8 +120,11 @@ def parse_current_events(payload: dict[str, Any], tz_name: str) -> list[CurrentE
         if kind not in ("slack", "flood", "ebb"):
             continue
         try:
-            time = datetime.strptime(str(row["Time"]), "%Y-%m-%d %H:%M").replace(
-                tzinfo=zone
+            # Requested in UTC (`time_zone=gmt`): see noaa_coops.
+            time = (
+                datetime.strptime(str(row["Time"]), "%Y-%m-%d %H:%M")
+                .replace(tzinfo=UTC)
+                .astimezone(zone)
             )
             velocity = float(row.get("Velocity_Major") or 0)
         except (KeyError, TypeError, ValueError):
@@ -155,11 +159,12 @@ async def fetch_tidal_currents(
     if nearest is None:
         return None
     station, distance = nearest
+    last = today + timedelta(days=days - 1)
+    utc_begin, utc_end = utc_request_days(today, last)
     url = (
-        f"{_DATAGETTER_URL}?begin_date={today:%Y%m%d}"
-        f"&end_date={today + timedelta(days=days - 1):%Y%m%d}"
+        f"{_DATAGETTER_URL}?begin_date={utc_begin}&end_date={utc_end}"
         f"&station={station.id}&product=currents_predictions&interval=MAX_SLACK"
-        "&units=english&time_zone=lst_ldt&format=json"
+        "&units=english&time_zone=gmt&format=json"
         + (f"&bin={station.bin}" if station.bin is not None else "")
     )
     try:
@@ -167,7 +172,11 @@ async def fetch_tidal_currents(
     except ProviderError:
         logger.warning("NOAA current predictions unavailable", exc_info=True)
         return None
-    events = parse_current_events(cast("dict[str, Any]", payload), tz_name)
+    events = [
+        event
+        for event in parse_current_events(cast("dict[str, Any]", payload), tz_name)
+        if today <= event.time.date() <= last
+    ]
     if not events:
         return None
     return TidalCurrents(

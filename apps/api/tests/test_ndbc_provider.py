@@ -7,6 +7,8 @@ rule for CI.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import httpx
 import pytest
 
@@ -63,6 +65,9 @@ def test_parse_realtime_text_partial_missing_markers_leave_only_those_fields_non
         wave_height_ft=round(1.3 * 3.28084, 1),
         pressure_mb=1015.2,
         water_temp_f=round(25.1 * 9 / 5 + 32, 1),
+        # When it was measured: the row's own time, not the fetch.
+        water_temp_at=datetime(2024, 7, 15, 12, 0, tzinfo=UTC),
+        observed_at=datetime(2024, 7, 15, 12, 0, tzinfo=UTC),
     )
 
 

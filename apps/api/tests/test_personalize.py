@@ -842,3 +842,48 @@ def test_fish_out_of_reach_stay_out_even_starred() -> None:
     assert "red-snapper" in inshore and "skipjack-tuna" not in inshore
     # Offshore: both.
     assert set(starred) <= ids(FishingType.OFFSHORE)
+
+
+def test_hours_and_day_windows_follow_the_main_style() -> None:
+    hour = {
+        "hour": 7,
+        "time": "2026-11-17T07:00:00-05:00",
+        "level": 40,
+        "tag": "med",
+        "peak": False,
+        "reasons": ["Dawn"],
+    }
+    kayak_hour = {"level": 10, "tag": "low", "peak": False, "reasons": ["After dark"]}
+    dusk = {"start": "2026-11-17T16:00:00-05:00", "end": "2026-11-17T18:00:00-05:00"}
+    envelope = _envelope().model_copy(
+        update={
+            "hourly_outlook": {
+                "hours": [hour],
+                "styles": {"surf": [hour], "kayak": [kayak_hour]},
+            },
+            "conditions": {
+                "score": {"verdict": "Good", "score": 70},
+                "score_by_style": {"kayak": {"verdict": "Fair", "score": 50}},
+                "days": [
+                    {
+                        "label": "Today",
+                        "verdict": "Good",
+                        "best_window": None,
+                        "best_window_by_style": {"kayak": dusk},
+                    }
+                ],
+            },
+        }
+    )
+    out = personalize(envelope, PreferencesOut(fishing_types=[FishingType.KAYAK]))
+    hourly = out.hourly_outlook or {}
+    assert hourly["hours"][0]["level"] == 10
+    assert hourly["hours"][0]["reasons"] == ["After dark"]
+    assert hourly["style"] == "kayak" and "styles" not in hourly
+    assert (out.conditions or {})["days"][0]["best_window"] == dusk
+
+    # Signed out: the surf hours, and the per-style copies stay server-side.
+    from app.domain.personalize import legal_today
+
+    anonymous = legal_today(envelope, shore_only=True).hourly_outlook or {}
+    assert anonymous["hours"][0]["level"] == 40 and "styles" not in anonymous

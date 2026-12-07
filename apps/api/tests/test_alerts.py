@@ -405,3 +405,34 @@ def test_alert_rules_are_capped(
     resp = client.put("/v1/me/alerts", json=other)
     assert resp.status_code == 403
     assert "limit reached" in resp.json()["detail"]
+
+
+def test_alert_ranges_read_naturally() -> None:
+    from app.domain.alerts import _pair
+
+    assert _pair(10, 15, "kt") == "10-15 kt"
+    assert _pair(10, 10, "kt") == "10 kt"
+    assert _pair(0, 10, "kt") == "up to 10 kt"
+
+
+def test_compose_alert_labels_a_monthly_average_water_temp() -> None:
+    """With no live reading the forecast falls back to the monthly
+    average; the email must not present it as a live reading."""
+    import copy
+
+    envelope: dict[str, Any] = copy.deepcopy(_ENVELOPE)
+    envelope["conditions"]["water_temperature"]["is_fallback"] = True
+    _, body = compose_alert(
+        location_name="Wrightsville Beach",
+        location_id="wrightsville-beach-nc",
+        envelope=envelope,
+        site_url="https://example.test",
+    )
+    assert "Water 65°F (monthly avg) · Wind N 10-15 kt" in body
+    _, live = compose_alert(
+        location_name="Wrightsville Beach",
+        location_id="wrightsville-beach-nc",
+        envelope=_ENVELOPE,
+        site_url="https://example.test",
+    )
+    assert "monthly avg" not in live

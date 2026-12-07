@@ -182,6 +182,55 @@ class TestGetOrAssembleForecast:
         assert result.state == ForecastState.STALE
 
     @pytest.mark.asyncio
+    async def test_fresh_entry_from_before_the_spots_midnight_is_rebuilt(
+        self,
+    ) -> None:
+        """Built at 11:30 PM local, asked for at 12:30 AM: still inside the
+        TTL, but its days, hours and tides are yesterday's."""
+        built = datetime(2024, 7, 16, 3, 30, tzinfo=UTC)  # 11:30 PM EDT, Jul 15
+        clock = _FakeClock(built)
+        cache = _make_cache(clock)
+        first, _ = _assembler(_envelope().model_copy(update={"generated_at": built}))
+        await get_or_assemble_forecast(
+            cache, _LOCATION, _CLIENT, {}, now=built, assemble=first
+        )
+
+        clock.advance(1500.0)  # 11:55 PM EDT: same local day, kept
+        kept, kept_calls = _assembler(_envelope())
+        await get_or_assemble_forecast(
+            cache, _LOCATION, _CLIENT, {}, now=clock.now, assemble=kept
+        )
+        assert kept_calls[0] == 0
+
+        clock.advance(3900.0)  # 1:00 AM EDT, Jul 16
+        after = clock.now
+        fresh = _envelope().model_copy(update={"generated_at": after})
+        rebuilt, rebuilt_calls = _assembler(fresh)
+        result = await get_or_assemble_forecast(
+            cache, _LOCATION, _CLIENT, {}, now=after, assemble=rebuilt
+        )
+        assert rebuilt_calls[0] == 1
+        assert result.generated_at == after
+
+    @pytest.mark.asyncio
+    async def test_yesterdays_entry_still_serves_when_the_rebuild_fails(
+        self,
+    ) -> None:
+        built = datetime(2024, 7, 16, 3, 30, tzinfo=UTC)
+        clock = _FakeClock(built)
+        cache = _make_cache(clock)
+        first, _ = _assembler(_envelope().model_copy(update={"generated_at": built}))
+        await get_or_assemble_forecast(
+            cache, _LOCATION, _CLIENT, {}, now=built, assemble=first
+        )
+        clock.advance(5400.0)
+        failing, _ = _failing_assembler()
+        result = await get_or_assemble_forecast(
+            cache, _LOCATION, _CLIENT, {}, now=clock.now, assemble=failing
+        )
+        assert result.state == ForecastState.STALE
+
+    @pytest.mark.asyncio
     async def test_fetch_failure_with_no_cached_entry_propagates(self) -> None:
         clock = _FakeClock(_START)
         cache = _make_cache(clock)

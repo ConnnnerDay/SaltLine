@@ -207,7 +207,11 @@ from app.domain.scoring import (
     storm_level,
     wind_orientation_for,
 )
-from app.domain.timing import HourlyOutlook, build_hourly_outlook
+from app.domain.timing import (
+    HourlyOutlook,
+    build_hourly_outlook,
+    hourly_wind_for_day,
+)
 from app.domain.wind import WindEffect, wind_effect_for
 from app.infra.http_client import BoundedHTTPClient, ProviderError
 from app.infra.timezones import safe_zone
@@ -429,6 +433,39 @@ async def _ndbc_latest_or_empty(
     except Exception:
         _logger.exception("NDBC latest observations failed")
         return []
+
+
+# A tide station's water temperature is set aside when it reads this much
+# warmer than the nearest other live sensor, and this much above the
+# month's normal. Only warm: a bay legitimately runs far colder than an
+# offshore buoy in winter (Cape Hatteras beside the Gulf Stream).
+_WARM_OUTLIER_VS_NEIGHBOR_F = 8.0
+_WARM_OUTLIER_VS_NORMAL_F = 10.0
+
+
+async def _implausibly_warm(
+    client: BoundedHTTPClient,
+    location: ResolvedLocation,
+    reading_f: float,
+    profiles: Any,
+    now: datetime,
+) -> tuple[NdbcLatestObservation, float] | None:
+    """The nearest other live water temperature, when the spot's own
+    reading is a warm outlier against it and against the season."""
+    normal = monthly_water_temps_for_region(
+        location.temp_region, location.temp_offset, profiles
+    ).get(local_month(now, location.timezone))
+    if normal is None or reading_f - normal <= _WARM_OUTLIER_VS_NORMAL_F:
+        return None
+    live = nearest_live_water_temp(
+        await _ndbc_latest_or_empty(client), location.lat, location.lng, now
+    )
+    if live is None:
+        return None
+    station, neighbor, _miles = live
+    if reading_f - neighbor <= _WARM_OUTLIER_VS_NEIGHBOR_F:
+        return None
+    return station, neighbor
 
 
 async def _bay_water_temp(
@@ -882,6 +919,22 @@ async def assemble_forecast(
             observed_at=bay_temp.observed_at,
         )
         water_temp_change = bay_temp.change_24h_f
+    elif water_temp_result.value is not None and (
+        hot := await _implausibly_warm(
+            client, location, water_temp_result.value.value_f, water_temp_profiles, now
+        )
+    ):
+        # The tide station's sensor reads far warmer than both its
+        # neighbors and the season (Port Everglades: 92°F in December,
+        # beside warm discharge water): the nearest other live reading.
+        station, reading = hot
+        water_temperature = Observation(
+            value=reading,
+            unit="degF",
+            provider="ndbc",
+            station_id=station.id,
+            observed_at=station.observed_at or now,
+        )
     elif water_temp_result.value is not None:
         water_temperature = normalize_water_temperature(
             water_temp_result.value, station_id=location.water_temp_station
@@ -910,7 +963,7 @@ async def assemble_forecast(
             unit="degF",
             provider="ndbc",
             station_id=buoy_result.value.station_id,
-            observed_at=now,
+            observed_at=buoy_result.value.water_temp_at or now,
         )
     else:
         fallback_temps = monthly_water_temps_for_region(
@@ -964,7 +1017,7 @@ async def assemble_forecast(
             # The buoy that actually reported (a later one when the first
             # was offline), not just the first on the list.
             station_id=buoy_observation.station_id or location.ndbc_stations[0],
-            observed_at=now,
+            observed_at=buoy_observation.observed_at or now,
         )
         if buoy_observation is not None
         else None
@@ -1224,6 +1277,10 @@ async def assemble_forecast(
         else None
     )
 
+    hourly_winds = [
+        (entry.time, entry.speed_kt)
+        for entry in (point_weather.hourly_wind if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1245,6 +1302,7 @@ async def assemble_forecast(
                 }
                 if (speed := _max_current_on(currents, day)) is not None
             },
+            hourly_winds=hourly_winds,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1295,6 +1353,12 @@ async def assemble_forecast(
         wind_range=wind_range,
         now=now,
         tz_name=location.timezone,
+        hourly_wind=hourly_wind_for_day(
+            hourly_winds,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+            wind_range,
+        ),
     )
 
     recommendations: dict[str, Any] | None = None

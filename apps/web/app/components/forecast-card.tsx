@@ -93,6 +93,9 @@ export type YourWindow = {
 export type HourlyOutlook = {
   hours: HourlyActivity[]
   your_window?: YourWindow | null
+  /** Set when the hours are scored for the signed-in angler's main way of
+   * fishing ("kayak", "bridge"...): tide, dark and wind weigh differently. */
+  style?: string | null
 }
 
 export type Observation = {
@@ -836,6 +839,7 @@ const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', '
  * carry raw degrees ("32.0") from the CO-OPS wind feed. */
 export function compassLabel(direction: string): string {
   const degrees = Number(direction)
+  if (/^variable$/i.test(direction)) return 'Variable'
   return Number.isFinite(degrees) && direction.trim() !== ''
     ? COMPASS[Math.round(degrees / 22.5) % 16]
     : direction
@@ -1662,7 +1666,11 @@ export function ForecastCard({
     },
     sunTimes && {
       key: 'sun',
-      ...(now < new Date(sunTimes.sunrise).getTime()
+      ...(sunTimes.polar
+        ? sunTimes.polar === 'night'
+          ? { label: 'Sun', value: 'Polar night', note: 'no sunrise today' }
+          : { label: 'Sun', value: 'Midnight sun', note: 'no sunset today' }
+        : now < new Date(sunTimes.sunrise).getTime()
         ? { label: 'Sunrise', value: clock(sunTimes.sunrise), note: `sunset ${clock(sunTimes.sunset)}` }
         : { label: 'Sunset', value: clock(sunTimes.sunset), note: `sunrise was ${clock(sunTimes.sunrise)}` }),
       rule: 'border-t-border',
@@ -1828,7 +1836,13 @@ export function ForecastCard({
               <>
                 {(bestWindow || forecast.hourly_outlook) && (
                   <Card className="flex flex-col gap-4">
-                    <SectionHeader title="When to fish" aside={forecast.hourly_outlook ? 'How active the fish should be, hour by hour' : undefined} />
+                    <SectionHeader title="When to fish" aside={
+                        forecast.hourly_outlook
+                          ? forecast.hourly_outlook.style
+                            ? `How active the fish should be, hour by hour, scored for ${forecast.hourly_outlook.style}`
+                            : 'How active the fish should be, hour by hour'
+                          : undefined
+                      } />
                     {(bestWindow || forecast.hourly_outlook?.your_window) && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {bestWindow && (
@@ -1988,7 +2002,10 @@ export function ForecastCard({
                               ...forecast.location,
                               at: forecast.generated_at,
                               tides: forecast.tides?.predictions,
-                              sun: (forecast.conditions as SkyConditions | null)?.sun_times,
+                              // No real sunrise or sunset to time bait by.
+                              sun: (forecast.conditions as SkyConditions | null)?.sun_times?.polar
+                                ? null
+                                : (forecast.conditions as SkyConditions | null)?.sun_times,
                             }}
                           />
                         </>

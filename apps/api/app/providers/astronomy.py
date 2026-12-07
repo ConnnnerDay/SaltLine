@@ -280,6 +280,9 @@ def compute_lunar_details(dt: datetime, lng: float, tz_name: str) -> LunarDetail
 def _moon_phase_name_and_rating(
     phase_frac: float,
 ) -> tuple[MoonPhaseName, SolunarRating]:
+    """The phase's name, centred on the real new, quarter and full moons
+    (a quarter is 0.25 or 0.75 of the cycle, give or take about a day),
+    and its fishing rating."""
     if phase_frac < 0.05 or phase_frac > 0.95:
         return MoonPhaseName.NEW, SolunarRating.EXCELLENT
     if 0.45 < phase_frac < 0.55:
@@ -287,15 +290,17 @@ def _moon_phase_name_and_rating(
     if phase_frac < 0.22:
         return MoonPhaseName.WAXING_CRESCENT, SolunarRating.POOR
     if phase_frac < 0.25:
-        return MoonPhaseName.WAXING_CRESCENT, SolunarRating.FAIR
-    if phase_frac < 0.30:
+        return MoonPhaseName.FIRST_QUARTER, SolunarRating.FAIR
+    if phase_frac < 0.28:
         return MoonPhaseName.FIRST_QUARTER, SolunarRating.GOOD
     if phase_frac < 0.45:
         return MoonPhaseName.WAXING_GIBBOUS, SolunarRating.GOOD
-    if phase_frac < 0.75:
+    if phase_frac < 0.72:
         return MoonPhaseName.WANING_GIBBOUS, SolunarRating.GOOD
-    if phase_frac < 0.80:
+    if phase_frac < 0.78:
         return MoonPhaseName.LAST_QUARTER, SolunarRating.GOOD
+    if phase_frac < 0.80:
+        return MoonPhaseName.WANING_CRESCENT, SolunarRating.GOOD
     if phase_frac < 0.88:
         return MoonPhaseName.WANING_CRESCENT, SolunarRating.FAIR
     return MoonPhaseName.WANING_CRESCENT, SolunarRating.POOR

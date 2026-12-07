@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import pytest
+
 from app.domain.timing import (
     ActivityTag,
     FeedingBand,
@@ -348,3 +350,22 @@ def test_periods_and_tides_across_midnight_land_on_the_right_hours() -> None:
     # An 11:40 PM high tide is tonight's, not this morning's midnight.
     assert outlook.hours[23].tide_event == TideEvent.HIGH
     assert outlook.hours[0].tide_event is None
+
+
+@pytest.mark.parametrize(
+    ("phase", "name"),
+    [
+        (0.02, "New Moon"),
+        (0.15, "Waxing Crescent"),
+        (0.24, "First Quarter"),
+        (0.29, "Waxing Gibbous"),  # 69% lit: no longer a quarter
+        (0.5, "Full Moon"),
+        (0.71, "Waning Gibbous"),
+        (0.76, "Last Quarter"),
+        (0.79, "Waning Crescent"),  # 31% lit
+    ],
+)
+def test_moon_phase_names_centre_on_the_real_phases(phase: float, name: str) -> None:
+    from app.providers.astronomy import _moon_phase_name_and_rating
+
+    assert _moon_phase_name_and_rating(phase)[0].value == name

@@ -842,6 +842,23 @@ def test_fish_in_an_active_run_get_the_bonus() -> None:
     assert any(reason.endswith("run is on") for reason in red.reasons)
 
 
+def test_a_fish_in_its_run_is_never_called_off_season() -> None:
+    """December is outside summer flounder's usual months but inside the
+    fall flounder run here: the run says why it's listed, never beside
+    "Off-season in December"."""
+    late = build_fishing_guidance(
+        region="atlantic_mid",
+        water_temp_f=60.0,
+        water_temp_is_fallback=False,
+        month=12,
+        max_picks=400,
+    )
+    picks = [*late.species, *late.release_species, *late.boat_species]
+    flounder = next(pick for pick in picks if pick.id == "flounder")
+    assert "The fall flounder run is on" in flounder.reasons
+    assert not any(reason.startswith("Off-season") for reason in flounder.reasons)
+
+
 # --- real-world corrections (scripts/guidance_corrections.py) --------------
 
 

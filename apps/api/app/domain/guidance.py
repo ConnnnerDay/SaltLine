@@ -2320,7 +2320,13 @@ def build_fishing_guidance(
                         _temperature_reason(
                             species, water_temp_f, water_temp_is_fallback
                         ),
-                        _season_reason(species, month),
+                        # A run on here now outranks the fish's general
+                        # months: never "Off-season" beside "the run is on".
+                        *(
+                            []
+                            if run and _season_reason(species, month).startswith("Off")
+                            else [_season_reason(species, month)]
+                        ),
                         *_spawn_reasons(species, month, water_temp_f),
                         *([f"The {run['title'].lower()} is on"] if run else []),
                         *condition_reasons,

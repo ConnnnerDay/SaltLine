@@ -958,6 +958,29 @@ textarea {
     opacity: 1;
   }
 }
+/* A gull glides across and back, banking a little. */
+@keyframes wx-glide {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(-5px, 1.5px) rotate(-6deg);
+  }
+  60% {
+    transform: translate(-9px, -0.5px) rotate(3deg);
+  }
+}
+/* Boats and buoys ride the swell. */
+@keyframes wx-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
 /* A pennant stood out by the wind, snapping at the tip. */
 @keyframes wx-flag {
   0%,
@@ -1082,6 +1105,12 @@ textarea {
   }
   .wx-glint {
     animation: wx-glint 3.3s ease-in-out infinite;
+  }
+  .wx-glide {
+    animation: wx-glide 11s ease-in-out infinite;
+  }
+  .wx-bob {
+    animation: wx-bob 4.5s ease-in-out infinite;
   }
   .wx-twinkle {
     animation: wx-twinkle 4.5s ease-in-out infinite;

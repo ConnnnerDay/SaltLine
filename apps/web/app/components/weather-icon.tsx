@@ -90,14 +90,59 @@ function Moon() {
 const CLOUD = 'M14 28h20a7.5 7.5 0 0 0 1-14.9A11 11 0 0 0 12.4 12.2 7.9 7.9 0 0 0 14 28z'
 
 function Cloud({ d = CLOUD, className = 'wx-drift', dark = false }: { d?: string; className?: string; dark?: boolean }) {
+  // Every cloud path starts on its flat base ("M14 28h20"): a sea-breeze
+  // cumulus, shaded along the underside like the real thing.
+  const [, x, y, w] = d.match(/^M([\d.]+) ([\d.]+)h([\d.]+)/)!.map(Number)
   return (
     <g className={className}>
       <path
         d={d}
         className="text-text-muted"
         fill={dark ? 'var(--color-border)' : 'var(--color-surface-raised)'}
-        strokeWidth={2.2}
+        strokeWidth={2}
       />
+      <path
+        d={`M${x + 0.5} ${y - 1.9}h${w + 1}`}
+        className="text-text-muted"
+        strokeWidth={2.6}
+        opacity={dark ? 0.45 : 0.2}
+      />
+    </g>
+  )
+}
+
+/** A gull gliding past, tipping its wings now and then. */
+function Gull({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="wx-glide" style={{ transformOrigin: `${x}px ${y}px` }}>
+      <path className="text-text" d={`M${x - 4.5} ${y}q2.2-2.6 4.5 0q2.3-2.6 4.5 0`} strokeWidth={1.6} />
+    </g>
+  )
+}
+
+/** A small sailboat riding the swell. */
+function Sailboat({ x }: { x: number }) {
+  return (
+    <g className="wx-bob text-text-muted" style={{ transformOrigin: `${x}px 38px` }}>
+      <path d={`M${x} 37V27.5l5.5 8z`} fill="var(--color-surface-raised)" strokeWidth={1.5} />
+      <path d={`M${x - 0.8} 29l-3.6 7h3.6`} fill="var(--color-surface-raised)" strokeWidth={1.3} />
+      <path d={`M${x - 5.5} 37.5h11.5l-2.2 2.6h-7.2z`} fill="currentColor" strokeWidth={1.4} />
+    </g>
+  )
+}
+
+/** A red channel marker rocking on the water. */
+function Buoy({ x }: { x: number }) {
+  return (
+    <g className="wx-bob" style={{ transformOrigin: `${x}px 39px`, animationDelay: '-1.5s' }}>
+      <path d={`M${x} 27.5v3`} className="text-text-muted" strokeWidth={1.4} />
+      <path
+        d={`M${x - 3} 39l1-8.5h4l1 8.5z`}
+        fill="var(--color-accent)"
+        stroke="var(--color-accent)"
+        strokeWidth={1.4}
+      />
+      <circle className="wx-twinkle" cx={x} cy={27} r={1.3} fill="var(--color-accent)" stroke="none" />
     </g>
   )
 }
@@ -157,6 +202,7 @@ const ICONS: Record<string, ReactNode> = {
   clear: (
     <>
       <Sun />
+      <Gull x={38} y={9} />
       <Sea />
       <Glint x={24} />
     </>
@@ -164,9 +210,10 @@ const ICONS: Record<string, ReactNode> = {
   partly: (
     <>
       <Sun cx={15} cy={14} r={5.5} />
-      <Cloud d="M20 30h16a6.8 6.8 0 0 0 .9-13.5A9.8 9.8 0 0 0 18.4 16 7 7 0 0 0 20 30z" />
+      <Cloud d="M20 26h16a6.8 6.8 0 0 0 .9-13.5A9.8 9.8 0 0 0 18.4 12 7 7 0 0 0 20 26z" />
       <Sea />
       <Glint x={14} />
+      <Sailboat x={33} />
     </>
   ),
   cloudy: (
@@ -174,6 +221,7 @@ const ICONS: Record<string, ReactNode> = {
       <Cloud d="M27 18h11a5 5 0 0 0 .6-10A7.3 7.3 0 0 0 25.7 7.2 5.4 5.4 0 0 0 27 18z" className="wx-drift-back opacity-60" />
       <Cloud />
       <Sea />
+      <Buoy x={36} />
     </>
   ),
   rain: (

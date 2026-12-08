@@ -612,6 +612,8 @@ html {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* Run once and stop: an infinite loop at 0.01ms is a flicker. */
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -973,37 +975,6 @@ textarea {
     opacity: 0;
   }
 }
-.wx-spin {
-  animation: wx-spin 40s linear infinite;
-}
-.wx-glow {
-  animation: wx-glow 6s ease-in-out infinite;
-}
-.wx-drift {
-  animation: wx-drift 12s ease-in-out infinite;
-}
-.wx-drift-back {
-  animation: wx-drift 17s ease-in-out infinite reverse;
-}
-.wx-drop {
-  animation: wx-drop 2.5s linear infinite;
-}
-.wx-flake {
-  animation: wx-flake 5.5s linear infinite;
-}
-.wx-flash {
-  animation: wx-flash 7s linear infinite;
-}
-.wx-fog {
-  animation: wx-fog 10s ease-in-out infinite;
-}
-.wx-fog-back {
-  animation: wx-fog 13s ease-in-out infinite reverse;
-}
-.wx-gust {
-  stroke-dasharray: 1;
-  animation: wx-gust 5s ease-out infinite;
-}
 @keyframes wx-bubble {
   0% {
     transform: translateY(4px);
@@ -1017,14 +988,51 @@ textarea {
     opacity: 0;
   }
 }
-.wx-bubble {
-  animation: wx-bubble 4.5s ease-in infinite;
-}
-.wx-drop,
-.wx-flake,
-.wx-bubble {
-  /* Start invisible: a delayed drop shouldn't sit mid-air first. */
-  opacity: 0;
+/* Looping, so opted in like the ambient motion below rather than slowed
+ * down: the global reduced-motion rule (0.01ms per run) would replay an
+ * infinite loop ~100,000 times a second -- a frantic flicker for anyone
+ * with Reduce Motion on. They get the still drawing instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .wx-spin {
+    animation: wx-spin 40s linear infinite;
+  }
+  .wx-glow {
+    animation: wx-glow 6s ease-in-out infinite;
+  }
+  .wx-drift {
+    animation: wx-drift 12s ease-in-out infinite;
+  }
+  .wx-drift-back {
+    animation: wx-drift 17s ease-in-out infinite reverse;
+  }
+  .wx-drop {
+    animation: wx-drop 2.5s linear infinite;
+  }
+  .wx-flake {
+    animation: wx-flake 5.5s linear infinite;
+  }
+  .wx-flash {
+    animation: wx-flash 7s linear infinite;
+  }
+  .wx-fog {
+    animation: wx-fog 10s ease-in-out infinite;
+  }
+  .wx-fog-back {
+    animation: wx-fog 13s ease-in-out infinite reverse;
+  }
+  .wx-gust {
+    stroke-dasharray: 1;
+    animation: wx-gust 5s ease-out infinite;
+  }
+  .wx-bubble {
+    animation: wx-bubble 4.5s ease-in infinite;
+  }
+  .wx-drop,
+  .wx-flake,
+  .wx-bubble {
+    /* Start invisible: a delayed drop shouldn't sit mid-air first. */
+    opacity: 0;
+  }
 }
 
 /* Hourly activity bars rise in once, staggered (hourly-chart.tsx). */

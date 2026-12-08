@@ -32,7 +32,7 @@ function Sun({ cx = 24, cy = 24, r = 8 }: { cx?: number; cy?: number; r?: number
   const origin = { transformOrigin: `${cx}px ${cy}px` }
   return (
     <g className="text-amber">
-      <circle className="wx-glow" style={origin} cx={cx} cy={cy} r={r + 5} fill="currentColor" stroke="none" />
+      <circle className="wx-glow" style={origin} cx={cx} cy={cy} r={r + 5} fill="currentColor" stroke="none" opacity={0.18} />
       <g className="wx-spin" style={origin}>
         <path d={rays} strokeWidth={2.6} />
       </g>
@@ -54,7 +54,7 @@ function Rain({ xs, from = 31 }: { xs: number[]; from?: number }) {
   return (
     <g className="text-rain" strokeWidth={2.4}>
       {xs.map((x, i) => (
-        <path key={x} className="wx-drop" style={{ animationDelay: `${(i * 0.42).toFixed(2)}s` }} d={`M${x} ${from}l-1.5 5`} />
+        <path key={x} className="wx-drop" style={{ animationDelay: `${(i * 0.5).toFixed(2)}s` }} d={`M${x} ${from + (i % 2) * 5}l-1.5 5`} />
       ))}
     </g>
   )
@@ -80,7 +80,7 @@ const ICONS: Record<string, React.ReactNode> = {
   rain: (
     <>
       <Cloud d={HIGH_CLOUD} className="" />
-      <Rain xs={[15, 21, 27, 33, 18, 30]} />
+      <Rain xs={[15, 19.5, 24, 28.5, 33]} />
     </>
   ),
   storm: (
@@ -115,7 +115,7 @@ const ICONS: Record<string, React.ReactNode> = {
             className="wx-flake"
             style={{ animationDelay: `${(i * 0.8).toFixed(1)}s` }}
             cx={x}
-            cy={33}
+            cy={32 + (i % 3) * 4.5}
             r={2.1}
           />
         ))}

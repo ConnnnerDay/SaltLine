@@ -21,7 +21,7 @@ export function EmptyScene({ className = 'h-24 w-40' }: { className?: string }) 
       <g className="wx-drift" stroke="var(--color-rain)" strokeWidth="2" strokeLinecap="round" opacity="0.8">
         <path d="M4 30c8 0 8-5 16-5s8 5 16 5 8-5 16-5 8 5 16 5 8-5 16-5 8 5 16 5 8-5 16-5 8 5 16 5 8-5 16-5" />
       </g>
-      <g className="wx-drift-slow" stroke="var(--color-rain)" strokeWidth="1.5" strokeLinecap="round" opacity="0.4">
+      <g className="wx-drift-back" stroke="var(--color-rain)" strokeWidth="1.5" strokeLinecap="round" opacity="0.4">
         <path d="M14 40c8 0 8-4 16-4s8 4 16 4 8-4 16-4 8 4 16 4 8-4 16-4 8 4 16 4 8-4 16-4 8 4 16 4" />
       </g>
       {/* The fish. */}
@@ -39,8 +39,8 @@ export function EmptyScene({ className = 'h-24 w-40' }: { className?: string }) 
       </g>
       {/* Bubbles. */}
       <g fill="var(--color-rain)" opacity="0.6">
-        <circle className="wx-drop" cx="74" cy="58" r="1.6" />
-        <circle className="wx-drop wx-delay-2" cx="70" cy="52" r="1.1" />
+        <circle className="wx-bubble" cx="74" cy="58" r="1.6" />
+        <circle className="wx-bubble" style={{ animationDelay: '2.2s' }} cx="70" cy="52" r="1.1" />
       </g>
       {/* Sandy bottom. */}
       <path d="M0 90c20-4 40-4 60 0s40 4 60 0 30-3 40 0" stroke="var(--color-sand)" strokeWidth="3" strokeLinecap="round" />

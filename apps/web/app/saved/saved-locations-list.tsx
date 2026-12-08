@@ -264,7 +264,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
         </span>
         {sky && (
           <span className="-mb-1 flex shrink-0 items-center gap-1 text-text">
-            <WeatherIcon sky={sky.sky} className="h-10 w-10" />
+            <WeatherIcon sky={sky.sky} className="h-14 w-14" />
             {sky.temperature_f !== null && (
               <span className="text-lg font-bold tabular-nums">{temp(sky.temperature_f, units)}</span>
             )}

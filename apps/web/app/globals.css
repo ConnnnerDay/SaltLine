@@ -612,6 +612,8 @@ html {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* Run once and stop: an infinite loop at 0.01ms is a flicker. */
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -864,115 +866,173 @@ textarea {
   animation-delay: 150ms;
 }
 
-/* Animated weather icons (app/components/weather-icon.tsx). Slow on
- * purpose: ambient, never twitchy; reduced-motion users get
- * the still drawing (the global rule above stops every animation). */
+/* Animated weather icons (app/components/weather-icon.tsx), on a 48-unit
+ * canvas. Moved far enough to read as weather at a glance, at an
+ * unhurried pace: ambient, never twitchy. Reduced-motion users get the
+ * still drawing (the global rule above stops every animation). */
 @keyframes wx-spin {
   to {
     transform: rotate(360deg);
   }
 }
+@keyframes wx-glow {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.12;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.24;
+  }
+}
 @keyframes wx-drift {
   0%,
   100% {
-    transform: translateX(0);
+    transform: translateX(-1.5px);
   }
   50% {
-    transform: translateX(1.6px);
+    transform: translateX(2.5px);
   }
 }
 @keyframes wx-drop {
   0% {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     opacity: 0;
   }
-  30% {
+  20% {
+    opacity: 1;
+  }
+  80% {
     opacity: 1;
   }
   100% {
-    transform: translateY(3px);
+    transform: translateY(10px);
     opacity: 0;
   }
 }
 @keyframes wx-flake {
   0% {
-    transform: translate(0, -2px);
+    transform: translate(0, -3px);
     opacity: 0;
   }
-  30% {
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(2.5px, 4px);
+  }
+  85% {
     opacity: 1;
   }
   100% {
-    transform: translate(1px, 3px);
+    transform: translate(-1px, 12px);
     opacity: 0;
   }
 }
 @keyframes wx-flash {
   0%,
-  86%,
+  84%,
   100% {
     opacity: 1;
   }
-  90% {
-    opacity: 0.15;
+  87% {
+    opacity: 0.1;
   }
-  94% {
+  90% {
     opacity: 1;
   }
-  97% {
-    opacity: 0.3;
+  93% {
+    opacity: 0.25;
+  }
+  96% {
+    opacity: 1;
   }
 }
 @keyframes wx-fog {
   0%,
   100% {
-    transform: translateX(-1px);
-    opacity: 0.6;
+    transform: translateX(-3px);
+    opacity: 0.5;
   }
   50% {
-    transform: translateX(1.5px);
+    transform: translateX(3px);
     opacity: 1;
   }
 }
 @keyframes wx-gust {
   0% {
-    stroke-dashoffset: 24;
+    stroke-dashoffset: 1;
+    opacity: 1;
   }
-  60%,
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85%,
   100% {
     stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
-.wx-spin {
-  animation: wx-spin 60s linear infinite;
+@keyframes wx-bubble {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
 }
-.wx-drift {
-  animation: wx-drift 10s ease-in-out infinite;
-}
-.wx-drift-slow {
-  animation: wx-drift 14s ease-in-out infinite reverse;
-}
-.wx-drop {
-  animation: wx-drop 2.4s linear infinite;
-}
-.wx-flake {
-  animation: wx-flake 5s ease-in infinite;
-}
-.wx-flash {
-  animation: wx-flash 8s linear infinite;
-}
-.wx-fog {
-  animation: wx-fog 9s ease-in-out infinite;
-}
-.wx-gust {
-  stroke-dasharray: 24;
-  animation: wx-gust 5.5s ease-out infinite;
-}
-.wx-delay-1 {
-  animation-delay: 0.8s;
-}
-.wx-delay-2 {
-  animation-delay: 1.6s;
+/* Looping, so opted in like the ambient motion below rather than slowed
+ * down: the global reduced-motion rule (0.01ms per run) would replay an
+ * infinite loop ~100,000 times a second -- a frantic flicker for anyone
+ * with Reduce Motion on. They get the still drawing instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .wx-spin {
+    animation: wx-spin 40s linear infinite;
+  }
+  .wx-glow {
+    animation: wx-glow 6s ease-in-out infinite;
+  }
+  .wx-drift {
+    animation: wx-drift 12s ease-in-out infinite;
+  }
+  .wx-drift-back {
+    animation: wx-drift 17s ease-in-out infinite reverse;
+  }
+  .wx-drop {
+    animation: wx-drop 2.5s linear infinite;
+  }
+  .wx-flake {
+    animation: wx-flake 5.5s linear infinite;
+  }
+  .wx-flash {
+    animation: wx-flash 7s linear infinite;
+  }
+  .wx-fog {
+    animation: wx-fog 10s ease-in-out infinite;
+  }
+  .wx-fog-back {
+    animation: wx-fog 13s ease-in-out infinite reverse;
+  }
+  .wx-gust {
+    stroke-dasharray: 1;
+    animation: wx-gust 5s ease-out infinite;
+  }
+  .wx-bubble {
+    animation: wx-bubble 4.5s ease-in infinite;
+  }
+  .wx-drop,
+  .wx-flake,
+  .wx-bubble {
+    /* Start invisible: a delayed drop shouldn't sit mid-air first. */
+    opacity: 0;
+  }
 }
 
 /* Hourly activity bars rise in once, staggered (hourly-chart.tsx). */

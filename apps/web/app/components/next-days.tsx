@@ -125,7 +125,7 @@ export function NextDays({
               </div>
               {day.short_forecast && (
                 <div className="flex items-center gap-2" title={day.short_forecast}>
-                  <WeatherIcon sky={day.sky} className="h-10 w-10" />
+                  <WeatherIcon sky={day.sky} className="h-14 w-14" />
                   <span className="flex flex-col text-xs leading-tight">
                     <span className="font-semibold tabular-nums text-text">
                       {day.high_f != null && day.low_f != null ? (

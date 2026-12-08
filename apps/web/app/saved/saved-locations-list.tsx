@@ -248,7 +248,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
     conditions?.wave_range_ft && `${heightRange(conditions.wave_range_ft, units)} waves`,
   ].filter(Boolean)
 
-  const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null } | null } | null } | null)
+  const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null; is_daytime?: boolean } | null } | null } | null)
     ?.weather?.now
 
   return (
@@ -264,7 +264,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
         </span>
         {sky && (
           <span className="-mb-1 flex shrink-0 items-center gap-1 text-text">
-            <WeatherIcon sky={sky.sky} className="h-14 w-14" />
+            <WeatherIcon sky={sky.sky} night={sky.is_daytime === false} className="h-14 w-14" />
             {sky.temperature_f !== null && (
               <span className="text-lg font-bold tabular-nums">{temp(sky.temperature_f, units)}</span>
             )}

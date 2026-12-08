@@ -1581,6 +1581,7 @@ export function ForecastCard({
           short_forecast: string
           sky: string
           precip_pct: number | null
+          is_daytime?: boolean
         } | null
       } | null
     } | null
@@ -1679,7 +1680,7 @@ export function ForecastCard({
   const weatherPanel = weatherNow ? (
     <ShowIf option="show_weather">
     <div className="mt-1 flex w-fit items-center gap-3 rounded-lg border border-border bg-surface-raised/60 py-2 pl-2 pr-4 text-text">
-      <WeatherIcon sky={weatherNow.sky} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+      <WeatherIcon sky={weatherNow.sky} night={weatherNow.is_daytime === false} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
       {weatherNow.temperature_f !== null && (
         <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(weatherNow.temperature_f, units)}</span>
       )}

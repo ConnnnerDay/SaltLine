@@ -897,18 +897,81 @@ textarea {
 }
 @keyframes wx-drop {
   0% {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     opacity: 0;
   }
-  20% {
+  12% {
     opacity: 1;
   }
-  80% {
+  68% {
+    transform: translateY(5px);
     opacity: 1;
+  }
+  72%,
+  100% {
+    transform: translateY(5.5px);
+    opacity: 0;
+  }
+}
+/* Where a drop lands: a ring spreads on the water and fades. */
+@keyframes wx-ring {
+  0%,
+  68% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(0.3);
+    opacity: 0.9;
   }
   100% {
-    transform: translateY(10px);
+    transform: scale(1.25);
     opacity: 0;
+  }
+}
+/* Swells roll along under the weather. */
+@keyframes wx-swell {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+/* Sun or moonlight on the water. */
+@keyframes wx-glint {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wx-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* A pennant stood out by the wind, snapping at the tip. */
+@keyframes wx-flag {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  25% {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+  50% {
+    transform: skewY(2deg) scaleX(1.02);
+  }
+  75% {
+    transform: skewY(-2deg) scaleX(0.97);
   }
 }
 @keyframes wx-flake {
@@ -1006,7 +1069,27 @@ textarea {
     animation: wx-drift 17s ease-in-out infinite reverse;
   }
   .wx-drop {
-    animation: wx-drop 2.5s linear infinite;
+    animation: wx-drop 1.8s ease-in infinite;
+  }
+  .wx-ring {
+    animation: wx-ring 1.8s ease-out infinite;
+  }
+  .wx-swell {
+    animation: wx-swell 7s ease-in-out infinite;
+  }
+  .wx-swell-back {
+    animation: wx-swell 9s ease-in-out infinite reverse;
+  }
+  .wx-glint {
+    animation: wx-glint 3.3s ease-in-out infinite;
+  }
+  .wx-twinkle {
+    animation: wx-twinkle 4.5s ease-in-out infinite;
+  }
+  .wx-flag {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: wx-flag 2.6s ease-in-out infinite;
   }
   .wx-flake {
     animation: wx-flake 5.5s linear infinite;
@@ -1029,7 +1112,8 @@ textarea {
   }
   .wx-drop,
   .wx-flake,
-  .wx-bubble {
+  .wx-bubble,
+  .wx-ring {
     /* Start invisible: a delayed drop shouldn't sit mid-air first. */
     opacity: 0;
   }

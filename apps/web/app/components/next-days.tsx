@@ -7,7 +7,7 @@ import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-ca
 import { Moon, moonAge } from './sky'
 import { WeatherIcon } from './weather-icon'
 import { WindArrow } from './wind-arrow'
-import { TideDay } from './tide-day'
+import { localMidnight, TideDay } from './tide-day'
 import { currentTime } from '@/lib/clock'
 import { Card } from './ui'
 import { cx } from './ui/cx'
@@ -205,7 +205,7 @@ export function NextDays({
               {day.tides.length >= 2 ? (
                 <TideDay
                   tides={day.tides}
-                  date={day.date}
+                  startMs={localMidnight(day.date, timezone)}
                   timeZone={timezone}
                   range={tideRange}
                   nowMs={nowMs}

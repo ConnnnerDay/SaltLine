@@ -1,6 +1,8 @@
 'use client'
 
 import { cx } from '@/app/components/ui/cx'
+import type { ReactNode } from 'react'
+import { PhaseMoon, TideArrow } from '@/app/components/condition-glyphs'
 import { SectionIcon } from '@/app/components/section-icon'
 
 import { tempBand, type Units } from '@/lib/units'
@@ -90,7 +92,18 @@ function top(buckets: Bucket[]): Bucket | null {
   return best && best.count >= MIN_FOR_PATTERN ? best : null
 }
 
-function Bars({ title, buckets, total }: { title: string; buckets: Bucket[]; total: number }) {
+function Bars({
+  title,
+  buckets,
+  total,
+  iconFor,
+}: {
+  title: string
+  buckets: Bucket[]
+  total: number
+  /** A small picture beside each label (the moon in that phase, a tide arrow). */
+  iconFor?: (label: string) => ReactNode
+}) {
   if (buckets.length === 0) return null
   const max = Math.max(...buckets.map((bucket) => bucket.count))
   return (
@@ -101,8 +114,11 @@ function Bars({ title, buckets, total }: { title: string; buckets: Bucket[]; tot
       </h3>
       <ul className="flex flex-col gap-1.5">
         {buckets.map((bucket, index) => (
-          <li key={bucket.label} className="grid grid-cols-[6.5rem_1fr] items-center gap-2 text-sm">
-            <span className="truncate text-text-muted">{bucket.label}</span>
+          <li key={bucket.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-2 text-sm">
+            <span className="flex min-w-0 items-center gap-1.5 text-text-muted">
+              {iconFor?.(bucket.label)}
+              <span className="truncate">{bucket.label}</span>
+            </span>
             <span className="flex items-center gap-2">
               <span
                 // The leaders stand out; the rest step back. Bars slide
@@ -207,10 +223,15 @@ export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchE
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Bars title="Time of day" buckets={times} total={catches.length} />
-        <Bars title="Tide" buckets={tides} total={withTide.length} />
+        <Bars
+          title="Tide"
+          buckets={tides}
+          total={withTide.length}
+          iconFor={(label) => <TideArrow direction={label === 'Incoming' ? 'incoming' : 'outgoing'} />}
+        />
         <Bars title="Solunar" buckets={solunar} total={withSolunar.length} />
         <Bars title="Water temperature" buckets={water} total={withWater.length} />
-        <Bars title="Moon" buckets={moons} total={withMoon.length} />
+        <Bars title="Moon" buckets={moons} total={withMoon.length} iconFor={(label) => <PhaseMoon phase={label} />} />
         <Bars title="Species" buckets={species} total={catches.length} />
       </div>
     </Card>

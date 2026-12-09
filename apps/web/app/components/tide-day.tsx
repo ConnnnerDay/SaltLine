@@ -6,6 +6,12 @@ type Tide = { time: string; kind: 'high' | 'low'; height_ft: number }
 /** Half a tidal cycle: roughly how far apart a high and the next low are. */
 const HALF_CYCLE_H = 6.21
 
+/** Epoch ms of local midnight starting `date` (YYYY-MM-DD) in `timeZone`. */
+export function localMidnight(date: string, timeZone: string): number {
+  const utcMidnight = Date.parse(`${date}T00:00:00Z`)
+  return utcMidnight - localHours(new Date(utcMidnight).toISOString(), date, timeZone) * 3_600_000
+}
+
 /** Hours from local midnight of `date` (YYYY-MM-DD) to `iso`, in `timeZone`. */
 function localHours(iso: string, date: string, timeZone: string): number {
   const parts = Object.fromEntries(
@@ -35,24 +41,29 @@ function localHours(iso: string, date: string, timeZone: string): number {
  */
 export function TideDay({
   tides,
-  date,
+  startMs,
+  hours = 24,
   timeZone,
   range,
   nowMs,
   units,
 }: {
   tides: Tide[]
-  date: string
+  /** Where the curve starts (local midnight for a day card), and how many
+   * hours it spans. */
+  startMs: number
+  hours?: number
   timeZone: string
   range: [number, number]
   nowMs: number
   units: Units
 }) {
+  const at = (iso: string) => (Date.parse(iso) - startMs) / 3_600_000
   if (tides.length < 2) return null
   const clock = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' })
   const shortClock = (iso: string) => clock.format(new Date(iso)).replace(/\s?([AP])M$/, (_, m: string) => m.toLowerCase())
   const turns = tides
-    .map((tide) => ({ ...tide, h: localHours(tide.time, date, timeZone) }))
+    .map((tide) => ({ ...tide, h: at(tide.time) }))
     .sort((a, b) => a.h - b.h)
   // Carry the curve past the first and last turn to the day's edges with
   // a turn of the other kind half a cycle away, at the height that kind
@@ -80,11 +91,11 @@ export function TideDay({
   const BOTTOM = 42
   const [lo, hi] = range
   const span = Math.max(hi - lo, 0.5)
-  const x = (hour: number) => (Math.min(Math.max(hour, 0), 24) / 24) * W
+  const x = (hour: number) => (Math.min(Math.max(hour, 0), hours) / hours) * W
   const y = (feet: number) => BOTTOM - ((feet - lo) / span) * (BOTTOM - TOP)
 
   const points: string[] = []
-  for (let hour = 0; hour <= 24; hour += 0.25) {
+  for (let hour = 0; hour <= hours; hour += 0.25) {
     const feet = level(hour)
     if (feet !== null) points.push(`${x(hour).toFixed(1)},${y(feet).toFixed(1)}`)
   }
@@ -92,9 +103,9 @@ export function TideDay({
   const line = `M${points.join('L')}`
   const area = `${line}L${W},48L0,48Z`
 
-  const nowHour = localHours(new Date(nowMs).toISOString(), date, timeZone)
-  const nowLevel = nowHour >= 0 && nowHour <= 24 ? level(nowHour) : null
-  const visible = turns.filter((turn) => turn.h >= 0 && turn.h <= 24)
+  const nowHour = (nowMs - startMs) / 3_600_000
+  const nowLevel = nowHour >= 0 && nowHour <= hours ? level(nowHour) : null
+  const visible = turns.filter((turn) => turn.h >= 0 && turn.h <= hours)
 
   return (
     <figure className="flex flex-col gap-1">
@@ -151,7 +162,7 @@ export function TideDay({
         ))}
       </figcaption>
       <ul className="sr-only">
-        {turns.map((turn) => (
+        {visible.map((turn) => (
           <li key={turn.time}>
             {turn.kind === 'high' ? 'High' : 'Low'} tide {clock.format(new Date(turn.time))}, {formatHeight(turn.height_ft, units)}
           </li>

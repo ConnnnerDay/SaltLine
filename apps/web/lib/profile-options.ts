@@ -56,3 +56,25 @@ export const TIDE_PREFERENCES: { value: string; label: string }[] = [
   { value: 'high', label: 'High' },
   { value: 'low', label: 'Low' },
 ]
+
+/** What each level changes. Only "Just starting out" changes anything
+ * today (rig-fit's knot order, personalize's beginner tip, bait-fit's
+ * cast-net steps, the fish page's handling pictures); the other two say so. */
+export const EXPERIENCE = [
+  {
+    value: 'beginner',
+    label: 'Just starting out',
+    detail: 'Easiest knots first, a starter tip in "Pack for today", cast-net steps and extra pictures for handling fish.',
+  },
+  {
+    value: 'intermediate',
+    label: 'I know the basics',
+    detail: 'Rigs and knots for how you fish, without the beginner extras.',
+  },
+  {
+    value: 'experienced',
+    label: 'Experienced',
+    detail: 'The same as "I know the basics" for now, with no beginner extras.',
+  },
+] as const
+

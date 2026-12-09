@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NearbySpots } from './nearby-spots'
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
-import { GearIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
@@ -17,18 +17,19 @@ import {
   FISHING_TYPES,
   TARGET_GROUPS,
   TIDE_PREFERENCES,
+  EXPERIENCE,
   type Gear,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
-import { unitLabel, type Units } from '@/lib/units'
+import { height, speed, unitLabel, type Units } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
 import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
 
 const STEP_TITLES = [
   'Where do you fish most?',
-  'How do you fish?',
+  'What do you fish from?',
   'What are you mostly fishing for?',
   'When do you usually fish?',
   'What do you fish with?',
@@ -146,6 +147,21 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
 
   const isLast = step === STEP_TITLES.length - 1
 
+  // A new step starts at its top: after a long step (the map), "Next"
+  // otherwise leaves the page scrolled past the new step's heading.
+  const cardRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const top = cardRef.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) cardRef.current?.scrollIntoView({ block: 'start' })
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
+
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
   useEffect(() => {
@@ -232,17 +248,32 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
   }
 
   return (
-    <Card className="flex min-h-[26rem] flex-col gap-5">
+    <Card ref={cardRef} className="flex min-h-[26rem] scroll-mt-20 flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-1 flex-col gap-1.5">
           <p className="section-label" aria-live="polite">
             Step {step + 1} of {STEP_TITLES.length}
           </p>
-          <div className="h-1 w-full max-w-40 overflow-hidden rounded-full bg-border" aria-hidden="true">
-            <div
-              className="h-full bg-primary transition-all"
-              style={{ width: `${((step + 1) / STEP_TITLES.length) * 100}%` }}
-            />
+          {/* One segment per step; every step is optional, so any can be
+              jumped to. */}
+          <div className="flex w-full max-w-56 gap-1">
+            {STEP_TITLES.map((title, index) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => setStep(index)}
+                aria-label={`Step ${index + 1}: ${title}`}
+                aria-current={index === step ? 'step' : undefined}
+                className="group flex-1 py-1.5 focus-visible:outline-none"
+              >
+                <span
+                  className={cx(
+                    'block h-1 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-focus-ring',
+                    index <= step ? 'bg-primary' : 'bg-border group-hover:bg-text-muted',
+                  )}
+                />
+              </button>
+            ))}
           </div>
         </div>
         <button
@@ -262,7 +293,9 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
           Skip setup
         </button>
       </div>
-      <h1 className="text-2xl font-bold text-text sm:text-3xl">{STEP_TITLES[step]}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-text focus:outline-none sm:text-3xl">
+        {STEP_TITLES[step]}
+      </h1>
 
       {step === 0 && (
         <div className="flex flex-col gap-3">
@@ -549,20 +582,30 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
 
       {step === 6 && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-text-muted">
-            Just starting out gets you extra beginner tips with today&apos;s gear and more step-by-step pictures.
-          </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Experience">
-            {(
-              [
-                ['beginner', 'Just starting out'],
-                ['intermediate', 'I know the basics'],
-                ['experienced', 'Experienced'],
-              ] as const
-            ).map(([value, label]) => (
-              <Chip key={value} selected={experience === value} onClick={() => setExperience(value)}>
-                {label}
-              </Chip>
+          <p className="text-sm text-text-muted">Changes which tips and pictures you see. You can change it any time.</p>
+          <div className="flex flex-col gap-2" role="group" aria-label="Experience">
+            {EXPERIENCE.map((option, index) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={experience === option.value}
+                onClick={() => setExperience(option.value)}
+                className={cx(
+                  CHIP,
+                  'flex items-center gap-3 text-left',
+                  experience === option.value
+                    ? 'border-primary bg-primary-tint text-primary'
+                    : 'border-border bg-surface text-text hover:border-primary',
+                )}
+              >
+                <LevelIcon level={index + 1} className="h-8 w-12 shrink-0" />
+                <span className="flex flex-col items-start">
+                  <span>{option.label}</span>
+                  <span className={cx('text-xs font-normal', experience === option.value ? 'opacity-80' : 'text-text-muted')}>
+                    {option.detail}
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -578,6 +621,53 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               setTheme(id)
             }}
             setupNote={firstSetup}
+          />
+          <Recap
+            rows={[
+              {
+                step: 0,
+                label: 'Home spot',
+                value: home
+                  ? `${home.name}${home.state ? `, ${home.state}` : ''}`
+                  : (() => {
+                      const current = spots.find((spot) => spot.id === savedHomeId)
+                      return current ? `${current.name}${current.state ? `, ${current.state}` : ''}` : savedHomeId ? 'Your saved spot' : null
+                    })(),
+              },
+              { step: 1, label: 'Fish from', value: labels(FISHING_TYPES, types) },
+              { step: 1, label: 'Methods', value: labels(FISHING_METHODS, methods) },
+              { step: 2, label: 'Fishing for', value: labels(TARGET_GROUPS, targets) },
+              {
+                step: 3,
+                label: 'When',
+                value: [labels(FISHING_TIMES, times), tide && labels(TIDE_PREFERENCES, [tide])].filter(Boolean).join(' · ') || null,
+              },
+              {
+                step: 4,
+                label: 'Gear',
+                value:
+                  (
+                    [
+                      ['Lures', lures],
+                      ['Live bait', liveBait],
+                      ['Cut bait', cutBait],
+                    ] as const
+                  )
+                    .filter(([, value]) => value && value !== 'no')
+                    .map(([name, value]) => (value === 'sometimes' ? `${name} (sometimes)` : name))
+                    .join(', ') || null,
+              },
+              {
+                step: 5,
+                label: 'Limits',
+                value:
+                  [windKt !== null && `wind ${speed(windKt, units)}`, surfFt !== null && `surf ${height(surfFt, units)}`]
+                    .filter(Boolean)
+                    .join(', ') || null,
+              },
+              { step: 6, label: 'Experience', value: EXPERIENCE.find((option) => option.value === experience)?.label ?? null },
+            ]}
+            onEdit={setStep}
           />
         </div>
       )}
@@ -608,5 +698,45 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
         )}
       </div>
     </Card>
+  )
+}
+
+function labels(options: readonly { value: string; label: string }[], values: string[]): string | null {
+  const names = values.map((value) => options.find((option) => option.value === value)?.label ?? value)
+  return names.length ? names.join(', ') : null
+}
+
+/** The last step's summary of every answer, each with a way back to its step. */
+function Recap({
+  rows,
+  onEdit,
+}: {
+  rows: { step: number; label: string; value: string | null }[]
+  onEdit: (step: number) => void
+}) {
+  return (
+    <section aria-labelledby="recap-heading" className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4">
+      <h2 id="recap-heading" className="text-sm font-bold text-text">
+        Your answers
+      </h2>
+      <dl className="flex flex-col divide-y divide-border text-sm">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-baseline justify-between gap-3 py-1.5">
+            <dt className="w-24 shrink-0 text-text-muted">{row.label}</dt>
+            <dd className={cx('min-w-0 flex-1', row.value ? 'text-text' : 'text-text-muted italic')}>
+              {row.value ?? 'Skipped'}
+            </dd>
+            <button
+              type="button"
+              onClick={() => onEdit(row.step)}
+              aria-label={`Change ${row.label.toLowerCase()}`}
+              className="shrink-0 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              Change
+            </button>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

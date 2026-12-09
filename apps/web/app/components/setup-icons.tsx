@@ -237,3 +237,21 @@ export function TideIcon({ tide, className }: { tide: string; className?: string
 export function GearIcon({ gear, className }: { gear: 'lures' | 'live' | 'cut'; className?: string }) {
   return <Line className={className}>{GEAR[gear]}</Line>
 }
+
+/** One to three hooks: the level at a glance. */
+export function LevelIcon({ level, className }: { level: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 36 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      {[0, 1, 2].map((i) => {
+        const x = 9 + i * 10
+        return (
+          // An eye, the shank, the bend and a barbed point.
+          <g key={i} className={i < level ? '' : 'opacity-25'}>
+            <circle cx={x} cy={3.6} r={1.5} />
+            <path d={`M${x} 5.1 V15 a3.6 3.6 0 0 1 -7.2 0 V12.2 l1.9 2`} />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}

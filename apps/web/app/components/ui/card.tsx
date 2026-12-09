@@ -1,7 +1,7 @@
-import type { HTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { cx } from './cx'
 
-export type CardProps = HTMLAttributes<HTMLDivElement>
+export type CardProps = ComponentProps<'div'>
 
 /** Surface container primitive (sprint 27, replacing v2/frontend's
  * `.card` global CSS class -- see R1_RECONCILIATION_AUDIT.md §3.2).

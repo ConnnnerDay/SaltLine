@@ -1258,11 +1258,25 @@ html[data-theme='seagrass'] .moon-shadow {
     transform-origin: center;
     animation: sun-glow 4s ease-in-out infinite;
   }
+  /* The setup page's comfort flag flutters faster in more wind. */
+  .flag-flutter {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: flag-flutter var(--flutter-speed, 1s) ease-in-out infinite alternate;
+  }
   /* The wind arrow sways a few degrees, slower in light air. */
   .wind-sway {
     transform-box: view-box;
     transform-origin: 50% 50%;
     animation: wind-sway var(--sway-speed, 4s) ease-in-out infinite;
+  }
+}
+@keyframes flag-flutter {
+  from {
+    transform: skewY(-6deg) scaleX(1);
+  }
+  to {
+    transform: skewY(5deg) scaleX(0.92);
   }
 }
 @keyframes now-ripple {

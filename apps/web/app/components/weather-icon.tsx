@@ -7,9 +7,9 @@
  * reduced motion (the `wx-*` loops only run with no motion preference).
  *
  * Each one is a little piece of coast, not a stock weather glyph: the
- * weather over a patch of water, seen from the beach or the pier. The sun
- * glints on the water, rain rings the surface where it lands, fog swallows
- * the pier's pilings, wind stands a pennant out and raises whitecaps, and
+ * weather over a patch of water, seen from the beach. The sun
+ * glints on the water, rain rings the surface where it lands, fog banks
+ * drift over it, wind stands a pennant out and raises whitecaps, and
  * a clear night has a moon with its path on the water. Motion is far
  * enough to read at a glance, at an unhurried pace: ambient, never twitchy.
  * Decorative (`aria-hidden`); the forecast text ("Mostly Sunny") always
@@ -172,28 +172,16 @@ function Rain({ xs }: { xs: number[] }) {
   )
 }
 
-/** A fishing pier running out from the left: deck, railing and pilings
- * standing in the water. */
-function Pier() {
-  return (
-    <g className="text-text-muted">
-      <path d="M0 27h38" strokeWidth={2.6} />
-      <path d="M0 20h36M5 20v7M14 20v7M23 20v7M32 20v7" strokeWidth={1.5} />
-      <path d="M8 27v16M20 27v16M32 27v16" strokeWidth={2.4} />
-      {/* A rod leaning on the rail, line out to the water. */}
-      <path d="M30 20l9-12" strokeWidth={1.4} />
-      <path d="M39 8q4 10 3 29" strokeWidth={0.8} opacity={0.7} />
-    </g>
-  )
-}
-
-/** Fog banks sliding across: soft grey bars that wash out the pier. */
+/** Fog: soft banks of it stacked over the water, drifting past each
+ * other, the lowest one lying on the surface. */
 function FogBanks() {
   return (
-    <g className="text-text-muted" strokeWidth={5.5}>
-      <path className="wx-fog" d="M4 14h26" opacity={0.28} />
-      <path className="wx-fog-back" d="M14 23.5h32" opacity={0.32} />
-      <path className="wx-fog" style={{ animationDelay: '-5s' }} d="M2 33h30" opacity={0.28} />
+    <g className="text-text-muted">
+      <path className="wx-fog" d="M10 10h22" strokeWidth={4.5} opacity={0.35} />
+      <path className="wx-fog-back" d="M5 17.5h34" strokeWidth={5} opacity={0.5} />
+      <path className="wx-fog" style={{ animationDelay: '-4s' }} d="M12 25h30" strokeWidth={5} opacity={0.6} />
+      <path className="wx-fog-back" style={{ animationDelay: '-6s' }} d="M4 32.5h28" strokeWidth={5} opacity={0.5} />
+      <path className="wx-fog" style={{ animationDelay: '-2s' }} d="M14 39.5h28" strokeWidth={4.5} opacity={0.4} />
     </g>
   )
 }
@@ -242,7 +230,6 @@ const ICONS: Record<string, ReactNode> = {
   ),
   fog: (
     <>
-      <Pier />
       <Sea />
       <FogBanks />
     </>

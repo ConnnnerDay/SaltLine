@@ -285,9 +285,19 @@ function SourceStatusList({ sources }: { sources: SourceStatus[] }) {
  * date), so late in the day most of them are already past. The chart
  * shows the last turn for context and the 24 hours ahead. */
 function tideWindow(predictions: ForecastTides['predictions'], now: number) {
+  // From the last turn before now (up to ~6 h back), so "now" always
+  // sits on the curve between two turns.
+  const lastTurn = predictions.reduce(
+    (latest, prediction) => {
+      const time = new Date(prediction.time).getTime()
+      return time <= now && time > latest ? time : latest
+    },
+    -Infinity,
+  )
+  const from = Number.isFinite(lastTurn) ? Math.min(lastTurn, now - 2 * 3600 * 1000) : now - 2 * 3600 * 1000
   const inWindow = predictions.filter((prediction) => {
     const time = new Date(prediction.time).getTime()
-    return time >= now - 2 * 3600 * 1000 && time <= now + 24 * 3600 * 1000
+    return time >= from && time <= now + 24 * 3600 * 1000
   })
   // Old cached data with nothing ahead: show what there is.
   return inWindow.length >= 2 ? inWindow : predictions.slice(0, 8)

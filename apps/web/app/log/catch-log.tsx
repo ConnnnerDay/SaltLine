@@ -349,6 +349,18 @@ export function CatchLog({
                           />
                         </a>
                       )}
+                      {!fishIds[entry.species.trim().toLowerCase()] && (
+                        // A fish the guide doesn't know by that name: a plain
+                        // drawing keeps the log's cards lined up.
+                        <span
+                          aria-hidden="true"
+                          className="flex h-12 w-16 shrink-0 items-center justify-center rounded-md bg-bg ring-1 ring-inset ring-border sm:h-16 sm:w-24"
+                        >
+                          <svg viewBox="0 0 64 40" className="h-full w-full p-3 text-text-muted/40">
+                            <path d="M6 20c8-10 26-12 40-4l10-7v22l-10-7C32 32 14 30 6 20z" fill="currentColor" />
+                          </svg>
+                        </span>
+                      )}
                       <div className="min-w-0">
                         <p className="font-bold text-text">
                           {fishIds[entry.species.trim().toLowerCase()] ? (

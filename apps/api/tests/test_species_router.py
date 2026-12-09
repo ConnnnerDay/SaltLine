@@ -39,6 +39,18 @@ def test_lists_every_catalogue_fish(client: TestClient) -> None:
     assert red["spawn"]["months"] and red["spawn"]["note"]
 
 
+def test_lists_other_names_but_not_qualifiers(client: TestClient) -> None:
+    fish = {row["id"]: row for row in client.get("/v1/species").json()}
+    assert fish["speckled-trout"]["also_called"] == ["spotted seatrout"]
+    assert "kingfish" in fish["whiting-sea-mullet"]["also_called"]
+    # "Spadefish (Atlantic)" says which spadefish, it isn't another name.
+    assert all(
+        name.lower() not in {"atlantic", "pacific", "gray"}
+        for row in fish.values()
+        for name in row["also_called"]
+    )
+
+
 def test_one_fish_in_full_with_state_limits(client: TestClient) -> None:
     resp = client.get("/v1/species/red-drum")
     assert resp.status_code == 200

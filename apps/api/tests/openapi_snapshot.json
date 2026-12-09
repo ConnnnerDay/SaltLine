@@ -2779,6 +2779,14 @@
             "title": "Access",
             "type": "string"
           },
+          "also_called": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Also Called",
+            "type": "array"
+          },
           "bait": {
             "title": "Bait",
             "type": "string"
@@ -2922,6 +2930,14 @@
           "access": {
             "title": "Access",
             "type": "string"
+          },
+          "also_called": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Also Called",
+            "type": "array"
           },
           "good_months": {
             "items": {

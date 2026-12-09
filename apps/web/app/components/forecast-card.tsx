@@ -1330,7 +1330,7 @@ function RigsAndTips({
                       )}
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="text-text-muted">For today:</span>
+                      <span className="text-text-muted">{group.main.length > 0 ? 'For today:' : 'Also works for:'}</span>
                       {group.main.map((pick) => (
                         <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
                           {pick.name}

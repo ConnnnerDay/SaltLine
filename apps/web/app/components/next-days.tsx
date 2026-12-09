@@ -162,7 +162,7 @@ export function NextDays({
                       )}
                     </span>
                     <span className="line-clamp-1 text-text-muted">
-                      {day.precip_pct ? `${day.precip_pct}% rain` : day.short_forecast}
+                      {day.precip_pct ? `Up to ${day.precip_pct}% rain` : day.short_forecast}
                     </span>
                   </span>
                 </div>

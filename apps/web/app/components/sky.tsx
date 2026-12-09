@@ -207,7 +207,9 @@ export function Moon({ ageDays, className = 'h-20 w-20' }: { ageDays: number; cl
   const lit = moonPath(ageDays, 40, 40, 32)
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true" className={cx('shrink-0', className)}>
-      <circle cx={40} cy={40} r={32} className="fill-border" />
+      {/* The shadowed side: a dark grey in every theme, so on a light page
+          a crescent still shows against it (see .moon-shadow). */}
+      <circle cx={40} cy={40} r={32} className="moon-shadow" />
       {lit && <path d={lit} className="fill-[#f1ead2]" />}
       <circle cx={40} cy={40} r={32} fill="none" strokeWidth={1} className="stroke-text-muted/40" />
     </svg>

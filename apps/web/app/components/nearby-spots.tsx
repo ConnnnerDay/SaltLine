@@ -6,6 +6,7 @@ import { fetchForecast } from '@/lib/get-forecast'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
 import { Card } from './ui'
+import { WindArrow } from './wind-arrow'
 import { cx } from './ui/cx'
 
 /**
@@ -84,7 +85,8 @@ async function NearbyList({
                     <span className="text-sm font-semibold tabular-nums text-text-muted">{score.score}</span>
                   )}
                 </span>
-                <span className="text-sm tabular-nums text-text-muted">
+                <span className="flex items-center gap-1 text-sm tabular-nums text-text-muted">
+                  {conditions.wind_range_kt && <WindArrow direction={conditions.wind_direction} className="h-3.5 w-3.5" />}
                   {[
                     conditions.wind_range_kt && `${conditions.wind_direction ? compassLabel(conditions.wind_direction) : ''} ${speedRange(conditions.wind_range_kt, requestUnits())}`.trim(),
                     conditions.wave_range_ft && heightRange(conditions.wave_range_ft, requestUnits()),

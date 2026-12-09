@@ -3,9 +3,12 @@ import { requestUnits } from '@/lib/request-units'
 import { degrees, heightRange, speedRange } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
 import { limitsFor } from '@/lib/fishing-style'
-import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
+import { compassLabel, todaysBestRange, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
 import { Moon, moonAge } from './sky'
 import { WeatherIcon } from './weather-icon'
+import { WindArrow } from './wind-arrow'
+import { localMidnight, TideDay } from './tide-day'
+import { currentTime } from '@/lib/clock'
 import { Card } from './ui'
 import { cx } from './ui/cx'
 
@@ -76,6 +79,19 @@ export function NextDays({
   const topCount = days.filter((day) => day.score === topScore).length
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
+  // One height scale for every card's tide curve, so the days compare.
+  const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
+  const tideRange: [number, number] = tideHeights.length
+    ? [Math.min(...tideHeights), Math.max(...tideHeights)]
+    : [0, 1]
+  const nowMs = currentTime().getTime()
+  // Today's window comes from the hourly outlook, the same one the
+  // "Best window today" callout and saved-spot cards use; later days keep
+  // the day outlook's dawn/dusk window.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(nowMs)
+  const todayRange = todaysBestRange(forecast, nowMs)
+  const windowFor = (day: DayOutlook) =>
+    day.date === today && todayRange !== undefined ? todayRange : (day.best_window ?? null)
   const overLimit = (day: DayOutlook) =>
     Boolean(
       (limits.wind && day.wind_range_kt && day.wind_range_kt[1] > limits.wind.value) ||
@@ -146,7 +162,7 @@ export function NextDays({
                       )}
                     </span>
                     <span className="line-clamp-1 text-text-muted">
-                      {day.precip_pct ? `${day.precip_pct}% rain` : day.short_forecast}
+                      {day.precip_pct ? `Up to ${day.precip_pct}% rain` : day.short_forecast}
                     </span>
                   </span>
                 </div>
@@ -154,7 +170,8 @@ export function NextDays({
               <dl className="flex flex-col gap-0.5 text-sm">
                 <div className="flex justify-between gap-2">
                   <dt className="text-text-muted">Wind</dt>
-                  <dd className="whitespace-nowrap text-right font-semibold tabular-nums text-text">
+                  <dd className="flex items-center justify-end gap-1 whitespace-nowrap text-right font-semibold tabular-nums text-text">
+                    {day.wind_range_kt && <WindArrow direction={day.wind_direction} />}
                     {day.wind_range_kt
                       ? `${day.wind_direction ? `${compassLabel(day.wind_direction)} ` : ''}${speedRange(day.wind_range_kt, units)}`
                       : '—'}
@@ -172,14 +189,19 @@ export function NextDays({
                   Over your limits: {day.comfort_reasons.join('; ')}
                 </p>
               )}
-              {day.best_window && (
-                <p className="rounded-md bg-primary-tint px-2.5 py-1.5 text-xs leading-snug text-text">
-                  <span className="font-bold text-primary">
-                    Go {tideTime.format(new Date(day.best_window.start))}–{tideTime.format(new Date(day.best_window.end))}
-                  </span>
-                  <span className="block text-text-muted">{day.best_window.reasons.slice(1).join(' · ') || day.best_window.reasons[0]}</span>
-                </p>
-              )}
+              {(() => {
+                const window = windowFor(day)
+                if (!window || new Date(window.end).getTime() <= nowMs) return null
+                const why = day.date === today && todayRange ? window.reasons.join(' · ') : window.reasons.slice(1).join(' · ') || window.reasons[0]
+                return (
+                  <p className="rounded-md bg-primary-tint px-2.5 py-1.5 text-xs leading-snug text-text">
+                    <span className="font-bold text-primary">
+                      Go {tideTime.format(new Date(window.start))}–{tideTime.format(new Date(window.end))}
+                    </span>
+                    {why && <span className="block text-text-muted">{why}</span>}
+                  </p>
+                )
+              })()}
               {overLimit(day) && (
                 <span className="w-fit rounded-full bg-marginal-bg px-2 py-0.5 text-xs font-semibold text-marginal-text">
                   Over your limits
@@ -192,16 +214,21 @@ export function NextDays({
                   <span className="text-text-muted">Solunar {day.solunar_rating.toLowerCase()}</span>
                 </span>
               </div>
-              {day.tides.length > 0 && (
-                <ul className="flex flex-col gap-0.5 text-xs tabular-nums text-text-muted">
-                  {day.tides.map((tide) => (
-                    <li key={tide.time} className="flex justify-between gap-2">
-                      <span>{tide.kind === 'high' ? 'High' : 'Low'}</span>
-                      <span className="text-text">{tideTime.format(new Date(tide.time))}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {day.tides.length >= 2 ? (
+                <TideDay
+                  tides={day.tides}
+                  startMs={localMidnight(day.date, timezone)}
+                  timeZone={timezone}
+                  range={tideRange}
+                  nowMs={nowMs}
+                  units={units}
+                />
+              ) : day.tides.length === 1 ? (
+                <p className="flex justify-between gap-2 text-xs tabular-nums text-text-muted">
+                  <span>{day.tides[0].kind === 'high' ? 'High' : 'Low'}</span>
+                  <span className="text-text">{tideTime.format(new Date(day.tides[0].time))}</span>
+                </p>
+              ) : null}
             </li>
           )
         })}

@@ -399,7 +399,7 @@ const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
       <Label x={98} y={20}>Push the tube down</Label>
       <Label x={98} y={34}>and pull the handle up</Label>
       <Label x={236} y={82} anchor="end">Holes with mounds</Label>
-      <Label x={126} y={118}>Ghost shrimp</Label>
+      <Label x={126} y={115}>Ghost shrimp</Label>
     </>
   ),
   dip_net: (ctx) => (

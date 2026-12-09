@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { NearbySpots } from './nearby-spots'
+import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
+import { GearIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { ComfortPreview } from '@/app/components/comfort-preview'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -72,14 +75,19 @@ function GearRow({
   label,
   value,
   onChange,
+  icon,
 }: {
+  icon?: React.ReactNode
   label: string
   value: Gear | null
   onChange: (value: Gear) => void
 }) {
   return (
     <div className="flex flex-col gap-2" role="group" aria-label={label}>
-      <span className="text-sm font-medium text-text">{label}</span>
+      <span className="flex items-center gap-2 text-sm font-medium text-text">
+        {icon}
+        {label}
+      </span>
       <div className="flex gap-2">
         {(['yes', 'sometimes', 'no'] as const).map((option) => (
           <Chip key={option} selected={value === option} onClick={() => onChange(option)}>
@@ -326,7 +334,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   )
                 }
               >
-                {type.label}
+                <span className="flex items-center gap-2">
+                  <FishingTypeIcon type={type.value} className="h-6 w-8 shrink-0" />
+                  {type.label}
+                </span>
               </Chip>
             ))}
           </div>
@@ -366,7 +377,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   selected={methods.includes(method.value)}
                   onClick={() => setMethods((current) => toggle(current, method.value))}
                 >
-                  {method.label}
+                  <span className="flex items-center gap-2">
+                    <MethodIcon method={method.value} className="h-6 w-8 shrink-0" />
+                    {method.label}
+                  </span>
                 </Chip>
               ))}
             </div>
@@ -393,20 +407,23 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                 onClick={() => setTargets((current) => toggle(current, group.value))}
                 className={cx(
                   CHIP,
-                  'flex flex-col items-start text-left',
+                  'flex items-center gap-3 text-left',
                   targets.includes(group.value)
                     ? 'border-primary bg-primary-tint text-primary'
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
-                <span>{group.label}</span>
-                <span
-                  className={cx(
-                    'text-xs font-normal',
-                    targets.includes(group.value) ? 'opacity-80' : 'text-text-muted',
-                  )}
-                >
-                  {group.examples}
+                <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                <span className="flex flex-col items-start">
+                  <span>{group.label}</span>
+                  <span
+                    className={cx(
+                      'text-xs font-normal',
+                      targets.includes(group.value) ? 'opacity-80' : 'text-text-muted',
+                    )}
+                  >
+                    {group.examples}
+                  </span>
                 </span>
               </button>
             ))}
@@ -426,7 +443,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                 selected={times.includes(time.value)}
                 onClick={() => setTimes((current) => toggle(current, time.value))}
               >
-                {time.label}
+                <span className="flex items-center gap-2">
+                  <TimeIcon time={time.value} className="h-6 w-8 shrink-0" />
+                  {time.label}
+                </span>
               </Chip>
             ))}
           </div>
@@ -439,7 +459,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   selected={tide === option.value}
                   onClick={() => setTide((current) => (current === option.value ? null : option.value))}
                 >
-                  {option.label}
+                  <span className="flex items-center gap-2">
+                    <TideIcon tide={option.value} className="h-6 w-8 shrink-0" />
+                    {option.label}
+                  </span>
                 </Chip>
               ))}
             </div>
@@ -452,9 +475,9 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
           <p className="text-sm text-text-muted">
             &quot;Pack for today&quot; will only suggest what you actually use.
           </p>
-          <GearRow label="Lures" value={lures} onChange={setLures} />
-          <GearRow label="Live bait" value={liveBait} onChange={setLiveBait} />
-          <GearRow label="Cut bait" value={cutBait} onChange={setCutBait} />
+          <GearRow label="Lures" icon={<GearIcon gear="lures" className="h-7 w-9 text-primary" />} value={lures} onChange={setLures} />
+          <GearRow label="Live bait" icon={<GearIcon gear="live" className="h-7 w-9 text-primary" />} value={liveBait} onChange={setLiveBait} />
+          <GearRow label="Cut bait" icon={<GearIcon gear="cut" className="h-7 w-9 text-primary" />} value={cutBait} onChange={setCutBait} />
         </div>
       )}
 
@@ -520,6 +543,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               />
             </label>
           </div>
+          <ComfortPreview windKt={windKt} surfFt={surfFt} units={units} />
         </div>
       )}
 

@@ -351,14 +351,18 @@ def parse_dynamic_id(location_id: str) -> tuple[float, float] | None:
 _COMPASS_8 = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
 
-def _bearing_label(lat1: float, lng1: float, lat2: float, lng2: float) -> str:
-    """8-point compass direction from point 1 toward point 2."""
+def _bearing_degrees(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Initial compass bearing (0-360, 0 = north) from point 1 toward point 2."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     d_lng = math.radians(lng2 - lng1)
     x = math.sin(d_lng) * math.cos(p2)
     y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(d_lng)
-    bearing = (math.degrees(math.atan2(x, y)) + 360) % 360
-    return _COMPASS_8[round(bearing / 45) % 8]
+    return (math.degrees(math.atan2(x, y)) + 360) % 360
+
+
+def _bearing_label(lat1: float, lng1: float, lat2: float, lng2: float) -> str:
+    """8-point compass direction from point 1 toward point 2."""
+    return _COMPASS_8[round(_bearing_degrees(lat1, lng1, lat2, lng2) / 45) % 8]
 
 
 def _dynamic_name(

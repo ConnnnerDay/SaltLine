@@ -29,10 +29,26 @@ export function ForecastLoadingBody({
             when the real forecast replaces it. */}
         <div aria-hidden="true" className="flex flex-col gap-4 py-5 pb-16 sm:gap-5">
           <Card className="overflow-hidden p-0!">
-            <div className="flex flex-col gap-3 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
-              <Bone className="h-3 w-28" />
-              <Bone className="h-10 w-64 sm:h-12" />
-              <Bone className="h-4 w-full max-w-xl" />
+            {/* A bobber riding the swell, and what's being fetched:
+                a fresh spot can take a few seconds. */}
+            <div className="flex min-h-[7.75rem] items-center gap-4 px-5 py-5 sm:min-h-[8.5rem] sm:px-6">
+              <svg viewBox="0 0 64 48" className="h-14 w-20 shrink-0" aria-hidden="true">
+                <path d="M0 6 Q 20 2 34 14" fill="none" className="stroke-text-muted" strokeWidth="1" strokeDasharray="2 2" />
+                <g className="bobber-bob">
+                  <line x1="34" y1="14" x2="34" y2="22" className="stroke-text-muted" strokeWidth="1" />
+                  <ellipse cx="34" cy="28" rx="5.5" ry="6.5" className="fill-accent" />
+                  <path d="M28.5 28 h11 a5.5 6.5 0 0 1 -11 0z" className="fill-[#f4f1ea]" />
+                  <ellipse cx="34" cy="28" rx="5.5" ry="6.5" fill="none" className="stroke-text" strokeWidth="0.8" />
+                </g>
+                <ellipse cx="34" cy="34" rx="10" ry="1.6" fill="none" className="bobber-ring stroke-water" strokeWidth="1" />
+                <path d="M0 34 Q 8 31 16 34 T 32 34 T 48 34 T 64 34" fill="none" className="stroke-water" strokeWidth="1.5" />
+              </svg>
+              <div className="flex flex-col gap-1">
+                <span className="font-serif text-2xl text-text sm:text-3xl">Checking the water…</span>
+                <span className="text-sm text-text-muted">
+                  Tide station, buoys and the marine forecast. A new spot can take a few seconds.
+                </span>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (

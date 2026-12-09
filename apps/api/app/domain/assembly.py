@@ -300,7 +300,9 @@ _EXTRA_SOURCES = frozenset(
     }
 )
 
-_TIDE_WINDOW_DAYS = 2
+# Today and the next four days: the Week tab's "Next few days" draws a
+# tide curve on each of its five day cards.
+_TIDE_WINDOW_DAYS = 4
 
 T = TypeVar("T")
 

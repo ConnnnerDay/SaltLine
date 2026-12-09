@@ -4,6 +4,7 @@ import { Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import { localizeText, temp, type Units } from '@/lib/units'
+import { WaterGauge, type TempRange } from '@/app/components/water-gauge'
 
 type SpotForSpecies = {
   location_id: string
@@ -36,7 +37,9 @@ export async function BestSpots({
   spotIds,
   units,
   userId,
+  tempRange,
 }: {
+  tempRange?: TempRange
   speciesId: string
   name: string
   spotIds: string[]
@@ -103,6 +106,15 @@ export async function BestSpots({
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
+                {tempRange && spot.water_temp_f !== null && (
+                  <span className="mt-1.5 flex max-w-xs items-center gap-2 text-xs tabular-nums text-text-muted">
+                    <WaterGauge range={tempRange} now={spot.water_temp_f} units={units} compact />
+                    <span className="shrink-0">
+                      {temp(spot.water_temp_f, units)}
+                      {spot.water_temp_is_fallback && ' avg'}
+                    </span>
+                  </span>
+                )}
               </span>
               {spot.biting && spot.tier && (
                 <span className={cx('rounded-full px-2 py-0.5 text-xs font-semibold capitalize', TIER_PILL[spot.tier])}>

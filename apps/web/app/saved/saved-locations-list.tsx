@@ -15,6 +15,8 @@ import {
 } from '@/app/components/forecast-card'
 import { WeatherIcon } from '@/app/components/weather-icon'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
+import { TideDay } from '@/app/components/tide-day'
+import { WindArrow } from '@/app/components/wind-arrow'
 import { BestBet } from './best-bet'
 
 export type SavedLocationWithForecast = SavedLocation & { forecast: ForecastEnvelope | null }
@@ -35,7 +37,11 @@ export function SavedLocationsList({
   initialError,
   units = 'imperial',
   initialHomeId = null,
+  nowMs,
 }: {
+  /** The server's clock when the page was made, for the tide curves' now
+   * marker (one value on server and client, so they render the same). */
+  nowMs: number
   initialLocations: SavedLocationWithForecast[] | null
   initialError: string | null
   units?: Units
@@ -171,7 +177,7 @@ export function SavedLocationsList({
               </span>
               <span className="block text-sm text-text-muted">{location.state}</span>
             </span>
-            <LocationForecastSummary forecast={location.forecast} units={units} />
+            <LocationForecastSummary forecast={location.forecast} units={units} nowMs={nowMs} />
           </a>
           <button
             type="button"
@@ -232,7 +238,15 @@ const SCORE_METER: Record<string, string> = {
   Poor: 'bg-danger-text',
 }
 
-function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelope | null; units: Units }) {
+export function LocationForecastSummary({
+  forecast,
+  units,
+  nowMs,
+}: {
+  forecast: ForecastEnvelope | null
+  units: Units
+  nowMs: number
+}) {
   if (!forecast) {
     return <p className="text-sm text-text-muted">Forecast unavailable right now</p>
   }
@@ -241,14 +255,22 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
   const verdict = score?.verdict ?? 'Unknown'
   const conditions = forecast.conditions
   const bestWindow = forecast.hourly_outlook ? deriveBestWindow(forecast.hourly_outlook) : null
+  // From a little before now to a day ahead, with a turn either side.
+  const windowStart = nowMs - 3 * 3_600_000
+  const windowEnd = windowStart + 24 * 3_600_000
+  const tides = (forecast.tides?.predictions ?? []).filter((tide) => {
+    const at = Date.parse(tide.time)
+    return at >= windowStart - 8 * 3_600_000 && at <= windowEnd + 8 * 3_600_000
+  })
+  const tideHeights = tides.map((tide) => tide.height_ft)
+  const tideRange: [number, number] = tideHeights.length ? [Math.min(...tideHeights), Math.max(...tideHeights)] : [0, 1]
   const facts = [
     conditions?.water_temperature &&
       `${temp(conditions.water_temperature.value, units)} water${conditions.water_temperature.is_fallback ? ' (monthly avg)' : ''}`,
-    conditions?.wind_range_kt && `${speedRange(conditions.wind_range_kt, units)} wind`,
     conditions?.wave_range_ft && `${heightRange(conditions.wave_range_ft, units)} waves`,
   ].filter(Boolean)
 
-  const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null } | null } | null } | null)
+  const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null; is_daytime?: boolean } | null } | null } | null)
     ?.weather?.now
 
   return (
@@ -264,7 +286,7 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
         </span>
         {sky && (
           <span className="-mb-1 flex shrink-0 items-center gap-1 text-text">
-            <WeatherIcon sky={sky.sky} className="h-14 w-14" />
+            <WeatherIcon sky={sky.sky} night={sky.is_daytime === false} className="h-14 w-14" />
             {sky.temperature_f !== null && (
               <span className="text-lg font-bold tabular-nums">{temp(sky.temperature_f, units)}</span>
             )}
@@ -279,7 +301,32 @@ function LocationForecastSummary({ forecast, units }: { forecast: ForecastEnvelo
         </span>
       )}
       {score?.style && <span className="-mt-1 text-xs font-semibold text-text-muted">For {score.style} fishing</span>}
-      {facts.length > 0 && <span className="text-sm text-text-muted">{facts.join(' · ')}</span>}
+      {(facts.length > 0 || conditions?.wind_range_kt) && (
+        <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-text-muted">
+          {conditions?.wind_range_kt && (
+            <span className="inline-flex items-center gap-1">
+              <WindArrow direction={conditions.wind_direction} className="h-3.5 w-3.5" />
+              {speedRange(conditions.wind_range_kt, units)} wind
+              {facts.length > 0 && ' ·'}
+            </span>
+          )}
+          {facts.join(' · ')}
+        </span>
+      )}
+      {tides.length >= 2 && (
+        <span className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-text-muted">Tide, next 24 h</span>
+          <TideDay
+            tides={tides}
+            startMs={nowMs - 3 * 3_600_000}
+            hours={24}
+            timeZone={forecast.location.timezone}
+            range={tideRange}
+            nowMs={nowMs}
+            units={units}
+          />
+        </span>
+      )}
       {bestWindow && (
         <span className="text-sm text-text">
           <span className="text-text-muted">Best </span>

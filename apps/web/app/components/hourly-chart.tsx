@@ -106,7 +106,7 @@ export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; be
             className="absolute inset-y-0 rounded-md border border-dashed border-accent/50 bg-accent/[0.07]"
             style={{ left: `${(bestFrom / count) * 100}%`, width: `${((bestTo - bestFrom + 1) / count) * 100}%` }}
           >
-            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-semibold leading-4 text-white">
+            <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-semibold leading-4 text-white">
               Best
             </span>
           </span>

@@ -149,7 +149,7 @@ function Palomar() {
       <Tag x={93} y={61} angle={35} />
       </Zoom>
       <Label x={169} y={34} anchor="middle">Overhand knot</Label>
-      <Label x={206} y={96} anchor="middle">Loop passed over the hook</Label>
+      <Label x={254} y={96} anchor="end">Loop passed over the hook</Label>
       <Label x={254} y={50} anchor="end">Standing line</Label>
     </>
   )

@@ -75,3 +75,5 @@ def test_parse_sightings_keeps_only_licensed_photos_and_measures_distance() -> N
         "Topsail Beach, NC, US",
     )
     assert 10 < drum.distance_miles < 14
+    # Topsail is up the coast to the north-east, rounded to 10 degrees.
+    assert drum.bearing_deg == 40

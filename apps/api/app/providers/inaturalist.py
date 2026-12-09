@@ -27,7 +27,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.infra.http_client import BoundedHTTPClient
-from app.providers.locations import _haversine_miles
+from app.providers.locations import _bearing_degrees, _haversine_miles
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,10 @@ class Sighting(BaseModel):
     scientific_name: str
     observed_on: date
     distance_miles: float
+    # Compass direction from the spot, to the nearest 10 degrees: enough to
+    # place the sighting around the spot on a small chart without passing
+    # on the observer's exact coordinates.
+    bearing_deg: int | None = None
     place: str | None = None
     url: str
     photo_url: str | None = None
@@ -89,6 +93,11 @@ def _name(taxon: dict[str, Any]) -> str:
     return str(
         taxon.get("preferred_common_name") or taxon.get("name") or "Unknown fish"
     )
+
+
+def _rounded_bearing(lat: float, lng: float, olat: float, olng: float) -> int:
+    """Direction from the spot to a sighting, to the nearest 10 degrees."""
+    return round(_bearing_degrees(lat, lng, olat, olng) / 10) * 10 % 360
 
 
 def parse_sightings(
@@ -123,6 +132,7 @@ def parse_sightings(
                 scientific_name=str(taxon.get("name") or ""),
                 observed_on=observed,
                 distance_miles=round(_haversine_miles(lat, lng, olat, olng), 1),
+                bearing_deg=_rounded_bearing(lat, lng, olat, olng),
                 place=obs.get("place_guess"),
                 url=str(
                     obs.get("uri")

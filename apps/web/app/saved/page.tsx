@@ -6,6 +6,7 @@ import { auth } from '@/lib/auth'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
 import { fetchForecast } from '@/lib/get-forecast'
+import { currentTime } from '@/lib/clock'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import { SavedLocationsList, type SavedLocationWithForecast } from './saved-locations-list'
 
@@ -80,6 +81,7 @@ export default async function SavedPage() {
             initialError={error}
             units={units}
             initialHomeId={prefs?.default_location_id ?? null}
+            nowMs={currentTime().getTime()}
           />
         </div>
       </Container>

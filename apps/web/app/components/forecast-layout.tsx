@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from 'react'
 import { cx } from './ui/cx'
+import { WindArrow } from './wind-arrow'
 import type { ForecastLayout } from '@/app/api/preferences/route'
 
 /**
@@ -23,6 +24,8 @@ export type StatTileData = {
   label: string
   value: string
   note?: string
+  /** The wind tile's direction, drawn as an arrow beside the value. */
+  windFrom?: string | null
   /** Border-top color class for the tile. */
   rule: string
 }
@@ -177,7 +180,10 @@ export function HeadlineStats({ stats }: { stats: StatTileData[] }) {
               <StatIcon stat={key} />
               {stat.label}
             </dt>
-            <dd className="text-2xl font-bold tracking-tight text-text">{stat.value}</dd>
+            <dd className="flex items-center gap-2 text-2xl font-bold tracking-tight text-text">
+              {stat.windFrom && <WindArrow direction={stat.windFrom} className="h-6 w-6" />}
+              {stat.value}
+            </dd>
             {stat.note && <dd className="text-xs text-text-muted">{stat.note}</dd>}
           </div>
         )

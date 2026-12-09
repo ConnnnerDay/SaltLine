@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { SectionIcon } from '@/app/components/section-icon'
 import { BaitText } from './bait-term'
-import { Suspense } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
 import { Badge, type BadgeVariant, Button, Card } from './ui'
@@ -10,7 +10,8 @@ import { HookIt } from './hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { runsFor } from '@/lib/runs'
 import { sinkerAdvice } from '@/lib/sinker'
-import { sizeText } from '@/lib/size-rule'
+import { bagPhrase, sizePhrase } from '@/lib/size-rule'
+import { SizeRuler } from './size-ruler'
 import { KeepCheck } from './keep-check'
 import { pickWarning } from '@/lib/fish-id'
 import { cx } from './ui/cx'
@@ -39,7 +40,7 @@ import { SurfZone } from './surf-zone'
 import { WeatherIcon } from './weather-icon'
 import { currentTime } from '@/lib/clock'
 import { requestUnits } from '@/lib/request-units'
-import { distance, height, heightRange, localizeText, speedRange, temp } from '@/lib/units'
+import { distance, height, heightRange, localizeText, speedRange, temp, type Units } from '@/lib/units'
 import { ForecastTabs } from './forecast-tabs'
 import { ForecastLayoutProvider, HeadlineStats, ShowIf, WithinBitingCount, type StatTileData } from './forecast-layout'
 import type { NearbyCam } from '@/lib/get-cams'
@@ -284,9 +285,19 @@ function SourceStatusList({ sources }: { sources: SourceStatus[] }) {
  * date), so late in the day most of them are already past. The chart
  * shows the last turn for context and the 24 hours ahead. */
 function tideWindow(predictions: ForecastTides['predictions'], now: number) {
+  // From the last turn before now (up to ~6 h back), so "now" always
+  // sits on the curve between two turns.
+  const lastTurn = predictions.reduce(
+    (latest, prediction) => {
+      const time = new Date(prediction.time).getTime()
+      return time <= now && time > latest ? time : latest
+    },
+    -Infinity,
+  )
+  const from = Number.isFinite(lastTurn) ? Math.min(lastTurn, now - 2 * 3600 * 1000) : now - 2 * 3600 * 1000
   const inWindow = predictions.filter((prediction) => {
     const time = new Date(prediction.time).getTime()
-    return time >= now - 2 * 3600 * 1000 && time <= now + 24 * 3600 * 1000
+    return time >= from && time <= now + 24 * 3600 * 1000
   })
   // Old cached data with nothing ahead: show what there is.
   return inWindow.length >= 2 ? inWindow : predictions.slice(0, 8)
@@ -676,6 +687,28 @@ export function formatBestWindowRange(window: BestWindow, timezone: string): str
   return `${formatter.format(start)} – ${formatter.format(end)}`
 }
 
+/**
+ * Today's best window as a plain start/end/reasons range, from the same
+ * hourly outlook the "Best window today" callout uses, so the Week tab's
+ * Today card and "Best bet this week" name the same hours. `undefined`
+ * when there is no hourly outlook (callers then fall back to the day
+ * outlook's own window); `null` when the rest of today has none.
+ */
+export function todaysBestRange(
+  forecast: ForecastEnvelope,
+  now: number = Date.now(),
+): { start: string; end: string; reasons: string[] } | null | undefined {
+  if (!forecast.hourly_outlook) return undefined
+  const window = deriveBestWindow(forecast.hourly_outlook, now)
+  if (!window) return null
+  const last = window.hours[window.hours.length - 1]
+  return {
+    start: window.hours[0].time,
+    end: new Date(new Date(last.time).getTime() + 3_600_000).toISOString(),
+    reasons: Array.from(new Set(window.hours.flatMap((hour) => hour.reasons))),
+  }
+}
+
 function BestWindowCallout({ window, timezone }: { window: BestWindow; timezone: string }) {
   const rangeLabel = formatBestWindowRange(window, timezone)
   const reasons = Array.from(new Set(window.hours.flatMap((hour) => hour.reasons)))
@@ -837,6 +870,85 @@ const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', '
 
 /** A wind direction as a compass point. Older cached forecasts can
  * carry raw degrees ("32.0") from the CO-OPS wind feed. */
+/**
+ * "Why this score" as steps: each factor's push drawn on a 0–100 bar,
+ * from where the score stood before it to where it stood after, starting
+ * at the 50 every day starts at and ending at the score itself (which is
+ * held between 0 and 100, so the last step can stop short of the sum).
+ */
+function ScoreSteps({
+  factors,
+  final,
+  units,
+}: {
+  factors: { description: string; impact: number }[]
+  final: number | null
+  units: Units
+}) {
+  const clamp = (value: number) => Math.min(100, Math.max(0, value))
+  let running = 50
+  const steps = factors.map((factor) => {
+    const before = running
+    running += factor.impact
+    return { ...factor, before: clamp(before), after: clamp(running) }
+  })
+  const track = (children: ReactNode) => (
+    <span aria-hidden="true" className="relative h-2 w-24 shrink-0 self-center rounded-full bg-border sm:w-36">
+      <span className="absolute inset-y-0 left-1/2 w-px bg-text-muted/40" />
+      {children}
+    </span>
+  )
+  return (
+    <ul className="mt-2 flex flex-col gap-1.5 text-sm">
+      <li className="flex items-baseline gap-2.5">
+        <span className="w-9 shrink-0 text-right font-bold tabular-nums text-text-muted">50</span>
+        {track(<span className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-muted" style={{ left: '50%' }} />)}
+        <span className="text-text-muted">Where every day starts</span>
+      </li>
+      {steps.map((step) => {
+        const up = step.impact > 0
+        const lo = Math.min(step.before, step.after)
+        const width = Math.abs(step.after - step.before)
+        return (
+          <li key={step.description} className="flex items-baseline gap-2.5">
+            <span
+              className={cx(
+                'w-9 shrink-0 text-right font-bold tabular-nums',
+                up ? 'text-go-text' : step.impact < 0 ? 'text-danger-text' : 'text-text-muted',
+              )}
+            >
+              {up ? '+' : step.impact < 0 ? '−' : ''}
+              {Math.abs(Math.round(step.impact))}
+            </span>
+            {track(
+              <>
+                <span
+                  className={cx('absolute inset-y-0 rounded-full', up ? 'bg-go-text' : 'bg-danger-text')}
+                  style={{ left: `${lo}%`, width: `${Math.max(width, 1)}%` }}
+                />
+                <span
+                  className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text"
+                  style={{ left: `${step.after}%` }}
+                />
+              </>,
+            )}
+            <span className="text-text">{localizeText(step.description, units)}</span>
+          </li>
+        )
+      })}
+      {final !== null && (
+        <li className="flex items-baseline gap-2.5 border-t border-border pt-1.5">
+          <span className="w-9 shrink-0 text-right font-bold tabular-nums text-text">{final}</span>
+          {track(
+            <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${clamp(final)}%` }} />,
+          )}
+          <span className="font-semibold text-text">Today&apos;s score</span>
+        </li>
+      )}
+    </ul>
+  )
+}
+
 export function compassLabel(direction: string): string {
   const degrees = Number(direction)
   if (/^variable$/i.test(direction)) return 'Variable'
@@ -1020,7 +1132,7 @@ function WhatsBiting({
                 {pick.regulation && (
                   <p className="text-sm text-text">
                     <span className="text-text-muted">{pick.regulation.state} limits: </span>
-                    {[sizeText(pick.regulation), pick.regulation.bag_limit]
+                    {[sizePhrase(pick.regulation), bagPhrase(pick.regulation.bag_limit)]
                       .filter(Boolean)
                       .join(' · ') || 'see state rules'}
                   </p>
@@ -1202,6 +1314,12 @@ function RigsAndTips({
                   "What's biting" card opens it (rig-jump.tsx). */}
               <details id={rigAnchor(id)} className="group/rig scroll-mt-36 rounded-md border border-border bg-surface-raised">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 items-center gap-3.5">
+                  {/* The rig at a glance while folded; open, the full
+                      drawing below takes over. */}
+                  <span aria-hidden="true" className="hidden w-28 shrink-0 overflow-hidden rounded-md border border-border bg-bg/60 sm:block group-open/rig:sm:hidden">
+                    <RigDiagram id={id} className="h-auto w-full" />
+                  </span>
                   <span className="flex min-w-0 flex-col gap-1.5">
                     <span className="flex flex-wrap items-center gap-2 text-base font-bold text-text">
                       {rig.name}
@@ -1212,7 +1330,7 @@ function RigsAndTips({
                       )}
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="text-text-muted">For today:</span>
+                      <span className="text-text-muted">{group.main.length > 0 ? 'For today:' : 'Also works for:'}</span>
                       {group.main.map((pick) => (
                         <span key={pick.id} className="rounded-full bg-primary-tint px-2 py-0.5 font-semibold text-primary">
                           {pick.name}
@@ -1225,6 +1343,7 @@ function RigsAndTips({
                         </span>
                       )}
                     </span>
+                  </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted group-hover/rig:text-text">
                     <span className="group-open/rig:hidden">Details</span>
@@ -1495,13 +1614,14 @@ function SizeAndBagLimits({ guidance, profile = null }: { guidance: FishingGuida
             </span>
             <span className="text-text">
               {[
-                regulation.min_size && (/slot/i.test(sizeText(regulation) ?? '') ? sizeText(regulation) : `Min ${regulation.min_size}`),
-                regulation.bag_limit,
+                sizePhrase(regulation),
+                bagPhrase(regulation.bag_limit),
                 regulation.season,
               ]
                 .filter(Boolean)
                 .join(' · ') || 'See state rules'}
             </span>
+            <SizeRuler rule={regulation} units={requestUnits()} />
             <SeasonBadge status={regulation.season_status} note={regulation.season_note} boatStatus={regulation.boat_season_status} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
             <RegulationExtras regulation={regulation} units={requestUnits()} profile={profile} />
@@ -1581,6 +1701,7 @@ export function ForecastCard({
           short_forecast: string
           sky: string
           precip_pct: number | null
+          is_daytime?: boolean
         } | null
       } | null
     } | null
@@ -1613,6 +1734,7 @@ export function ForecastCard({
         ? `${conditions.wind_direction ? `${compassLabel(conditions.wind_direction)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
         : '—',
       note: conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
+      windFrom: conditions?.wind_range_kt ? conditions.wind_direction : null,
       rule: 'border-t-border',
     },
     {
@@ -1679,7 +1801,7 @@ export function ForecastCard({
   const weatherPanel = weatherNow ? (
     <ShowIf option="show_weather">
     <div className="mt-1 flex w-fit items-center gap-3 rounded-lg border border-border bg-surface-raised/60 py-2 pl-2 pr-4 text-text">
-      <WeatherIcon sky={weatherNow.sky} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+      <WeatherIcon sky={weatherNow.sky} night={weatherNow.is_daytime === false} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
       {weatherNow.temperature_f !== null && (
         <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(weatherNow.temperature_f, units)}</span>
       )}
@@ -1793,23 +1915,10 @@ export function ForecastCard({
                   <path d="M6 9 L12 15 L18 9" />
                 </svg>
               </summary>
-              <ul className="mt-2 flex flex-col gap-1 text-sm">
-                {score.factors.map((factor) => (
-                  <li key={factor.description} className="flex items-baseline gap-2.5">
-                    <span
-                      className={cx(
-                        'w-9 shrink-0 text-right font-bold tabular-nums',
-                        factor.impact > 0 ? 'text-go-text' : factor.impact < 0 ? 'text-danger-text' : 'text-text-muted',
-                      )}
-                    >
-                      {factor.impact > 0 ? '+' : factor.impact < 0 ? '−' : ''}
-                      {Math.abs(Math.round(factor.impact))}
-                    </span>
-                    <span className="text-text">{localizeText(factor.description, units)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs text-text-muted">Every day starts at 50; each line above moved it up or down.</p>
+              <ScoreSteps factors={score.factors} final={score.score} units={units} />
+              <p className="mt-2 text-xs text-text-muted">
+                Every day starts at 50; each line moved it up or down, drawn as a step along the 0–100 bar.
+              </p>
             </details>
           )}
           {weatherPanel && <div className="lg:hidden">{weatherPanel}</div>}

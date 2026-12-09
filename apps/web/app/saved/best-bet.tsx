@@ -2,7 +2,7 @@ import { SectionIcon } from '@/app/components/section-icon'
 import Link from 'next/link'
 import { Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
-import { VERDICT_TEXT, type ForecastEnvelope } from '@/app/components/forecast-card'
+import { todaysBestRange, VERDICT_TEXT, type ForecastEnvelope } from '@/app/components/forecast-card'
 import type { DayOutlook } from '@/app/components/next-days'
 import { localizeText, type Units } from '@/lib/units'
 
@@ -53,8 +53,11 @@ export function BestBet({ spots, units, now = new Date() }: { spots: Spot[]; uni
   const when = index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : weekday.format(new Date(`${day.date}T12:00:00Z`))
   const style = (spot.forecast?.conditions?.score as { style?: string } | null | undefined)?.style
   // Today's best stretch is no use once it's over.
-  const window =
-    day.best_window && new Date(day.best_window.end).getTime() > now.getTime() ? day.best_window : null
+  // Today uses the hourly outlook, like the spot's own card; later days
+  // the day outlook's dawn/dusk window.
+  const todayRange = index === 0 && spot.forecast ? todaysBestRange(spot.forecast, now.getTime()) : undefined
+  const candidate = todayRange !== undefined ? todayRange : (day.best_window ?? null)
+  const window = candidate && new Date(candidate.end).getTime() > now.getTime() ? candidate : null
 
   return (
     <Card className="flex flex-col gap-2 border-primary/40">

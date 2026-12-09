@@ -1,5 +1,8 @@
 'use client'
 
+import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
+import { GearIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { ComfortPreview } from '@/app/components/comfort-preview'
 import { unitLabel } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -66,11 +69,14 @@ function Chips({
   options,
   isOn,
   onToggle,
+  icon,
 }: {
   label: string
   options: { value: string; label: string }[]
   isOn: (value: string) => boolean
   onToggle: (value: string) => void
+  /** A small picture before each option's label. */
+  icon?: (value: string) => React.ReactNode
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
@@ -82,8 +88,9 @@ function Chips({
             type="button"
             aria-pressed={isOn(option.value)}
             onClick={() => onToggle(option.value)}
-            className={cx(CHOICE, isOn(option.value) ? CHOICE_ON : CHOICE_OFF)}
+            className={cx(CHOICE, isOn(option.value) ? CHOICE_ON : CHOICE_OFF, icon && 'inline-flex items-center gap-2')}
           >
+            {icon?.(option.value)}
             {option.label}
           </button>
         ))}
@@ -240,6 +247,7 @@ export function PreferencesForm({
           <Chips
             label="Where"
             options={FISHING_TYPES}
+            icon={(value) => <FishingTypeIcon type={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.fishing_types?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_types: toggleIn(p.fishing_types, value) }))
@@ -268,6 +276,7 @@ export function PreferencesForm({
           <Chips
             label="How you fish there"
             options={FISHING_METHODS}
+            icon={(value) => <MethodIcon method={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.fishing_methods?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_methods: toggleIn(p.fishing_methods ?? null, value) }))
@@ -277,6 +286,7 @@ export function PreferencesForm({
           <Chips
             label="Mostly fishing for"
             options={TARGET_GROUPS}
+            icon={(value) => <TargetIcon group={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.target_groups?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, target_groups: toggleIn(p.target_groups, value) }))
@@ -300,6 +310,7 @@ export function PreferencesForm({
           <Chips
             label="Usual times"
             options={FISHING_TIMES}
+            icon={(value) => <TimeIcon time={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.fishing_times?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_times: toggleIn(p.fishing_times, value) }))
@@ -308,6 +319,7 @@ export function PreferencesForm({
           <Chips
             label="Preferred tide"
             options={TIDE_PREFERENCES}
+            icon={(value) => <TideIcon tide={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.tide_preference === value}
             onToggle={(value) =>
               setPreferences((p) => ({
@@ -330,18 +342,23 @@ export function PreferencesForm({
                 ['uses_cut_bait', 'Cut bait'],
               ] as const
             ).map(([field, label]) => (
-              <Chips
-                key={field}
-                label={label}
-                options={GEAR_OPTIONS}
-                isOn={(value) => preferences[field] === value}
-                onToggle={(value) =>
-                  setPreferences((p) => ({
-                    ...p,
-                    [field]: p[field] === value ? null : (value as Gear),
-                  }))
-                }
-              />
+              <div key={field} className="flex items-start gap-2">
+                <GearIcon
+                  gear={field === 'uses_lures' ? 'lures' : field === 'uses_live_bait' ? 'live' : 'cut'}
+                  className="mt-0.5 h-7 w-9 shrink-0 text-primary"
+                />
+                <Chips
+                  label={label}
+                  options={GEAR_OPTIONS}
+                  isOn={(value) => preferences[field] === value}
+                  onToggle={(value) =>
+                    setPreferences((p) => ({
+                      ...p,
+                      [field]: p[field] === value ? null : (value as Gear),
+                    }))
+                  }
+                />
+              </div>
             ))}
           </div>
         </Group>
@@ -369,6 +386,11 @@ export function PreferencesForm({
               {...surfInput}
             />
           </div>
+          <ComfortPreview
+            windKt={preferences.wind_threshold_kt}
+            surfFt={preferences.surf_threshold_ft}
+            units={preferences.units}
+          />
         </Group>
 
         <Group title="Units">

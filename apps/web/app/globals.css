@@ -12,7 +12,7 @@
  * dashboard, ocean blue, coral accent, sand-toned light theme --
  * after the oklch "photographic" rebrand was rejected by the product
  * owner. Like the original, dark is the default theme; light is opt-in
- * via the header's theme toggle (html[data-theme="light"], persisted in
+ * from Settings > Appearance (html[data-theme="light"], persisted in
  * localStorage and applied before first paint by app/layout.tsx's
  * inline bootstrap script).
  *
@@ -897,18 +897,104 @@ textarea {
 }
 @keyframes wx-drop {
   0% {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     opacity: 0;
   }
-  20% {
+  12% {
     opacity: 1;
   }
-  80% {
+  68% {
+    transform: translateY(5px);
     opacity: 1;
+  }
+  72%,
+  100% {
+    transform: translateY(5.5px);
+    opacity: 0;
+  }
+}
+/* Where a drop lands: a ring spreads on the water and fades. */
+@keyframes wx-ring {
+  0%,
+  68% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(0.3);
+    opacity: 0.9;
   }
   100% {
-    transform: translateY(10px);
+    transform: scale(1.25);
     opacity: 0;
+  }
+}
+/* Swells roll along under the weather. */
+@keyframes wx-swell {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+/* Sun or moonlight on the water. */
+@keyframes wx-glint {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wx-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* A gull glides across and back, banking a little. */
+@keyframes wx-glide {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(-5px, 1.5px) rotate(-6deg);
+  }
+  60% {
+    transform: translate(-9px, -0.5px) rotate(3deg);
+  }
+}
+/* Boats and buoys ride the swell. */
+@keyframes wx-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
+/* A pennant stood out by the wind, snapping at the tip. */
+@keyframes wx-flag {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  25% {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+  50% {
+    transform: skewY(2deg) scaleX(1.02);
+  }
+  75% {
+    transform: skewY(-2deg) scaleX(0.97);
   }
 }
 @keyframes wx-flake {
@@ -1006,7 +1092,33 @@ textarea {
     animation: wx-drift 17s ease-in-out infinite reverse;
   }
   .wx-drop {
-    animation: wx-drop 2.5s linear infinite;
+    animation: wx-drop 1.8s ease-in infinite;
+  }
+  .wx-ring {
+    animation: wx-ring 1.8s ease-out infinite;
+  }
+  .wx-swell {
+    animation: wx-swell 7s ease-in-out infinite;
+  }
+  .wx-swell-back {
+    animation: wx-swell 9s ease-in-out infinite reverse;
+  }
+  .wx-glint {
+    animation: wx-glint 3.3s ease-in-out infinite;
+  }
+  .wx-glide {
+    animation: wx-glide 11s ease-in-out infinite;
+  }
+  .wx-bob {
+    animation: wx-bob 4.5s ease-in-out infinite;
+  }
+  .wx-twinkle {
+    animation: wx-twinkle 4.5s ease-in-out infinite;
+  }
+  .wx-flag {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: wx-flag 2.6s ease-in-out infinite;
   }
   .wx-flake {
     animation: wx-flake 5.5s linear infinite;
@@ -1029,7 +1141,8 @@ textarea {
   }
   .wx-drop,
   .wx-flake,
-  .wx-bubble {
+  .wx-bubble,
+  .wx-ring {
     /* Start invisible: a delayed drop shouldn't sit mid-air first. */
     opacity: 0;
   }
@@ -1106,7 +1219,33 @@ textarea {
 /* Ongoing, gentle motion: only for people who haven't asked for less
  * (an infinite loop at the global 0.01ms reduced-motion speed would
  * flicker, so these are opted in rather than slowed down). */
+/* The moon's dark side: the border color on dark themes; on light
+ * ones that is as pale as the card, so a crescent vanished into it, and
+ * a mid grey takes its place. */
+.moon-shadow {
+  fill: var(--color-border);
+}
+html[data-theme='light'] .moon-shadow,
+html[data-theme='sea-fog'] .moon-shadow,
+html[data-theme='coral-reef'] .moon-shadow,
+html[data-theme='seagrass'] .moon-shadow {
+  fill: color-mix(in srgb, var(--color-text) 38%, var(--color-surface));
+}
+
+/* A swell train rolling toward the beach: one wavelength per period. */
+@keyframes swell-roll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--swell-length));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .swell-roll {
+    animation: swell-roll var(--swell-period) linear infinite;
+  }
   /* A ring that swells out of "now" dots, like a ripple. */
   .now-ripple {
     transform-box: fill-box;
@@ -1119,11 +1258,64 @@ textarea {
     transform-origin: center;
     animation: sun-glow 4s ease-in-out infinite;
   }
+  /* The setup page's comfort flag flutters faster in more wind. */
+  .flag-flutter {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: flag-flutter var(--flutter-speed, 1s) ease-in-out infinite alternate;
+  }
   /* The wind arrow sways a few degrees, slower in light air. */
   .wind-sway {
     transform-box: view-box;
     transform-origin: 50% 50%;
     animation: wind-sway var(--sway-speed, 4s) ease-in-out infinite;
+  }
+  /* The loading screen's bobber rides the swell and rings the water. */
+  .bobber-bob {
+    animation: bobber-bob 2.6s ease-in-out infinite;
+  }
+  .bobber-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bobber-ring 2.6s ease-out infinite;
+  }
+  /* The landing page's "right now" dot pings slowly. */
+  .live-ping {
+    animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+@keyframes bobber-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes bobber-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes flag-flutter {
+  from {
+    transform: skewY(-6deg) scaleX(1);
+  }
+  to {
+    transform: skewY(5deg) scaleX(0.92);
   }
 }
 @keyframes now-ripple {

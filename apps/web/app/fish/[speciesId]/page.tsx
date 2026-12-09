@@ -34,6 +34,7 @@ import { Suspense, cache } from 'react'
 import type { Metadata } from 'next'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import type { UserPermit } from '@/app/api/permits/route'
+import { WaterGauge, type TempRange } from '@/app/components/water-gauge'
 import type { LegalNow } from '@/app/fish/fish-guide'
 
 export const dynamic = 'force-dynamic'
@@ -203,6 +204,12 @@ export default async function FishDetailPage({ params }: Props) {
     ...new Set([prefs?.default_location_id, ...saved.map((spot) => spot.location_id)].filter(Boolean)),
   ] as string[]
   const units: Units = prefs?.units ?? 'imperial'
+  const tempRange: TempRange = {
+    min: fish.temp_min,
+    idealLow: fish.temp_ideal_low,
+    idealHigh: fish.temp_ideal_high,
+    max: fish.temp_max,
+  }
   setRequestUnits(units)
   // The rigs this fish's setup describes (Rigs & tips' matcher), the one
   // that suits how this angler fishes first (rig-fit.ts), at most 2.
@@ -366,8 +373,11 @@ export default async function FishDetailPage({ params }: Props) {
                   </>
                 )}
                 <dt className="font-semibold text-text-muted">Water</dt>
-                <dd className="text-text">
-                  Best at {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)}
+                <dd className="flex max-w-md flex-col gap-2 text-text">
+                  <span>
+                    Best at {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)}
+                  </span>
+                  <WaterGauge range={tempRange} units={units} />
                 </dd>
               </dl>
               {/* The year at a glance: taller bars for better months,
@@ -501,6 +511,7 @@ export default async function FishDetailPage({ params }: Props) {
                 spotIds={spotIds.slice(0, 12)}
                 units={units}
                 userId={userId}
+                tempRange={tempRange}
               />
             </Suspense>
           )}

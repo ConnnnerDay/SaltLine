@@ -205,3 +205,33 @@ export function sizeText(rule: RuleText): string | null {
   const measure = text.match(/\bin\b\s*(.*)$/i)?.[1]?.trim() ?? ''
   return `${parsed.min}–${parsed.max} in ${measure} slot`.replace(/\s+/g, ' ')
 }
+
+/** "None", "None listed", "No minimum" and the like: no size limit. */
+const NO_SIZE = /^(none(\s+(listed|specific))?|no minimum(\s+(harvest\s+)?size)?)\b\s*/i
+/** "None", "None listed": no bag limit. */
+const NO_BAG = /^none(\s+listed)?$/i
+
+/**
+ * A rule's size and bag as phrases that read on their own, for lists
+ * that run them together with no labels ("Min 14 in · 5 per day"). A
+ * rule with no minimum says "No minimum size" rather than "Min None
+ * listed", keeping any note in brackets; a bag of "None" says "No bag
+ * limit". Anything else is the rule's own text.
+ */
+export function sizePhrase(rule: RuleText): string | null {
+  const text = rule.min_size?.trim()
+  if (!text) return null
+  if (NO_SIZE.test(text)) {
+    const rest = text.replace(NO_SIZE, '').trim()
+    return rest ? `No minimum size ${rest}` : 'No minimum size'
+  }
+  const sized = sizeText(rule) ?? text
+  // A range ("18–27 in") or a cap is a slot, not a minimum.
+  return /^\d/.test(sized) && !/slot|[–-]|less than|max/i.test(sized) ? `Min ${sized}` : sized
+}
+
+export function bagPhrase(bag: string | null | undefined): string | null {
+  const text = bag?.trim()
+  if (!text) return null
+  return NO_BAG.test(text) ? 'No bag limit' : text
+}

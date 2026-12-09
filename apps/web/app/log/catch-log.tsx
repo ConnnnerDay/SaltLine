@@ -8,12 +8,14 @@ import { SectionIcon } from '@/app/components/section-icon'
 import { wallClock, wallClockToIso } from '@/lib/zoned-time'
 import { fromDisplay, heightRange, length, speedRange, temp, unitLabel, weight, type Units } from '@/lib/units'
 
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
 import type { CatchEntry } from '@/app/api/catches/route'
 import { compassLabel } from '@/app/components/forecast-card'
 import { CatchInsights } from './catch-insights'
+import { WindArrow } from '@/app/components/wind-arrow'
+import { PhaseMoon, Thermo, TideArrow } from '@/app/components/condition-glyphs'
 
 /** `timezone` is the spot's IANA zone (null for a custom point), so the
  * "When" field is read as local time there. */
@@ -30,22 +32,32 @@ function numberOrNull(value: FormDataEntryValue | null): number | null {
   return text === '' ? null : Number(text)
 }
 
-function conditionsLine(entry: CatchEntry, units: Units): string | null {
+type ConditionChip = { key: string; text: string; icon?: ReactNode }
+
+/** The forecast snapshot saved with a catch, as labeled chips, each with
+ * a small picture where one helps (moon phase, wind direction, tide). */
+function conditionChips(entry: CatchEntry, units: Units): ConditionChip[] {
   const c = entry.conditions
-  if (!c) return null
-  const parts: string[] = []
-  if (c.verdict) parts.push(c.score !== null ? `${c.verdict} ${c.score}/100` : c.verdict)
+  if (!c) return []
+  const chips: ConditionChip[] = []
+  if (c.verdict) chips.push({ key: 'verdict', text: c.score !== null ? `${c.verdict} ${c.score}/100` : c.verdict })
   if (c.water_temp_f !== null)
-    parts.push(`water ${temp(c.water_temp_f, units)}${c.water_temp_is_fallback ? ' (avg)' : ''}`)
+    chips.push({
+      key: 'water',
+      text: `water ${temp(c.water_temp_f, units)}${c.water_temp_is_fallback ? ' (avg)' : ''}`,
+      icon: <Thermo />,
+    })
   if (c.wind_range_kt)
-    parts.push(
-      `wind ${c.wind_direction ? `${compassLabel(c.wind_direction)} ` : ''}${speedRange(c.wind_range_kt, units)}`,
-    )
-  if (c.wave_range_ft) parts.push(`waves ${heightRange(c.wave_range_ft, units)}`)
-  if (c.tide) parts.push(`${c.tide} tide`)
-  if (c.moon_phase) parts.push(c.moon_phase.toLowerCase())
-  if (c.solunar) parts.push(`${c.solunar} solunar`)
-  return parts.length ? parts.join(' · ') : null
+    chips.push({
+      key: 'wind',
+      text: `wind ${c.wind_direction ? `${compassLabel(c.wind_direction)} ` : ''}${speedRange(c.wind_range_kt, units)}`,
+      icon: <WindArrow direction={c.wind_direction} className="h-3.5 w-3.5" />,
+    })
+  if (c.wave_range_ft) chips.push({ key: 'waves', text: `waves ${heightRange(c.wave_range_ft, units)}` })
+  if (c.tide) chips.push({ key: 'tide', text: `${c.tide} tide`, icon: <TideArrow direction={c.tide} /> })
+  if (c.moon_phase) chips.push({ key: 'moon', text: c.moon_phase.toLowerCase(), icon: <PhaseMoon phase={c.moon_phase} /> })
+  if (c.solunar) chips.push({ key: 'solunar', text: `${c.solunar} solunar` })
+  return chips
 }
 
 export function CatchLog({
@@ -304,7 +316,7 @@ export function CatchLog({
         ) : (
           <ul className="flex flex-col gap-3">
             {catches.map((entry) => {
-              const conditions = conditionsLine(entry, units)
+              const conditions = conditionChips(entry, units)
               const size = [
                 entry.length_in !== null && length(entry.length_in, units),
                 entry.weight_lb !== null && weight(entry.weight_lb, units),
@@ -336,6 +348,18 @@ export function CatchLog({
                             className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
                         </a>
+                      )}
+                      {!fishIds[entry.species.trim().toLowerCase()] && (
+                        // A fish the guide doesn't know by that name: a plain
+                        // drawing keeps the log's cards lined up.
+                        <span
+                          aria-hidden="true"
+                          className="flex h-12 w-16 shrink-0 items-center justify-center rounded-md bg-bg ring-1 ring-inset ring-border sm:h-16 sm:w-24"
+                        >
+                          <svg viewBox="0 0 64 40" className="h-full w-full p-3 text-text-muted/40">
+                            <path d="M6 20c8-10 26-12 40-4l10-7v22l-10-7C32 32 14 30 6 20z" fill="currentColor" />
+                          </svg>
+                        </span>
                       )}
                       <div className="min-w-0">
                         <p className="font-bold text-text">
@@ -385,14 +409,15 @@ export function CatchLog({
                     {entry.notes && (
                       <p className="text-sm leading-relaxed text-text-muted">{entry.notes}</p>
                     )}
-                    {conditions && (
+                    {conditions.length > 0 && (
                       <ul aria-label="Conditions when caught" className="mt-1 flex flex-wrap gap-1.5">
-                        {conditions.split(' · ').map((part) => (
+                        {conditions.map((chip) => (
                           <li
-                            key={part}
-                            className="rounded-full border border-border bg-surface-raised px-2.5 py-0.5 text-xs text-text-muted"
+                            key={chip.key}
+                            className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-raised px-2.5 py-0.5 text-xs text-text-muted"
                           >
-                            {part}
+                            {chip.icon}
+                            {chip.text}
                           </li>
                         ))}
                       </ul>

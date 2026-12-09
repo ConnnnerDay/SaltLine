@@ -46,10 +46,9 @@ export default async function LogPage({ searchParams }: Props) {
     internalApiFetch<Preferences>('/v1/me/preferences', { userId })
       .then((prefs) => prefs.units)
       .catch(() => 'imperial' as const),
-    internalApiFetch<{ id: string; name: string }[]>('/v1/species').catch(() => []),
+    internalApiFetch<{ id: string; name: string; also_called?: string[] }[]>('/v1/species').catch(() => []),
   ])
-  // Each catalogue fish's page, by name, so a logged species links to it.
-  const fishIds = Object.fromEntries(catalogue.map((fish) => [fish.name.toLowerCase(), fish.id]))
+  const fishIds = catchFishIds(catalogue)
 
   const names = new Map<string, string>()
   const zones = new Map(curated.map((spot) => [spot.id, spot.timezone]))
@@ -95,4 +94,37 @@ export default async function LogPage({ searchParams }: Props) {
       </Container>
     </main>
   )
+}
+
+/** Each catalogue fish's page by name, so a logged species links to it
+ * and shows its photo. Other names count too ("spotted seatrout" finds
+ * speckled trout), but only one that points at a single fish and isn't
+ * a one-word family name ("rockfish", "barracuda") that ends other fish's names:
+ * a wrong picture is worse than none. A fish's own name always wins. */
+function catchFishIds(catalogue: { id: string; name: string; also_called?: string[] }[]): Record<string, string> {
+  const ids: Record<string, string> = {}
+  const lastWords = new Set(catalogue.map((fish) => fish.name.toLowerCase().split(/\s+/).at(-1)))
+  const owners = new Map<string, Set<string>>()
+  for (const fish of catalogue) {
+    for (const alias of fish.also_called ?? []) {
+      const key = alias.toLowerCase()
+      owners.set(key, (owners.get(key) ?? new Set()).add(fish.id))
+    }
+  }
+  for (const [alias, fish] of owners) {
+    const familyWord = !alias.includes(' ') && lastWords.has(alias)
+    if (fish.size === 1 && !familyWord) ids[alias] = [...fish][0]
+  }
+  // "Whiting (sea mullet)" is also just "whiting", when no other fish is.
+  const bases = new Map<string, Set<string>>()
+  for (const fish of catalogue) {
+    const base = fish.name.toLowerCase().replace(/\s*\(.*\)\s*$/, '')
+    bases.set(base, (bases.get(base) ?? new Set()).add(fish.id))
+  }
+  for (const [base, fish] of bases) {
+    if (fish.size === 1) ids[base] = [...fish][0]
+    else delete ids[base]
+  }
+  for (const fish of catalogue) ids[fish.name.toLowerCase()] = fish.id
+  return ids
 }

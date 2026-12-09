@@ -17,6 +17,7 @@ Read-only, profile-independent data; signed like every apps/api route.
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -86,6 +87,9 @@ class SpeciesSummary(BaseModel):
     (`app/data/season_zones.json`), where they differ from the above."""
     targets: list[str] = []
     spawn: Spawn | None = None
+    also_called: list[str] = []
+    """Other names anglers use for it ("spotted seatrout" for speckled
+    trout), so a catch logged under one still finds the fish."""
 
 
 class SpeciesDetail(SpeciesSummary):
@@ -102,8 +106,30 @@ class SpeciesDetail(SpeciesSummary):
     official source linked on each)."""
 
 
+# Words in a catalogue's old "Name (note)" that qualify the name rather
+# than being another name for the fish: "Spadefish (Atlantic)".
+_NOT_A_NAME = re.compile(
+    r"^(atlantic|pacific|gulf|gray|flats|spotted|coastal|shore|sport|recreational|"
+    r"sacramento|invasive|anadromous|sea-run|whitefin)$|juvenile|hawaii|florida|/",
+    re.IGNORECASE,
+)
+
+
+def _also_called(species: dict[str, object]) -> list[str]:
+    """The other names in the catalogue's old "Name (other, names)" label."""
+    legacy = species.get("legacy_name")
+    if not isinstance(legacy, str):
+        return []
+    match = re.search(r"\(([^)]*)\)", legacy)
+    # "(juvenile, banded)" describes a stage, not other names.
+    if not match or "juvenile" in match.group(1).lower():
+        return []
+    parts = (part.strip() for part in match.group(1).split(","))
+    return [part for part in parts if part and not _NOT_A_NAME.search(part)]
+
+
 def _summary(species: dict[str, object]) -> dict[str, object]:
-    return {"access": "shore", **species}
+    return {"access": "shore", **species, "also_called": _also_called(species)}
 
 
 @router.get("")

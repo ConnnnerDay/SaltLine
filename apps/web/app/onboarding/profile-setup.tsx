@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { NearbySpots } from './nearby-spots'
+import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -326,7 +327,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                   )
                 }
               >
-                {type.label}
+                <span className="flex items-center gap-2">
+                  <FishingTypeIcon type={type.value} className="h-6 w-8 shrink-0" />
+                  {type.label}
+                </span>
               </Chip>
             ))}
           </div>

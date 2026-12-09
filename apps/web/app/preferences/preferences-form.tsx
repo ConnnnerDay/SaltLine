@@ -1,5 +1,6 @@
 'use client'
 
+import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
 import { unitLabel } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -66,11 +67,14 @@ function Chips({
   options,
   isOn,
   onToggle,
+  icon,
 }: {
   label: string
   options: { value: string; label: string }[]
   isOn: (value: string) => boolean
   onToggle: (value: string) => void
+  /** A small picture before each option's label. */
+  icon?: (value: string) => React.ReactNode
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
@@ -82,8 +86,9 @@ function Chips({
             type="button"
             aria-pressed={isOn(option.value)}
             onClick={() => onToggle(option.value)}
-            className={cx(CHOICE, isOn(option.value) ? CHOICE_ON : CHOICE_OFF)}
+            className={cx(CHOICE, isOn(option.value) ? CHOICE_ON : CHOICE_OFF, icon && 'inline-flex items-center gap-2')}
           >
+            {icon?.(option.value)}
             {option.label}
           </button>
         ))}
@@ -240,6 +245,7 @@ export function PreferencesForm({
           <Chips
             label="Where"
             options={FISHING_TYPES}
+            icon={(value) => <FishingTypeIcon type={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.fishing_types?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_types: toggleIn(p.fishing_types, value) }))

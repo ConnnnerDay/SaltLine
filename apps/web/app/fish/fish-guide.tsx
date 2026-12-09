@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react'
 import { cx } from '@/app/components/ui/cx'
 import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, REGIONS, ZONE_LABEL, absentIn, seasonOf, spawningIn, type FishSummary, type GuideFish } from '@/lib/fish'
 import { BaitThisMonth } from './bait-this-month'
+import { SeasonStrip } from '@/app/components/season-strip'
 import { temp, type Units } from '@/lib/units'
 
 
@@ -296,6 +297,15 @@ export function FishGuide({
         </section>
       )}
 
+      {listed.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted" aria-hidden="true">
+          <span>Bars run Jan to Dec:</span>
+          <span className="flex items-center gap-1"><span className="h-3 w-2.5 rounded-[1px] bg-tier-prime" /> peak</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2.5 rounded-[1px] bg-tier-high" /> in season</span>
+          <span className="flex items-center gap-1"><span className="h-1 w-2.5 rounded-[1px] bg-tier-low" /> off</span>
+          <span className="flex items-center gap-1"><span className="h-[2px] w-2.5 rounded-full bg-text" /> this month</span>
+        </p>
+      )}
       {results.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-text-muted">
           <EmptyScene />
@@ -363,6 +373,7 @@ export function FishGuide({
                       {fish.access !== 'shore' && <span className="text-text-muted">{ACCESS_LABEL[fish.access]}</span>}
                       {pickWarning(fish.id) && <span className="font-semibold text-nogo-text">⚠ {pickWarning(fish.id)}</span>}
                     </span>
+                    <SeasonStrip fish={fish} month={month} region={regionKey} zone={zoneKey} />
                     <span className="text-xs text-text-muted">
                       {temp(fish.temp_ideal_low, units)}–{temp(fish.temp_ideal_high, units)} water ·{' '}
                       {fish.regions.map((key) => REGION_LABEL[key] ?? key).join(', ')}

@@ -79,7 +79,7 @@ function Compass({ windFrom, seaBearing }: { windFrom: number | null; seaBearing
       {sea && <path d={sea} className="fill-water" />}
       <circle cx={60} cy={60} r={46} fill="none" strokeWidth={1.5} className="stroke-border" />
       {['N', 'E', 'S', 'W'].map((label, index) => {
-        const [x, y] = at(index * 90, 55)
+        const [x, y] = at(index * 90, 53)
         return (
           <text key={label} x={x} y={y + 3.5} textAnchor="middle" className="fill-text-muted text-[10px] font-bold">
             {label}

@@ -122,13 +122,20 @@ export function Route({ d }: { d: string }) {
   return <path d={d} fill="none" stroke={RED} strokeWidth="3" strokeDasharray="7 5" strokeLinecap="round" markerEnd="url(#bait-arrow)" />
 }
 
+const LETTER = 8.3
+
 /** A label with an optional pointer line to (tx, ty). */
 export function Label({ x, y, text, tx, ty, color = INK }: { x: number; y: number; text: string; tx?: number; ty?: number; color?: string }) {
-  // Keep the whole label inside the 200-wide panel (≈6.7 units a letter
-  // at 11), shrinking a label too long to fit.
-  const fontSize = Math.min(11, (184 / (text.length * 6.7)) * 11)
-  const half = (text.length * 6.7 * (fontSize / 11)) / 2
-  x = Math.min(Math.max(x, 8 + half), 192 - half)
+  // Keep the whole label inside the 200-wide panel, shrinking a label too
+  // long to fit. 8.3 units a letter at 11: measured in Chromium, the
+  // heavy capitals run 7.5-8.5 wide (6.7 let long labels spill off the
+  // panel's edges).
+  // The step number sits over the panel's top-left corner: a label up
+  // there starts clear of it.
+  const left = y < 44 ? 34 : 8
+  const fontSize = Math.min(11, ((192 - left) / (text.length * LETTER)) * 11)
+  const half = (text.length * LETTER * (fontSize / 11)) / 2
+  x = Math.min(Math.max(x, left + half), 192 - half)
   return (
     <g>
       {tx !== undefined && ty !== undefined && <path d={`M${x} ${ty < y ? y - fontSize : y + 3} L${tx} ${ty}`} stroke={INK} strokeWidth="1.5" />}
@@ -482,8 +489,8 @@ const ART: Record<string, Art[]> = {
         <Route d="M10 70 C30 70 48 72 70 80" />
         <Dot x={74} y={80} />
         <Label x={36} y={34} text="FAN OFF" tx={24} ty={60} />
-        <Label x={40} y={124} text="IN: TAIL END" tx={22} ty={72} />
-        <Label x={136} y={124} text="OUT: UNDERSIDE" tx={76} ty={84} />
+        <Label x={40} y={108} text="IN: TAIL END" tx={22} ty={72} />
+        <Label x={140} y={126} text="OUT: UNDERSIDE" tx={76} ty={84} />
       </Panel>
     ),
     (label) => (
@@ -521,8 +528,8 @@ const ART: Record<string, Art[]> = {
           <path d="M86 29 V48" stroke={INK} strokeWidth="1.2" />
           <Baitfish x={30} y={56} s={1} w={128} />
         </Through>
-        <Label x={152} y={44} text="IN FRONT OF THE FIN" tx={100} ty={58} />
-        <Label x={100} y={126} text="ABOVE THE SPINE" tx={92} ty={70} />
+        <Label x={100} y={108} text="IN FRONT OF THE FIN" tx={100} ty={74} />
+        <Label x={100} y={126} text="ABOVE THE SPINE" />
       </Panel>
     ),
     (label) => (

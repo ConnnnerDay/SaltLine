@@ -2,7 +2,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { homeLocationId, needsProfileSetup } from '@/lib/home-location'
+import { Suspense } from 'react'
 import { Button, Container } from './components/ui'
+import { LiveSpotPreview } from './components/live-spot-preview'
 
 /**
  * Landing page: a deep-ocean hero asking the one question people come
@@ -49,7 +51,8 @@ export default async function Home() {
   return (
     <main>
       <section className="ocean-hero relative overflow-hidden px-4 pb-24 pt-12 sm:pb-28 sm:pt-20">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1fr_20rem]">
+        <div className="flex flex-col gap-6">
           <h1 className="flex flex-col gap-3">
             <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#ff7d5c]">Saltline</span>
             <span className="max-w-3xl font-serif text-5xl font-normal leading-[0.95] text-white sm:text-7xl">
@@ -74,6 +77,12 @@ export default async function Home() {
               Log in
             </Button>
           </div>
+        </div>
+        {/* Today's real forecast for a public spot, streamed in so the
+            hero never waits on the API. */}
+        <Suspense fallback={null}>
+          <LiveSpotPreview locationId={POPULAR_SPOTS[0].id} label={POPULAR_SPOTS[0].label} />
+        </Suspense>
         </div>
         {/* A line of surf along the bottom of the hero. */}
         <svg

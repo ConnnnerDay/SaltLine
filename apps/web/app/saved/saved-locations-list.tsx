@@ -238,7 +238,7 @@ const SCORE_METER: Record<string, string> = {
   Poor: 'bg-danger-text',
 }
 
-function LocationForecastSummary({
+export function LocationForecastSummary({
   forecast,
   units,
   nowMs,

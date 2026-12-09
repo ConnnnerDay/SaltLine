@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { BrandMark } from './brand-mark'
 import { AuthStatus } from './auth-status'
-import { ThemeToggle } from './theme-toggle'
 import { MainNavLinks } from './main-nav'
 import { QuickJumpButton } from './quick-jump'
 
@@ -29,7 +28,6 @@ export function SiteHeader() {
             <MainNavLinks />
             <QuickJumpButton />
             <AuthStatus />
-            <ThemeToggle />
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { hooksFor } from '@/lib/hook-bait'
 import { runsFor } from '@/lib/runs'
 import { sinkerAdvice } from '@/lib/sinker'
 import { bagPhrase, sizePhrase } from '@/lib/size-rule'
+import { SizeRuler } from './size-ruler'
 import { KeepCheck } from './keep-check'
 import { pickWarning } from '@/lib/fish-id'
 import { cx } from './ui/cx'
@@ -1581,6 +1582,7 @@ function SizeAndBagLimits({ guidance, profile = null }: { guidance: FishingGuida
                 .filter(Boolean)
                 .join(' · ') || 'See state rules'}
             </span>
+            <SizeRuler rule={regulation} units={requestUnits()} />
             <SeasonBadge status={regulation.season_status} note={regulation.season_note} boatStatus={regulation.boat_season_status} />
             {regulation.notes && <span className="text-text-muted">{regulation.notes}</span>}
             <RegulationExtras regulation={regulation} units={requestUnits()} profile={profile} />

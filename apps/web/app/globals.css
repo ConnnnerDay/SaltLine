@@ -12,7 +12,7 @@
  * dashboard, ocean blue, coral accent, sand-toned light theme --
  * after the oklch "photographic" rebrand was rejected by the product
  * owner. Like the original, dark is the default theme; light is opt-in
- * via the header's theme toggle (html[data-theme="light"], persisted in
+ * from Settings > Appearance (html[data-theme="light"], persisted in
  * localStorage and applied before first paint by app/layout.tsx's
  * inline bootstrap script).
  *
@@ -1219,6 +1219,19 @@ textarea {
 /* Ongoing, gentle motion: only for people who haven't asked for less
  * (an infinite loop at the global 0.01ms reduced-motion speed would
  * flicker, so these are opted in rather than slowed down). */
+/* The moon's dark side: the border color on dark themes; on light
+ * ones that is as pale as the card, so a crescent vanished into it, and
+ * a mid grey takes its place. */
+.moon-shadow {
+  fill: var(--color-border);
+}
+html[data-theme='light'] .moon-shadow,
+html[data-theme='sea-fog'] .moon-shadow,
+html[data-theme='coral-reef'] .moon-shadow,
+html[data-theme='seagrass'] .moon-shadow {
+  fill: color-mix(in srgb, var(--color-text) 38%, var(--color-surface));
+}
+
 /* A swell train rolling toward the beach: one wavelength per period. */
 @keyframes swell-roll {
   from {

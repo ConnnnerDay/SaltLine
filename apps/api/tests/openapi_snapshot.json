@@ -2622,6 +2622,17 @@
       },
       "Sighting": {
         "properties": {
+          "bearing_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearing Deg"
+          },
           "distance_miles": {
             "title": "Distance Miles",
             "type": "number"

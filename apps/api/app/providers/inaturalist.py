@@ -95,6 +95,11 @@ def _name(taxon: dict[str, Any]) -> str:
     )
 
 
+def _rounded_bearing(lat: float, lng: float, olat: float, olng: float) -> int:
+    """Direction from the spot to a sighting, to the nearest 10 degrees."""
+    return round(_bearing_degrees(lat, lng, olat, olng) / 10) * 10 % 360
+
+
 def parse_sightings(
     counts: dict[str, Any], observations: dict[str, Any], lat: float, lng: float
 ) -> RecentSightings:
@@ -127,7 +132,7 @@ def parse_sightings(
                 scientific_name=str(taxon.get("name") or ""),
                 observed_on=observed,
                 distance_miles=round(_haversine_miles(lat, lng, olat, olng), 1),
-                bearing_deg=round(_bearing_degrees(lat, lng, olat, olng) / 10) * 10 % 360,
+                bearing_deg=_rounded_bearing(lat, lng, olat, olng),
                 place=obs.get("place_guess"),
                 url=str(
                     obs.get("uri")

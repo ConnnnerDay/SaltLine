@@ -1282,6 +1282,12 @@ function RigsAndTips({
                   "What's biting" card opens it (rig-jump.tsx). */}
               <details id={rigAnchor(id)} className="group/rig scroll-mt-36 rounded-md border border-border bg-surface-raised">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 items-center gap-3.5">
+                  {/* The rig at a glance while folded; open, the full
+                      drawing below takes over. */}
+                  <span aria-hidden="true" className="hidden w-28 shrink-0 overflow-hidden rounded-md border border-border bg-bg/60 sm:block group-open/rig:sm:hidden">
+                    <RigDiagram id={id} className="h-auto w-full" />
+                  </span>
                   <span className="flex min-w-0 flex-col gap-1.5">
                     <span className="flex flex-wrap items-center gap-2 text-base font-bold text-text">
                       {rig.name}
@@ -1305,6 +1311,7 @@ function RigsAndTips({
                         </span>
                       )}
                     </span>
+                  </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted group-hover/rig:text-text">
                     <span className="group-open/rig:hidden">Details</span>

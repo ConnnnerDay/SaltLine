@@ -1614,6 +1614,7 @@ export function ForecastCard({
         ? `${conditions.wind_direction ? `${compassLabel(conditions.wind_direction)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
         : '—',
       note: conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
+      windFrom: conditions?.wind_range_kt ? conditions.wind_direction : null,
       rule: 'border-t-border',
     },
     {

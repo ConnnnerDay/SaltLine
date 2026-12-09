@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
 import { height, heightRange, speedRange } from '@/lib/units'
@@ -101,6 +102,48 @@ function swellKind(period: number): string {
   return 'Short-period wind chop: choppy and close-spaced.'
 }
 
+/** Deep-water wavelength in meters for a wave period in seconds (gT²/2π). */
+const wavelength = (period: number) => 1.56 * period * period
+
+/**
+ * A side view of one wave train rolling in toward the beach on the
+ * right. The spacing between crests is the real deep-water wavelength
+ * for its period, all trains on the same scale, so a 13 s groundswell
+ * shows long, spread-out rollers and 5 s chop shows crowded little
+ * ones; heights share one scale too. With motion allowed, a crest
+ * arrives every `period_s` seconds, in real time.
+ */
+function SwellProfile({ train, span, tallest }: { train: Swell; span: number; tallest: number }) {
+  const W = 200
+  const H = 40
+  const SEA = 26
+  const length = (wavelength(train.period_s) / span) * W
+  const amplitude = Math.max(1.2, (train.height_ft / tallest) * 9)
+  // Trochoid-ish: sharper crests and flatter troughs than a sine.
+  const points: string[] = []
+  for (let px = -length; px <= W + 2; px += 2) {
+    const phase = (px / length) * 2 * Math.PI
+    const shape = Math.cos(phase) + 0.18 * Math.cos(2 * phase)
+    points.push(`${px.toFixed(1)},${(SEA - amplitude * shape * 0.85).toFixed(1)}`)
+  }
+  const crest = `M${points.join('L')}`
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="h-10 w-full max-w-56 shrink-0 sm:w-44">
+      <svg x={0} y={0} width={W - 14} height={H}>
+        <g
+          className="swell-roll"
+          style={{ '--swell-period': `${train.period_s}s`, '--swell-length': `${length}px` } as CSSProperties}
+        >
+          <path d={`${crest}L${W + 2},${H}L${-length},${H}Z`} className="fill-water" opacity={0.55} />
+          <path d={crest} fill="none" className="stroke-tier-high" strokeWidth={1.6} strokeLinejoin="round" />
+        </g>
+      </svg>
+      {/* The beach the train is heading for. */}
+      <path d={`M${W - 22} ${H}Q${W - 14} ${SEA - 2} ${W} ${SEA - 8}V${H}Z`} className="fill-sand" opacity={0.85} />
+    </svg>
+  )
+}
+
 export function WindAndWaves({ forecast }: { forecast: ForecastEnvelope }) {
   const conditions = (forecast.conditions ?? {}) as {
     wind_effect?: WindEffect | null
@@ -115,6 +158,10 @@ export function WindAndWaves({ forecast }: { forecast: ForecastEnvelope }) {
   const windFrom = direction ? (BEARING[direction] ?? null) : null
   if (!effect && swell.length === 0) return null
   const units = requestUnits()
+  // One scale for every train's picture: room for the longest wave and a
+  // bit, but never less than 200 m of sea, so short chop isn't stretched.
+  const swellSpan = Math.max(200, ...swell.map((train) => wavelength(train.period_s) * 1.3))
+  const tallestSwell = Math.max(1, ...swell.map((train) => train.height_ft))
 
   return (
     <Card className="flex flex-col gap-5">
@@ -167,7 +214,7 @@ export function WindAndWaves({ forecast }: { forecast: ForecastEnvelope }) {
                       <path d="M12 4v16M6 14l6 6 6-6" />
                     </g>
                   </svg>
-                  <span className="flex flex-col gap-0.5 text-sm">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
                     <span className="font-semibold tabular-nums text-text">
                       {height(train.height_ft, units, 0)} at {train.period_s} s{' '}
                       <span className="font-normal text-text-muted">from the {train.direction}</span>
@@ -175,6 +222,7 @@ export function WindAndWaves({ forecast }: { forecast: ForecastEnvelope }) {
                     <span className={cx('text-xs', train.period_s >= 10 ? 'text-marginal-text' : 'text-text-muted')}>
                       {swellKind(train.period_s)}
                     </span>
+                    <SwellProfile train={train} span={swellSpan} tallest={tallestSwell} />
                   </span>
                 </li>
               ))}

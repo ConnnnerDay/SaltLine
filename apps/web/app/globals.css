@@ -1219,7 +1219,20 @@ textarea {
 /* Ongoing, gentle motion: only for people who haven't asked for less
  * (an infinite loop at the global 0.01ms reduced-motion speed would
  * flicker, so these are opted in rather than slowed down). */
+/* A swell train rolling toward the beach: one wavelength per period. */
+@keyframes swell-roll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--swell-length));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .swell-roll {
+    animation: swell-roll var(--swell-period) linear infinite;
+  }
   /* A ring that swells out of "now" dots, like a ripple. */
   .now-ripple {
     transform-box: fill-box;

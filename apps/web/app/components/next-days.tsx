@@ -6,6 +6,9 @@ import { limitsFor } from '@/lib/fishing-style'
 import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
 import { Moon, moonAge } from './sky'
 import { WeatherIcon } from './weather-icon'
+import { WindArrow } from './wind-arrow'
+import { TideDay } from './tide-day'
+import { currentTime } from '@/lib/clock'
 import { Card } from './ui'
 import { cx } from './ui/cx'
 
@@ -76,6 +79,12 @@ export function NextDays({
   const topCount = days.filter((day) => day.score === topScore).length
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
+  // One height scale for every card's tide curve, so the days compare.
+  const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
+  const tideRange: [number, number] = tideHeights.length
+    ? [Math.min(...tideHeights), Math.max(...tideHeights)]
+    : [0, 1]
+  const nowMs = currentTime().getTime()
   const overLimit = (day: DayOutlook) =>
     Boolean(
       (limits.wind && day.wind_range_kt && day.wind_range_kt[1] > limits.wind.value) ||
@@ -154,7 +163,8 @@ export function NextDays({
               <dl className="flex flex-col gap-0.5 text-sm">
                 <div className="flex justify-between gap-2">
                   <dt className="text-text-muted">Wind</dt>
-                  <dd className="whitespace-nowrap text-right font-semibold tabular-nums text-text">
+                  <dd className="flex items-center justify-end gap-1 whitespace-nowrap text-right font-semibold tabular-nums text-text">
+                    {day.wind_range_kt && <WindArrow direction={day.wind_direction} />}
                     {day.wind_range_kt
                       ? `${day.wind_direction ? `${compassLabel(day.wind_direction)} ` : ''}${speedRange(day.wind_range_kt, units)}`
                       : '—'}
@@ -192,16 +202,21 @@ export function NextDays({
                   <span className="text-text-muted">Solunar {day.solunar_rating.toLowerCase()}</span>
                 </span>
               </div>
-              {day.tides.length > 0 && (
-                <ul className="flex flex-col gap-0.5 text-xs tabular-nums text-text-muted">
-                  {day.tides.map((tide) => (
-                    <li key={tide.time} className="flex justify-between gap-2">
-                      <span>{tide.kind === 'high' ? 'High' : 'Low'}</span>
-                      <span className="text-text">{tideTime.format(new Date(tide.time))}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {day.tides.length >= 2 ? (
+                <TideDay
+                  tides={day.tides}
+                  date={day.date}
+                  timeZone={timezone}
+                  range={tideRange}
+                  nowMs={nowMs}
+                  units={units}
+                />
+              ) : day.tides.length === 1 ? (
+                <p className="flex justify-between gap-2 text-xs tabular-nums text-text-muted">
+                  <span>{day.tides[0].kind === 'high' ? 'High' : 'Low'}</span>
+                  <span className="text-text">{tideTime.format(new Date(day.tides[0].time))}</span>
+                </p>
+              ) : null}
             </li>
           )
         })}

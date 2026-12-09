@@ -677,6 +677,28 @@ export function formatBestWindowRange(window: BestWindow, timezone: string): str
   return `${formatter.format(start)} – ${formatter.format(end)}`
 }
 
+/**
+ * Today's best window as a plain start/end/reasons range, from the same
+ * hourly outlook the "Best window today" callout uses, so the Week tab's
+ * Today card and "Best bet this week" name the same hours. `undefined`
+ * when there is no hourly outlook (callers then fall back to the day
+ * outlook's own window); `null` when the rest of today has none.
+ */
+export function todaysBestRange(
+  forecast: ForecastEnvelope,
+  now: number = Date.now(),
+): { start: string; end: string; reasons: string[] } | null | undefined {
+  if (!forecast.hourly_outlook) return undefined
+  const window = deriveBestWindow(forecast.hourly_outlook, now)
+  if (!window) return null
+  const last = window.hours[window.hours.length - 1]
+  return {
+    start: window.hours[0].time,
+    end: new Date(new Date(last.time).getTime() + 3_600_000).toISOString(),
+    reasons: Array.from(new Set(window.hours.flatMap((hour) => hour.reasons))),
+  }
+}
+
 function BestWindowCallout({ window, timezone }: { window: BestWindow; timezone: string }) {
   const rangeLabel = formatBestWindowRange(window, timezone)
   const reasons = Array.from(new Set(window.hours.flatMap((hour) => hour.reasons)))

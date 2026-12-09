@@ -3,7 +3,7 @@ import { requestUnits } from '@/lib/request-units'
 import { degrees, heightRange, speedRange } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
 import { limitsFor } from '@/lib/fishing-style'
-import { compassLabel, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
+import { compassLabel, todaysBestRange, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
 import { Moon, moonAge } from './sky'
 import { WeatherIcon } from './weather-icon'
 import { WindArrow } from './wind-arrow'
@@ -85,6 +85,13 @@ export function NextDays({
     ? [Math.min(...tideHeights), Math.max(...tideHeights)]
     : [0, 1]
   const nowMs = currentTime().getTime()
+  // Today's window comes from the hourly outlook, the same one the
+  // "Best window today" callout and saved-spot cards use; later days keep
+  // the day outlook's dawn/dusk window.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(nowMs)
+  const todayRange = todaysBestRange(forecast, nowMs)
+  const windowFor = (day: DayOutlook) =>
+    day.date === today && todayRange !== undefined ? todayRange : (day.best_window ?? null)
   const overLimit = (day: DayOutlook) =>
     Boolean(
       (limits.wind && day.wind_range_kt && day.wind_range_kt[1] > limits.wind.value) ||
@@ -182,14 +189,19 @@ export function NextDays({
                   Over your limits: {day.comfort_reasons.join('; ')}
                 </p>
               )}
-              {day.best_window && (
-                <p className="rounded-md bg-primary-tint px-2.5 py-1.5 text-xs leading-snug text-text">
-                  <span className="font-bold text-primary">
-                    Go {tideTime.format(new Date(day.best_window.start))}–{tideTime.format(new Date(day.best_window.end))}
-                  </span>
-                  <span className="block text-text-muted">{day.best_window.reasons.slice(1).join(' · ') || day.best_window.reasons[0]}</span>
-                </p>
-              )}
+              {(() => {
+                const window = windowFor(day)
+                if (!window || new Date(window.end).getTime() <= nowMs) return null
+                const why = day.date === today && todayRange ? window.reasons.join(' · ') : window.reasons.slice(1).join(' · ') || window.reasons[0]
+                return (
+                  <p className="rounded-md bg-primary-tint px-2.5 py-1.5 text-xs leading-snug text-text">
+                    <span className="font-bold text-primary">
+                      Go {tideTime.format(new Date(window.start))}–{tideTime.format(new Date(window.end))}
+                    </span>
+                    {why && <span className="block text-text-muted">{why}</span>}
+                  </p>
+                )
+              })()}
               {overLimit(day) && (
                 <span className="w-fit rounded-full bg-marginal-bg px-2 py-0.5 text-xs font-semibold text-marginal-text">
                   Over your limits

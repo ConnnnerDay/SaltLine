@@ -52,7 +52,10 @@ export function BaitThisMonth({
   month,
   units,
   fish = [],
+  title,
 }: {
+  /** "Bait in March" while the guide browses another month. */
+  title?: string
   region: string
   /** Their local area (lib/fish.ts ZONE_LABEL), when the guide is on
    * their home region: catch-your-own seasons follow it (Florida's
@@ -129,7 +132,7 @@ export function BaitThisMonth({
     <details className="group rounded-lg border border-border bg-surface shadow-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="section-label text-text! flex items-center gap-2"><SectionIcon title="Bait this month" />Bait this month</span>
+          <span className="section-label text-text! flex items-center gap-2"><SectionIcon title={title ?? 'Bait this month'} />{title ?? 'Bait this month'}</span>
           <span className="text-xs text-text-muted">
             {inSeason.length} in season for {MONTH_NAMES[month - 1]}
             {region !== 'all' && REGION_LABEL[region] ? ` · ${REGION_LABEL[region]}` : ''}

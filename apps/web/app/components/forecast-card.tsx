@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { SectionIcon } from '@/app/components/section-icon'
 import { BaitText } from './bait-term'
-import { Suspense, type ReactNode } from 'react'
+import { ScoreSteps } from './score-steps'
+import { Suspense } from 'react'
 import { SeasonBadge, StaleLimitsWarning } from './season-badge'
 import { formatAsOf, type SeasonStatus } from '@/lib/regulations'
 import { Badge, type BadgeVariant, Button, Card } from './ui'
@@ -40,7 +41,7 @@ import { SurfZone } from './surf-zone'
 import { WeatherIcon } from './weather-icon'
 import { currentTime } from '@/lib/clock'
 import { requestUnits } from '@/lib/request-units'
-import { distance, height, heightRange, localizeText, speedRange, temp, type Units } from '@/lib/units'
+import { distance, height, heightRange, localizeText, speedRange, temp } from '@/lib/units'
 import { ForecastTabs } from './forecast-tabs'
 import { ForecastLayoutProvider, HeadlineStats, ShowIf, WithinBitingCount, type StatTileData } from './forecast-layout'
 import type { NearbyCam } from '@/lib/get-cams'
@@ -870,85 +871,6 @@ const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', '
 
 /** A wind direction as a compass point. Older cached forecasts can
  * carry raw degrees ("32.0") from the CO-OPS wind feed. */
-/**
- * "Why this score" as steps: each factor's push drawn on a 0–100 bar,
- * from where the score stood before it to where it stood after, starting
- * at the 50 every day starts at and ending at the score itself (which is
- * held between 0 and 100, so the last step can stop short of the sum).
- */
-function ScoreSteps({
-  factors,
-  final,
-  units,
-}: {
-  factors: { description: string; impact: number }[]
-  final: number | null
-  units: Units
-}) {
-  const clamp = (value: number) => Math.min(100, Math.max(0, value))
-  let running = 50
-  const steps = factors.map((factor) => {
-    const before = running
-    running += factor.impact
-    return { ...factor, before: clamp(before), after: clamp(running) }
-  })
-  const track = (children: ReactNode) => (
-    <span aria-hidden="true" className="relative h-2 w-24 shrink-0 self-center rounded-full bg-border sm:w-36">
-      <span className="absolute inset-y-0 left-1/2 w-px bg-text-muted/40" />
-      {children}
-    </span>
-  )
-  return (
-    <ul className="mt-2 flex flex-col gap-1.5 text-sm">
-      <li className="flex items-baseline gap-2.5">
-        <span className="w-9 shrink-0 text-right font-bold tabular-nums text-text-muted">50</span>
-        {track(<span className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-muted" style={{ left: '50%' }} />)}
-        <span className="text-text-muted">Where every day starts</span>
-      </li>
-      {steps.map((step) => {
-        const up = step.impact > 0
-        const lo = Math.min(step.before, step.after)
-        const width = Math.abs(step.after - step.before)
-        return (
-          <li key={step.description} className="flex items-baseline gap-2.5">
-            <span
-              className={cx(
-                'w-9 shrink-0 text-right font-bold tabular-nums',
-                up ? 'text-go-text' : step.impact < 0 ? 'text-danger-text' : 'text-text-muted',
-              )}
-            >
-              {up ? '+' : step.impact < 0 ? '−' : ''}
-              {Math.abs(Math.round(step.impact))}
-            </span>
-            {track(
-              <>
-                <span
-                  className={cx('absolute inset-y-0 rounded-full', up ? 'bg-go-text' : 'bg-danger-text')}
-                  style={{ left: `${lo}%`, width: `${Math.max(width, 1)}%` }}
-                />
-                <span
-                  className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text"
-                  style={{ left: `${step.after}%` }}
-                />
-              </>,
-            )}
-            <span className="text-text">{localizeText(step.description, units)}</span>
-          </li>
-        )
-      })}
-      {final !== null && (
-        <li className="flex items-baseline gap-2.5 border-t border-border pt-1.5">
-          <span className="w-9 shrink-0 text-right font-bold tabular-nums text-text">{final}</span>
-          {track(
-            <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${clamp(final)}%` }} />,
-          )}
-          <span className="font-semibold text-text">Today&apos;s score</span>
-        </li>
-      )}
-    </ul>
-  )
-}
-
 export function compassLabel(direction: string): string {
   const degrees = Number(direction)
   if (/^variable$/i.test(direction)) return 'Variable'
@@ -1917,7 +1839,7 @@ export function ForecastCard({
               </summary>
               <ScoreSteps factors={score.factors} final={score.score} units={units} />
               <p className="mt-2 text-xs text-text-muted">
-                Every day starts at 50; each line moved it up or down, drawn as a step along the 0–100 bar.
+                Every day starts at 50; each line moved it up or down, drawn as a step along the 0–100 bar. Tap a line to see the score without it.
               </p>
             </details>
           )}

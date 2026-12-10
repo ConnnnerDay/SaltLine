@@ -1,3 +1,6 @@
+'use client'
+
+import { useRef, type PointerEvent } from 'react'
 import { cx } from './ui/cx'
 
 /** The hours each usual-time answer covers: apps/api's
@@ -21,16 +24,68 @@ const NAMES: Record<string, string> = {
 
 /**
  * A day from midnight to midnight with the chosen usual times lit and the
- * rest faded, so "Dawn" and "Evening" read as real hours. Decorative; the
- * caption says the same in words.
+ * rest faded, so "Dawn" and "Evening" read as real hours. With `onChange`
+ * it is also a picker: tap a stretch of the day, or drag across several,
+ * to switch them on or off (the drag keeps doing whatever the first tap
+ * did). Without, it's decorative and the caption says the same in words.
  */
-export function DayStrip({ times }: { times: string[] }) {
+export function DayStrip({ times, onChange }: { times: string[]; onChange?: (times: string[]) => void }) {
   const any = times.length === 0
   const order = ['dawn', 'morning', 'afternoon', 'evening', 'night']
   const chosen = order.filter((time) => times.includes(time))
+  const stripRef = useRef<HTMLDivElement>(null)
+  // While dragging: whether this drag switches times on or off, and what it
+  // has switched so far (state updates land between pointer events).
+  const drag = useRef<{ on: boolean; times: string[] } | null>(null)
+
+  const bandAt = (event: PointerEvent) => {
+    const box = stripRef.current?.getBoundingClientRect()
+    if (!box) return null
+    const hour = Math.min(23.99, Math.max(0, ((event.clientX - box.left) / box.width) * 24))
+    return BANDS.find((band) => hour >= band.from && hour < band.to)?.value ?? null
+  }
+  const paint = (value: string) => {
+    const d = drag.current
+    if (!d || !onChange) return
+    const has = d.times.includes(value)
+    if (d.on === has) return
+    d.times = d.on ? [...d.times, value] : d.times.filter((time) => time !== value)
+    onChange(d.times)
+  }
+  const down = (event: PointerEvent) => {
+    const value = bandAt(event)
+    if (!value || !onChange) return
+    // touch-action: pan-y on the strip: a finger sliding along it paints,
+    // one moving up or down still scrolls the page. The chips above are
+    // the keyboard and screen-reader way in; the strip is aria-hidden.
+    ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+    drag.current = { on: !times.includes(value), times }
+    paint(value)
+  }
+  const move = (event: PointerEvent) => {
+    if (!drag.current) return
+    const value = bandAt(event)
+    if (value) paint(value)
+  }
+  const up = () => {
+    drag.current = null
+  }
+
   return (
     <figure className="flex flex-col gap-1.5">
-      <div className="relative flex h-9 overflow-hidden rounded-md border border-border" aria-hidden="true">
+      <div
+        ref={stripRef}
+        className={cx(
+          'relative flex overflow-hidden rounded-md border border-border',
+          onChange ? 'h-12 cursor-pointer select-none' : 'h-9',
+        )}
+        style={onChange ? { touchAction: 'pan-y' } : undefined}
+        aria-hidden="true"
+        onPointerDown={onChange ? down : undefined}
+        onPointerMove={onChange ? move : undefined}
+        onPointerUp={onChange ? up : undefined}
+        onPointerCancel={onChange ? up : undefined}
+      >
         {BANDS.map((band, index) => {
           const on = any || times.includes(band.value)
           return (
@@ -73,6 +128,7 @@ export function DayStrip({ times }: { times: string[] }) {
       </div>
       <figcaption className="text-xs text-text-muted">
         {any ? 'No usual times: your forecast looks at the whole day.' : `Your hours: ${chosen.map((time) => NAMES[time]).join(', ')}`}
+        {onChange && <> · Tap or drag across the day to change them.</>}
       </figcaption>
     </figure>
   )

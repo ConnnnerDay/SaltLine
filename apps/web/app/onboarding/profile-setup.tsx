@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { NearbySpots } from './nearby-spots'
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
-import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { TidePicker } from '@/app/components/tide-picker'
 import { DayStrip } from '@/app/components/day-strip'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
@@ -654,23 +655,10 @@ export function ProfileSetup({
               </Chip>
             ))}
           </div>
-          <DayStrip times={times} />
-          <div className="flex flex-col gap-2" role="group" aria-label="Preferred tide">
+          <DayStrip times={times} onChange={setTimes} />
+          <div className="flex flex-col gap-2">
             <span className="text-sm font-medium text-text">Preferred tide (optional)</span>
-            <div className="flex flex-wrap gap-2">
-              {TIDE_PREFERENCES.map((option) => (
-                <Chip
-                  key={option.value}
-                  selected={tide === option.value}
-                  onClick={() => setTide((current) => (current === option.value ? null : option.value))}
-                >
-                  <span className="flex items-center gap-2">
-                    <TideIcon tide={option.value} className="h-6 w-8 shrink-0" />
-                    {option.label}
-                  </span>
-                </Chip>
-              ))}
-            </div>
+            <TidePicker value={tide} onChange={setTide} />
           </div>
         </div>
       )}

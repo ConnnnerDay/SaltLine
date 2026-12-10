@@ -36,7 +36,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
     <main>
       <Container>
         <div className="mx-auto flex max-w-3xl flex-col gap-6 py-10 sm:py-14">
-          <ProfileSetup next={safeRedirectTarget(next ?? null, '/locations')} spots={spots} />
+          <ProfileSetup next={safeRedirectTarget(next ?? null, '/locations')} spots={spots} userId={session.user.id} />
         </div>
       </Container>
     </main>

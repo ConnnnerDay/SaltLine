@@ -5,6 +5,7 @@ import { NearbySpots } from './nearby-spots'
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
 import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { DayStrip } from '@/app/components/day-strip'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -105,7 +106,16 @@ function GearRow({
  * everything in one PATCH (marking the profile complete) and goes to the
  * home spot's forecast, or to search if no spot was picked.
  */
-export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSpot[] }) {
+export function ProfileSetup({
+  next,
+  spots = [],
+  userId,
+}: {
+  next: string
+  spots?: MapSpot[]
+  /** Keys the in-progress draft to this account (see `draftKey`). */
+  userId: string
+}) {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [home, setHome] = useState<LocationSearchResult | null>(null)
@@ -146,6 +156,18 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
   const [error, setError] = useState<string | null>(null)
 
   const isLast = step === STEP_TITLES.length - 1
+  // Whether the current step has an answer yet: "Next" says "Skip" when
+  // it doesn't, so it's clear every step is optional.
+  const answered = [
+    Boolean(home ?? savedHomeId),
+    types.length > 0 || methods.length > 0,
+    targets.length > 0,
+    times.length > 0 || tide !== null,
+    lures !== null || liveBait !== null || cutBait !== null,
+    windKt !== null || surfFt !== null,
+    experience !== null,
+    true,
+  ][step]
 
   // A new step starts at its top: after a long step (the map), "Next"
   // otherwise leaves the page scrolled past the new step's heading.
@@ -161,6 +183,51 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
     if (top < 0) cardRef.current?.scrollIntoView({ block: 'start' })
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
+
+  // Answers in progress are kept in this tab (sessionStorage, keyed to
+  // the account), so a reload or a trip to another page partway through
+  // doesn't lose them. Cleared once setup is saved or skipped. Declared
+  // before the saved-profile fetch below so the draft wins: that fetch
+  // only fills answers that are still empty.
+  const draftKey = `saltline-setup-draft:${userId}`
+  const [draftReady, setDraftReady] = useState(false)
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey)
+      const draft = raw ? (JSON.parse(raw) as Partial<Draft>) : null
+      if (draft) {
+        if (typeof draft.step === 'number' && draft.step >= 0 && draft.step < STEP_TITLES.length) setStep(draft.step)
+        if (draft.home) setHome(draft.home)
+        if (draft.types?.length) setTypes(draft.types)
+        if (draft.methods?.length) setMethods(draft.methods)
+        if (draft.targets?.length) setTargets(draft.targets)
+        if (draft.times?.length) setTimes(draft.times)
+        if (draft.tide) setTide(draft.tide)
+        if (draft.lures) setLures(draft.lures)
+        if (draft.liveBait) setLiveBait(draft.liveBait)
+        if (draft.cutBait) setCutBait(draft.cutBait)
+        if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
+        if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
+        if (draft.units === 'metric' || draft.units === 'imperial') {
+          unitsTouched.current = true
+          setUnits(draft.units)
+        }
+        if (draft.experience) setExperience(draft.experience as typeof experience)
+      }
+    } catch {
+      // No storage (private mode, blocked): setup still works, just unsaved.
+    }
+    setDraftReady(true)
+  }, [draftKey])
+  useEffect(() => {
+    if (!draftReady) return
+    const draft: Draft = { step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience }
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(draft))
+    } catch {
+      // As above.
+    }
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -208,6 +275,11 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
       })
       if (!response.ok) throw new Error()
       if (typeof body.theme === 'string') markThemeSynced(body.theme)
+      try {
+        sessionStorage.removeItem(draftKey)
+      } catch {
+        // Nothing stored.
+      }
       const homeId = home?.id ?? savedHomeId
       router.push(homeId && next === '/locations' ? `/forecast/${encodeURIComponent(homeId)}` : next)
       router.refresh()
@@ -483,6 +555,7 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               </Chip>
             ))}
           </div>
+          <DayStrip times={times} />
           <div className="flex flex-col gap-2" role="group" aria-label="Preferred tide">
             <span className="text-sm font-medium text-text">Preferred tide (optional)</span>
             <div className="flex flex-wrap gap-2">
@@ -692,8 +765,12 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
             {saving ? 'Saving…' : 'Finish'}
           </Button>
         ) : (
-          <Button type="button" variant="primary" onClick={() => setStep((current) => current + 1)}>
-            Next
+          <Button
+            type="button"
+            variant={answered ? 'primary' : 'secondary'}
+            onClick={() => setStep((current) => current + 1)}
+          >
+            {answered ? 'Next' : 'Skip'}
           </Button>
         )}
       </div>
@@ -739,4 +816,21 @@ function Recap({
       </dl>
     </section>
   )
+}
+
+type Draft = {
+  step: number
+  home: LocationSearchResult | null
+  types: string[]
+  methods: string[]
+  targets: string[]
+  times: string[]
+  tide: string | null
+  lures: Gear | null
+  liveBait: Gear | null
+  cutBait: Gear | null
+  windKt: number | null
+  surfFt: number | null
+  units: Units
+  experience: string | null
 }

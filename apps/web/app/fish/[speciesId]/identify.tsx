@@ -4,6 +4,7 @@ import { SPECIES_PHOTOS } from '@/app/components/species-photo'
 import { thumbnailSrc } from '@/lib/thumbnail-src'
 import { fishNotes } from '@/lib/fish-id'
 import { HandleArt, handleArtFor } from '@/app/components/how-art'
+import { PhotoCompare } from '@/app/components/photo-compare'
 
 /**
  * "Know it when you land it": the fish this one gets mistaken for and how
@@ -66,6 +67,25 @@ export function Identify({
           <ul className="flex flex-col gap-3">
             {lookalikes.map((look) => {
               const photo = SPECIES_PHOTOS[look.id]
+              const own = SPECIES_PHOTOS[id]
+              // Both photos on hand: one frame to wipe between them.
+              if (photo && own)
+                return (
+                  <li key={look.id} className="flex flex-col gap-1.5">
+                    <PhotoCompare
+                      left={{ src: own.src, label: names.get(id) ?? 'This fish' }}
+                      right={{ src: photo.src, label: names.get(look.id) ?? '' }}
+                    />
+                    <p className="text-xs text-text-muted">Drag across the photo to compare them.</p>
+                    <Link href={`/fish/${look.id}`} className="w-fit text-sm font-semibold">
+                      {names.get(look.id)}
+                    </Link>
+                    <p className="text-sm leading-relaxed text-text-muted">{say(look.tell)}</p>
+                    <p className="text-[0.6875rem] text-text-muted">
+                      Photos: {own.credit}, {own.license}; {photo.credit}, {photo.license}
+                    </p>
+                  </li>
+                )
               return (
                 <li key={look.id} className="flex gap-3">
                   {photo ? (

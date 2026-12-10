@@ -20,9 +20,12 @@ import {
   TIDE_PREFERENCES,
   EXPERIENCE,
   type Gear,
+  type GroupPhoto,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
+import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
+import type { ForecastEnvelope } from '@/app/components/forecast-card'
 import { height, speed, unitLabel, type Units } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
@@ -110,9 +113,12 @@ export function ProfileSetup({
   next,
   spots = [],
   userId,
+  groupPhotos = {},
 }: {
   next: string
   spots?: MapSpot[]
+  /** Example fish photos per "fishing for" group (onboarding/page.tsx). */
+  groupPhotos?: Record<string, GroupPhoto[]>
   /** Keys the in-progress draft to this account (see `draftKey`). */
   userId: string
 }) {
@@ -153,6 +159,22 @@ export function ProfileSetup({
   const [theme, setTheme] = useState<ThemeId | null>(null)
   const [firstSetup, setFirstSetup] = useState(false)
   const [saving, setSaving] = useState(false)
+  // Today's forecast for the chosen home spot, as a preview on step 1.
+  const previewId = home?.id ?? savedHomeId
+  const [preview, setPreview] = useState<{ id: string; forecast: ForecastEnvelope | null } | null>(null)
+  useEffect(() => {
+    if (!previewId) return
+    let cancelled = false
+    fetch(`/api/forecast-preview/${encodeURIComponent(previewId)}`)
+      .then((response) => (response.ok ? (response.json() as Promise<ForecastEnvelope>) : null))
+      .catch(() => null)
+      .then((forecast) => {
+        if (!cancelled) setPreview({ id: previewId, forecast })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [previewId])
   const [error, setError] = useState<string | null>(null)
 
   const isLast = step === STEP_TITLES.length - 1
@@ -221,7 +243,10 @@ export function ProfileSetup({
   }, [draftKey])
   useEffect(() => {
     if (!draftReady) return
-    const draft: Draft = { step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience }
+    // A dropped pin is an exact position (apps/api stores it encrypted):
+    // only named public spots are kept in the draft.
+    const draftHome = home && !home.id.startsWith('pt_') ? home : null
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
@@ -397,6 +422,24 @@ export function ProfileSetup({
               />
             </>
           )}
+          {previewId && (
+            // What this spot looks like today: a taste of the forecast
+            // setup leads to. Only shown once it has loaded.
+            <div className="rounded-md border border-border bg-surface-raised p-4" aria-live="polite">
+              {preview?.id === previewId && preview.forecast ? (
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                    Today at {preview.forecast.location.label}
+                  </span>
+                  <LocationForecastSummary forecast={preview.forecast} units={units} nowMs={Date.now()} />
+                </div>
+              ) : preview?.id === previewId ? (
+                <span className="text-sm text-text-muted">Today&apos;s forecast isn&apos;t available right now.</span>
+              ) : (
+                <span className="text-sm text-text-muted">Checking today&apos;s water there…</span>
+              )}
+            </div>
+          )}
           {home ? (
             <p className="text-sm text-text" role="status">
               Home spot: <span className="font-bold">{home.name}{home.state ? `, ${home.state}` : ''}</span>
@@ -518,7 +561,23 @@ export function ProfileSetup({
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
-                <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                {groupPhotos[group.value]?.length ? (
+                  // Three example fish, overlapping like a hand of cards.
+                  <span className="flex shrink-0 -space-x-3" aria-hidden="true">
+                    {groupPhotos[group.value].map((photo) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={photo.id}
+                        src={photo.src}
+                        alt=""
+                        loading="lazy"
+                        className="h-11 w-11 rounded-full border-2 border-surface bg-surface-raised object-cover"
+                      />
+                    ))}
+                  </span>
+                ) : (
+                  <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                )}
                 <span className="flex flex-col items-start">
                   <span>{group.label}</span>
                   <span
@@ -533,6 +592,22 @@ export function ProfileSetup({
               </button>
             ))}
           </div>
+          {Object.keys(groupPhotos).length > 0 && (
+            <details className="text-xs text-text-muted">
+              <summary className="cursor-pointer font-semibold">Photo credits</summary>
+              <ul className="mt-1.5 flex flex-col gap-0.5 leading-relaxed">
+                {Array.from(new Map(Object.values(groupPhotos).flat().map((photo) => [photo.id, photo])).values()).map((photo) => (
+                  <li key={photo.id}>
+                    {photo.name}:{' '}
+                    <a href={photo.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                      {photo.credit}
+                    </a>
+                    , {photo.license}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 

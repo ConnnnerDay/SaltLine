@@ -42,6 +42,38 @@ export const TARGET_GROUPS: { value: string; label: string; examples: string }[]
   { value: 'gamefish', label: 'Big gamefish', examples: 'snook, ulua, sharks' },
 ]
 
+/** Three fish to picture for each group, from its examples (catalogue
+ * ids in lib/species-photos.json). */
+export const TARGET_GROUP_FISH: Record<string, { id: string; name: string }[]> = {
+  bottom: [
+    { id: 'black-drum', name: 'Black drum' },
+    { id: 'whiting-sea-mullet', name: 'Whiting' },
+    { id: 'pompano', name: 'Pompano' },
+  ],
+  inshore_slam: [
+    { id: 'red-drum', name: 'Red drum' },
+    { id: 'speckled-trout', name: 'Speckled trout' },
+    { id: 'snook', name: 'Snook' },
+  ],
+  pelagic: [
+    { id: 'bluefish', name: 'Bluefish' },
+    { id: 'spanish-mackerel', name: 'Spanish mackerel' },
+    { id: 'jack-crevalle', name: 'Jack crevalle' },
+  ],
+  structure: [
+    { id: 'sheepshead', name: 'Sheepshead' },
+    { id: 'tautog', name: 'Tautog' },
+    { id: 'black-rockfish', name: 'Black rockfish' },
+  ],
+  gamefish: [
+    { id: 'snook', name: 'Snook' },
+    { id: 'ulua-giant-trevally', name: 'Ulua (giant trevally)' },
+    { id: 'blacktip-shark', name: 'Blacktip shark' },
+  ],
+}
+
+export type GroupPhoto = { id: string; name: string; src: string; credit: string; license: string; source_url: string }
+
 export const FISHING_TIMES: { value: string; label: string }[] = [
   { value: 'dawn', label: 'Dawn' },
   { value: 'morning', label: 'Morning' },

@@ -27,6 +27,7 @@ import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
 import type { ForecastEnvelope } from '@/app/components/forecast-card'
 import { height, speed, unitLabel, type Units } from '@/lib/units'
+import { limitsFor } from '@/lib/fishing-style'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
 import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
@@ -190,6 +191,23 @@ export function ProfileSetup({
     experience !== null,
     true,
   ][step]
+  // Anything answered beyond the home spot: "Skip setup" would throw it
+  // away, so the top button saves it instead.
+  const hasAnswers =
+    types.length > 0 ||
+    methods.length > 0 ||
+    targets.length > 0 ||
+    times.length > 0 ||
+    tide !== null ||
+    lures !== null ||
+    liveBait !== null ||
+    cutBait !== null ||
+    windKt !== null ||
+    surfFt !== null ||
+    experience !== null
+  // A typical limit for the craft they fish from (kayak, small boat,
+  // offshore boat), offered on the comfort step when they haven't set one.
+  const craft = limitsFor({ fishing_types: types } as Preferences)
 
   // A new step starts at its top: after a long step (the map), "Next"
   // otherwise leaves the page scrolled past the new step's heading.
@@ -376,18 +394,21 @@ export function ProfileSetup({
         <button
           type="button"
           onClick={() =>
-            // A home spot already chosen (or picked as nearest) is kept:
-            // skipping goes to its forecast, so it should also be home.
-            save({
-              profile_completed: true,
-              ...(home ? { default_location_id: home.id } : {}),
-              ...(theme ? { theme } : {}),
-            })
+            hasAnswers
+              ? // Keep what's been answered so far; the rest stays unset.
+                finish()
+              : // A home spot already chosen (or picked as nearest) is kept:
+                // skipping goes to its forecast, so it should also be home.
+                save({
+                  profile_completed: true,
+                  ...(home ? { default_location_id: home.id } : {}),
+                  ...(theme ? { theme } : {}),
+                })
           }
           disabled={saving}
           className="-my-1 py-1 text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          Skip setup
+          {hasAnswers ? 'Save and finish' : 'Skip setup'}
         </button>
       </div>
       <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-text focus:outline-none sm:text-3xl">
@@ -398,6 +419,9 @@ export function ProfileSetup({
         <div className="flex flex-col gap-3">
           <p className="text-sm text-text-muted">
             Your home spot is the forecast Saltline opens to. You can change it any time.
+          </p>
+          <p className="text-sm text-text-muted">
+            Setup takes about two minutes, every question is optional, and you can save and finish at any step.
           </p>
           <NearbySpots
             spots={spots}
@@ -724,6 +748,25 @@ export function ProfileSetup({
               />
             </label>
           </div>
+          {craft.wind && craft.waves && windKt === null && surfFt === null && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary-tint px-4 py-3">
+              <p className="text-sm text-text">
+                <span className="font-semibold">{craft.wind.source}:</span> up to {speed(craft.wind.value, units)} of wind and{' '}
+                {height(craft.waves.value, units)} of waves. A common rule of thumb, not a safety rating.
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setComfort(null)
+                  setWindKt(craft.wind!.value)
+                  setSurfFt(craft.waves!.value)
+                }}
+              >
+                Use these
+              </Button>
+            </div>
+          )}
           <ComfortPreview windKt={windKt} surfFt={surfFt} units={units} />
         </div>
       )}

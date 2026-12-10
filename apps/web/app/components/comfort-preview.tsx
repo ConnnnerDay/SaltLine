@@ -14,7 +14,7 @@ export function windSea(kt: number): string {
   return 'gale: high waves, long streaks of foam'
 }
 
-/** Breaking-wave height against a 6 ft angler. */
+/** Breaking-wave height against an adult standing in it. */
 export function surfSize(ft: number): string {
   if (ft < 1) return 'ankle high or less'
   if (ft < 2) return 'knee high'
@@ -41,14 +41,20 @@ const SCATTER = Array.from({ length: 26 }, (_, i) => ({
 }))
 
 const SAND_Y = 118
-const PX_PER_FT = 8 // the angler is 6 ft = 48 px
+const PX_PER_FT = 8
 
 /**
- * The comfort limits drawn: a wave breaking at the max surf height next to
- * a 6 ft angler, whitecaps on the water and a flag on the beach for the
+ * The comfort limits drawn: a wave breaking at the max surf height against
+ * a height scale, whitecaps on the water and a flag on the beach for the
  * max wind. Redraws as the limits change, so "4 ft" or "20 kt" becomes
  * something you can see.
  */
+/** Scale marks up to 12 ft: every 2 ft, or every metre. */
+function ticks(units: Units): { ft: number; label: string }[] {
+  if (units === 'metric') return [1, 2, 3].map((m) => ({ ft: m / 0.3048, label: `${m} m` }))
+  return [2, 4, 6, 8, 10, 12].map((ft) => ({ ft, label: `${ft} ft` }))
+}
+
 export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | null; surfFt: number | null; units: Units }) {
   const wind = Math.max(0, windKt ?? 0)
   const surf = Math.max(0, surfFt ?? 0)
@@ -68,7 +74,7 @@ export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | nul
         viewBox="0 0 320 124"
         className="h-auto w-full"
         role="img"
-        aria-label="Your limits drawn: wave height next to an angler, and the wind on the water"
+        aria-label="Your limits drawn: wave height against a height scale, and the wind on the water"
       >
         <rect x="0" y="0" width="320" height="40" className="fill-surface-raised" />
         <rect x="0" y="40" width="320" height="84" className="fill-water/25" />
@@ -125,13 +131,20 @@ export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | nul
             />
           </g>
         )}
-        {/* the angler, 6 ft */}
-        <g className="fill-none stroke-text" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="228" cy={SAND_Y - 43} r="4" />
-          <path
-            d={`M228 ${SAND_Y - 39}v19M228 ${SAND_Y - 20}l-5 18M228 ${SAND_Y - 20}l5 18M228 ${SAND_Y - 33}l-8 8M228 ${SAND_Y - 33}l-9 -2`}
-          />
-          <path d={`M219 ${SAND_Y - 35}L196 ${SAND_Y - 66}`} strokeWidth="1.2" />
+        {/* a height scale beside the wave, in the angler's units */}
+        <g className="text-text-muted">
+          <path d={`M196 ${SAND_Y}V${SAND_Y - 12 * PX_PER_FT}`} className="stroke-current" strokeWidth="1" />
+          {ticks(units).map(({ ft, label }) => (
+            <g key={ft}>
+              <path d={`M193 ${SAND_Y - ft * PX_PER_FT}h6`} className="stroke-current" strokeWidth="1" />
+              <text x="202" y={SAND_Y - ft * PX_PER_FT + 3} className="fill-current" fontSize="8">
+                {label}
+              </text>
+            </g>
+          ))}
+          {h > 0 && (
+            <path d={`M150 ${crest}H196`} className="stroke-text" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+          )}
         </g>
         {/* a flag that stands out with the wind */}
         <path d={`M285 ${SAND_Y - 7}V${SAND_Y - 62}`} className="stroke-text-muted" strokeWidth="1.8" strokeLinecap="round" />
@@ -146,7 +159,7 @@ export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | nul
         </span>
         <span>
           <span className="font-semibold text-text">{surfFt === null ? 'No surf limit' : height(surf, units)} surf</span>
-          {surfFt !== null && <>: {surfSize(surf)} on a 6 ft angler</>}
+          {surfFt !== null && <>: {surfSize(surf)} on an adult</>}
         </span>
       </figcaption>
     </figure>

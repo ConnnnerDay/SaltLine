@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+'use client'
+
+import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { height, speed, type Units } from '@/lib/units'
 
 /** What the sea looks like in wind of this speed, from the Beaufort
@@ -55,7 +57,42 @@ function ticks(units: Units): { ft: number; label: string }[] {
   return [2, 4, 6, 8, 10, 12].map((ft) => ({ ft, label: `${ft} ft` }))
 }
 
-export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | null; surfFt: number | null; units: Units }) {
+const MAX_SURF_FT = 12
+const MAX_WIND_KT = 25 // the flag is straight out from here on
+const FLAG_X = 285
+const FLAG_TOP = SAND_Y - 62
+
+/** Surf snapped to the steps people type: half feet, or tenths of a metre. */
+function snapSurf(ft: number, units: Units): number {
+  const clamped = Math.min(MAX_SURF_FT, Math.max(0, ft))
+  if (units === 'metric') return Math.round(clamped * 0.3048 * 10) / 10 / 0.3048
+  return Math.round(clamped * 2) / 2
+}
+
+/** Wind snapped to whole knots, or whole km/h. */
+function snapWind(kt: number, units: Units): number {
+  const clamped = Math.min(MAX_WIND_KT, Math.max(0, kt))
+  if (units === 'metric') return Math.round(clamped * 1.852) / 1.852
+  return Math.round(clamped)
+}
+
+export function ComfortPreview({
+  windKt,
+  surfFt,
+  units,
+  onWindChange,
+  onSurfChange,
+}: {
+  windKt: number | null
+  surfFt: number | null
+  units: Units
+  /** Given, the flag can be dragged (or arrow-keyed) to set the wind limit. */
+  onWindChange?: (kt: number) => void
+  /** Given, the wave can be dragged up and down to set the surf limit. */
+  onSurfChange?: (ft: number) => void
+}) {
+  const svgRef = useRef<SVGSVGElement>(null)
+  const dragging = useRef<'surf' | 'wind' | null>(null)
   const wind = Math.max(0, windKt ?? 0)
   const surf = Math.max(0, surfFt ?? 0)
   const h = Math.min(surf, 12) * PX_PER_FT
@@ -68,9 +105,50 @@ export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | nul
     '--flutter-speed': `${Math.max(0.35, 1.6 - wind / 20)}s`,
   } as CSSProperties
 
+  /** The pointer, in the drawing's own coordinates. */
+  const point = (event: PointerEvent) => {
+    const svg = svgRef.current
+    const ctm = svg?.getScreenCTM()
+    if (!svg || !ctm) return null
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    return { x: p.x, y: p.y }
+  }
+  const apply = (event: PointerEvent, what: 'surf' | 'wind') => {
+    const p = point(event)
+    if (!p) return
+    if (what === 'surf') onSurfChange?.(snapSurf((SAND_Y - p.y) / PX_PER_FT, units))
+    else {
+      // The flag swings from hanging down (calm) to straight out (25 kt).
+      const angle = (Math.atan2(p.y - FLAG_TOP, p.x - FLAG_X) * 180) / Math.PI
+      const swing = Math.min(80, Math.max(0, angle))
+      onWindChange?.(snapWind(MAX_WIND_KT * (1 - swing / 80), units))
+    }
+  }
+  const start = (what: 'surf' | 'wind') => (event: PointerEvent) => {
+    dragging.current = what
+    ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+    apply(event, what)
+  }
+  const move = (event: PointerEvent) => {
+    if (dragging.current) apply(event, dragging.current)
+  }
+  const end = () => {
+    dragging.current = null
+  }
+  const keys = (what: 'surf' | 'wind') => (event: KeyboardEvent) => {
+    const step = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowDown' || event.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    event.preventDefault()
+    if (what === 'surf') onSurfChange?.(snapSurf(surf + step * (units === 'metric' ? 0.1 / 0.3048 : 0.5), units))
+    else onWindChange?.(snapWind(wind + step * (units === 'metric' ? 1 / 1.852 : 1), units))
+  }
+  const tipAngle = (droop * Math.PI) / 180
+  const tip = { x: FLAG_X + 26 * Math.cos(tipAngle), y: FLAG_TOP + 26 * Math.sin(tipAngle) }
+
   return (
     <figure className="flex flex-col gap-2 rounded-md border border-border bg-bg p-3">
       <svg
+        ref={svgRef}
         viewBox="0 0 320 124"
         className="h-auto w-full"
         role="img"
@@ -151,8 +229,53 @@ export function ComfortPreview({ windKt, surfFt, units }: { windKt: number | nul
         <g transform={`translate(285 ${SAND_Y - 62}) rotate(${droop})`}>
           <path d="M0 0L26 4L0 9z" className={wind > 3 ? 'flag-flutter fill-accent' : 'fill-accent'} style={flagStyle} />
         </g>
+        {onSurfChange && (
+          <g
+            role="slider"
+            tabIndex={0}
+            aria-label="Max surf height"
+            aria-valuemin={0}
+            aria-valuemax={MAX_SURF_FT}
+            aria-valuenow={surf}
+            aria-valuetext={surfFt === null ? 'No surf limit' : height(surf, units)}
+            className="cursor-ns-resize outline-none [&:focus-visible>circle]:stroke-accent"
+            style={{ touchAction: 'none' }}
+            onPointerDown={start('surf')}
+            onPointerMove={move}
+            onPointerUp={end}
+            onPointerCancel={end}
+            onKeyDown={keys('surf')}
+          >
+            {/* a wide invisible strip over the water, so a thumb can grab it */}
+            <rect x="0" y="16" width="190" height={SAND_Y - 14} fill="transparent" />
+            <circle cx="150" cy={crest} r="5" className="fill-accent stroke-text" strokeWidth="1.5" />
+            <path d={`M147 ${crest - 9}l3 -3l3 3M147 ${crest + 9}l3 3l3 -3`} className="fill-none stroke-text" strokeWidth="1.2" />
+          </g>
+        )}
+        {onWindChange && (
+          <g
+            role="slider"
+            tabIndex={0}
+            aria-label="Max wind"
+            aria-valuemin={0}
+            aria-valuemax={MAX_WIND_KT}
+            aria-valuenow={wind}
+            aria-valuetext={windKt === null ? 'No wind limit' : speed(wind, units)}
+            className="cursor-grab outline-none [&:focus-visible>circle]:stroke-accent"
+            style={{ touchAction: 'none' }}
+            onPointerDown={start('wind')}
+            onPointerMove={move}
+            onPointerUp={end}
+            onPointerCancel={end}
+            onKeyDown={keys('wind')}
+          >
+            <rect x="240" y={FLAG_TOP - 8} width="80" height="70" fill="transparent" />
+            <circle cx={tip.x} cy={tip.y} r="5" className="fill-accent stroke-text" strokeWidth="1.5" />
+          </g>
+        )}
       </svg>
       <figcaption className="flex flex-col gap-0.5 text-xs text-text-muted">
+        {(onSurfChange || onWindChange) && <span>Drag the wave up or down, and the flag out, to set your limits.</span>}
         <span>
           <span className="font-semibold text-text">{windKt === null ? 'No wind limit' : speed(wind, units)}</span>
           {windKt !== null && <>: {windSea(wind)}</>}

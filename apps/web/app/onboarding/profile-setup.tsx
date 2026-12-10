@@ -748,6 +748,19 @@ export function ProfileSetup({
               />
             </label>
           </div>
+          <ComfortPreview
+            windKt={windKt}
+            surfFt={surfFt}
+            units={units}
+            onWindChange={(kt) => {
+              setWindKt(kt)
+              setComfort(null)
+            }}
+            onSurfChange={(ft) => {
+              setSurfFt(ft)
+              setComfort(null)
+            }}
+          />
           {craft.wind && craft.waves && windKt === null && surfFt === null && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary-tint px-4 py-3">
               <p className="text-sm text-text">
@@ -767,7 +780,6 @@ export function ProfileSetup({
               </Button>
             </div>
           )}
-          <ComfortPreview windKt={windKt} surfFt={surfFt} units={units} />
         </div>
       )}
 

@@ -392,6 +392,8 @@ export function PreferencesForm({
             windKt={preferences.wind_threshold_kt}
             surfFt={preferences.surf_threshold_ft}
             units={preferences.units}
+            onWindChange={(kt) => setPreferences((p) => ({ ...p, wind_threshold_kt: kt }))}
+            onSurfChange={(ft) => setPreferences((p) => ({ ...p, surf_threshold_ft: ft }))}
           />
         </Group>
 

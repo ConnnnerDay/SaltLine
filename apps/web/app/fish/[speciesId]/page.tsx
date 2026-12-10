@@ -35,6 +35,7 @@ import type { Metadata } from 'next'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import type { UserPermit } from '@/app/api/permits/route'
 import { WaterGauge, type TempRange } from '@/app/components/water-gauge'
+import { WaterExplorer } from '@/app/components/water-explorer'
 import type { LegalNow } from '@/app/fish/fish-guide'
 
 export const dynamic = 'force-dynamic'
@@ -646,14 +647,7 @@ export default async function FishDetailPage({ params }: Props) {
             </Fold>
 
             <Fold title="What they're doing" gist="How they act in warm water and in cool water">
-              <p className="text-sm leading-relaxed text-text">
-                <span className="font-semibold">Warm water: </span>
-                {say(fish.explanation_warm)}
-              </p>
-              <p className="text-sm leading-relaxed text-text">
-                <span className="font-semibold">Cool water: </span>
-                {say(fish.explanation_cold)}
-              </p>
+              <WaterExplorer range={tempRange} units={units} warm={say(fish.explanation_warm)} cool={say(fish.explanation_cold)} />
             </Fold>
 
             <Identify id={fish.id} names={names} say={say} beginner={prefs?.experience === 'beginner'} homeState={homeState} />

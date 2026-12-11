@@ -179,15 +179,6 @@ const TIMES: Record<string, React.ReactNode> = {
   ),
 }
 
-// One tide cycle, with the part each choice means drawn heavier.
-const TIDE_CURVE = 'M1 12C5 12 7 3 11 3s6 18 10 18 6-9 10-9'
-const TIDES: Record<string, React.ReactNode> = {
-  incoming: <path d="M21 21c4 0 6-9 10-9M27 13.5l4-1.5-.5 4" strokeWidth="2.2" />,
-  outgoing: <path d="M11 3c4 0 6 18 10 18M17.5 17l3.5 4 1-4.5" strokeWidth="2.2" />,
-  high: <circle cx="11" cy="3" r="2" fill="currentColor" />,
-  low: <circle cx="21" cy="21" r="2" fill="currentColor" />,
-}
-
 const GEAR: Record<string, React.ReactNode> = {
   // A plug with two trebles.
   lures: (
@@ -225,15 +216,24 @@ export function TargetIcon({ group, className }: { group: string; className?: st
 export function TimeIcon({ time, className }: { time: string; className?: string }) {
   return TIMES[time] ? <Line className={className}>{TIMES[time]}</Line> : null
 }
-export function TideIcon({ tide, className }: { tide: string; className?: string }) {
-  if (!TIDES[tide]) return null
-  return (
-    <Line className={className}>
-      <path d={TIDE_CURVE} opacity="0.45" />
-      {TIDES[tide]}
-    </Line>
-  )
-}
 export function GearIcon({ gear, className }: { gear: 'lures' | 'live' | 'cut'; className?: string }) {
   return <Line className={className}>{GEAR[gear]}</Line>
+}
+
+/** One to three hooks: the level at a glance. */
+export function LevelIcon({ level, className }: { level: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 36 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      {[0, 1, 2].map((i) => {
+        const x = 9 + i * 10
+        return (
+          // An eye, the shank, the bend and a barbed point.
+          <g key={i} className={i < level ? '' : 'opacity-25'}>
+            <circle cx={x} cy={3.6} r={1.5} />
+            <path d={`M${x} 5.1 V15 a3.6 3.6 0 0 1 -7.2 0 V12.2 l1.9 2`} />
+          </g>
+        )
+      })}
+    </svg>
+  )
 }

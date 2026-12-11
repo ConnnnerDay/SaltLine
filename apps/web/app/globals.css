@@ -1351,3 +1351,25 @@ html[data-theme='seagrass'] .moon-shadow {
 .group:hover .photo-zoom img:last-of-type {
   transform: scale(1.04);
 }
+
+/* Rig drawings you can take apart (rig-explorer.tsx): the picked part
+   stays, everything else tagged as a part fades back. */
+.rig-explore [data-part] {
+  transition: opacity 200ms ease;
+}
+.rig-explore[data-focus] [data-part] {
+  opacity: 0.18;
+}
+.rig-explore[data-focus='line'] [data-part='line'],
+.rig-explore[data-focus='slide'] [data-part='slide'],
+.rig-explore[data-focus='sinker'] [data-part='sinker'],
+.rig-explore[data-focus='bead'] [data-part='bead'],
+.rig-explore[data-focus='swivel'] [data-part='swivel'],
+.rig-explore[data-focus='float'] [data-part='float'],
+.rig-explore[data-focus='crimp'] [data-part='crimp'],
+.rig-explore[data-focus='leader'] [data-part='leader'],
+.rig-explore[data-focus='light'] [data-part='light'],
+.rig-explore[data-focus='hook'] [data-part='hook'],
+.rig-explore[data-focus='bait'] [data-part='bait'] {
+  opacity: 1;
+}

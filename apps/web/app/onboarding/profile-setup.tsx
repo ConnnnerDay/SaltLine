@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { NearbySpots } from './nearby-spots'
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
-import { GearIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { TidePicker } from '@/app/components/tide-picker'
+import { DayStrip } from '@/app/components/day-strip'
 import { useRouter } from 'next/navigation'
 import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
@@ -17,18 +19,23 @@ import {
   FISHING_TYPES,
   TARGET_GROUPS,
   TIDE_PREFERENCES,
+  EXPERIENCE,
   type Gear,
+  type GroupPhoto,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
-import { unitLabel, type Units } from '@/lib/units'
+import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
+import type { ForecastEnvelope } from '@/app/components/forecast-card'
+import { height, speed, unitLabel, type Units } from '@/lib/units'
+import { limitsFor } from '@/lib/fishing-style'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
 import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
 
 const STEP_TITLES = [
   'Where do you fish most?',
-  'How do you fish?',
+  'What do you fish from?',
   'What are you mostly fishing for?',
   'When do you usually fish?',
   'What do you fish with?',
@@ -104,7 +111,19 @@ function GearRow({
  * everything in one PATCH (marking the profile complete) and goes to the
  * home spot's forecast, or to search if no spot was picked.
  */
-export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSpot[] }) {
+export function ProfileSetup({
+  next,
+  spots = [],
+  userId,
+  groupPhotos = {},
+}: {
+  next: string
+  spots?: MapSpot[]
+  /** Example fish photos per "fishing for" group (onboarding/page.tsx). */
+  groupPhotos?: Record<string, GroupPhoto[]>
+  /** Keys the in-progress draft to this account (see `draftKey`). */
+  userId: string
+}) {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [home, setHome] = useState<LocationSearchResult | null>(null)
@@ -142,9 +161,117 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
   const [theme, setTheme] = useState<ThemeId | null>(null)
   const [firstSetup, setFirstSetup] = useState(false)
   const [saving, setSaving] = useState(false)
+  // Today's forecast for the chosen home spot, as a preview on step 1.
+  const previewId = home?.id ?? savedHomeId
+  const [preview, setPreview] = useState<{ id: string; forecast: ForecastEnvelope | null } | null>(null)
+  useEffect(() => {
+    if (!previewId) return
+    let cancelled = false
+    fetch(`/api/forecast-preview/${encodeURIComponent(previewId)}`)
+      .then((response) => (response.ok ? (response.json() as Promise<ForecastEnvelope>) : null))
+      .catch(() => null)
+      .then((forecast) => {
+        if (!cancelled) setPreview({ id: previewId, forecast })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [previewId])
   const [error, setError] = useState<string | null>(null)
 
   const isLast = step === STEP_TITLES.length - 1
+  // Whether the current step has an answer yet: "Next" says "Skip" when
+  // it doesn't, so it's clear every step is optional.
+  const answered = [
+    Boolean(home ?? savedHomeId),
+    types.length > 0 || methods.length > 0,
+    targets.length > 0,
+    times.length > 0 || tide !== null,
+    lures !== null || liveBait !== null || cutBait !== null,
+    windKt !== null || surfFt !== null,
+    experience !== null,
+    true,
+  ][step]
+  // Anything answered beyond the home spot: "Skip setup" would throw it
+  // away, so the top button saves it instead.
+  const hasAnswers =
+    types.length > 0 ||
+    methods.length > 0 ||
+    targets.length > 0 ||
+    times.length > 0 ||
+    tide !== null ||
+    lures !== null ||
+    liveBait !== null ||
+    cutBait !== null ||
+    windKt !== null ||
+    surfFt !== null ||
+    experience !== null
+  // A typical limit for the craft they fish from (kayak, small boat,
+  // offshore boat), offered on the comfort step when they haven't set one.
+  const craft = limitsFor({ fishing_types: types } as Preferences)
+
+  // A new step starts at its top: after a long step (the map), "Next"
+  // otherwise leaves the page scrolled past the new step's heading.
+  const cardRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const top = cardRef.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) cardRef.current?.scrollIntoView({ block: 'start' })
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  // Answers in progress are kept in this tab (sessionStorage, keyed to
+  // the account), so a reload or a trip to another page partway through
+  // doesn't lose them. Cleared once setup is saved or skipped. Declared
+  // before the saved-profile fetch below so the draft wins: that fetch
+  // only fills answers that are still empty.
+  const draftKey = `saltline-setup-draft:${userId}`
+  const [draftReady, setDraftReady] = useState(false)
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey)
+      const draft = raw ? (JSON.parse(raw) as Partial<Draft>) : null
+      if (draft) {
+        if (typeof draft.step === 'number' && draft.step >= 0 && draft.step < STEP_TITLES.length) setStep(draft.step)
+        if (draft.home) setHome(draft.home)
+        if (draft.types?.length) setTypes(draft.types)
+        if (draft.methods?.length) setMethods(draft.methods)
+        if (draft.targets?.length) setTargets(draft.targets)
+        if (draft.times?.length) setTimes(draft.times)
+        if (draft.tide) setTide(draft.tide)
+        if (draft.lures) setLures(draft.lures)
+        if (draft.liveBait) setLiveBait(draft.liveBait)
+        if (draft.cutBait) setCutBait(draft.cutBait)
+        if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
+        if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
+        if (draft.units === 'metric' || draft.units === 'imperial') {
+          unitsTouched.current = true
+          setUnits(draft.units)
+        }
+        if (draft.experience) setExperience(draft.experience as typeof experience)
+      }
+    } catch {
+      // No storage (private mode, blocked): setup still works, just unsaved.
+    }
+    setDraftReady(true)
+  }, [draftKey])
+  useEffect(() => {
+    if (!draftReady) return
+    // A dropped pin is an exact position (apps/api stores it encrypted):
+    // only named public spots are kept in the draft.
+    const draftHome = home && !home.id.startsWith('pt_') ? home : null
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience }
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(draft))
+    } catch {
+      // As above.
+    }
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -192,6 +319,11 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
       })
       if (!response.ok) throw new Error()
       if (typeof body.theme === 'string') markThemeSynced(body.theme)
+      try {
+        sessionStorage.removeItem(draftKey)
+      } catch {
+        // Nothing stored.
+      }
       const homeId = home?.id ?? savedHomeId
       router.push(homeId && next === '/locations' ? `/forecast/${encodeURIComponent(homeId)}` : next)
       router.refresh()
@@ -232,42 +364,65 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
   }
 
   return (
-    <Card className="flex min-h-[26rem] flex-col gap-5">
+    <Card ref={cardRef} className="flex min-h-[26rem] scroll-mt-20 flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-1 flex-col gap-1.5">
           <p className="section-label" aria-live="polite">
             Step {step + 1} of {STEP_TITLES.length}
           </p>
-          <div className="h-1 w-full max-w-40 overflow-hidden rounded-full bg-border" aria-hidden="true">
-            <div
-              className="h-full bg-primary transition-all"
-              style={{ width: `${((step + 1) / STEP_TITLES.length) * 100}%` }}
-            />
+          {/* One segment per step; every step is optional, so any can be
+              jumped to. */}
+          <div className="flex w-full max-w-56 gap-1">
+            {STEP_TITLES.map((title, index) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => setStep(index)}
+                aria-label={`Step ${index + 1}: ${title}`}
+                aria-current={index === step ? 'step' : undefined}
+                className="group flex-1 py-1.5 focus-visible:outline-none"
+              >
+                <span
+                  className={cx(
+                    'block h-1 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-focus-ring',
+                    index <= step ? 'bg-primary' : 'bg-border group-hover:bg-text-muted',
+                  )}
+                />
+              </button>
+            ))}
           </div>
         </div>
         <button
           type="button"
           onClick={() =>
-            // A home spot already chosen (or picked as nearest) is kept:
-            // skipping goes to its forecast, so it should also be home.
-            save({
-              profile_completed: true,
-              ...(home ? { default_location_id: home.id } : {}),
-              ...(theme ? { theme } : {}),
-            })
+            hasAnswers
+              ? // Keep what's been answered so far; the rest stays unset.
+                finish()
+              : // A home spot already chosen (or picked as nearest) is kept:
+                // skipping goes to its forecast, so it should also be home.
+                save({
+                  profile_completed: true,
+                  ...(home ? { default_location_id: home.id } : {}),
+                  ...(theme ? { theme } : {}),
+                })
           }
           disabled={saving}
           className="-my-1 py-1 text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          Skip setup
+          {hasAnswers ? 'Save and finish' : 'Skip setup'}
         </button>
       </div>
-      <h1 className="text-2xl font-bold text-text sm:text-3xl">{STEP_TITLES[step]}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-text focus:outline-none sm:text-3xl">
+        {STEP_TITLES[step]}
+      </h1>
 
       {step === 0 && (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-text-muted">
             Your home spot is the forecast Saltline opens to. You can change it any time.
+          </p>
+          <p className="text-sm text-text-muted">
+            Setup takes about two minutes, every question is optional, and you can save and finish at any step.
           </p>
           <NearbySpots
             spots={spots}
@@ -291,6 +446,24 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                 onSelect={(spot) => setHome({ id: spot.id, name: spot.name, state: spot.state, lat: spot.lat, lng: spot.lng })}
               />
             </>
+          )}
+          {previewId && (
+            // What this spot looks like today: a taste of the forecast
+            // setup leads to. Only shown once it has loaded.
+            <div className="rounded-md border border-border bg-surface-raised p-4" aria-live="polite">
+              {preview?.id === previewId && preview.forecast ? (
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                    Today at {preview.forecast.location.label}
+                  </span>
+                  <LocationForecastSummary forecast={preview.forecast} units={units} nowMs={Date.now()} />
+                </div>
+              ) : preview?.id === previewId ? (
+                <span className="text-sm text-text-muted">Today&apos;s forecast isn&apos;t available right now.</span>
+              ) : (
+                <span className="text-sm text-text-muted">Checking today&apos;s water there…</span>
+              )}
+            </div>
           )}
           {home ? (
             <p className="text-sm text-text" role="status">
@@ -413,7 +586,23 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
-                <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                {groupPhotos[group.value]?.length ? (
+                  // Three example fish, overlapping like a hand of cards.
+                  <span className="flex shrink-0 -space-x-3" aria-hidden="true">
+                    {groupPhotos[group.value].map((photo) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={photo.id}
+                        src={photo.src}
+                        alt=""
+                        loading="lazy"
+                        className="h-11 w-11 rounded-full border-2 border-surface bg-surface-raised object-cover"
+                      />
+                    ))}
+                  </span>
+                ) : (
+                  <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                )}
                 <span className="flex flex-col items-start">
                   <span>{group.label}</span>
                   <span
@@ -428,6 +617,22 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               </button>
             ))}
           </div>
+          {Object.keys(groupPhotos).length > 0 && (
+            <details className="text-xs text-text-muted">
+              <summary className="cursor-pointer font-semibold">Photo credits</summary>
+              <ul className="mt-1.5 flex flex-col gap-0.5 leading-relaxed">
+                {Array.from(new Map(Object.values(groupPhotos).flat().map((photo) => [photo.id, photo])).values()).map((photo) => (
+                  <li key={photo.id}>
+                    {photo.name}:{' '}
+                    <a href={photo.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                      {photo.credit}
+                    </a>
+                    , {photo.license}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 
@@ -450,22 +655,10 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               </Chip>
             ))}
           </div>
-          <div className="flex flex-col gap-2" role="group" aria-label="Preferred tide">
+          <DayStrip times={times} onChange={setTimes} />
+          <div className="flex flex-col gap-2">
             <span className="text-sm font-medium text-text">Preferred tide (optional)</span>
-            <div className="flex flex-wrap gap-2">
-              {TIDE_PREFERENCES.map((option) => (
-                <Chip
-                  key={option.value}
-                  selected={tide === option.value}
-                  onClick={() => setTide((current) => (current === option.value ? null : option.value))}
-                >
-                  <span className="flex items-center gap-2">
-                    <TideIcon tide={option.value} className="h-6 w-8 shrink-0" />
-                    {option.label}
-                  </span>
-                </Chip>
-              ))}
-            </div>
+            <TidePicker value={tide} onChange={setTide} />
           </div>
         </div>
       )}
@@ -543,26 +736,67 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               />
             </label>
           </div>
-          <ComfortPreview windKt={windKt} surfFt={surfFt} units={units} />
+          <ComfortPreview
+            windKt={windKt}
+            surfFt={surfFt}
+            units={units}
+            onWindChange={(kt) => {
+              setWindKt(kt)
+              setComfort(null)
+            }}
+            onSurfChange={(ft) => {
+              setSurfFt(ft)
+              setComfort(null)
+            }}
+          />
+          {craft.wind && craft.waves && windKt === null && surfFt === null && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary-tint px-4 py-3">
+              <p className="text-sm text-text">
+                <span className="font-semibold">{craft.wind.source}:</span> up to {speed(craft.wind.value, units)} of wind and{' '}
+                {height(craft.waves.value, units)} of waves. A common rule of thumb, not a safety rating.
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setComfort(null)
+                  setWindKt(craft.wind!.value)
+                  setSurfFt(craft.waves!.value)
+                }}
+              >
+                Use these
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
       {step === 6 && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-text-muted">
-            Just starting out gets you extra beginner tips with today&apos;s gear and more step-by-step pictures.
-          </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Experience">
-            {(
-              [
-                ['beginner', 'Just starting out'],
-                ['intermediate', 'I know the basics'],
-                ['experienced', 'Experienced'],
-              ] as const
-            ).map(([value, label]) => (
-              <Chip key={value} selected={experience === value} onClick={() => setExperience(value)}>
-                {label}
-              </Chip>
+          <p className="text-sm text-text-muted">Changes which tips and pictures you see. You can change it any time.</p>
+          <div className="flex flex-col gap-2" role="group" aria-label="Experience">
+            {EXPERIENCE.map((option, index) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={experience === option.value}
+                onClick={() => setExperience(option.value)}
+                className={cx(
+                  CHIP,
+                  'flex items-center gap-3 text-left',
+                  experience === option.value
+                    ? 'border-primary bg-primary-tint text-primary'
+                    : 'border-border bg-surface text-text hover:border-primary',
+                )}
+              >
+                <LevelIcon level={index + 1} className="h-8 w-12 shrink-0" />
+                <span className="flex flex-col items-start">
+                  <span>{option.label}</span>
+                  <span className={cx('text-xs font-normal', experience === option.value ? 'opacity-80' : 'text-text-muted')}>
+                    {option.detail}
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -578,6 +812,53 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
               setTheme(id)
             }}
             setupNote={firstSetup}
+          />
+          <Recap
+            rows={[
+              {
+                step: 0,
+                label: 'Home spot',
+                value: home
+                  ? `${home.name}${home.state ? `, ${home.state}` : ''}`
+                  : (() => {
+                      const current = spots.find((spot) => spot.id === savedHomeId)
+                      return current ? `${current.name}${current.state ? `, ${current.state}` : ''}` : savedHomeId ? 'Your saved spot' : null
+                    })(),
+              },
+              { step: 1, label: 'Fish from', value: labels(FISHING_TYPES, types) },
+              { step: 1, label: 'Methods', value: labels(FISHING_METHODS, methods) },
+              { step: 2, label: 'Fishing for', value: labels(TARGET_GROUPS, targets) },
+              {
+                step: 3,
+                label: 'When',
+                value: [labels(FISHING_TIMES, times), tide && labels(TIDE_PREFERENCES, [tide])].filter(Boolean).join(' · ') || null,
+              },
+              {
+                step: 4,
+                label: 'Gear',
+                value:
+                  (
+                    [
+                      ['Lures', lures],
+                      ['Live bait', liveBait],
+                      ['Cut bait', cutBait],
+                    ] as const
+                  )
+                    .filter(([, value]) => value && value !== 'no')
+                    .map(([name, value]) => (value === 'sometimes' ? `${name} (sometimes)` : name))
+                    .join(', ') || null,
+              },
+              {
+                step: 5,
+                label: 'Limits',
+                value:
+                  [windKt !== null && `wind ${speed(windKt, units)}`, surfFt !== null && `surf ${height(surfFt, units)}`]
+                    .filter(Boolean)
+                    .join(', ') || null,
+              },
+              { step: 6, label: 'Experience', value: EXPERIENCE.find((option) => option.value === experience)?.label ?? null },
+            ]}
+            onEdit={setStep}
           />
         </div>
       )}
@@ -602,11 +883,72 @@ export function ProfileSetup({ next, spots = [] }: { next: string; spots?: MapSp
             {saving ? 'Saving…' : 'Finish'}
           </Button>
         ) : (
-          <Button type="button" variant="primary" onClick={() => setStep((current) => current + 1)}>
-            Next
+          <Button
+            type="button"
+            variant={answered ? 'primary' : 'secondary'}
+            onClick={() => setStep((current) => current + 1)}
+          >
+            {answered ? 'Next' : 'Skip'}
           </Button>
         )}
       </div>
     </Card>
   )
+}
+
+function labels(options: readonly { value: string; label: string }[], values: string[]): string | null {
+  const names = values.map((value) => options.find((option) => option.value === value)?.label ?? value)
+  return names.length ? names.join(', ') : null
+}
+
+/** The last step's summary of every answer, each with a way back to its step. */
+function Recap({
+  rows,
+  onEdit,
+}: {
+  rows: { step: number; label: string; value: string | null }[]
+  onEdit: (step: number) => void
+}) {
+  return (
+    <section aria-labelledby="recap-heading" className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4">
+      <h2 id="recap-heading" className="text-sm font-bold text-text">
+        Your answers
+      </h2>
+      <dl className="flex flex-col divide-y divide-border text-sm">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-baseline justify-between gap-3 py-1.5">
+            <dt className="w-24 shrink-0 text-text-muted">{row.label}</dt>
+            <dd className={cx('min-w-0 flex-1', row.value ? 'text-text' : 'text-text-muted italic')}>
+              {row.value ?? 'Skipped'}
+            </dd>
+            <button
+              type="button"
+              onClick={() => onEdit(row.step)}
+              aria-label={`Change ${row.label.toLowerCase()}`}
+              className="shrink-0 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              Change
+            </button>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+type Draft = {
+  step: number
+  home: LocationSearchResult | null
+  types: string[]
+  methods: string[]
+  targets: string[]
+  times: string[]
+  tide: string | null
+  lures: Gear | null
+  liveBait: Gear | null
+  cutBait: Gear | null
+  windKt: number | null
+  surfFt: number | null
+  units: Units
+  experience: string | null
 }

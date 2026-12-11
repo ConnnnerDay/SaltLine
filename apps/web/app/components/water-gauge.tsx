@@ -1,3 +1,6 @@
+'use client'
+
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { temp, type Units } from '@/lib/units'
 import { cx } from './ui/cx'
 
@@ -22,14 +25,35 @@ export function WaterGauge({
   nowLabel,
   units,
   compact = false,
+  onChange,
 }: {
   range: TempRange
   now?: number | null
   nowLabel?: string
   units: Units
   compact?: boolean
+  /** Given, the marker can be dragged (or arrow-keyed) to try a temperature. */
+  onChange?: (f: number) => void
 }) {
   const { lo, hi, pct } = scale(range)
+  const barRef = useRef<HTMLSpanElement>(null)
+  const sliding = useRef(false)
+  // Whole degrees in the reader's units.
+  const snap = (f: number) => {
+    const clamped = Math.min(hi, Math.max(lo, f))
+    return units === 'metric' ? (Math.round(((clamped - 32) * 5) / 9) * 9) / 5 + 32 : Math.round(clamped)
+  }
+  const at = (event: PointerEvent) => {
+    const box = barRef.current?.getBoundingClientRect()
+    if (!box || !onChange) return
+    onChange(snap(lo + ((event.clientX - box.left) / box.width) * (hi - lo)))
+  }
+  const keys = (event: KeyboardEvent) => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0
+    if (!step || !onChange) return
+    event.preventDefault()
+    onChange(snap((now ?? (range.idealLow + range.idealHigh) / 2) + step * (units === 'metric' ? 1.8 : 1)))
+  }
   const found = { left: pct(range.min), width: pct(range.max) - pct(range.min) }
   const best = { left: pct(range.idealLow), width: pct(range.idealHigh) - pct(range.idealLow) }
   const inBest = now != null && now >= range.idealLow && now <= range.idealHigh
@@ -44,12 +68,38 @@ export function WaterGauge({
       style={{ left: `${pct(now)}%` }}
     />
   )
-  const bar = (
-    <span className={cx('relative block rounded-full bg-border', compact ? 'h-1.5' : 'h-2.5')} aria-hidden="true">
+  const track = (
+    <span ref={barRef} className={cx('relative block rounded-full bg-border', compact ? 'h-1.5' : 'h-2.5')} aria-hidden="true">
       <span className="absolute inset-y-0 rounded-full bg-tier-high/35" style={{ left: `${found.left}%`, width: `${found.width}%` }} />
       <span className="absolute inset-y-0 rounded-full bg-tier-high" style={{ left: `${best.left}%`, width: `${best.width}%` }} />
       {marker}
     </span>
+  )
+  const bar = onChange ? (
+    <span
+      role="slider"
+      tabIndex={0}
+      aria-label="Water temperature to try"
+      aria-valuemin={lo}
+      aria-valuemax={hi}
+      aria-valuenow={now ?? undefined}
+      aria-valuetext={now != null ? temp(now, units) : undefined}
+      className="block cursor-ew-resize select-none rounded-full py-3 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring [&_[aria-hidden]>span:last-child]:h-6 [&_[aria-hidden]>span:last-child]:w-6"
+      style={{ touchAction: 'pan-y' }}
+      onPointerDown={(event) => {
+        sliding.current = true
+        ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+        at(event)
+      }}
+      onPointerMove={(event) => sliding.current && at(event)}
+      onPointerUp={() => (sliding.current = false)}
+      onPointerCancel={() => (sliding.current = false)}
+      onKeyDown={keys}
+    >
+      {track}
+    </span>
+  ) : (
+    track
   )
   if (compact) return <span className="block w-full">{bar}</span>
 

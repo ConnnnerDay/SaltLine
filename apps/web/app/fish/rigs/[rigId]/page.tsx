@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { RigExplorer } from '@/app/components/rig-explorer'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
@@ -55,7 +56,9 @@ export default async function RigPage({ params }: Props) {
           </Link>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-10">
             <div className="rounded-lg border border-border bg-surface p-3 shadow-card lg:sticky lg:top-32 lg:self-start">
-              <RigDiagram id={id} className="h-auto w-full" />
+              <RigExplorer>
+                <RigDiagram id={id} className="h-auto w-full" />
+              </RigExplorer>
             </div>
             <div className="flex min-w-0 flex-col gap-6">
               <header className="flex flex-col gap-3">

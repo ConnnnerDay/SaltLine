@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import { cx } from './ui/cx'
 import type { SeasonStatus } from '@/lib/regulations'
 import { MeasureArt } from './how-art'
+import { Board } from './size-ruler'
 import type { Preferences } from '@/app/api/preferences/route'
 import { accessesFor, type Access } from '@/lib/regulation-fit'
 import { MEASURE_HOW, parseSizeRule, type SizeLimit } from '@/lib/size-rule'
@@ -147,7 +148,7 @@ export function KeepCheck({
     <div className="flex flex-col gap-3 rounded-md border border-border bg-surface-raised p-3 sm:p-4">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-sm font-bold text-text">Can I keep it?</h3>
-        <p className="text-xs text-text-muted">Measure your fish and check it against the size limit.</p>
+        <p className="text-xs text-text-muted">Type your fish’s length or drag it out on the board.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {options.length > 1 && (
@@ -203,6 +204,7 @@ export function KeepCheck({
           ))}
         </div>
       )}
+      {rule.kind === 'size' && rule.min > 0 && <Board limit={rule} units={units} value={inches} onChange={setInches} />}
       {rule.kind === 'size' && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <div className="w-full max-w-56 shrink-0 empty:hidden">

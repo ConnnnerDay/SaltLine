@@ -29,6 +29,9 @@ const MIN_FOR_INSIGHTS = 5
 
 type Bucket = { label: string; count: number }
 
+/** A picked bar: which catches it stands for, to filter the log by. */
+export type CatchFilter = { key: string; label: string; test: (entry: CatchEntry) => boolean }
+
 const TIME_BUCKETS: { label: string; hours: number[] }[] = [
   { label: 'Dawn', hours: [5, 6, 7] },
   { label: 'Morning', hours: [8, 9, 10, 11] },
@@ -97,12 +100,22 @@ function Bars({
   buckets,
   total,
   iconFor,
+  keyOf,
+  active,
+  onPick,
+  phrase = (label) => label,
 }: {
   title: string
   buckets: Bucket[]
   total: number
   /** A small picture beside each label (the moon in that phase, a tide arrow). */
   iconFor?: (label: string) => ReactNode
+  /** The bucket a catch falls in, so a tapped bar can filter the log. */
+  keyOf: (entry: CatchEntry) => string | null
+  active?: string | null
+  onPick?: (filter: CatchFilter | null) => void
+  /** How the filter reads in the log ("Incoming tide", "At dawn"). */
+  phrase?: (label: string) => string
 }) {
   if (buckets.length === 0) return null
   const max = Math.max(...buckets.map((bucket) => bucket.count))
@@ -113,8 +126,24 @@ function Bars({
         <span className="text-xs font-normal text-text-muted">{total} with data</span>
       </h3>
       <ul className="flex flex-col gap-1.5">
-        {buckets.map((bucket, index) => (
-          <li key={bucket.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-2 text-sm">
+        {buckets.map((bucket, index) => {
+          const key = `${title}:${bucket.label}`
+          const on = active === key
+          return (
+          <li key={bucket.label}>
+            <button
+              type="button"
+              aria-pressed={on}
+              disabled={!onPick}
+              onClick={() =>
+                onPick?.(on ? null : { key, label: phrase(bucket.label), test: (entry) => keyOf(entry) === bucket.label })
+              }
+              className={cx(
+                'grid w-full grid-cols-[8.5rem_1fr] items-center gap-2 rounded-md px-1 py-0.5 text-left text-sm',
+                onPick && 'hover:bg-surface-raised',
+                on && 'bg-primary-tint ring-1 ring-primary',
+              )}
+            >
             <span className="flex min-w-0 items-center gap-1.5 text-text-muted">
               {iconFor?.(bucket.label)}
               <span className="truncate">{bucket.label}</span>
@@ -134,8 +163,10 @@ function Bars({
                 {bucket.count}
               </span>
             </span>
+            </button>
           </li>
-        ))}
+          )
+        })}
       </ul>
     </section>
   )
@@ -150,7 +181,19 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchEntry[]; units?: Units }) {
+export function CatchInsights({
+  catches,
+  units = 'imperial',
+  active = null,
+  onPick,
+}: {
+  catches: CatchEntry[]
+  units?: Units
+  /** The picked bar's key, highlighted. */
+  active?: string | null
+  /** Tap a bar to filter the log to those catches; tap it again to clear. */
+  onPick?: (filter: CatchFilter | null) => void
+}) {
   // Below this, every breakdown is "1 or 2 with data": noise, not a pattern.
   if (catches.length < MIN_FOR_INSIGHTS) {
     const more = MIN_FOR_INSIGHTS - catches.length
@@ -172,25 +215,27 @@ export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchE
   const withSolunar = catches.filter((entry) => entry.conditions?.moon_phase)
   const withWater = catches.filter((entry) => waterBand(entry, units))
 
-  const times = count(catches, timeOfDay, TIME_BUCKETS.map((bucket) => bucket.label))
-  const tides = count(
-    withTide,
-    (entry) => (entry.conditions?.tide === 'incoming' ? 'Incoming' : 'Outgoing'),
-    ['Incoming', 'Outgoing'],
-  )
-  const solunar = count(
-    withSolunar,
-    (entry) =>
-      entry.conditions?.solunar === 'major'
+  const tideOf = (entry: CatchEntry) =>
+    entry.conditions?.tide ? (entry.conditions.tide === 'incoming' ? 'Incoming' : 'Outgoing') : null
+  const solunarOf = (entry: CatchEntry) =>
+    !entry.conditions?.moon_phase
+      ? null
+      : entry.conditions?.solunar === 'major'
         ? 'Major period'
         : entry.conditions?.solunar === 'minor'
           ? 'Minor period'
-          : 'Outside both',
-    ['Major period', 'Minor period', 'Outside both'],
-  )
-  const water = count(withWater, (entry) => waterBand(entry, units)).sort((a, b) => parseInt(a.label) - parseInt(b.label))
-  const moons = count(withMoon, (entry) => entry.conditions?.moon_phase ?? null, MOON_ORDER)
-  const species = count(catches, (entry) => entry.species).slice(0, 6)
+          : 'Outside both'
+  const waterOf = (entry: CatchEntry) => waterBand(entry, units)
+  const moonOf = (entry: CatchEntry) => entry.conditions?.moon_phase ?? null
+  const speciesOf = (entry: CatchEntry) => entry.species
+
+  const times = count(catches, timeOfDay, TIME_BUCKETS.map((bucket) => bucket.label))
+  const tides = count(withTide, tideOf, ['Incoming', 'Outgoing'])
+  const solunar = count(withSolunar, solunarOf, ['Major period', 'Minor period', 'Outside both'])
+  const water = count(withWater, waterOf).sort((a, b) => parseInt(a.label) - parseInt(b.label))
+  const moons = count(withMoon, moonOf, MOON_ORDER)
+  const species = count(catches, speciesOf).slice(0, 6)
+  const pick = { active, onPick }
 
   const biggest = catches
     .filter((entry) => entry.length_in !== null)
@@ -221,18 +266,22 @@ export function CatchInsights({ catches, units = 'imperial' }: { catches: CatchE
         <Stat label="Biggest" value={biggest ? `${biggest.length_in} in` : '—'} />
       </div>
 
+      {onPick && <p className="-mb-2 text-xs text-text-muted">Tap a bar to see just those catches.</p>}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Bars title="Time of day" buckets={times} total={catches.length} />
+        <Bars title="Time of day" buckets={times} total={catches.length} keyOf={timeOfDay} phrase={(label) => { const p = WHEN_PHRASE[label] ?? label; return p[0].toUpperCase() + p.slice(1) }} {...pick} />
         <Bars
           title="Tide"
           buckets={tides}
           total={withTide.length}
           iconFor={(label) => <TideArrow direction={label === 'Incoming' ? 'incoming' : 'outgoing'} />}
+          keyOf={tideOf}
+          phrase={(label) => `${label} tide`}
+          {...pick}
         />
-        <Bars title="Solunar" buckets={solunar} total={withSolunar.length} />
-        <Bars title="Water temperature" buckets={water} total={withWater.length} />
-        <Bars title="Moon" buckets={moons} total={withMoon.length} iconFor={(label) => <PhaseMoon phase={label} />} />
-        <Bars title="Species" buckets={species} total={catches.length} />
+        <Bars title="Solunar" buckets={solunar} total={withSolunar.length} keyOf={solunarOf} phrase={(label) => (label === 'Outside both' ? 'Outside solunar periods' : `Solunar ${label.toLowerCase()}`)} {...pick} />
+        <Bars title="Water temperature" buckets={water} total={withWater.length} keyOf={waterOf} phrase={(label) => `Water ${label}`} {...pick} />
+        <Bars title="Moon" buckets={moons} total={withMoon.length} iconFor={(label) => <PhaseMoon phase={label} />} keyOf={moonOf} {...pick} />
+        <Bars title="Species" buckets={species} total={catches.length} keyOf={speciesOf} {...pick} />
       </div>
     </Card>
   )

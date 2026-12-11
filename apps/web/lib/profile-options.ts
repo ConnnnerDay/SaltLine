@@ -42,6 +42,38 @@ export const TARGET_GROUPS: { value: string; label: string; examples: string }[]
   { value: 'gamefish', label: 'Big gamefish', examples: 'snook, ulua, sharks' },
 ]
 
+/** Three fish to picture for each group, from its examples (catalogue
+ * ids in lib/species-photos.json). */
+export const TARGET_GROUP_FISH: Record<string, { id: string; name: string }[]> = {
+  bottom: [
+    { id: 'black-drum', name: 'Black drum' },
+    { id: 'whiting-sea-mullet', name: 'Whiting' },
+    { id: 'pompano', name: 'Pompano' },
+  ],
+  inshore_slam: [
+    { id: 'red-drum', name: 'Red drum' },
+    { id: 'speckled-trout', name: 'Speckled trout' },
+    { id: 'snook', name: 'Snook' },
+  ],
+  pelagic: [
+    { id: 'bluefish', name: 'Bluefish' },
+    { id: 'spanish-mackerel', name: 'Spanish mackerel' },
+    { id: 'jack-crevalle', name: 'Jack crevalle' },
+  ],
+  structure: [
+    { id: 'sheepshead', name: 'Sheepshead' },
+    { id: 'tautog', name: 'Tautog' },
+    { id: 'black-rockfish', name: 'Black rockfish' },
+  ],
+  gamefish: [
+    { id: 'snook', name: 'Snook' },
+    { id: 'ulua-giant-trevally', name: 'Ulua (giant trevally)' },
+    { id: 'blacktip-shark', name: 'Blacktip shark' },
+  ],
+}
+
+export type GroupPhoto = { id: string; name: string; src: string; credit: string; license: string; source_url: string }
+
 export const FISHING_TIMES: { value: string; label: string }[] = [
   { value: 'dawn', label: 'Dawn' },
   { value: 'morning', label: 'Morning' },
@@ -56,3 +88,25 @@ export const TIDE_PREFERENCES: { value: string; label: string }[] = [
   { value: 'high', label: 'High' },
   { value: 'low', label: 'Low' },
 ]
+
+/** What each level changes. Only "Just starting out" changes anything
+ * today (rig-fit's knot order, personalize's beginner tip, bait-fit's
+ * cast-net steps, the fish page's handling pictures); the other two say so. */
+export const EXPERIENCE = [
+  {
+    value: 'beginner',
+    label: 'Just starting out',
+    detail: 'Easiest knots first, a starter tip in "Pack for today", cast-net steps and extra pictures for handling fish.',
+  },
+  {
+    value: 'intermediate',
+    label: 'I know the basics',
+    detail: 'Rigs and knots for how you fish, without the beginner extras.',
+  },
+  {
+    value: 'experienced',
+    label: 'Experienced',
+    detail: 'The same as "I know the basics" for now, with no beginner extras.',
+  },
+] as const
+

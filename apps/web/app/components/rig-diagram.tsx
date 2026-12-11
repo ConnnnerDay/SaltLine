@@ -183,7 +183,9 @@ export function Label({
 /** Monofilament or braid: thin, with a faint sheen. */
 function MainLine({ d }: { d: string }) {
   return (
-    <g fill="none" strokeLinecap="round">
+    <g data-part="line" fill="none" strokeLinecap="round">
+      {/* A wide invisible stroke so the thin line is easy to tap. */}
+      <path d={d} strokeWidth={10} stroke="transparent" pointerEvents="stroke" />
       <path d={d} strokeWidth={1.4} className="stroke-text-muted" />
       <path d={d} strokeWidth={0.5} stroke="#ffffff" opacity={0.25} />
     </g>
@@ -193,7 +195,8 @@ function MainLine({ d }: { d: string }) {
 /** Fluorocarbon leader: a little heavier, in the primary color. */
 function Leader({ d }: { d: string }) {
   return (
-    <g fill="none" strokeLinecap="round">
+    <g data-part="leader" fill="none" strokeLinecap="round">
+      <path d={d} strokeWidth={10} stroke="transparent" pointerEvents="stroke" />
       <path d={d} strokeWidth={1.9} className="stroke-primary" opacity={0.9} />
       <path d={d} strokeWidth={0.6} stroke="#ffffff" opacity={0.35} />
     </g>
@@ -228,7 +231,7 @@ export function Hook({ x, y, kind = 'j' }: { x: number; y: number; kind?: 'j' | 
   const eye = <Wire d={`M ${x} ${y + 3.4} a 3.4 3.4 0 1 1 0.01 0`} width={1.5} />
   if (kind === 'circle') {
     return (
-      <g>
+      <g data-part="hook">
         {eye}
         <Wire d={`M ${x} ${y + 3.4} V ${y + 22} A 10.5 10.5 0 0 0 ${x + 21} ${y + 22} C ${x + 21} ${y + 14} ${x + 17} ${y + 11.5} ${x + 11} ${y + 13}`} width={2.2} />
         {/* Point and barb */}
@@ -238,7 +241,7 @@ export function Hook({ x, y, kind = 'j' }: { x: number; y: number; kind?: 'j' | 
     )
   }
   return (
-    <g>
+    <g data-part="hook">
       {eye}
       <Wire d={`M ${x} ${y + 3.4} V ${y + 30} A 8.5 8.5 0 0 0 ${x + 17} ${y + 30} V ${y + 21}`} width={2.2} />
       {/* Needle point and the barb on its inside */}
@@ -251,7 +254,7 @@ export function Hook({ x, y, kind = 'j' }: { x: number; y: number; kind?: 'j' | 
 /** Brass barrel swivel from (x, y), 24 long; `vertical` hangs it down. */
 function Swivel({ p, x, y, vertical = false }: P & { x: number; y: number; vertical?: boolean }) {
   return (
-    <g transform={vertical ? `rotate(90 ${x} ${y})` : undefined}>
+    <g data-part="swivel" transform={vertical ? `rotate(90 ${x} ${y})` : undefined}>
       <Wire d={`M ${x + 6.5} ${y} a 3.2 3.2 0 1 0 -6.4 0 a 3.2 3.2 0 1 0 6.4 0`} width={1.3} color={BRASS} />
       <Wire d={`M ${x + 24} ${y} a 3.2 3.2 0 1 0 -6.4 0 a 3.2 3.2 0 1 0 6.4 0`} width={1.3} color={BRASS} />
       <rect x={x + 6} y={y - 3.6} width={12} height={7.2} rx={3.4} fill={url(p, 'brass')} stroke={BRASS.dark} strokeWidth={0.6} />
@@ -264,7 +267,7 @@ function Swivel({ p, x, y, vertical = false }: P & { x: number; y: number; verti
 /** Pyramid sinker hanging from its eye at (cx, y), resting point-up on sand. */
 function Pyramid({ cx, y }: { cx: number; y: number }) {
   return (
-    <g>
+    <g data-part="sinker">
       <Wire d={`M ${cx} ${y + 3} a 3 3 0 1 1 0.01 0`} width={1.2} />
       {/* Two faces of the pyramid catch the light differently. */}
       <path d={`M ${cx} ${y + 5} L ${cx - 13} ${y + 32} L ${cx + 2} ${y + 34} Z`} fill={LEAD.light} />
@@ -278,7 +281,7 @@ function Pyramid({ cx, y }: { cx: number; y: number }) {
 /** Egg sinker centered at (cx, cy), threaded on the line. */
 function EggSinker({ p, cx, cy, rx = 14, ry = 9 }: P & { cx: number; cy: number; rx?: number; ry?: number }) {
   return (
-    <g>
+    <g data-part="sinker">
       <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={url(p, 'lead')} stroke="#2f3439" strokeWidth={0.7} />
       <ellipse cx={cx - rx * 0.35} cy={cy - ry * 0.45} rx={rx * 0.35} ry={ry * 0.18} fill="#ffffff" opacity={0.35} />
     </g>
@@ -288,7 +291,7 @@ function EggSinker({ p, cx, cy, rx = 14, ry = 9 }: P & { cx: number; cy: number;
 /** Split shot pinched on the line at (cx, cy). */
 function SplitShot({ p, cx, cy }: P & { cx: number; cy: number }) {
   return (
-    <g>
+    <g data-part="sinker">
       <circle cx={cx} cy={cy} r={4.2} fill={url(p, 'lead')} stroke="#2f3439" strokeWidth={0.6} />
       <path d={`M ${cx - 4} ${cy} H ${cx + 4}`} stroke="#2f3439" strokeWidth={0.7} />
     </g>
@@ -298,7 +301,7 @@ function SplitShot({ p, cx, cy }: P & { cx: number; cy: number }) {
 /** Glossy plastic bead threaded at (cx, cy). */
 function Bead({ p, cx, cy, r = 4.4 }: P & { cx: number; cy: number; r?: number }) {
   return (
-    <g>
+    <g data-part="bead">
       <circle cx={cx} cy={cy} r={r} fill={url(p, 'bead')} />
       <circle cx={cx - r * 0.35} cy={cy - r * 0.4} r={r * 0.28} fill="#ffffff" opacity={0.8} />
     </g>
@@ -309,7 +312,7 @@ function Bead({ p, cx, cy, r = 4.4 }: P & { cx: number; cy: number; r?: number }
  * sinker clips to. Sleeve centered on (cx, y). */
 function SinkerSlide({ cx, y }: { cx: number; y: number }) {
   return (
-    <g>
+    <g data-part="slide">
       <rect x={cx - 10} y={y - 3.6} width={20} height={7.2} rx={3.4} fill="#22272b" stroke="#0e1113" strokeWidth={0.6} />
       <rect x={cx - 8.5} y={y - 2.6} width={17} height={1.6} rx={0.8} fill="#ffffff" opacity={0.25} />
       <Wire d={`M ${cx} ${y + 3.6} V ${y + 9} c -3.5 0 -3.5 6 0 6 c 3.5 0 3.5 -6 0 -6`} width={1} />
@@ -323,7 +326,7 @@ function SinkerSlide({ cx, y }: { cx: number; y: number }) {
  * goes through it once, point showing. */
 function CutBait({ p, cx, cy }: P & { cx: number; cy: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <path
         d={`M ${cx - 11} ${cy - 4} C ${cx - 8} ${cy - 8} ${cx + 6} ${cy - 9} ${cx + 11} ${cy - 5} L ${cx + 12} ${cy + 4} C ${cx + 6} ${cy + 8} ${cx - 7} ${cy + 8} ${cx - 12} ${cy + 4} Z`}
         fill={url(p, 'mullet')}
@@ -343,7 +346,7 @@ function CutBait({ p, cx, cy }: P & { cx: number; cy: number }) {
 /** A piece of peeled shrimp threaded on a hook, around (x, y). */
 function ShrimpPiece({ x, y }: { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <path d={`M ${x - 6} ${y - 6} c 4 -6 14 -5 15 3 c 1 6 -6 10 -11 8 c 4 -1 6 -4 5 -7 c -1 -3 -6 -4 -9 -4 Z`} fill="#f1c9b4" stroke="#c07e63" strokeWidth={0.6} />
       <path d={`M ${x - 1} ${y - 9} q 1.5 3 0 6 M ${x + 4} ${y - 8} q 1.5 3 0 6`} fill="none" stroke="#c07e63" strokeWidth={0.5} />
     </g>
@@ -353,7 +356,7 @@ function ShrimpPiece({ x, y }: { x: number; y: number }) {
 /** A sand flea (mole crab), the classic pompano bait, around (x, y). */
 function SandFlea({ x, y }: { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <ellipse cx={x} cy={y} rx={7} ry={4.8} fill="#b5ab97" stroke="#776d5a" strokeWidth={0.6} />
       <path d={`M ${x - 4} ${y - 4} q 1 4 0 8 M ${x} ${y - 4.6} q 1 4.6 0 9.2 M ${x + 4} ${y - 4} q 1 4 0 8`} fill="none" stroke="#776d5a" strokeWidth={0.5} />
       <path d={`M ${x - 5} ${y + 4} l -2 3 M ${x - 1} ${y + 4.5} l -1 3 M ${x + 3} ${y + 4.3} l 0 3`} stroke="#776d5a" strokeWidth={0.7} strokeLinecap="round" />
@@ -364,7 +367,7 @@ function SandFlea({ x, y }: { x: number; y: number }) {
 /** A live shrimp hooked under the horn, head at (x, y), facing right. */
 function LiveShrimp({ p, x, y }: P & { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       {/* Antennae */}
       <path d={`M ${x + 6} ${y - 1} c 10 -8 20 -9 30 -6 M ${x + 6} ${y} c 12 -3 22 0 30 4`} fill="none" stroke="#a89a80" strokeWidth={0.6} />
       {/* Body: head, then segments curling down to the tail fan */}
@@ -387,7 +390,7 @@ function LiveShrimp({ p, x, y }: P & { x: number; y: number }) {
 /** A finger mullet hooked through the back, nose at (x, y), facing left. */
 function Baitfish({ p, x, y }: P & { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <path
         d={`M ${x} ${y} c 6 -7 22 -9 36 -5 c 6 2 10 4 12 6 l 9 -6 l -2 9 l 2 9 l -9 -6 c -2 2 -6 4 -12 5 c -14 3 -30 2 -36 -4 c -1.5 -2 -1.5 -6 0 -8 Z`}
         fill={url(p, 'mullet')}
@@ -500,11 +503,13 @@ function PoppingCork({ p, box }: P & { box: Box }) {
       <Surface p={p} box={box} surface={44} />
       <MainLine d="M 110 0 V 18" />
       {/* Cork on a wire: concave cup on top (it pops), tapered body */}
+      <g data-part="float">
       <Wire d="M 110 16 V 88" width={1.1} />
       <path d="M 99 22 Q 110 30 121 22 L 118 40 Q 110 44 102 40 Z" fill={url(p, 'orange')} stroke="#8a3a05" strokeWidth={0.6} strokeLinejoin="round" />
       <ellipse cx={110} cy={22} rx={11} ry={3} fill="#7a3206" />
       <path d="M 102 40 Q 110 44 118 40 L 113.5 62 Q 110 64 106.5 62 Z" fill={url(p, 'white')} stroke="#7d868c" strokeWidth={0.6} strokeLinejoin="round" />
       <path d="M 104 25 L 104.5 58" stroke="#ffffff" strokeWidth={1.4} opacity={0.6} strokeLinecap="round" />
+      </g>
       {/* Clacker beads on the wire */}
       <Bead p={p} cx={110} cy={70} r={3.6} />
       <circle cx={110} cy={77.5} r={3.4} fill={url(p, 'brass')} stroke={BRASS.dark} strokeWidth={0.5} />
@@ -533,9 +538,11 @@ function Float({ p, box }: P & { box: Box }) {
       <path d="M 106 12 l -3 -2 M 114 12 l 3 -2" strokeWidth={0.8} stroke="#e9862e" />
       <Bead p={p} cx={110} cy={20} r={3.6} />
       {/* Slip float riding at the surface: red top, white bottom */}
+      <g data-part="float">
       <path d="M 98 48 C 98 34 104 28 110 28 C 116 28 122 34 122 48 Z" fill={url(p, 'red')} stroke="#6a0f09" strokeWidth={0.6} />
       <path d="M 98 48 C 98 60 104 70 110 70 C 116 70 122 60 122 48 Z" fill={url(p, 'white')} stroke="#7d868c" strokeWidth={0.6} />
       <path d="M 103 36 Q 101 46 103 58" fill="none" stroke="#ffffff" strokeWidth={1.6} opacity={0.6} strokeLinecap="round" />
+      </g>
       <path d="M 110 22 V 28 M 110 70 V 76" stroke="#d9dde0" strokeWidth={1.6} />
       <SplitShot p={p} cx={110} cy={84} />
       <Swivel p={p} x={110} y={92} vertical />
@@ -612,7 +619,7 @@ function Jig({ p, box }: P & { box: Box }) {
 function BankSinker({ p, cx, y, size = 1 }: P & { cx: number; y: number; size?: number }) {
   const k = size
   return (
-    <g>
+    <g data-part="sinker">
       <Wire d={`M ${cx} ${y + 3} a 3 3 0 1 1 0.01 0`} width={1.2} />
       <path
         d={`M ${cx} ${y + 5} C ${cx + 5 * k} ${y + 9 * k} ${cx + 10 * k} ${y + 20 * k} ${cx + 6 * k} ${y + 27 * k} C ${cx + 3 * k} ${y + 31 * k} ${cx - 3 * k} ${y + 31 * k} ${cx - 6 * k} ${y + 27 * k} C ${cx - 10 * k} ${y + 20 * k} ${cx - 5 * k} ${y + 9 * k} ${cx} ${y + 5} Z`}
@@ -627,7 +634,7 @@ function BankSinker({ p, cx, y, size = 1 }: P & { cx: number; y: number; size?: 
 /** Brass three-way swivel centered at (cx, cy): eyes up-left, down and right. */
 function ThreeWay({ p, cx, cy }: P & { cx: number; cy: number }) {
   return (
-    <g>
+    <g data-part="swivel">
       <Wire d={`M ${cx - 9} ${cy - 7} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
       <Wire d={`M ${cx} ${cy + 9} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
       <Wire d={`M ${cx + 10} ${cy} a 2.8 2.8 0 1 0 0.01 0`} width={1.2} color={BRASS} />
@@ -643,7 +650,7 @@ function TrollingSinker({ p, x1, y1, x2, y2 }: P & { x1: number; y1: number; x2:
   const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
   const length = Math.hypot(x2 - x1, y2 - y1)
   return (
-    <g transform={`translate(${x1} ${y1}) rotate(${angle.toFixed(1)})`}>
+    <g data-part="sinker" transform={`translate(${x1} ${y1}) rotate(${angle.toFixed(1)})`}>
       <Wire d="M 0 0 h 4" width={1.2} />
       <Wire d={`M ${length - 4} 0 h 4`} width={1.2} />
       <path d={`M 4 0 C 8 -6 ${length * 0.6} -6.5 ${length - 4} 0 C ${length * 0.6} 6.5 8 6 4 0 Z`} fill={url(p, 'lead')} stroke="#2f3439" strokeWidth={0.7} />
@@ -655,7 +662,7 @@ function TrollingSinker({ p, x1, y1, x2, y2 }: P & { x1: number; y1: number; x2:
 /** A chrome trolling spoon, nose at (x, y), trailing a J hook. */
 function Spoon({ p, x, y }: P & { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <Wire d={`M ${x - 3} ${y} a 2.6 2.6 0 1 0 5.2 0 a 2.6 2.6 0 1 0 -5.2 0`} width={1} />
       <path
         d={`M ${x + 2} ${y} C ${x + 10} ${y - 8} ${x + 34} ${y - 10} ${x + 42} ${y - 2} C ${x + 44} ${y + 2} ${x + 40} ${y + 7} ${x + 32} ${y + 8} C ${x + 20} ${y + 9} ${x + 8} ${y + 5} ${x + 2} ${y} Z`}
@@ -690,7 +697,7 @@ function SquidStrip({ x, y }: { x: number; y: number }) {
  * hanging from its dropper at (x, y). */
 function SabikiFly({ x, y }: { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="bait">
       <path d={`M ${x - 1} ${y + 4} C ${x - 4} ${y + 9} ${x - 3} ${y + 15} ${x + 1} ${y + 17} C ${x + 2} ${y + 12} ${x + 2} ${y + 8} ${x - 1} ${y + 4} Z`} fill="#ffc8dc" stroke="#c77b98" strokeWidth={0.4} />
       <path d={`M ${x + 1} ${y + 4} C ${x + 4} ${y + 9} ${x + 4} ${y + 13} ${x + 2} ${y + 16}`} fill="none" stroke="#ffffff" strokeWidth={1.2} opacity={0.8} />
       <Wire d={`M ${x} ${y} V ${y + 12} a 3 3 0 0 0 6 0 V ${y + 9}`} width={0.9} color={BRASS} />
@@ -779,7 +786,7 @@ function Sabiki({ p, box }: P & { box: Box }) {
 /** A crimp sleeve, centred on (x, y), lying along the line. */
 function Crimp({ x, y }: { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="crimp">
       <rect x={x - 4.5} y={y - 2.6} width={9} height={5.2} rx={1.2} fill={STEEL.mid} stroke={STEEL.dark} strokeWidth={0.6} />
       <path d={`M ${x - 1.5} ${y - 2.4} V ${y + 2.4} M ${x + 1.5} ${y - 2.4} V ${y + 2.4}`} stroke={STEEL.dark} strokeWidth={0.5} />
       <rect x={x - 3.6} y={y - 1.9} width={7.2} height={1.1} rx={0.5} fill="#ffffff" opacity={0.55} />
@@ -790,7 +797,7 @@ function Crimp({ x, y }: { x: number; y: number }) {
 /** A deep-drop light: a battery strobe that clips on above the hooks. */
 function DropLight({ x, y }: { x: number; y: number }) {
   return (
-    <g>
+    <g data-part="light">
       <circle cx={x} cy={y + 11} r={11} fill="#7dffb0" opacity={0.14} />
       <circle cx={x} cy={y + 11} r={6.5} fill="#7dffb0" opacity={0.22} />
       <rect x={x - 4.2} y={y} width={8.4} height={22} rx={4} fill="#1d2a24" stroke="#0c120f" strokeWidth={0.6} />

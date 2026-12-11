@@ -1,8 +1,10 @@
 'use client'
 
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
-import { GearIcon, MethodIcon, TargetIcon, TideIcon, TimeIcon } from '@/app/components/setup-icons'
+import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { DayStrip } from '@/app/components/day-strip'
+import { TidePicker } from '@/app/components/tide-picker'
 import { unitLabel } from '@/lib/units'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -11,11 +13,11 @@ import { cx } from '@/app/components/ui/cx'
 import type { Preferences } from '@/app/api/preferences/route'
 import { LocationSearch } from '@/app/components/location-search'
 import {
+  EXPERIENCE,
   FISHING_TIMES,
   FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
-  TIDE_PREFERENCES,
   type Gear,
 } from '@/lib/profile-options'
 
@@ -113,11 +115,6 @@ const GEAR_OPTIONS = [
   { value: 'no', label: 'No' },
 ]
 
-const EXPERIENCE_OPTIONS = [
-  { value: 'beginner', label: 'Beginner' },
-  { value: 'intermediate', label: 'Intermediate' },
-  { value: 'experienced', label: 'Experienced' },
-]
 
 
 export function PreferencesForm({
@@ -294,7 +291,8 @@ export function PreferencesForm({
           />
           <Chips
             label="Experience"
-            options={EXPERIENCE_OPTIONS}
+            options={[...EXPERIENCE]}
+            icon={(value) => <LevelIcon level={EXPERIENCE.findIndex((option) => option.value === value) + 1} className="h-6 w-9 shrink-0" />}
             isOn={(value) => preferences.experience === value}
             onToggle={(value) =>
               setPreferences((p) => ({
@@ -304,6 +302,11 @@ export function PreferencesForm({
               }))
             }
           />
+          {preferences.experience && (
+            <p className="-mt-1 text-xs text-text-muted">
+              {EXPERIENCE.find((option) => option.value === preferences.experience)?.detail}
+            </p>
+          )}
         </Group>
 
         <Group title="When you fish" description="Your forecast shows the best window inside these times.">
@@ -316,21 +319,19 @@ export function PreferencesForm({
               setPreferences((p) => ({ ...p, fishing_times: toggleIn(p.fishing_times, value) }))
             }
           />
-          <Chips
-            label="Preferred tide"
-            options={TIDE_PREFERENCES}
-            icon={(value) => <TideIcon tide={value} className="h-6 w-8 shrink-0" />}
-            isOn={(value) => preferences.tide_preference === value}
-            onToggle={(value) =>
-              setPreferences((p) => ({
-                ...p,
-                tide_preference:
-                  p.tide_preference === value
-                    ? null
-                    : (value as Preferences['tide_preference']),
-              }))
-            }
+          <DayStrip
+            times={preferences.fishing_times ?? []}
+            onChange={(times) => setPreferences((p) => ({ ...p, fishing_times: times }))}
           />
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-text">Preferred tide</span>
+            <TidePicker
+              value={preferences.tide_preference ?? null}
+              onChange={(value) =>
+                setPreferences((p) => ({ ...p, tide_preference: value as Preferences['tide_preference'] }))
+              }
+            />
+          </div>
         </Group>
 
         <Group title="Gear" description="Pack for today skips what you never use.">
@@ -390,6 +391,8 @@ export function PreferencesForm({
             windKt={preferences.wind_threshold_kt}
             surfFt={preferences.surf_threshold_ft}
             units={preferences.units}
+            onWindChange={(kt) => setPreferences((p) => ({ ...p, wind_threshold_kt: kt }))}
+            onSurfChange={(ft) => setPreferences((p) => ({ ...p, surf_threshold_ft: ft }))}
           />
         </Group>
 

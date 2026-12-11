@@ -13,7 +13,7 @@ import { Button, Card } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
 import type { CatchEntry } from '@/app/api/catches/route'
 import { compassLabel } from '@/app/components/forecast-card'
-import { CatchInsights } from './catch-insights'
+import { CatchInsights, type CatchFilter } from './catch-insights'
 import { WindArrow } from '@/app/components/wind-arrow'
 import { PhaseMoon, Thermo, TideArrow } from '@/app/components/condition-glyphs'
 
@@ -88,6 +88,8 @@ export function CatchLog({
   // Phones and tablets show one part at a time; wide screens show the
   // form beside the patterns and log.
   const [view, setView] = useState<CatchView>(startOnForm ? 'add' : 'log')
+  // A bar tapped in "Your patterns": the log shows just those catches.
+  const [filter, setFilter] = useState<CatchFilter | null>(null)
   // Typed in the reader's units; stored in inches / pounds.
   const inUs = (value: number | null, convert: (value: number, units: Units) => number) =>
     value === null ? null : convert(value, units)
@@ -295,13 +297,35 @@ export function CatchLog({
 
       <div className="flex min-w-0 flex-col gap-6">
       <div className={hiddenUnless('patterns')}>
-        <CatchInsights catches={catches} units={units} />
+        <CatchInsights
+          catches={catches}
+          units={units}
+          active={filter?.key ?? null}
+          onPick={(next) => {
+            setFilter(next)
+            // Phones show one part at a time: go to the filtered log.
+            if (next) setView('log')
+            // and bring the filtered list into view.
+            if (next) requestAnimationFrame(() => document.getElementById('log-heading')?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+          }}
+        />
       </div>
 
       <section aria-labelledby="log-heading" className={cx('flex flex-col gap-3', hiddenUnless('log'))}>
         <h2 id="log-heading" className="section-label max-lg:sr-only">
           Your log ({catches.length})
         </h2>
+        {filter && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary-tint px-3 py-2 text-sm">
+            <span>
+              <span className="font-semibold">{filter.label}:</span> {catches.filter(filter.test).length} of {catches.length}{' '}
+              catches
+            </span>
+            <button type="button" onClick={() => setFilter(null)} className="text-xs font-semibold text-primary underline">
+              Show all
+            </button>
+          </div>
+        )}
         {catches.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center">
             <EmptyScene />
@@ -315,7 +339,7 @@ export function CatchLog({
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {catches.map((entry) => {
+            {catches.filter((entry) => !filter || filter.test(entry)).map((entry) => {
               const conditions = conditionChips(entry, units)
               const size = [
                 entry.length_in !== null && length(entry.length_in, units),

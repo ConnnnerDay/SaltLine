@@ -34,7 +34,7 @@ from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
-from sqlalchemy import JSON, Boolean, CheckConstraint, Float, String
+from sqlalchemy import JSON, Boolean, CheckConstraint, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.domain.location_refs import open_location, seal_location_only
@@ -51,6 +51,8 @@ class FishingType(str, Enum):
     PIER = "pier"
     JETTY = "jetty"
     BRIDGE = "bridge"
+    # A dock, seawall or bank on sheltered water (sound, marsh, canal, bay).
+    DOCK = "dock"
     WADE = "wade"
     KAYAK = "kayak"
     INSHORE = "inshore"
@@ -96,6 +98,8 @@ class TidePreference(str, Enum):
     OUTGOING = "outgoing"
     HIGH = "high"
     LOW = "low"
+    # Either way, as long as the tide is running (incoming or outgoing).
+    MOVING = "moving"
 
 
 class GearUse(str, Enum):
@@ -238,6 +242,11 @@ class UserPreferences(Base):
     target_groups: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     fishing_times: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     tide_preference: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Comfort limits beyond wind and surf: a day whose rain chance is over
+    # `rain_limit_pct`, or whose high stays under `min_air_temp_f`, is
+    # flagged and rated a step lower, like wind and surf.
+    rain_limit_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    min_air_temp_f: Mapped[float | None] = mapped_column(Float, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -269,6 +278,8 @@ class PreferencesOut(BaseModel):
     target_groups: list[TargetGroup] | None = None
     fishing_times: list[FishingTime] | None = None
     tide_preference: TidePreference | None = None
+    rain_limit_pct: int | None = None
+    min_air_temp_f: float | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
@@ -289,7 +300,7 @@ class PreferencesUpdate(BaseModel):
     wind_threshold_kt: float | None = Field(default=None, ge=0, le=100)
     surf_threshold_ft: float | None = Field(default=None, ge=0, le=60)
     default_location_id: str | None = None
-    fishing_types: list[FishingType] | None = Field(default=None, max_length=8)
+    fishing_types: list[FishingType] | None = Field(default=None, max_length=9)
     fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=7)
     uses_lures: GearUse | None = None
     uses_live_bait: GearUse | None = None
@@ -299,6 +310,8 @@ class PreferencesUpdate(BaseModel):
     target_groups: list[TargetGroup] | None = Field(default=None, max_length=5)
     fishing_times: list[FishingTime] | None = Field(default=None, max_length=5)
     tide_preference: TidePreference | None = None
+    rain_limit_pct: int | None = Field(default=None, ge=0, le=100)
+    min_air_temp_f: float | None = Field(default=None, ge=-40, le=100)
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None

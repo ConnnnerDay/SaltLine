@@ -8,6 +8,7 @@ export const FISHING_TYPES: { value: string; label: string }[] = [
   { value: 'pier', label: 'Pier' },
   { value: 'jetty', label: 'Jetty' },
   { value: 'bridge', label: 'Bridge' },
+  { value: 'dock', label: 'Dock, seawall or bank' },
   { value: 'wade', label: 'Wade' },
   { value: 'kayak', label: 'Kayak' },
   { value: 'inshore', label: 'Inshore boat' },
@@ -87,6 +88,7 @@ export const TIDE_PREFERENCES: { value: string; label: string }[] = [
   { value: 'outgoing', label: 'Outgoing' },
   { value: 'high', label: 'High' },
   { value: 'low', label: 'Low' },
+  { value: 'moving', label: 'Any moving water' },
 ]
 
 /** What each level changes. Only "Just starting out" changes anything

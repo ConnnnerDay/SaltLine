@@ -295,6 +295,10 @@ export const PLACE_KIT: Record<Place, { carry: string; keep: string }> = {
     carry: 'A small lidded bucket you can carry over the rocks, a sabiki, and a small crab trap.',
     keep: 'A lid keeps crabs in; wedge the bucket in the rocks so a wave or a slip can’t tip it.',
   },
+  dock: {
+    carry: 'A bucket on a rope, a battery aerator, a cast net and a small trap.',
+    keep: 'Keep the bucket in the shade and swap its water often; a trap tied off the dock keeps pinfish or shrimp alive.',
+  },
   wade: {
     carry: 'A floating bait bucket tied to your belt, and a cast net over your shoulder.',
     keep: 'The floating bucket keeps the bait in the water right beside you.',

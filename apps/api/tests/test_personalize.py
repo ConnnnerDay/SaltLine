@@ -887,3 +887,80 @@ def test_hours_and_day_windows_follow_the_main_style() -> None:
 
     anonymous = legal_today(envelope, shore_only=True).hourly_outlook or {}
     assert anonymous["hours"][0]["level"] == 40 and "styles" not in anonymous
+
+
+def test_dawn_and_evening_follow_the_days_sunrise_and_sunset() -> None:
+    """A December day (sunrise 7, sunset 5 PM): dawn is 6-8 AM, not a
+    pitch-dark 5 AM, and evening runs 3-6 PM."""
+    from app.domain.personalize import TIME_HOURS, time_hours
+
+    hours = [
+        {"hour": h, "sun_event": {7: "sunrise", 17: "sunset"}.get(h)} for h in range(24)
+    ]
+    by_time = time_hours({"hours": hours})
+    assert by_time["dawn"] == {6, 7, 8}
+    assert by_time["evening"] == {15, 16, 17, 18}
+    assert by_time["morning"] == {9, 10, 11}
+    assert by_time["afternoon"] == {12, 13, 14}
+    assert 5 in by_time["night"] and 19 in by_time["night"]
+    # Every hour belongs to exactly one answer.
+    covered = [h for group in by_time.values() for h in group]
+    assert sorted(covered) == list(range(24))
+    # No sunrise or sunset (polar day, or an older outlook): fixed hours.
+    assert time_hours({"hours": [{"hour": h} for h in range(24)]}) == TIME_HOURS
+
+
+def test_summer_evening_runs_later() -> None:
+    from app.domain.personalize import time_hours
+
+    hours = [
+        {"hour": h, "sun_event": {6: "sunrise", 20: "sunset"}.get(h)} for h in range(24)
+    ]
+    by_time = time_hours({"hours": hours})
+    assert by_time["evening"] == {18, 19, 20, 21}
+    assert by_time["dawn"] == {5, 6, 7}
+    assert by_time["afternoon"] == {12, 13, 14, 15, 16, 17}
+
+
+def test_rain_and_cold_limits_flag_the_day() -> None:
+    """Today's rain chance and high come from its outlook day; a later day
+    is judged by its own forecast."""
+    envelope = _envelope(wind=[5, 10], waves=[1, 2])
+    conditions = dict(envelope.conditions or {})
+    conditions["days"] = [
+        {"label": "Today", "verdict": "Good", "precip_pct": 70, "high_f": 58},
+        {"label": "Tue", "verdict": "Good", "precip_pct": 10, "high_f": 41},
+        {"label": "Wed", "verdict": "Good", "precip_pct": 20, "high_f": 60},
+    ]
+    envelope = envelope.model_copy(update={"conditions": conditions})
+    prefs = PreferencesOut(rain_limit_pct=40, min_air_temp_f=45)
+    out = personalize(envelope, prefs)
+    assert out.conditions is not None
+    assert out.conditions["score"]["verdict"] == "Fair"
+    assert out.conditions["comfort"]["reasons"] == [
+        "70% chance of rain (your limit 40%)"
+    ]
+    days = out.conditions["days"]
+    assert days[1]["verdict"] == "Fair"
+    assert days[1]["comfort_reasons"] == ["a high of 41°F (your limit 45°F)"]
+    assert days[2]["verdict"] == "Good"
+
+
+def test_no_rain_or_temperature_forecast_is_never_a_breach() -> None:
+    prefs = PreferencesOut(rain_limit_pct=0, min_air_temp_f=90)
+    assert comfort_breaches({"precip_pct": None, "high_f": None}, prefs) == []
+
+
+def test_moving_water_skips_slack_around_the_turns() -> None:
+    from app.domain.preferences import FishingTime, TidePreference
+
+    prefs = PreferencesOut(
+        fishing_times=[FishingTime.MORNING, FishingTime.AFTERNOON],
+        tide_preference=TidePreference.MOVING,
+    )
+    out = personalize(_timed_envelope(), prefs, now=_TIMED_NOW)
+    assert out.hourly_outlook is not None
+    window = out.hourly_outlook["your_window"]
+    # 10-11 AM is prime and the tide is falling hard after the 8 AM high.
+    assert (window["start"][11:13], window["end"][11:13]) == ("10", "11")
+    assert "moving water (your preference)" in window["reasons"]

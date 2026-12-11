@@ -20,7 +20,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { RIG_KNOTS, type KnotId } from '@/lib/knots'
 import { RIG_ORDER, type RigId } from '@/lib/rigs'
 
-export type Place = 'surf' | 'pier' | 'bridge' | 'jetty' | 'wade' | 'kayak' | 'inshore' | 'offshore'
+export type Place = 'surf' | 'pier' | 'bridge' | 'jetty' | 'dock' | 'wade' | 'kayak' | 'inshore' | 'offshore'
 export type Method = 'bottom' | 'float' | 'casting' | 'jigging' | 'trolling' | 'drifting' | 'bait'
 
 /** "Kayak", "Inshore boat": as the profile names them. */
@@ -29,6 +29,7 @@ export const PLACE_LABEL: Record<Place, string> = {
   pier: 'Pier',
   bridge: 'Bridge',
   jetty: 'Jetty',
+  dock: 'Dock or bank',
   wade: 'Wading',
   kayak: 'Kayak',
   inshore: 'Inshore boat',
@@ -41,6 +42,7 @@ export const PLACE_PHRASE: Record<Place, string> = {
   pier: 'From a pier',
   bridge: 'From a bridge',
   jetty: 'On a jetty',
+  dock: 'From a dock or bank',
   wade: 'Wading',
   kayak: 'From a kayak',
   inshore: 'From an inshore boat',
@@ -63,6 +65,7 @@ export const PLACE_RIGS: Record<Place, RigId[]> = {
   pier: ['hi_lo', 'knocker', 'float', 'fish_finder', 'sabiki', 'jig'],
   bridge: ['knocker', 'hi_lo', 'jig', 'float', 'sabiki'],
   jetty: ['knocker', 'jig', 'fish_finder', 'float', 'sabiki', 'shark'],
+  dock: ['float', 'popping_cork', 'knocker', 'jig', 'fish_finder', 'sabiki'],
   wade: ['popping_cork', 'jig', 'float'],
   kayak: ['popping_cork', 'jig', 'drift', 'trolling', 'float', 'knocker', 'sabiki'],
   inshore: ['drift', 'popping_cork', 'jig', 'float', 'trolling', 'knocker', 'sabiki', 'shark'],
@@ -210,6 +213,7 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
     surf: 'Cast to the first trough or a cut in the bar; a sand spike keeps the line tight in the waves.',
     pier: 'Cast toward the surf line from the first third of the pier for drum and flounder.',
     jetty: 'Cast off the rocks onto the sand where they meet it; that seam holds flounder and drum.',
+    dock: 'Soak cut bait in the deepest water you can reach, like a channel edge or creek mouth.',
   },
   hi_lo: {
     surf: 'Small baits in the first trough: whiting, spot and croaker feed right at your feet.',
@@ -223,6 +227,7 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
   knocker: {
     pier: 'Drop it tight to the pilings and keep the sinker touching the barnacles.',
     bridge: 'Lower it beside the bridge pilings and hold it there; sheepshead live on them.',
+    dock: 'Drop it beside the dock pilings or seawall and hold it there; sheepshead and black drum pick at the barnacles.',
     jetty: 'Lower it into gaps between the rocks; lift and drop to keep it from wedging.',
     kayak: 'Anchor up-current of a dock or piling and drop it straight down beside it.',
     inshore: 'Anchor up-current of a dock, piling or oyster bar and drop it straight down.',
@@ -234,6 +239,7 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
   },
   popping_cork: {
     wade: 'Wade the grass edges and oyster bars, popping as you go.',
+    dock: 'Cast along the grass or marsh edge off the bank and pop it back on moving water.',
     kayak: 'Drift or stake out along grass edges and oyster bars, and cast ahead of the drift.',
     inshore: 'Ease along the grass edges on the trolling motor and pop the cork every few seconds.',
   },
@@ -242,6 +248,7 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
     bridge: 'Let it drift down the current along the shadow line under the bridge.',
     jetty: 'Drift a live bait along the rocks at the tip, where the current sweeps past.',
     wade: 'Drift a live shrimp under a float along the channel edge.',
+    dock: 'Let a live shrimp drift along the dock’s shadow line or down the seawall on moving water.',
     kayak: 'Drift a live shrimp under a float along the channel edge as you drift.',
     inshore: 'Anchor up-tide of a point or dock and let a live bait drift back to it.',
   },
@@ -250,6 +257,7 @@ export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>
     bridge: 'Cast up-current and bounce it along the bottom as it swings past the pilings.',
     jetty: 'Bounce it down the rocks into the current at the tip.',
     wade: 'Hop a paddle tail across the drop-off as the tide falls.',
+    dock: 'Cast a paddle tail under the dock and along the seawall, keeping it near the bottom.',
     kayak: 'Cast ahead of the drift and hop it back along the bottom.',
     inshore: 'Work a paddle tail along drop-offs, creek mouths and dock lines.',
     offshore: 'Drop it to the structure and jig just off the bottom.',

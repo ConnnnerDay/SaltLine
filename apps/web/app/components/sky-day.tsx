@@ -1,8 +1,10 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Moon, localHour, moonPath, timeIn } from './sky-shared'
 import type { SkyConditions } from './sky'
+import type { HourlyActivity, TidePrediction } from './forecast-card'
+import { height, type Units } from '@/lib/units'
 import { cx } from './ui/cx'
 
 /**
@@ -52,9 +54,40 @@ function inPeriod(period: Period, t: number) {
   return t >= new Date(period.start).getTime() && t <= new Date(period.end).getTime()
 }
 
-export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone: string; nowMs: number }) {
+const ACTIVITY_WORD = { prime: 'prime', high: 'active', med: 'moderate', low: 'slow' } as const
+
+/** The water level at *t*: cosine-eased between the turns around it (the
+ * same curve the tide chart draws), whether it's rising, and the next turn. */
+function tideAt(predictions: TidePrediction[], t: number) {
+  const times = predictions.map((prediction) => new Date(prediction.time).getTime())
+  const i = times.findIndex((time, index) => index > 0 && times[index - 1] <= t && t <= time)
+  if (i < 1) return null
+  const a = predictions[i - 1]
+  const b = predictions[i]
+  const f = (t - times[i - 1]) / (times[i] - times[i - 1] || 1)
+  return {
+    ft: a.height_ft + (b.height_ft - a.height_ft) * ((1 - Math.cos(Math.PI * f)) / 2),
+    rising: b.height_ft > a.height_ft,
+    next: b,
+  }
+}
+
+export function SkyDay({
+  sky,
+  timezone,
+  nowMs,
+  tides = [],
+  hours = [],
+  units = 'imperial',
+}: {
+  sky: SkyConditions
+  timezone: string
+  nowMs: number
+  tides?: TidePrediction[]
+  hours?: HourlyActivity[]
+  units?: Units
+}) {
   const [picked, setPicked] = useState<number | null>(null)
-  const bar = useRef<HTMLDivElement>(null)
   const t = picked ?? nowMs
   // Local midnight today, from now's local hour.
   const midnight = nowMs - localHour(new Date(nowMs), timezone) * HOUR
@@ -92,14 +125,40 @@ export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone:
     event.preventDefault()
   }
 
-  // The line under the bar: what's happening at the picked moment.
+  // What's going on at the picked moment, above the bar.
+  const periodText = major
+    ? `Major feeding period, ${fmt(new Date(major.start).getTime())}–${fmt(new Date(major.end).getTime())}`
+    : minor
+      ? `Minor feeding period, ${fmt(new Date(minor.start).getTime())}–${fmt(new Date(minor.end).getTime())}`
+      : 'Between feeding periods'
+  const tide = tideAt(tides, t)
+  const hourNow = Math.floor(hourOf(t))
+  const activity = hours.find((hour) => hour.hour === hourNow && Math.abs(new Date(hour.time).getTime() - t) < 2 * HOUR)
   const facts = [
-    major ? `Major period (${fmt(new Date(major.start).getTime())}–${fmt(new Date(major.end).getTime())})` : null,
-    !major && minor ? `Minor period (${fmt(new Date(minor.start).getTime())}–${fmt(new Date(minor.end).getTime())})` : null,
-    sunProgress === null ? null : sunUp ? 'sun up' : sunProgress < 0 ? 'before sunrise' : 'after sunset',
+    sunProgress === null ? null : sunUp ? 'Sun up' : sunProgress < 0 ? 'Before sunrise' : 'After sunset',
     sky.lunar ? (moonUp ? 'moon up' : 'moon down') : null,
+    tide
+      ? `tide ${height(tide.ft, units)}, ${tide.rising ? 'rising' : 'falling'} to ${tide.next.kind === 'high' ? 'high' : 'low'} at ${fmt(new Date(tide.next.time).getTime())}`
+      : null,
+    activity ? `fishing activity ${ACTIVITY_WORD[activity.tag]} (${activity.level}/100)` : null,
   ].filter(Boolean) as string[]
-  const readout = `${picked === null ? 'Now' : fmt(t)}: ${facts.join(' · ') || 'no feeding period'}`
+  const when = picked === null ? 'Now' : fmt(t)
+  const readout = `${when}: ${periodText}. ${facts.join(', ')}.`
+
+  // The day's tide as a line under the bar, in the bar's 24-hour scale.
+  const tideLine = (() => {
+    if (tides.length < 2) return null
+    const samples: [number, number][] = []
+    for (let minute = 0; minute <= 24 * 60; minute += 10) {
+      const level = tideAt(tides, midnight + minute * 60_000)
+      if (level) samples.push([(minute / (24 * 60)) * 100, level.ft])
+    }
+    if (samples.length < 2) return null
+    const lo = Math.min(...samples.map(([, ft]) => ft))
+    const hi = Math.max(...samples.map(([, ft]) => ft))
+    const y = (ft: number) => 26 - ((ft - lo) / (hi - lo || 1)) * 22
+    return samples.map(([x, ft], index) => `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y(ft).toFixed(2)}`).join(' ')
+  })()
 
   const sunPoint = sunUp && sunProgress !== null ? arcPoint(sunProgress) : null
   const moonPoint = moonUp && moonAt !== null ? arcPoint(moonAt) : null
@@ -213,11 +272,13 @@ export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone:
       {solunar && (
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-text">Solunar feeding periods</h3>
-          <p className="min-h-10 text-sm font-semibold text-text" aria-live="polite">
-            {readout}
-          </p>
+          <div className="min-h-[6.5rem] text-sm" aria-live="polite">
+            <p className="font-semibold text-text">
+              <span className="tabular-nums">{when}</span> · {periodText}
+            </p>
+            <p className="text-text-muted">{facts.join(' · ')}</p>
+          </div>
           <div
-            ref={bar}
             role="slider"
             tabIndex={0}
             aria-label="Time of day"
@@ -226,6 +287,10 @@ export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone:
             aria-valuenow={Math.round(hourOf(t) * 60)}
             aria-valuetext={readout}
             onPointerDown={(event) => {
+              // Focus without the browser scrolling the bar into view,
+              // which nudged the page on the first tap.
+              event.preventDefault()
+              event.currentTarget.focus({ preventScroll: true })
               event.currentTarget.setPointerCapture(event.pointerId)
               setFromPointer(event)
             }}
@@ -234,8 +299,9 @@ export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone:
             }}
             onKeyDown={onKey}
             style={{ touchAction: 'pan-y' }}
-            className="relative h-10 cursor-ew-resize select-none overflow-hidden rounded-md bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="relative flex cursor-ew-resize select-none flex-col gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
+            <div className="relative h-10 overflow-hidden rounded-md bg-surface-raised">
             {rise !== null && <div className="absolute inset-y-0 left-0 bg-bg/70" style={{ width: pct(hourOf(rise)) }} />}
             {set !== null && <div className="absolute inset-y-0 right-0 bg-bg/70" style={{ left: pct(hourOf(set)) }} />}
             {solunar.minor_periods.flatMap((period) =>
@@ -255,6 +321,15 @@ export function SkyDay({ sky, timezone, nowMs }: { sky: SkyConditions; timezone:
                   style={{ left: pct(start), width: pct(end - start) }}
                 />
               )),
+            )}
+            </div>
+            {tideLine && (
+              <div className="relative h-7">
+                <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full">
+                  <path d={tideLine} fill="none" strokeWidth={2} vectorEffect="non-scaling-stroke" className="stroke-rain" />
+                </svg>
+                <span className="absolute left-0 top-0 rounded bg-surface/80 px-1 text-[0.625rem] font-semibold uppercase tracking-wide text-rain">Tide</span>
+              </div>
             )}
             {/* Now stays marked while another time is picked. */}
             {picked !== null && (

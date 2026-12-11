@@ -2,6 +2,7 @@ import { SectionIcon } from '@/app/components/section-icon'
 import type { ForecastEnvelope } from './forecast-card'
 import { Card } from './ui'
 import { cx } from './ui/cx'
+import { requestUnits } from '@/lib/request-units'
 import { timeIn } from './sky-shared'
 import { SkyDay } from './sky-day'
 
@@ -178,7 +179,14 @@ export function SunAndMoon({ forecast, now }: { forecast: ForecastEnvelope; now:
         )}
       </div>
 
-      <SkyDay sky={sky} timezone={timezone} nowMs={now.getTime()} />
+      <SkyDay
+        sky={sky}
+        timezone={timezone}
+        nowMs={now.getTime()}
+        tides={forecast.tides?.predictions ?? []}
+        hours={forecast.hourly_outlook?.hours ?? []}
+        units={requestUnits()}
+      />
     </Card>
   )
 }

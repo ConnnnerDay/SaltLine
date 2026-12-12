@@ -1024,23 +1024,24 @@ def test_fly_angler_scores_a_windy_day_lower_and_says_why() -> None:
     }
 
 
+def _score(envelope: ForecastEnvelope, prefs: PreferencesOut) -> int:
+    conditions = personalize(envelope, prefs).conditions
+    assert conditions is not None
+    return int(conditions["score"]["score"])
+
+
 def test_method_wind_uses_the_way_of_fishing_the_wind_suits_best() -> None:
     from app.domain.preferences import FishingMethod
 
     # Fly and bottom fishing: on a windy day they can soak bait instead.
     both = PreferencesOut(fishing_methods=[FishingMethod.FLY, FishingMethod.BOTTOM])
-    assert (
-        personalize(_envelope(wind=[12, 18]), both).conditions["score"]["score"] == 70
-    )  # type: ignore[index]
+    assert _score(_envelope(wind=[12, 18]), both) == 70
     # Fly and lure casting: the milder casting penalty counts.
     casting = PreferencesOut(fishing_methods=[FishingMethod.FLY, FishingMethod.CASTING])
-    assert (
-        personalize(_envelope(wind=[12, 18]), casting).conditions["score"]["score"]
-        == 65
-    )  # type: ignore[index]
+    assert _score(_envelope(wind=[12, 18]), casting) == 65
     # Light wind costs a fly angler nothing.
     fly = PreferencesOut(fishing_methods=[FishingMethod.FLY])
-    assert personalize(_envelope(wind=[4, 8]), fly).conditions["score"]["score"] == 70  # type: ignore[index]
+    assert _score(_envelope(wind=[4, 8]), fly) == 70
 
 
 def test_drifting_needs_some_wind() -> None:

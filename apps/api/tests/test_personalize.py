@@ -1091,6 +1091,8 @@ def test_method_wind_lowers_windy_outlook_days_too() -> None:
     days = (out.conditions or {})["days"]
     assert days[0]["score"] == 70 and days[0]["verdict"] == "Good"
     assert days[1]["score"] == 50 and days[1]["verdict"] == "Fair"
+    assert days[1]["method_wind"] == "too windy for most fly casting"
+    assert "method_wind" not in days[0]
 
 
 def test_fly_angler_window_stays_out_of_windy_hours() -> None:

@@ -362,6 +362,7 @@ def _apply_method_wind(
                     **day,
                     "score": out["score"].get("score"),
                     "verdict": out["score"].get("verdict"),
+                    "method_wind": found[1],
                 }
             continue
         day_found = method_wind(day, prefs)
@@ -378,6 +379,7 @@ def _apply_method_wind(
                 "verdict": lowered
                 if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(day["verdict"])
                 else day["verdict"],
+                "method_wind": day_found[1],
             }
     if days:
         out["days"] = days

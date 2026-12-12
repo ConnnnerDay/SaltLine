@@ -13,12 +13,14 @@ import { Button, Card, Field } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
 import type { Preferences } from '@/app/api/preferences/route'
 import { LocationSearch } from '@/app/components/location-search'
+import { coastFor } from '@/lib/bait-catching'
 import {
   EXPERIENCE,
   FISHING_TIMES,
   FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
+  targetGroupsFor,
   type Gear,
 } from '@/lib/profile-options'
 
@@ -120,9 +122,13 @@ const GEAR_OPTIONS = [
 
 export function PreferencesForm({
   locationNames = {},
+  locationCoords = {},
 }: {
   /** Curated location id -> "Name, ST", to show the home spot by name. */
   locationNames?: Record<string, string>
+  /** Curated location id -> [lat, lng], to order the fish groups for the
+   * home spot's coast. */
+  locationCoords?: Record<string, [number, number]>
 }) {
   const [preferences, setPreferences] = useState<Preferences>(EMPTY)
   const [isLoading, setIsLoading] = useState(true)
@@ -145,6 +151,7 @@ export function PreferencesForm({
   // there's something to save and stay in view until it's saved.
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null)
   const [homeName, setHomeName] = useState<string | null>(null)
+  const [homeCoords, setHomeCoords] = useState<[number, number] | null>(null)
   const requestIdRef = useRef(0)
   // Limits are typed in the chosen units, stored in knots / feet.
   const windInput = useUnitInput(preferences.wind_threshold_kt, 'speed', preferences.units, (value) =>
@@ -217,6 +224,13 @@ export function PreferencesForm({
     )
   }
 
+  // The home spot's coast puts its fish groups first: a picked spot, a
+  // curated one, or a dropped pin (its id is "pt_<lat>_<lng>").
+  const pin = /^pt_(-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?)$/.exec(preferences.default_location_id ?? '')
+  const homeAt: [number, number] | null =
+    homeCoords ??
+    (preferences.default_location_id ? locationCoords[preferences.default_location_id] : undefined) ??
+    (pin ? [Number(pin[1]), Number(pin[2])] : null)
   const currentHome = homeName ?? (preferences.default_location_id ? (locationNames[preferences.default_location_id] ?? 'A custom spot') : null)
 
   return (
@@ -236,6 +250,7 @@ export function PreferencesForm({
             label="Change home spot"
             onSelect={(location) => {
               setHomeName(`${location.name}, ${location.state}`)
+              setHomeCoords([location.lat, location.lng])
               setPreferences((p) => ({ ...p, default_location_id: location.id }))
             }}
           />
@@ -283,7 +298,7 @@ export function PreferencesForm({
           <p className="-mt-1 text-xs text-text-muted">Picks the rigs and knots you&apos;re shown.</p>
           <Chips
             label="Mostly fishing for"
-            options={TARGET_GROUPS}
+            options={targetGroupsFor(coastFor(homeAt?.[0], homeAt?.[1]))}
             icon={(value) => <TargetIcon group={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.target_groups?.includes(value) ?? false}
             onToggle={(value) =>

@@ -81,6 +81,8 @@ export type HourlyActivity = {
   tide_event: 'high' | 'low' | null
   tide_time: string | null
   feeding: 'major' | 'minor' | null
+  /** The hour's forecast wind (kt), when there's an hour-by-hour forecast. */
+  wind_kt?: number | null
 }
 
 /** apps/api's personalized "your window": the best stretch inside the
@@ -1903,7 +1905,7 @@ export function ForecastCard({
                     )}
                     {forecast.hourly_outlook && (
                       <>
-                        <HourlyChart outlook={forecast.hourly_outlook} best={bestWindow?.hours.map((hour) => hour.hour)} />
+                        <HourlyChart outlook={forecast.hourly_outlook} best={bestWindow?.hours.map((hour) => hour.hour)} units={requestUnits()} />
                         <details className="collapsible group border-t border-border pt-3">
                           <summary className="flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary">
                             Hour by hour

@@ -45,6 +45,9 @@ export type DayOutlook = {
   /** Set by the signed-in angler's profile: why this day is over their
    * wind/surf limits (the verdict is already a level lower for it). */
   comfort_reasons?: string[] | null
+  /** Why the wind marks the day down for how they fish ("hard fly
+   * casting"), from apps/api's `method_wind`. */
+  method_wind?: string | null
 }
 
 const METER: Record<string, string> = {
@@ -187,6 +190,11 @@ export function NextDays({
               {day.comfort_reasons && day.comfort_reasons.length > 0 && (
                 <p className="text-xs leading-snug text-marginal-text">
                   Over your limits: {day.comfort_reasons.join('; ')}
+                </p>
+              )}
+              {day.method_wind && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  For how you fish: {day.method_wind}
                 </p>
               )}
               {(() => {

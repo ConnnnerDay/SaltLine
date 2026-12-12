@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { HourlyOutlook } from './forecast-card'
 import { cx } from './ui/cx'
+import { speed, type Units } from '@/lib/units'
 
 /**
  * The "Fishing activity" column chart: one column per hour, height =
@@ -47,7 +48,18 @@ const LEGEND = [
   { tag: 'prime', swatch: 'bg-tier-prime' },
 ] as const
 
-export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; best?: number[] }) {
+export function HourlyChart({
+  outlook,
+  best = [],
+  units = 'imperial',
+}: {
+  outlook: HourlyOutlook
+  best?: number[]
+  units?: Units
+}) {
+  // Wind under the hours, when the forecast has it hour by hour.
+  const hasWind = outlook.hours.some((hour) => hour.wind_kt != null)
+  const windiest = Math.max(1, ...outlook.hours.map((hour) => hour.wind_kt ?? 0))
   const [picked, setPicked] = useState<number | null>(null)
   const count = outlook.hours.length
   // Dark hours sit on a faint night band (before sunrise, after sunset).
@@ -88,8 +100,15 @@ export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; be
               />
               {TAG_LABEL[shownHour.tag]} · {shownHour.level}/100
             </span>
+            {shownHour.wind_kt != null && !shownHour.reasons.some((reason) => reason.startsWith('Wind ')) && (
+              <span className="text-text-muted">Wind {speed(shownHour.wind_kt, units)}</span>
+            )}
             {shownHour.reasons.length > 0 && (
-              <span className="text-text-muted">{shownHour.reasons.join(' · ')}</span>
+              <span className="text-text-muted">
+                {shownHour.reasons
+                  .map((reason) => reason.replace(/^Wind (\d+) kt$/, (_, kt) => `Wind ${speed(Number(kt), units)}`))
+                  .join(' · ')}
+              </span>
             )}
           </>
         )}
@@ -177,6 +196,25 @@ export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; be
         )}
       </div>
 
+      {/* The wind hour by hour: a thin bar per hour, taller and darker as
+          it blows harder, so a calm morning and an afternoon sea breeze
+          show at a glance. */}
+      {hasWind && (
+        <div className="flex h-5 items-end" title="Wind by hour">
+          {outlook.hours.map((hour, index) => (
+            <span key={`wind-${hour.hour}`} className="flex h-full flex-1 items-end justify-center">
+              <span
+                className={cx(
+                  'w-[38%] max-w-3 rounded-t-sm bg-text-muted transition-opacity',
+                  picked !== null && picked !== index ? 'opacity-25' : 'opacity-55',
+                )}
+                style={{ height: `${hour.wind_kt == null ? 0 : Math.max(10, (hour.wind_kt / windiest) * 100)}%` }}
+              />
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Axis labels in HTML (crisp text at any width): every 6 hours on
           phones, every 3 on wider screens, plus "Now". */}
       <div className="relative h-4 text-xs tabular-nums text-text-muted">
@@ -215,6 +253,12 @@ export function HourlyChart({ outlook, best = [] }: { outlook: HourlyOutlook; be
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-night ring-1 ring-inset ring-border" />
             Dark
+          </span>
+        )}
+        {hasWind && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-1.5 rounded-t-sm bg-text-muted opacity-50" />
+            Wind (up to {speed(windiest, units)})
           </span>
         )}
         {bestFrom !== null && (

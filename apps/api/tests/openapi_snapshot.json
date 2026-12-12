@@ -1014,6 +1014,7 @@
           "bottom",
           "float",
           "casting",
+          "fly",
           "jigging",
           "trolling",
           "drifting",
@@ -1041,6 +1042,7 @@
           "pier",
           "jetty",
           "bridge",
+          "dock",
           "wade",
           "kayak",
           "inshore",
@@ -1749,10 +1751,32 @@
               }
             ]
           },
+          "min_air_temp_f": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Air Temp F"
+          },
           "profile_completed": {
             "default": false,
             "title": "Profile Completed",
             "type": "boolean"
+          },
+          "rain_limit_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rain Limit Pct"
           },
           "surf_threshold_ft": {
             "anyOf": [
@@ -1894,7 +1918,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FishingMethod"
                 },
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array"
               },
               {
@@ -1935,7 +1959,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FishingType"
                 },
-                "maxItems": 8,
+                "maxItems": 9,
                 "type": "array"
               },
               {
@@ -1954,6 +1978,19 @@
               }
             ]
           },
+          "min_air_temp_f": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": -40.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Air Temp F"
+          },
           "profile_completed": {
             "anyOf": [
               {
@@ -1964,6 +2001,19 @@
               }
             ],
             "title": "Profile Completed"
+          },
+          "rain_limit_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rain Limit Pct"
           },
           "surf_threshold_ft": {
             "anyOf": [
@@ -1984,7 +2034,7 @@
                 "items": {
                   "$ref": "#/components/schemas/TargetGroup"
                 },
-                "maxItems": 5,
+                "maxItems": 8,
                 "type": "array"
               },
               {
@@ -3211,7 +3261,10 @@
           "pelagic",
           "structure",
           "gamefish",
-          "inshore_slam"
+          "inshore_slam",
+          "salmon",
+          "flatfish",
+          "rockfish"
         ],
         "title": "TargetGroup",
         "type": "string"
@@ -3221,7 +3274,8 @@
           "incoming",
           "outgoing",
           "high",
-          "low"
+          "low",
+          "moving"
         ],
         "title": "TidePreference",
         "type": "string"

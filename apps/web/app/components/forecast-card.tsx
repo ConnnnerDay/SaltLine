@@ -1130,6 +1130,9 @@ function RigsAndTips({
   // is the one that suits them, and rigs their bait choices rule out
   // (lures, live bait) are left off with a note.
   const fit = rigFit(profile)
+  // An experienced angler sees each fish's hook and sinker on the folded
+  // rig row, without opening it.
+  const specsUpFront = profile?.experience === 'experienced'
   // For someone who catches their own bait: how to catch today's baits,
   // on this coast, this month (bait-catching.ts).
   const month = spot
@@ -1265,6 +1268,15 @@ function RigsAndTips({
                         </span>
                       )}
                     </span>
+                    {specsUpFront && group.main.length > 0 && (
+                      <span className="flex flex-col gap-0.5 text-xs text-text group-open/rig:hidden">
+                        {group.main.map((pick) => (
+                          <span key={pick.id}>
+                            <span className="font-semibold">{pick.name}:</span> {pick.hook_size} · {pick.sinker}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                   </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted group-hover/rig:text-text">

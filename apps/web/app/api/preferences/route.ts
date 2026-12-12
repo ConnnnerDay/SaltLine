@@ -24,7 +24,11 @@ export type Preferences = {
   profile_completed: boolean
   target_groups: string[] | null
   fishing_times: string[] | null
-  tide_preference: 'incoming' | 'outgoing' | 'high' | 'low' | null
+  tide_preference: 'incoming' | 'outgoing' | 'high' | 'low' | 'moving' | null
+  /** Comfort limits beyond wind and surf: the rain chance that rules a
+   * day out (%), and the coldest daytime high they'll fish in (°F). */
+  rain_limit_pct?: number | null
+  min_air_temp_f?: number | null
   /** How the forecast's tabbed sections are arranged (ForecastTabs). */
   forecast_layout?: ForecastLayout | null
   /** "My fish": species ids starred in the Fish guide. */

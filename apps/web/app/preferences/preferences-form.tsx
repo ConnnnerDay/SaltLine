@@ -3,6 +3,7 @@
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
 import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { WeatherLimits } from '@/app/components/weather-limits'
 import { DayStrip } from '@/app/components/day-strip'
 import { TidePicker } from '@/app/components/tide-picker'
 import { unitLabel } from '@/lib/units'
@@ -393,6 +394,13 @@ export function PreferencesForm({
             units={preferences.units}
             onWindChange={(kt) => setPreferences((p) => ({ ...p, wind_threshold_kt: kt }))}
             onSurfChange={(ft) => setPreferences((p) => ({ ...p, surf_threshold_ft: ft }))}
+          />
+          <WeatherLimits
+            rainPct={preferences.rain_limit_pct ?? null}
+            minHighF={preferences.min_air_temp_f ?? null}
+            units={preferences.units}
+            onRainChange={(value) => setPreferences((p) => ({ ...p, rain_limit_pct: value }))}
+            onMinHighChange={(value) => setPreferences((p) => ({ ...p, min_air_temp_f: value }))}
           />
         </Group>
 

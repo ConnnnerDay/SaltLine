@@ -258,6 +258,7 @@ class TestStyles:
             "wade",
             "pier",
             "bridge",
+            "dock",
             "jetty",
             "kayak",
             "inshore",

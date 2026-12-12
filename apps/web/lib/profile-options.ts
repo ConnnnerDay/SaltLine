@@ -8,6 +8,7 @@ export const FISHING_TYPES: { value: string; label: string }[] = [
   { value: 'pier', label: 'Pier' },
   { value: 'jetty', label: 'Jetty' },
   { value: 'bridge', label: 'Bridge' },
+  { value: 'dock', label: 'Dock, seawall or bank' },
   { value: 'wade', label: 'Wade' },
   { value: 'kayak', label: 'Kayak' },
   { value: 'inshore', label: 'Inshore boat' },
@@ -20,6 +21,7 @@ export const FISHING_METHODS: { value: string; label: string; hint: string }[] =
   { value: 'bottom', label: 'Bait on the bottom', hint: 'Sinker down, wait for the bite' },
   { value: 'float', label: 'Under a float', hint: 'Or live-lining bait' },
   { value: 'casting', label: 'Casting lures', hint: 'Plugs, spoons, soft plastics' },
+  { value: 'fly', label: 'Fly fishing', hint: 'Streamers and crab or shrimp flies on a fly rod' },
   { value: 'jigging', label: 'Jigging', hint: 'Hopped or straight down' },
   { value: 'trolling', label: 'Trolling', hint: 'Pulling lures or bait behind a moving boat or kayak' },
   { value: 'drifting', label: 'Drifting', hint: 'Letting the wind or tide move the boat over fish' },
@@ -38,8 +40,11 @@ export const TARGET_GROUPS: { value: string; label: string; examples: string }[]
   { value: 'bottom', label: 'Bottom fish', examples: 'drum, whiting, flounder, pompano' },
   { value: 'inshore_slam', label: 'Inshore slam', examples: 'red drum, trout, flounder, snook' },
   { value: 'pelagic', label: 'Fast movers', examples: 'bluefish, mackerel, jacks' },
-  { value: 'structure', label: 'Structure fish', examples: 'sheepshead, tautog, rockfish' },
+  { value: 'structure', label: 'Structure fish', examples: 'sheepshead, tautog, black sea bass' },
   { value: 'gamefish', label: 'Big gamefish', examples: 'snook, ulua, sharks' },
+  { value: 'flatfish', label: 'Flatfish', examples: 'flounder, halibut, sole, sanddabs' },
+  { value: 'salmon', label: 'Salmon & steelhead', examples: 'chinook, coho, sockeye, steelhead' },
+  { value: 'rockfish', label: 'Rockfish & lingcod', examples: 'Pacific rockfish, lingcod, cabezon, greenling' },
 ]
 
 /** Three fish to picture for each group, from its examples (catalogue
@@ -63,12 +68,27 @@ export const TARGET_GROUP_FISH: Record<string, { id: string; name: string }[]> =
   structure: [
     { id: 'sheepshead', name: 'Sheepshead' },
     { id: 'tautog', name: 'Tautog' },
-    { id: 'black-rockfish', name: 'Black rockfish' },
+    { id: 'black-sea-bass', name: 'Black sea bass' },
   ],
   gamefish: [
     { id: 'snook', name: 'Snook' },
     { id: 'ulua-giant-trevally', name: 'Ulua (giant trevally)' },
     { id: 'blacktip-shark', name: 'Blacktip shark' },
+  ],
+  flatfish: [
+    { id: 'flounder', name: 'Summer flounder' },
+    { id: 'california-halibut', name: 'California halibut' },
+    { id: 'starry-flounder', name: 'Starry flounder' },
+  ],
+  salmon: [
+    { id: 'chinook-salmon', name: 'Chinook salmon' },
+    { id: 'coho-salmon', name: 'Coho salmon' },
+    { id: 'steelhead-trout-sea-run-rainbow', name: 'Steelhead' },
+  ],
+  rockfish: [
+    { id: 'black-rockfish', name: 'Black rockfish' },
+    { id: 'lingcod', name: 'Lingcod' },
+    { id: 'cabezon', name: 'Cabezon' },
   ],
 }
 
@@ -87,6 +107,7 @@ export const TIDE_PREFERENCES: { value: string; label: string }[] = [
   { value: 'outgoing', label: 'Outgoing' },
   { value: 'high', label: 'High' },
   { value: 'low', label: 'Low' },
+  { value: 'moving', label: 'Any moving water' },
 ]
 
 /** What each level changes. Only "Just starting out" changes anything
@@ -101,12 +122,12 @@ export const EXPERIENCE = [
   {
     value: 'intermediate',
     label: 'I know the basics',
-    detail: 'Rigs and knots for how you fish, without the beginner extras.',
+    detail: 'Rigs and knots for how you fish, with the tying steps open and no beginner extras.',
   },
   {
     value: 'experienced',
     label: 'Experienced',
-    detail: 'The same as "I know the basics" for now, with no beginner extras.',
+    detail: 'Today’s hook and sinker sizes right on each rig, and tying steps folded away until you open them.',
   },
 ] as const
 

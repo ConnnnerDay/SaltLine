@@ -21,7 +21,7 @@ import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RigJump } from './rig-jump'
-import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
+import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, rigsForFish, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
@@ -910,7 +910,9 @@ function pickRigs(pick: SpeciesPick, fit: RigFit): RigId[] {
   // Not a rig with more hooks than the spot allows for this fish
   // (Florida: one hook with bait for redfish, trout and pompano).
   const limit = { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }
-  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id] && rigAllowed(id, limit))
+  return orderForAngler(rigsForFish(pick.rig, pick.lures, fit.methods.includes('fly')), fit).filter(
+    (id) => !fit.leftOut[id] && rigAllowed(id, limit),
+  )
 }
 
 function WhatsBiting({

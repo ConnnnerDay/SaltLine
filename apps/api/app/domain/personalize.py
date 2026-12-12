@@ -302,6 +302,17 @@ def method_wind(
     return best
 
 
+def casting_wind_limit(prefs: PreferencesOut) -> float | None:
+    """The most wind (kt) the way this angler fishes takes without
+    losing points (`_METHOD_WIND`'s first band) when every way they fish
+    is casting a fly or a lure; None otherwise (bait, trolling or a drift
+    in the mix: the wind doesn't pick their hours)."""
+    methods = [str(getattr(m, "value", m)) for m in prefs.fishing_methods or []]
+    if not methods or any(m not in ("fly", "casting") for m in methods):
+        return None
+    return max(_METHOD_WIND[m][0][0] for m in methods)
+
+
 def _verdict_for(score: float) -> str:
     for threshold, name in (
         (_VERDICT_EXCELLENT, "Excellent"),
@@ -568,6 +579,17 @@ def your_window(
             note = f"{wanted} tide"
         if on_tide:
             hours, tide_note = on_tide, note
+    # A fly or lure caster's window stays out of the windy hours, when
+    # some of their hours are light enough.
+    wind_note: str | None = None
+    limit = casting_wind_limit(prefs)
+    if limit is not None:
+        calm = [
+            h for h in hours if h.get("wind_kt") is not None and h["wind_kt"] <= limit
+        ]
+        if calm and len(calm) < len(hours):
+            hours = calm
+            wind_note = f"wind {limit:g} kt or less for casting"
     best_rank = max(_TAG_RANK.get(h["tag"], 0) for h in hours)
     best_run: list[dict[str, Any]] = []
     run: list[dict[str, Any]] = []
@@ -584,6 +606,8 @@ def your_window(
     reasons = list(dict.fromkeys(r for h in best_run for r in h.get("reasons", [])))
     if tide_note:
         reasons.append(f"{tide_note} (your preference)")
+    if wind_note:
+        reasons.append(wind_note)
     return {
         "start": best_run[0]["time"],
         "end": best_run[-1]["time"],

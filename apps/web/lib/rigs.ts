@@ -310,6 +310,26 @@ export function rigsFor(rigText: string): RigId[] {
   return hits.sort((a, b) => a.at - b.at).map((hit) => hit.id)
 }
 
+// Fly patterns in a species' lure or rig text: a fish anglers take on a
+// fly rod. A "shrimp fly rig" for rockfish is a bait rig of little flies
+// on droppers, not fly fishing, so it doesn't count.
+const FLY_PATTERNS =
+  /\bclousers?\b|crazy charlie|merkin|deceiver|\bfly rod\b|\bon fly\b|fly fishing|fly patterns?|leech flies|sockeye flies|(?:crab|shrimp) flies(?! rig)/i
+
+/** Whether a species is commonly taken on a fly, from its lure and rig
+ * text. */
+export function takesFly(text: string): boolean {
+  return FLY_PATTERNS.test(text)
+}
+
+/** A species' rigs from its rig text, with the fly rig added last for a
+ * fish taken on a fly when the angler fly fishes. */
+export function rigsForFish(rigText: string, lureText: string | null | undefined, flyAngler: boolean): RigId[] {
+  const rigs = rigsFor(rigText)
+  if (flyAngler && !rigs.includes('fly') && takesFly(`${lureText ?? ''} ${rigText}`)) rigs.push('fly')
+  return rigs
+}
+
 /** The rigs in the order the Rigs & knots guide lists them: bottom rigs,
  * then floats, lures and trolling, then catching bait. */
 export const RIG_ORDER: RigId[] = [

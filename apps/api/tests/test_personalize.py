@@ -1091,3 +1091,34 @@ def test_method_wind_lowers_windy_outlook_days_too() -> None:
     days = (out.conditions or {})["days"]
     assert days[0]["score"] == 70 and days[0]["verdict"] == "Good"
     assert days[1]["score"] == 50 and days[1]["verdict"] == "Fair"
+
+
+def test_fly_angler_window_stays_out_of_windy_hours() -> None:
+    from app.domain.preferences import FishingMethod, FishingTime
+
+    envelope = _timed_envelope()
+    outlook = dict(envelope.hourly_outlook or {})
+    # A calm morning, a sea breeze by late morning.
+    outlook["hours"] = [
+        {**h, "wind_kt": 6 if h["hour"] < 9 else 17} for h in outlook["hours"]
+    ]
+    envelope = envelope.model_copy(update={"hourly_outlook": outlook})
+    morning = [FishingTime.DAWN, FishingTime.MORNING]
+    fly = personalize(
+        envelope,
+        PreferencesOut(fishing_times=morning, fishing_methods=[FishingMethod.FLY]),
+        now=_TIMED_NOW,
+    ).hourly_outlook
+    assert fly is not None
+    window = fly["your_window"]
+    # 10-11 AM is prime but blowing 17 kt; the calm dawn wins.
+    assert (window["start"][11:13], window["end"][11:13]) == ("06", "07")
+    assert "wind 10 kt or less for casting" in window["reasons"]
+    # A bait angler keeps the prime hours.
+    bait = personalize(
+        envelope,
+        PreferencesOut(fishing_times=morning, fishing_methods=[FishingMethod.BOTTOM]),
+        now=_TIMED_NOW,
+    ).hourly_outlook
+    assert bait is not None
+    assert bait["your_window"]["start"][11:13] == "10"

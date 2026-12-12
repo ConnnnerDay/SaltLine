@@ -137,6 +137,10 @@ class HourlyActivity(BaseModel):
     tide_event: TideEvent | None
     tide_time: datetime | None
     feeding: FeedingBand | None
+    wind_kt: float | None = None
+    """The hour's forecast wind (kt), when there's an hour-by-hour
+    forecast: personalization keeps a fly or lure caster's window out of
+    the windiest hours."""
 
 
 class StyleHour(BaseModel):
@@ -520,6 +524,7 @@ def build_hourly_outlook(
                 ),
                 tide_time=tide_prediction.time if tide_prediction is not None else None,
                 feeding=feeding_tag[h],
+                wind_kt=(hourly_wind or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)

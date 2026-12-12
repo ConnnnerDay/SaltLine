@@ -16,7 +16,7 @@ import { localizeText, temp, type Units } from '@/lib/units'
 import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
-import { RIGS, rigsFor } from '@/lib/rigs'
+import { RIGS, rigsForFish } from '@/lib/rigs'
 import { orderForAngler, rigFit } from '@/lib/rig-fit'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
 import { requestUnits, setRequestUnits } from '@/lib/request-units'
@@ -215,7 +215,7 @@ export default async function FishDetailPage({ params }: Props) {
   // The rigs this fish's setup describes (Rigs & tips' matcher), the one
   // that suits how this angler fishes first (rig-fit.ts), at most 2.
   const fit = rigFit(prefs)
-  const rigIds = orderForAngler(rigsFor(`${fish.rig} ${fish.sinker}`), fit).slice(0, 2)
+  const rigIds = orderForAngler(rigsForFish(`${fish.rig} ${fish.sinker}`, fish.lures, fit.methods.includes('fly')), fit).slice(0, 2)
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
   // The home spot's state is taken as where the angler lives: resident

@@ -47,6 +47,23 @@ export const TARGET_GROUPS: { value: string; label: string; examples: string }[]
   { value: 'rockfish', label: 'Rockfish & lingcod', examples: 'Pacific rockfish, lingcod, cabezon, greenling' },
 ]
 
+// The groups most anglers on each coast fish for, first. The rest keep
+// their order after them: nothing is hidden, an Atlantic angler can still
+// pick salmon.
+const COAST_FIRST: Record<string, string[]> = {
+  pacific: ['salmon', 'rockfish', 'flatfish', 'bottom'],
+  alaska: ['salmon', 'rockfish', 'flatfish'],
+  hawaii: ['gamefish', 'pelagic', 'structure'],
+}
+
+/** "What are you fishing for?" in the order that fits the home spot's
+ * coast (`coastFor` in lib/bait-catching.ts); the usual order without one. */
+export function targetGroupsFor(coast: string | null) {
+  const first = (coast && COAST_FIRST[coast]) || []
+  const rank = (value: string) => (first.includes(value) ? first.indexOf(value) : first.length)
+  return [...TARGET_GROUPS].sort((a, b) => rank(a.value) - rank(b.value))
+}
+
 /** Three fish to picture for each group, from its examples (catalogue
  * ids in lib/species-photos.json). */
 export const TARGET_GROUP_FISH: Record<string, { id: string; name: string }[]> = {

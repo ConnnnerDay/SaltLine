@@ -19,6 +19,7 @@ import {
   FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
+  targetGroupsFor,
   TIDE_PREFERENCES,
   EXPERIENCE,
   type Gear,
@@ -30,6 +31,7 @@ import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
 import type { ForecastEnvelope } from '@/app/components/forecast-card'
 import { height, speed, temp, unitLabel, type Units } from '@/lib/units'
 import { limitsFor } from '@/lib/fishing-style'
+import { coastFor } from '@/lib/bait-catching'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
 import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
@@ -581,7 +583,7 @@ export function ProfileSetup({
             biting.
           </p>
           <div className="flex flex-col gap-2">
-            {TARGET_GROUPS.map((group) => (
+            {targetGroupsFor(coastFor(home?.lat, home?.lng)).map((group) => (
               <button
                 key={group.value}
                 type="button"

@@ -1014,6 +1014,7 @@
           "bottom",
           "float",
           "casting",
+          "fly",
           "jigging",
           "trolling",
           "drifting",
@@ -1917,7 +1918,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FishingMethod"
                 },
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array"
               },
               {
@@ -2033,7 +2034,7 @@
                 "items": {
                   "$ref": "#/components/schemas/TargetGroup"
                 },
-                "maxItems": 5,
+                "maxItems": 8,
                 "type": "array"
               },
               {
@@ -3260,7 +3261,10 @@
           "pelagic",
           "structure",
           "gamefish",
-          "inshore_slam"
+          "inshore_slam",
+          "salmon",
+          "flatfish",
+          "rockfish"
         ],
         "title": "TargetGroup",
         "type": "string"

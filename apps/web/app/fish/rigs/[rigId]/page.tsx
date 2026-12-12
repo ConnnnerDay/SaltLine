@@ -45,6 +45,9 @@ export default async function RigPage({ params }: Props) {
   const suits = placesFor(id)
   const tips = tipsFor(id, fit.places)
   const knots = knotsFor([id], prefs?.experience)
+  // An experienced angler gets the specs and how to fish it up front;
+  // the step-by-step tying is folded away until they open it.
+  const folded = prefs?.experience === 'experienced'
   const others = [...fit.yours, ...fit.others].filter((other) => other !== id)
 
   return (
@@ -98,9 +101,12 @@ export default async function RigPage({ params }: Props) {
                 </dl>
               </header>
 
-              <section className="flex flex-col gap-3">
-                <h2 className="font-serif text-2xl font-normal text-text">How to tie it</h2>
-                <ol className="flex max-w-2xl flex-col gap-2.5 text-text">
+              <details open={!folded} className="group/tie flex flex-col gap-3">
+                <summary className="flex w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                  <h2 className="font-serif text-2xl font-normal text-text">How to tie it</h2>
+                  <span className="text-sm font-semibold text-primary group-open/tie:hidden">Show steps</span>
+                </summary>
+                <ol className="mt-3 flex max-w-2xl flex-col gap-2.5 text-text">
                   {rig.tie.map((step, index) => (
                     <li key={step} className="flex gap-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tabular-nums text-primary-contrast">
@@ -110,7 +116,7 @@ export default async function RigPage({ params }: Props) {
                     </li>
                   ))}
                 </ol>
-              </section>
+              </details>
 
               <section className="flex flex-col gap-3">
                 <h2 className="font-serif text-2xl font-normal text-text">Fishing it</h2>
@@ -150,6 +156,8 @@ export default async function RigPage({ params }: Props) {
                         <p className="text-xs text-text-muted">
                           {knot.use} · {knot.strength}
                         </p>
+                        <details open={!folded} className="group/knot">
+                        <summary className="w-fit cursor-pointer text-xs font-semibold text-primary group-open/knot:hidden">Show steps</summary>
                         <ol className="flex flex-col gap-1.5 text-sm text-text">
                           {knot.steps.map((step, index) => (
                             <li key={step} className="flex gap-2.5">
@@ -160,6 +168,7 @@ export default async function RigPage({ params }: Props) {
                             </li>
                           ))}
                         </ol>
+                        </details>
                       </li>
                     )
                   })}

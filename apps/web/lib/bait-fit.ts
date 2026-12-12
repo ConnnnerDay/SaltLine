@@ -56,6 +56,7 @@ export const METHOD_BAITS: Record<Exclude<Method, 'bait'>, BaitMethodId[]> = {
     'shiner_perch',
   ],
   casting: [],
+  fly: [],
   jigging: ['squid', 'sabiki', 'silversides', 'cast_net_shrimp'],
   trolling: ['sabiki', 'cast_net_baitfish', 'squid'],
   drifting: ['mud_minnows', 'cast_net_shrimp', 'cast_net_baitfish', 'squid', 'silversides', 'sand_eels', 'grunion', 'eels', 'shiner_perch'],

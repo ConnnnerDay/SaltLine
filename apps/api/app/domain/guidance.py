@@ -233,7 +233,8 @@ class SpeciesPick(BaseModel):
     regulation: Regulation | None = None
     targets: list[str] = []
     """The original profile's target groups this species belongs to
-    (bottom, pelagic, structure, gamefish, inshore_slam)."""
+    (bottom, pelagic, structure, gamefish, inshore_slam, salmon, flatfish,
+    rockfish)."""
     tackle_notes: list[str] = []
     """How the rig, hook and lure advice was changed to follow this
     spot's gear rules ("Wire leaders are illegal from shore here: use

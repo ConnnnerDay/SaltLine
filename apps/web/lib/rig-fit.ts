@@ -21,7 +21,7 @@ import { RIG_KNOTS, type KnotId } from '@/lib/knots'
 import { RIG_ORDER, type RigId } from '@/lib/rigs'
 
 export type Place = 'surf' | 'pier' | 'bridge' | 'jetty' | 'dock' | 'wade' | 'kayak' | 'inshore' | 'offshore'
-export type Method = 'bottom' | 'float' | 'casting' | 'jigging' | 'trolling' | 'drifting' | 'bait'
+export type Method = 'bottom' | 'float' | 'casting' | 'fly' | 'jigging' | 'trolling' | 'drifting' | 'bait'
 
 /** "Kayak", "Inshore boat": as the profile names them. */
 export const PLACE_LABEL: Record<Place, string> = {
@@ -53,6 +53,7 @@ export const METHOD_LABEL: Record<Method, string> = {
   bottom: 'Bait on the bottom',
   float: 'Under a float',
   casting: 'Casting lures',
+  fly: 'Fly fishing',
   jigging: 'Jigging',
   trolling: 'Trolling',
   drifting: 'Drifting',
@@ -61,14 +62,14 @@ export const METHOD_LABEL: Record<Method, string> = {
 
 /** The rigs each place calls for, best first. */
 export const PLACE_RIGS: Record<Place, RigId[]> = {
-  surf: ['fish_finder', 'hi_lo', 'pompano', 'shark'],
+  surf: ['fish_finder', 'hi_lo', 'pompano', 'shark', 'fly'],
   pier: ['hi_lo', 'knocker', 'float', 'fish_finder', 'sabiki', 'jig'],
   bridge: ['knocker', 'hi_lo', 'jig', 'float', 'sabiki'],
-  jetty: ['knocker', 'jig', 'fish_finder', 'float', 'sabiki', 'shark'],
-  dock: ['float', 'popping_cork', 'knocker', 'jig', 'fish_finder', 'sabiki'],
-  wade: ['popping_cork', 'jig', 'float'],
-  kayak: ['popping_cork', 'jig', 'drift', 'trolling', 'float', 'knocker', 'sabiki'],
-  inshore: ['drift', 'popping_cork', 'jig', 'float', 'trolling', 'knocker', 'sabiki', 'shark'],
+  jetty: ['knocker', 'jig', 'fish_finder', 'float', 'sabiki', 'shark', 'fly'],
+  dock: ['float', 'popping_cork', 'knocker', 'jig', 'fish_finder', 'sabiki', 'fly'],
+  wade: ['popping_cork', 'jig', 'float', 'fly'],
+  kayak: ['popping_cork', 'jig', 'drift', 'trolling', 'float', 'knocker', 'sabiki', 'fly'],
+  inshore: ['drift', 'popping_cork', 'jig', 'float', 'trolling', 'knocker', 'sabiki', 'shark', 'fly'],
   offshore: ['jig', 'trolling', 'hi_lo', 'drift', 'sabiki', 'deep_drop', 'shark'],
 }
 
@@ -77,13 +78,14 @@ export const METHOD_RIGS: Record<Method, RigId[]> = {
   bottom: ['fish_finder', 'hi_lo', 'pompano', 'knocker', 'drift', 'deep_drop', 'shark'],
   float: ['float', 'popping_cork'],
   casting: ['jig', 'popping_cork'],
+  fly: ['fly'],
   jigging: ['jig', 'sabiki'],
   trolling: ['trolling'],
   drifting: ['drift', 'float'],
   bait: ['sabiki'],
 }
 
-const LURE_RIGS: RigId[] = ['jig', 'trolling']
+const LURE_RIGS: RigId[] = ['jig', 'trolling', 'fly']
 const LIVE_BAIT_RIGS: RigId[] = ['float', 'sabiki']
 
 const isPlace = (value: string): value is Place => Object.hasOwn(PLACE_RIGS, value)
@@ -209,6 +211,14 @@ export function knotsFor(
 
 /** A tip for a rig in a particular place. */
 export const RIG_PLACE_TIPS: Partial<Record<RigId, Partial<Record<Place, string>>>> = {
+  fly: {
+    surf: 'Fish the trough at first light with a stripping basket at your waist, so the waves don’t tangle the loose line.',
+    jetty: 'Watch your back cast on the rocks; a roll cast or a sidearm cast keeps it off them.',
+    dock: 'Cast along the shadow line under docks at night, where lights draw baitfish.',
+    wade: 'Wade slowly along the flat and look for wakes and tails before you cast.',
+    kayak: 'Stand or kneel to see the fish, and keep the stripped line on a deck or in a basket away from cleats.',
+    inshore: 'Clear the deck of anything the loose line can catch on, and pole or drift quietly onto the flat.',
+  },
   fish_finder: {
     surf: 'Cast to the first trough or a cut in the bar; a sand spike keeps the line tight in the waves.',
     pier: 'Cast toward the surf line from the first third of the pier for drum and flounder.',

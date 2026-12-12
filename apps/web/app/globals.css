@@ -1361,6 +1361,8 @@ html[data-theme='seagrass'] .moon-shadow {
   opacity: 0.18;
 }
 .rig-explore[data-focus='line'] [data-part='line'],
+.rig-explore[data-focus='flyline'] [data-part='flyline'],
+.rig-explore[data-focus='tippet'] [data-part='tippet'],
 .rig-explore[data-focus='slide'] [data-part='slide'],
 .rig-explore[data-focus='sinker'] [data-part='sinker'],
 .rig-explore[data-focus='bead'] [data-part='bead'],

@@ -20,6 +20,7 @@ export type RigId =
   | 'sabiki'
   | 'deep_drop'
   | 'shark'
+  | 'fly'
 
 export type Rig = {
   id: RigId
@@ -259,6 +260,26 @@ export const RIGS: Record<RigId, Rig> = {
       'Know the protected species (sand tiger, dusky and others can’t be kept): if in doubt, release it.',
     ],
   },
+  fly: {
+    id: 'fly',
+    line: { main: 'Weight-forward floating fly line (sinking-tip for deeper water) on backing', leader: '9 ft tapered leader, then 2–3 ft of tippet' },
+    name: 'Fly rig',
+    summary:
+      'A fly rod casts the weight of the line itself, not a lure: a thick fly line, a tapered leader that turns the fly over, and a light tippet tied to a fly that looks like a baitfish, shrimp or crab.',
+    tie: [
+      'Join the leader’s butt to the fly line, loop to loop: most fly lines come with a welded loop, and a surgeon’s loop makes one in the leader.',
+      'Tie 2–3 ft of tippet to the end of the leader with a double uni. Add more as you change flies and it gets short.',
+      'Tie the fly on: a loop knot lets a streamer or baitfish fly swim; a clinch knot is fine for small flies.',
+      'For toothy fish, add a short piece of heavier bite tippet in front of the fly.',
+    ],
+    tips: [
+      'Wind decides most fly days: cast with it behind or across you, and on the downwind side of a point or flat.',
+      'Strip the fly back in short pulls with your line hand, and change the speed until something follows.',
+      'Strip-set when a fish eats: pull the line with your hand, and only lift the rod once it’s tight.',
+      'Sight-fishing a flat needs light, low wind and clear water; on cloudy or windy days, blind-cast edges and current seams instead.',
+      'Rules on fly-only waters, hook types and barbs vary by water and season: check the local regulations.',
+    ],
+  },
 }
 
 // Keyword -> rig. The earliest match in a species' rig text is its main
@@ -276,6 +297,7 @@ const KEYWORDS: [RegExp, RigId][] = [
   [/fish ?finder|carolina|sliding (egg )?sinker|ulua setup/i, 'fish_finder'],
   [/float rig|under float|free-lined/i, 'float'],
   [/jig/i, 'jig'],
+  [/\bfly (?:rod|rig|fishing)\b|\bon (?:a |the )?fly\b/i, 'fly'],
 ]
 
 /** The rigs a species' rig text names, main rig first. */
@@ -302,6 +324,7 @@ export const RIG_ORDER: RigId[] = [
   'popping_cork',
   'jig',
   'trolling',
+  'fly',
   'sabiki',
 ]
 
@@ -337,13 +360,14 @@ export const RIG_HOOKS: Record<RigId, number> = {
   jig: 1,
   trolling: 1,
   sabiki: 6,
+  fly: 1,
 }
 
 /** Rigs that can be cut down to fewer hooks and still work. */
 const CUT_DOWN = new Set<RigId>(['sabiki', 'deep_drop'])
 /** Rigs fished without natural bait, which a bait-only limit leaves alone
  * (a sabiki is fished bare). */
-const NO_BAIT = new Set<RigId>(['jig', 'trolling', 'sabiki'])
+const NO_BAIT = new Set<RigId>(['jig', 'trolling', 'sabiki', 'fly'])
 
 /** A spot's hook limit for a fish (apps/api `max_hooks`): Florida's one
  * hook with natural bait for redfish and pompano, Alaska's two. */

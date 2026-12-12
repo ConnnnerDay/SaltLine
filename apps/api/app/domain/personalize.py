@@ -47,7 +47,13 @@ from app.domain.guidance import (
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
 from app.domain.preferences import PreferencesOut
-from app.domain.scoring import STYLE_PROFILES
+from app.domain.scoring import (
+    _VERDICT_CHALLENGING,
+    _VERDICT_EXCELLENT,
+    _VERDICT_FAIR,
+    _VERDICT_GOOD,
+    STYLE_PROFILES,
+)
 from app.infra.timezones import safe_zone
 
 _TARGET_BONUS = 10
@@ -59,6 +65,9 @@ _TARGET_LABELS = {
     "structure": "structure fish",
     "gamefish": "big gamefish",
     "inshore_slam": "the inshore slam",
+    "salmon": "salmon and steelhead",
+    "flatfish": "flatfish",
+    "rockfish": "rockfish and lingcod",
 }
 
 # Local hours each usual-time answer covers when the day's sunrise and
@@ -233,6 +242,134 @@ def hours_for_style(hourly: dict[str, Any], style: str | None) -> dict[str, Any]
         for hour, mine in zip(hourly["hours"], by_style, strict=True)
     ]
     out["style"] = STYLE_PROFILES[style].label if style in STYLE_PROFILES else style
+    return out
+
+
+# How wind changes the day for each way of fishing that feels it more
+# than the style's own scoring does, by the top of the wind range (kt):
+# (up to, points, why). Bait on the bottom, floats, jigging, trolling and
+# catching bait don't get any: the style's wind points already cover them.
+_METHOD_WIND: dict[str, list[tuple[float, float, str]]] = {
+    # A fly line is the weight being cast: wind knocks it down sooner
+    # than a lure.
+    "fly": [
+        (10, 0, ""),
+        (15, -6, "breezy for fly casting"),
+        (20, -12, "hard fly casting"),
+        (999, -20, "too windy for most fly casting"),
+    ],
+    "casting": [
+        (15, 0, ""),
+        (20, -5, "harder casting light lures"),
+        (999, -10, "hard casting and line control with lures"),
+    ],
+    # A drift needs some wind (or current) to move the boat, and too much
+    # sweeps it over the fish too fast.
+    "drifting": [
+        (3, -4, "too little wind to drift"),
+        (18, 0, ""),
+        (999, -6, "a fast drift"),
+    ],
+}
+
+
+def method_wind(
+    conditions: dict[str, Any] | None, prefs: PreferencesOut
+) -> tuple[float, str] | None:
+    """Points and plain words for how the day's wind suits the way this
+    angler fishes, beyond what their fishing style's score already counts:
+    a fly angler in 18 kt. With several ways of fishing, the one the wind
+    suits best counts (someone who fly fishes and bottom fishes can
+    switch), so any way that isn't listed in `_METHOD_WIND` means none.
+    None when nothing changes or there's no wind forecast."""
+    methods = [str(getattr(m, "value", m)) for m in prefs.fishing_methods or []]
+    wind = (conditions or {}).get("wind_range_kt")
+    if not methods or not wind:
+        return None
+    top = float(wind[1])
+    best: tuple[float, str] | None = None
+    for method in methods:
+        bands = _METHOD_WIND.get(method)
+        if bands is None:
+            return None
+        for limit, points, why in bands:
+            if top <= limit:
+                if best is None or points > best[0]:
+                    best = (points, why)
+                break
+    if best is None or best[0] == 0:
+        return None
+    return best
+
+
+def _verdict_for(score: float) -> str:
+    for threshold, name in (
+        (_VERDICT_EXCELLENT, "Excellent"),
+        (_VERDICT_GOOD, "Good"),
+        (_VERDICT_FAIR, "Fair"),
+        (_VERDICT_CHALLENGING, "Challenging"),
+    ):
+        if score >= threshold:
+            return name
+    return "Poor"
+
+
+def _apply_method_wind(
+    conditions: dict[str, Any], prefs: PreferencesOut
+) -> dict[str, Any]:
+    """*conditions* with today's score, and each outlook day's, moved by
+    `method_wind`, and the reason added to today's factors."""
+    out = dict(conditions)
+    found = method_wind(out, prefs)
+    score = dict(out.get("score") or {})
+    if (
+        found
+        and score.get("score") is not None
+        and score.get("verdict") in _VERDICT_ORDER
+    ):
+        points, why = found
+        wind = out["wind_range_kt"]
+        new = max(0, min(100, score["score"] + points))
+        factor = {
+            "impact": points,
+            "description": f"Wind up to {wind[1]:g} kt: {why}",
+        }
+        score["factors"] = sorted(
+            [*(score.get("factors") or []), factor], key=lambda f: -abs(f["impact"])
+        )
+        score["score"] = round(new)
+        # Never raises a verdict a cap (storms, big surf) held down.
+        lowered = _verdict_for(new)
+        if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(score["verdict"]):
+            score["verdict"] = lowered
+        out["score"] = score
+    days = list(out.get("days") or [])
+    for index, day in enumerate(days):
+        if index == 0:
+            if found and out.get("score"):
+                days[0] = {
+                    **day,
+                    "score": out["score"].get("score"),
+                    "verdict": out["score"].get("verdict"),
+                }
+            continue
+        day_found = method_wind(day, prefs)
+        if (
+            day_found
+            and day.get("score") is not None
+            and day.get("verdict") in _VERDICT_ORDER
+        ):
+            new = max(0, min(100, day["score"] + day_found[0]))
+            lowered = _verdict_for(new)
+            days[index] = {
+                **day,
+                "score": round(new),
+                "verdict": lowered
+                if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(day["verdict"])
+                else day["verdict"],
+            }
+    if days:
+        out["days"] = days
     return out
 
 
@@ -645,6 +782,7 @@ def personalize(
 
     if conditions is not None:
         conditions = _score_for_style(conditions, prefs)
+        conditions = _apply_method_wind(conditions, prefs)
 
     breaches = comfort_breaches(conditions, prefs)
     if breaches and conditions is not None:

@@ -67,6 +67,7 @@ class FishingMethod(str, Enum):
     BOTTOM = "bottom"  # bait on the bottom
     FLOAT = "float"  # bait under a float, or live-lined
     CASTING = "casting"  # casting lures
+    FLY = "fly"  # fly rod
     JIGGING = "jigging"  # jigging, vertical or hopped
     TROLLING = "trolling"
     DRIFTING = "drifting"  # drifting bait from a boat or kayak
@@ -81,6 +82,9 @@ class TargetGroup(str, Enum):
     STRUCTURE = "structure"
     GAMEFISH = "gamefish"
     INSHORE_SLAM = "inshore_slam"
+    SALMON = "salmon"  # salmon and steelhead
+    FLATFISH = "flatfish"  # flounder, halibut, sole, sanddabs
+    ROCKFISH = "rockfish"  # Pacific rockfish, lingcod, greenling, cabezon
 
 
 class FishingTime(str, Enum):
@@ -301,13 +305,13 @@ class PreferencesUpdate(BaseModel):
     surf_threshold_ft: float | None = Field(default=None, ge=0, le=60)
     default_location_id: str | None = None
     fishing_types: list[FishingType] | None = Field(default=None, max_length=9)
-    fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=7)
+    fishing_methods: list[FishingMethod] | None = Field(default=None, max_length=8)
     uses_lures: GearUse | None = None
     uses_live_bait: GearUse | None = None
     uses_cut_bait: GearUse | None = None
     experience: Experience | None = None
     profile_completed: bool | None = None
-    target_groups: list[TargetGroup] | None = Field(default=None, max_length=5)
+    target_groups: list[TargetGroup] | None = Field(default=None, max_length=8)
     fishing_times: list[FishingTime] | None = Field(default=None, max_length=5)
     tide_preference: TidePreference | None = None
     rain_limit_pct: int | None = Field(default=None, ge=0, le=100)

@@ -55,6 +55,16 @@ const METHODS: Record<string, React.ReactNode> = {
       <path d="M3 20 1 23" />
     </>
   ),
+  // A fly rod's tight loop of line rolling out over the water.
+  fly: (
+    <>
+      <path d="M2 22 12 6" />
+      <path d="M12 6C18 2 26 2 29 5c-3 2-10 2-16 3" />
+      <path d="M29 5l1 3" />
+      <path d="M28 8.5c1-.6 2-.6 2.6 0-.6.9-1.6.9-2.6 0z" fill="currentColor" />
+      <path d="M1 22h30" opacity="0.5" />
+    </>
+  ),
   // A jig straight down with up-and-down arrows.
   jigging: (
     <>
@@ -135,6 +145,37 @@ const TARGETS: Record<string, React.ReactNode> = {
       <path d="M1 14c6-3 14-4 21-2l7-7-2 8 3 6-8-4c-6 2-14 2-21-1z" />
       <path d="M11 12l3-6 3 5.5M12 15.5l2 4 1-4" />
       <path d="M5 13.5h2" />
+    </>
+  ),
+  // A flounder from above: an oval body fringed with fins, both eyes on
+  // one side, lying on the sand.
+  flatfish: (
+    <>
+      <path d="M3 12c3-7 16-8 21-2l5-3v10l-5-3c-5 6-18 5-21-2z" />
+      <path d="M5 9.5c4-4 13-4 17-1M5 14.5c4 4 13 4 17 1" opacity="0.5" />
+      <circle cx="7.5" cy="10" r="0.9" fill="currentColor" />
+      <circle cx="9" cy="12.5" r="0.9" fill="currentColor" />
+      <path d="M1 21h30" opacity="0.6" />
+    </>
+  ),
+  // A salmon leaping a wave: hooked jaw, small adipose fin.
+  salmon: (
+    <>
+      <path d="M3 13c5-7 15-9 21-5l6-4-1 7 2 6-7-3c-6 4-16 4-21-1z" />
+      <path d="M3 13l2 1.5" />
+      <path d="M13 6.5l3-2 2 2.6M20 7.5l1-1.5" />
+      <circle cx="7" cy="11" r="0.8" fill="currentColor" />
+      <path d="M1 21c3-2 6-2 9 0s6 2 9 0 6-2 9 0" opacity="0.6" />
+    </>
+  ),
+  // A rockfish: spiny dorsal, big mouth, beside kelp.
+  rockfish: (
+    <>
+      <path d="M3 13c3-6 13-8 19-4l5-3v12l-5-3c-6 5-16 4-19-2z" />
+      <path d="M8 8l1-4 2 3.5 1.5-4 1.5 4 1.5-3.5 1 4" />
+      <path d="M3 13h4" />
+      <circle cx="7" cy="11" r="0.9" fill="currentColor" />
+      <path d="M30 23c-2-4 2-6 0-10s2-6 0-10" opacity="0.6" />
     </>
   ),
 }

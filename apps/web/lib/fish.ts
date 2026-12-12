@@ -127,6 +127,9 @@ export const TARGET_LABEL: Record<string, string> = {
   pelagic: 'Fast mover',
   structure: 'Structure fish',
   gamefish: 'Big gamefish',
+  flatfish: 'Flatfish',
+  salmon: 'Salmon & steelhead',
+  rockfish: 'Rockfish & lingcod',
 }
 
 export const MONTH_NAMES = [

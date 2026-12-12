@@ -3,8 +3,9 @@
 import { useRef, type PointerEvent } from 'react'
 import { cx } from './ui/cx'
 
-/** The hours each usual-time answer covers: apps/api's
- * personalize.TIME_HOURS, so the picture matches what the forecast uses. */
+/** The hours each usual-time answer covers on a typical day: apps/api's
+ * personalize.TIME_HOURS. The forecast itself moves dawn and evening
+ * with each day's sunrise and sunset (personalize.time_hours). */
 const BANDS: { value: string; from: number; to: number; sky: string }[] = [
   { value: 'night', from: 0, to: 5, sky: '#1c2b4b' },
   { value: 'dawn', from: 5, to: 8, sky: '#f0a35c' },
@@ -15,11 +16,11 @@ const BANDS: { value: string; from: number; to: number; sky: string }[] = [
 ]
 
 const NAMES: Record<string, string> = {
-  dawn: '5–8 AM',
-  morning: '8 AM–noon',
-  afternoon: 'noon–5 PM',
-  evening: '5–9 PM',
-  night: '9 PM–5 AM',
+  dawn: 'around sunrise',
+  morning: 'mid-morning to noon',
+  afternoon: 'noon to late afternoon',
+  evening: 'around sunset',
+  night: 'after dark',
 }
 
 /**
@@ -127,7 +128,9 @@ export function DayStrip({ times, onChange }: { times: string[]; onChange?: (tim
         ))}
       </div>
       <figcaption className="text-xs text-text-muted">
-        {any ? 'No usual times: your forecast looks at the whole day.' : `Your hours: ${chosen.map((time) => NAMES[time]).join(', ')}`}
+        {any
+          ? 'No usual times: your forecast looks at the whole day.'
+          : `Your hours: ${chosen.map((time) => NAMES[time]).join(', ')}. Dawn and evening move with each day’s sunrise and sunset.`}
         {onChange && <> · Tap or drag across the day to change them.</>}
       </figcaption>
     </figure>

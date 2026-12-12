@@ -5,6 +5,7 @@ import { NearbySpots } from './nearby-spots'
 import { FishingTypeIcon } from '@/app/components/fishing-type-icon'
 import { GearIcon, LevelIcon, MethodIcon, TargetIcon, TimeIcon } from '@/app/components/setup-icons'
 import { ComfortPreview } from '@/app/components/comfort-preview'
+import { WeatherLimits } from '@/app/components/weather-limits'
 import { TidePicker } from '@/app/components/tide-picker'
 import { DayStrip } from '@/app/components/day-strip'
 import { useRouter } from 'next/navigation'
@@ -27,7 +28,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
 import type { ForecastEnvelope } from '@/app/components/forecast-card'
-import { height, speed, unitLabel, type Units } from '@/lib/units'
+import { height, speed, temp, unitLabel, type Units } from '@/lib/units'
 import { limitsFor } from '@/lib/fishing-style'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
@@ -146,6 +147,8 @@ export function ProfileSetup({
   const unitsTouched = useRef(false)
   const [windKt, setWindKt] = useState<number | null>(null)
   const [surfFt, setSurfFt] = useState<number | null>(null)
+  const [rainPct, setRainPct] = useState<number | null>(null)
+  const [minHighF, setMinHighF] = useState<number | null>(null)
   const windInput = useUnitInput(windKt, 'speed', units, (value) => {
     setWindKt(value)
     setComfort(null)
@@ -188,7 +191,7 @@ export function ProfileSetup({
     targets.length > 0,
     times.length > 0 || tide !== null,
     lures !== null || liveBait !== null || cutBait !== null,
-    windKt !== null || surfFt !== null,
+    windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null,
     experience !== null,
     true,
   ][step]
@@ -249,6 +252,8 @@ export function ProfileSetup({
         if (draft.cutBait) setCutBait(draft.cutBait)
         if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
         if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
+        if (typeof draft.rainPct === 'number') setRainPct(draft.rainPct)
+        if (typeof draft.minHighF === 'number') setMinHighF(draft.minHighF)
         if (draft.units === 'metric' || draft.units === 'imperial') {
           unitsTouched.current = true
           setUnits(draft.units)
@@ -265,13 +270,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -297,6 +302,8 @@ export function ProfileSetup({
         setCutBait((current) => current ?? saved.uses_cut_bait)
         setWindKt((current) => current ?? saved.wind_threshold_kt)
         setSurfFt((current) => current ?? saved.surf_threshold_ft)
+        setRainPct((current) => current ?? saved.rain_limit_pct ?? null)
+        setMinHighF((current) => current ?? saved.min_air_temp_f ?? null)
         if (!unitsTouched.current) setUnits(saved.units)
         setExperience((current) => current ?? saved.experience)
       })
@@ -348,6 +355,8 @@ export function ProfileSetup({
       uses_cut_bait: cutBait,
       wind_threshold_kt: windKt,
       surf_threshold_ft: surfFt,
+      rain_limit_pct: rainPct,
+      min_air_temp_f: minHighF,
       units,
       experience,
       ...(theme ? { theme } : {}),
@@ -768,6 +777,7 @@ export function ProfileSetup({
               </Button>
             </div>
           )}
+          <WeatherLimits rainPct={rainPct} minHighF={minHighF} units={units} onRainChange={setRainPct} onMinHighChange={setMinHighF} />
         </div>
       )}
 
@@ -852,7 +862,12 @@ export function ProfileSetup({
                 step: 5,
                 label: 'Limits',
                 value:
-                  [windKt !== null && `wind ${speed(windKt, units)}`, surfFt !== null && `surf ${height(surfFt, units)}`]
+                  [
+                    windKt !== null && `wind ${speed(windKt, units)}`,
+                    surfFt !== null && `surf ${height(surfFt, units)}`,
+                    rainPct !== null && `rain over ${rainPct}%`,
+                    minHighF !== null && `high under ${temp(minHighF, units)}`,
+                  ]
                     .filter(Boolean)
                     .join(', ') || null,
               },
@@ -949,6 +964,8 @@ type Draft = {
   cutBait: Gear | null
   windKt: number | null
   surfFt: number | null
+  rainPct?: number | null
+  minHighF?: number | null
   units: Units
   experience: string | null
 }

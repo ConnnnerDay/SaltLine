@@ -146,8 +146,13 @@ export function TideNow({ forecast, profile }: { forecast: ForecastEnvelope; pro
     minute: '2-digit',
   })
   const preferred = profile?.tide_preference ?? null
+  // "Any moving water" is met except in the slack hour around a turn.
   const tideMatches =
-    preferred && (preferred === tide.direction || (preferred === tide.next.kind && tide.minutesAway < 90))
+    preferred &&
+    (preferred === tide.direction ||
+      (preferred === tide.next.kind && tide.minutesAway < 90) ||
+      (preferred === 'moving' && tide.minutesAway >= 30))
+  const preferredLabel = preferred === 'moving' ? 'moving water' : `${label(TIDE_PREFERENCES, preferred ?? '').toLowerCase()} tide`
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -170,8 +175,8 @@ export function TideNow({ forecast, profile }: { forecast: ForecastEnvelope; pro
           )}
         >
           {tideMatches
-            ? `Your ${label(TIDE_PREFERENCES, preferred).toLowerCase()} tide`
-            : `You prefer ${label(TIDE_PREFERENCES, preferred).toLowerCase()} tide`}
+            ? `Your ${preferredLabel}`
+            : `You prefer ${preferredLabel}`}
         </p>
       )}
     </div>

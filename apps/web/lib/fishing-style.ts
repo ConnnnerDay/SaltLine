@@ -19,6 +19,8 @@ const WATER_OF_TYPE: Record<string, Water> = {
   pier: 'pier',
   bridge: 'pier',
   jetty: 'jetty',
+  // Docks, seawalls and banks sit on the same sheltered water.
+  dock: 'flats',
   wade: 'flats',
   kayak: 'flats',
   inshore: 'flats',

@@ -6,6 +6,7 @@ import { cx } from './ui/cx'
 /** What each part of a rig is for, in the order the line runs. */
 const PARTS: { key: string; name: string; what: string }[] = [
   { key: 'line', name: 'Main line', what: 'The line off your reel. Everything else ties onto it.' },
+  { key: 'flyline', name: 'Fly line', what: 'A thick, heavy line: on a fly rod you cast the line’s weight, which carries the nearly weightless fly out.' },
   { key: 'slide', name: 'Sinker slide', what: 'The main line runs freely through it, so a fish can pick up the bait without dragging the sinker.' },
   { key: 'sinker', name: 'Sinker', what: 'Weight to get the bait down and keep it there. Go heavier as the current, surf or depth picks up.' },
   { key: 'bead', name: 'Bead', what: 'On a sliding-sinker rig it keeps the sinker off the knot; elsewhere it adds a spot of color.' },
@@ -13,6 +14,7 @@ const PARTS: { key: string; name: string; what: string }[] = [
   { key: 'swivel', name: 'Swivel', what: 'Joins the main line to the leader (or to droppers) and lets them turn, so the line doesn’t twist.' },
   { key: 'crimp', name: 'Crimp', what: 'A metal sleeve squeezed onto heavy mono or wire, where a knot wouldn’t hold.' },
   { key: 'leader', name: 'Leader', what: 'A length of tougher or less visible line before the hook, so teeth, gill plates and rough structure meet it instead of the main line.' },
+  { key: 'tippet', name: 'Tippet', what: 'The thinnest, last bit of line before the fly. Replace it as it gets short from changing flies.' },
   { key: 'light', name: 'Light', what: 'A small strobe some deep-water anglers clip above the hooks.' },
   { key: 'hook', name: 'Hook', what: 'Match its size to the bait and the fish’s mouth. A circle hook sets as you reel steadily; don’t jerk it.' },
   { key: 'bait', name: 'Bait or lure', what: 'What the fish eats. How it’s put on the hook is in the steps for this rig.' },

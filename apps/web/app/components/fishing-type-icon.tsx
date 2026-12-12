@@ -46,6 +46,19 @@ const SCENES: Record<string, React.ReactNode> = {
       <path d={WATER} />
     </>
   ),
+  // A seawall with marsh grass behind it and a small dock off it, a rod
+  // over the end.
+  dock: (
+    <>
+      <path d="M1 12h8v7" />
+      <path d="M2 12l-1-4M4 12V7M6 12l1-4" />
+      <path d="M9 12h12" />
+      <path d="M13 12v7M19 12v7" />
+      <path d="M20 12l6-7" />
+      <path d="M26 5v11" strokeDasharray="1.5 1.5" />
+      <path d={WATER} />
+    </>
+  ),
   // An angler waist-deep, rod up.
   wade: (
     <>

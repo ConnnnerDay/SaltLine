@@ -88,6 +88,8 @@ def test_get_with_no_row_returns_defaults(client: TestClient) -> None:
         "target_groups": None,
         "fishing_times": None,
         "tide_preference": None,
+        "rain_limit_pct": None,
+        "min_air_temp_f": None,
         "forecast_layout": None,
         "favorite_species": None,
         "theme": None,
@@ -333,3 +335,16 @@ def test_theme_round_trip_and_rejects_unknown(client: TestClient) -> None:
     # None clears it back to the default.
     client.patch("/v1/me/preferences", json={"theme": None})
     assert client.get("/v1/me/preferences").json()["theme"] is None
+
+
+def test_rain_and_cold_limits_round_trip(client: TestClient) -> None:
+    resp = client.patch(
+        "/v1/me/preferences",
+        json={"rain_limit_pct": 40, "min_air_temp_f": 45, "tide_preference": "moving"},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert (body["rain_limit_pct"], body["min_air_temp_f"]) == (40, 45)
+    assert body["tide_preference"] == "moving"
+    bad = client.patch("/v1/me/preferences", json={"rain_limit_pct": 140})
+    assert bad.status_code == 422

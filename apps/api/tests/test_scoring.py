@@ -889,3 +889,12 @@ def test_big_surf_caps_the_day_for_anglers_at_the_waters_edge() -> None:
         (3.0, 5.0), (7.0, 9.0), style="pier", fish_in_season=(8, 10)
     )
     assert pier.score is not None
+
+
+def test_dock_barely_feels_ocean_surf() -> None:
+    """Big ocean surf that shuts the beach is nothing to a dock in the marsh."""
+    rough_surf = score_conditions((5.0, 10.0), (6.0, 8.0), style="surf")
+    dock = score_conditions((5.0, 10.0), (6.0, 8.0), style="dock")
+    assert dock.score is not None and rough_surf.score is not None
+    assert dock.score > rough_surf.score
+    assert not any("rip" in f.description.lower() for f in dock.factors)

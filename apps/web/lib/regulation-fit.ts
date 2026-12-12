@@ -10,7 +10,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 
 export type Access = 'shore' | 'boat'
 
-const SHORE_TYPES = new Set(['surf', 'pier', 'jetty', 'bridge', 'wade'])
+const SHORE_TYPES = new Set(['surf', 'pier', 'jetty', 'bridge', 'dock', 'wade'])
 const BOAT_TYPES = new Set(['kayak', 'inshore', 'offshore'])
 
 /** Where the angler fishes from: shore, boat, or both (`null` when the

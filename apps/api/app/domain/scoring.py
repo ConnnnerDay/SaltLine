@@ -258,6 +258,30 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         strong_current_points=-5,
         alert_points={**_AFLOAT_ALERTS, "small craft advisory": -16},
     ),
+    # A dock, seawall or bank on sheltered water (a sound, marsh, canal or
+    # bay): the ocean's surf and swell barely reach it, and a bank angler
+    # can usually find a lee, so wind costs less than on the beach and its
+    # direction (the beach's onshore/offshore) can't be judged. Moving
+    # water is the food, as for a pier.
+    "dock": StyleProfile(
+        "dock or bank",
+        _SHORE_WIND,
+        (14.0, 8.0, 4.0, -4.0, -10.0, -18.0),
+        (6.0, 6.0, 4.0, 2.0, 0.0),
+        wave_noun="waves",
+        offshore_points=0,
+        onshore_points=0,
+        rip_current=False,
+        groundswell_points=0,
+        big_tide_points=3,
+        small_tide_points=-2,
+        strong_current_points=1,
+        alert_points={
+            "small craft advisory": -1,
+            "high surf advisory": 0,
+            "high surf warning": 0,
+        },
+    ),
     # Boats: seas, not surf; the beach's onshore/offshore logic doesn't apply.
     "inshore": StyleProfile(
         "inshore boat",

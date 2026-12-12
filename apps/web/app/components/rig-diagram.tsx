@@ -870,6 +870,68 @@ function Shark({ p, box }: P & { box: Box }) {
   )
 }
 
+/** A fly rig: thick fly line, a loop-to-loop join, a leader that tapers
+ * thinner toward the fly, a tippet knot, and a Clouser-style streamer
+ * riding hook point up. */
+function Fly({ p, box }: P & { box: Box }) {
+  const line = 'M 0 8 C 30 14 60 40 96 70'
+  return (
+    <>
+      <Surface p={p} box={box} surface={34} />
+      {/* Fly line: thick and brightly colored, so you can see it on the water */}
+      <g data-part="flyline" fill="none" strokeLinecap="round">
+        <path d={line} strokeWidth={10} stroke="transparent" pointerEvents="stroke" />
+        <path d={line} strokeWidth={3.6} stroke="#e8a33a" />
+        <path d={line} strokeWidth={1} stroke="#ffffff" opacity={0.4} />
+      </g>
+      {/* Loop to loop */}
+      <ellipse cx={100} cy={73} rx={5} ry={3.2} fill="none" stroke="#e8a33a" strokeWidth={2.2} transform="rotate(35 100 73)" />
+      <ellipse cx={106} cy={77} rx={5} ry={3} fill="none" strokeWidth={1.6} className="stroke-primary" transform="rotate(35 106 77)" />
+      {/* Tapered leader: heavy butt to a fine end */}
+      <g data-part="leader" fill="none" strokeLinecap="round">
+        <path d="M 110 80 C 135 90 165 96 196 100" strokeWidth={10} stroke="transparent" pointerEvents="stroke" />
+        <path d="M 110 80 C 122 85 134 89 148 92" strokeWidth={2.4} className="stroke-primary" />
+        <path d="M 148 92 C 165 96 180 98 196 100" strokeWidth={1.4} className="stroke-primary" />
+      </g>
+      {/* Double uni joining leader and tippet, then the fine tippet */}
+      <g data-part="tippet">
+        <rect x={194} y={97} width={9} height={6} rx={2} fill="#d9dde0" stroke="#7d868c" strokeWidth={0.6} />
+        <path d="M 203 100 C 212 100 220 101 230 102" fill="none" strokeWidth={10} stroke="transparent" pointerEvents="stroke" />
+        <path d="M 203 100 C 212 100 220 101 230 102" fill="none" strokeWidth={0.9} className="stroke-text-muted" />
+      </g>
+      {/* Clouser-style streamer: dumbbell eyes behind the hook eye, a
+          white bucktail belly and chartreuse back over the point-up hook */}
+      <g data-part="bait">
+        <path d="M 236 100 C 262 84 292 84 316 96 C 292 104 264 108 236 108 Z" fill="#f4f4ea" stroke="#9aa09a" strokeWidth={0.6} />
+        <path d="M 238 99 C 264 86 292 86 314 95 C 292 93 264 95 238 103 Z" fill="#9ccf3a" opacity={0.95} />
+        <path d="M 250 94 C 270 88 292 88 308 93" fill="none" stroke="#ffffff" strokeWidth={0.9} opacity={0.6} />
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={`M ${262 + i * 14} ${97 + i * 0.5} q 18 -2 34 ${2 - i}`} fill="none" stroke="#c9ccbf" strokeWidth={0.5} opacity={0.8} />
+        ))}
+        <circle cx={240} cy={104} r={5} fill="#c94a2a" stroke="#6b1d10" strokeWidth={0.6} />
+        <circle cx={240} cy={104} r={2.2} fill="#111" />
+        <circle cx={239} cy={103} r={0.8} fill="#ffffff" />
+      </g>
+      <g data-part="hook">
+        <Wire d="M 230 102 a 2.6 2.6 0 1 1 0.01 0" width={1.2} />
+        <Wire d="M 233 104 H 278 Q 290 104 290 92 Q 290 83 282 83" width={1.8} />
+        <path d="M 283 81.4 L 275 83 L 283 84.8 Z" fill={STEEL.mid} stroke={STEEL.dark} strokeWidth={0.5} />
+      </g>
+      {/* How it's fished: stripped back in short pulls */}
+      {[150, 190, 230].map((x) => (
+        <path key={x} d={`M ${x + 24} 140 H ${x}`} fill="none" strokeWidth={1.6} strokeDasharray="3 4" strokeLinecap="round" className="stroke-text-muted" />
+      ))}
+      <path d="M 146 140 l 6 -3.5 v 7 Z" className="fill-text-muted" />
+      <Label x={20} y={52}>Fly line</Label>
+      <Label x={70} y={100} anchor="middle">Loop to loop</Label>
+      <Label x={176} y={86} anchor="middle">9 ft tapered leader</Label>
+      <Label x={200} y={124} anchor="middle">Tippet knot</Label>
+      <Label x={312} y={72} anchor="end">Streamer fly</Label>
+      <Label x={190} y={164} anchor="middle">Strip it back in short pulls</Label>
+    </>
+  )
+}
+
 const DESCRIPTIONS: Record<RigId, string> = {
   fish_finder:
     'Fish-finder rig on a sand bottom: a pyramid sinker on a slide moves freely on the main line, above a bead, a swivel, a long leader and a circle hook with cut bait.',
@@ -893,6 +955,7 @@ const DESCRIPTIONS: Record<RigId, string> = {
     'Shark rig on a sand bottom: the main line through a sinker slide with a pyramid sinker, a big swivel, heavy mono to a crimp, a cable bite leader, and a large non-offset circle hook with a fish chunk.',
   sabiki:
     'Sabiki rig: a swivel at the top, six tiny flies on short droppers, two with baitfish on them, and a small sinker clipped to the bottom.',
+  fly: 'Fly rig: a thick orange fly line joined loop to loop to a tapered leader, a knot to a fine tippet, and a white and chartreuse streamer fly with red eyes, riding hook point up, stripped back in short pulls.',
   jig: 'Jig: a leader tied with a loop knot to a painted jig head with a paddle-tail soft plastic, the hook point riding up, hopped along the bottom.',
 }
 
@@ -912,6 +975,7 @@ const VIEWBOX: Record<RigId, Box> = {
   sabiki: [12, 0, 320, 180],
   deep_drop: [12, 0, 320, 180],
   shark: [0, 0, 320, 180],
+  fly: [0, 0, 320, 180],
 }
 
 const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
@@ -927,6 +991,7 @@ const DRAWINGS: Record<RigId, (props: P & { box: Box }) => React.ReactNode> = {
   sabiki: (props) => <Sabiki {...props} />,
   deep_drop: (props) => <DeepDrop {...props} />,
   shark: (props) => <Shark {...props} />,
+  fly: (props) => <Fly {...props} />,
 }
 
 export function RigDiagram({ id, className }: { id: RigId; className?: string }) {

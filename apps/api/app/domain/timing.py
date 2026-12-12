@@ -195,6 +195,9 @@ HOUR_STYLES: dict[str, HourStyle] = {
     "kayak": HourStyle(
         turn=0.6, running=6.0, incoming=8.0, night=0.3, bright_moon=False, dark=True
     ),
+    # Moving water past the dock or bank; dock lights draw bait and fish
+    # after dark, so the night isn't marked down.
+    "dock": HourStyle(turn=0.4, running=12.0, incoming=4.0, night=1.0),
     "inshore": HourStyle(turn=0.6, running=10.0, incoming=6.0, night=0.5),
     "offshore": HourStyle(
         turn=0.2, running=0.0, incoming=0.0, night=0.5, bright_moon=False

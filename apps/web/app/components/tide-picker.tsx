@@ -7,6 +7,8 @@ import { cx } from './ui/cx'
  * One tide cycle drawn left to right, split into the four answers
  * (incoming, high, outgoing, low). Tap a stretch of the curve to pick it,
  * tap it again to clear. A radio group, so arrow keys move between them.
+ * "Any moving water" under it picks incoming and outgoing together
+ * (`moving`): many anglers want the tide running and don't mind which way.
  */
 const W = 320
 const MID = 46
@@ -42,6 +44,8 @@ export function TidePicker({ value, onChange }: { value: string | null; onChange
       onChange(value === ZONES[index].value ? null : ZONES[index].value)
     }
   }
+  const moving = value === 'moving'
+  const lit = ZONES.filter((zone) => zone.value === value || (moving && (zone.value === 'incoming' || zone.value === 'outgoing')))
   const chosen = ZONES.find((zone) => zone.value === value)
   return (
     <figure className="flex flex-col gap-1.5">
@@ -49,12 +53,12 @@ export function TidePicker({ value, onChange }: { value: string | null; onChange
         {/* water under the whole curve */}
         <path d={`${curve(0, W)} L${W} 96 L0 96z`} className="fill-water/25" />
         <path d={curve(0, W)} className="fill-none stroke-water" strokeWidth="2" />
-        {chosen && (
-          <>
-            <rect x={chosen.from} y="0" width={chosen.to - chosen.from} height="96" className="fill-primary/15" />
-            <path d={curve(chosen.from, chosen.to)} className="fill-none stroke-accent" strokeWidth="4" strokeLinecap="round" />
-          </>
-        )}
+        {lit.map((zone) => (
+          <g key={zone.value}>
+            <rect x={zone.from} y="0" width={zone.to - zone.from} height="96" className="fill-primary/15" />
+            <path d={curve(zone.from, zone.to)} className="fill-none stroke-accent" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        ))}
         {/* arrows on the moving stretches */}
         <path d="M34 30l6 -8l6 8" className="fill-none stroke-text-muted" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M194 22l6 8l6 -8" className="fill-none stroke-text-muted" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -64,6 +68,7 @@ export function TidePicker({ value, onChange }: { value: string | null; onChange
         <g role="radiogroup" aria-label="Preferred tide">
           {ZONES.map((zone, index) => {
             const on = zone.value === value
+            const shown = lit.includes(zone)
             return (
               <g
                 key={zone.value}
@@ -81,7 +86,7 @@ export function TidePicker({ value, onChange }: { value: string | null; onChange
                   y={zone.value === 'low' ? 18 : 88}
                   textAnchor="middle"
                   fontSize="11"
-                  className={cx(on ? 'fill-text font-semibold' : 'fill-text-muted')}
+                  className={cx(shown ? 'fill-text font-semibold' : 'fill-text-muted')}
                 >
                   {zone.label}
                 </text>
@@ -90,8 +95,21 @@ export function TidePicker({ value, onChange }: { value: string | null; onChange
           })}
         </g>
       </svg>
+      <button
+        type="button"
+        aria-pressed={moving}
+        onClick={() => onChange(moving ? null : 'moving')}
+        className={cx(
+          'w-fit rounded-full border px-3 py-1 text-sm transition-colors',
+          moving ? 'border-accent bg-accent/15 font-semibold text-text' : 'border-border text-text-muted hover:text-text',
+        )}
+      >
+        Any moving water (incoming or outgoing)
+      </button>
       <figcaption className="text-xs text-text-muted">
-        {chosen ? `Your best window goes on the ${chosen.label.toLowerCase()} tide when the day has one. Tap it again to clear.` : 'Tap a stretch of the tide to pick it. Optional.'}
+        {moving
+          ? 'Your best window goes on moving water, rising or falling, when the day has it. Tap again to clear.'
+          : chosen ? `Your best window goes on the ${chosen.label.toLowerCase()} tide when the day has one. Tap it again to clear.` : 'Tap a stretch of the tide to pick it. Optional.'}
       </figcaption>
     </figure>
   )

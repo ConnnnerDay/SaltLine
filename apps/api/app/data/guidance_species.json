@@ -459,7 +459,8 @@
       ],
       "targets": [
         "bottom",
-        "inshore_slam"
+        "inshore_slam",
+        "flatfish"
       ],
       "access": "shore",
       "spawn": {
@@ -890,7 +891,8 @@
         "calm_water"
       ],
       "targets": [
-        "bottom"
+        "bottom",
+        "flatfish"
       ],
       "access": "shore",
       "spawn": {
@@ -1033,7 +1035,8 @@
       "explanation_warm": "Spring and summer are prime for black rockfish along the Pacific coast; they school near the surface around kelp beds and rocky points and aggressively hit surface poppers, tube jigs, and cut herring.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore"
     },
@@ -1071,7 +1074,8 @@
         "low_light"
       ],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore",
       "spawn": {
@@ -1402,7 +1406,9 @@
       "explanation_cold": "Winter flounder move inshore to bays and harbors in late winter to spawn; they are a cold-water staple of Northeast pier and jetty anglers.",
       "explanation_warm": "Winter flounder move offshore as water warms past 60\u00b0F; they are rarely caught from shore in summer.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore",
       "spawn": {
         "months": [
@@ -2200,7 +2206,8 @@
       ],
       "targets": [
         "bottom",
-        "inshore_slam"
+        "inshore_slam",
+        "flatfish"
       ],
       "access": "shore",
       "spawn": {
@@ -2252,7 +2259,8 @@
       ],
       "targets": [
         "bottom",
-        "inshore_slam"
+        "inshore_slam",
+        "flatfish"
       ],
       "access": "shore",
       "spawn": {
@@ -3876,7 +3884,8 @@
       "explanation_warm": "Starry flounder retreat to deeper, cooler water during summer months.",
       "conditions": [],
       "targets": [
-        "bottom"
+        "bottom",
+        "flatfish"
       ],
       "access": "shore",
       "spawn": {
@@ -3923,7 +3932,9 @@
       "explanation_cold": "Pacific sanddabs are found on sandy bottom year-round at 20-300 ft; they are accessible from piers and party boats throughout the year.",
       "explanation_warm": "Summer and fall are the best times for sanddabs on party boats; limits of these small but delicious flatfish are common \u2014 they are considered one of California's finest eating fish.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -3958,7 +3969,9 @@
       "explanation_cold": "Kelp greenling hold near rocky structure year-round but bite less aggressively in winter.",
       "explanation_warm": "Kelp greenling are colorful bottom fish found around kelp and rocky piers from Central CA to Washington; the males have bright blue spots.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore",
       "spawn": {
         "months": [
@@ -4006,7 +4019,8 @@
         "low_light"
       ],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore",
       "spawn": {
@@ -4054,7 +4068,8 @@
       "explanation_warm": "Grass rockfish inhabit shallow rocky areas and tide pools; they are common from piers and jetties along central and northern California.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore"
     },
@@ -4090,7 +4105,8 @@
       "explanation_warm": "Blue rockfish are common around kelp beds, piers, and rocky structures in NorCal and Oregon; they school up and can be caught readily on small baits.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore",
       "spawn": {
@@ -4138,7 +4154,8 @@
       "explanation_warm": "Copper rockfish are solitary ambush predators found around kelp and rocky reefs; they're accessible from deep piers and jetties.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "shore"
     },
@@ -4248,7 +4265,8 @@
       "explanation_warm": "Spring ocean Chinook feed aggressively on herring and anchovies; trolling cut-plug herring with a 4-6 oz mooching sinker near bait balls at 40-80 ft produces the most fish.",
       "conditions": [],
       "targets": [
-        "pelagic"
+        "pelagic",
+        "salmon"
       ],
       "access": "shore"
     },
@@ -4284,7 +4302,8 @@
       "explanation_warm": "Summer coho feed aggressively near the surface and upper water column; surface trolling with flasher-hoochie at 20-60 ft is standard, and fish will smash spoons and jigs near bait schools.",
       "conditions": [],
       "targets": [
-        "pelagic"
+        "pelagic",
+        "salmon"
       ],
       "access": "shore"
     },
@@ -8224,7 +8243,8 @@
       "explanation_warm": "Windowpane flounder move to deeper, cooler water during warm months and are uncommon inshore.",
       "conditions": [],
       "targets": [
-        "bottom"
+        "bottom",
+        "flatfish"
       ],
       "access": "shore"
     },
@@ -10936,7 +10956,8 @@
       "explanation_warm": "Fringed flounder are small flatfish found in estuaries and around structure; they are occasionally caught from piers while targeting other flounder species.",
       "conditions": [],
       "targets": [
-        "bottom"
+        "bottom",
+        "flatfish"
       ],
       "access": "shore"
     },
@@ -12319,7 +12340,8 @@
       "explanation_warm": "Vermilion rockfish (red snapper of the Pacific) are found around rocky structure; they're a prized catch from deepwater piers and jetties.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat",
       "spawn": {
@@ -12449,7 +12471,9 @@
       "explanation_cold": "Rock greenling shelter in rocky crevices during cold months.",
       "explanation_warm": "Rock greenling are common along Oregon and Washington rocky shores and jetties; they are aggressive biters on natural baits.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore"
     },
     {
@@ -12780,7 +12804,8 @@
       "explanation_warm": "Ocean chum can be encountered offshore in summer but are rarely targeted specifically; the main fishery is in fall when they congregate near river mouths.",
       "conditions": [],
       "targets": [
-        "pelagic"
+        "pelagic",
+        "salmon"
       ],
       "access": "boat"
     },
@@ -12854,7 +12879,8 @@
       "explanation_warm": "Peak season runs May through September when halibut migrate into nearshore shallows of 60-250 ft to feed on herring and sand lance; drifting cut herring over sandy bottom is the classic method.",
       "conditions": [],
       "targets": [
-        "bottom"
+        "bottom",
+        "flatfish"
       ],
       "access": "boat"
     },
@@ -12888,7 +12914,8 @@
       "explanation_warm": "Pink salmon return July through September, often in enormous numbers; they readily hit small pink lures and can provide explosive action near river mouths and tidal flats.",
       "conditions": [],
       "targets": [
-        "pelagic"
+        "pelagic",
+        "salmon"
       ],
       "access": "boat"
     },
@@ -13034,7 +13061,9 @@
       "explanation_cold": "Winter steelhead (Dec-Mar) are the primary run in most Pacific NW rivers; they hold in deep pools and runs and respond to slow-drifted roe or jigs in low, clear water.",
       "explanation_warm": "Summer steelhead (Jun-Oct) enter rivers while water is still warm; they are more active and will chase lures \u2014 swinging flies and spinners through runs produces aggressive strikes.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "salmon"
+      ],
       "access": "tidal"
     },
     {
@@ -13105,7 +13134,8 @@
       "explanation_warm": "Yelloweye are targeted by deep-drop anglers year-round; spring and summer are preferred due to calmer seas. Oregon and Washington allow limited harvest \u2014 verify current rockfish complex rules before fishing.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "protected"
     },
@@ -13142,7 +13172,8 @@
       "explanation_warm": "Spring through fall is the most accessible season as seas calm and fish become more active near reef structure at 30-120 ft depth.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13179,7 +13210,8 @@
       "explanation_warm": "Most active spring through fall near kelp canopy at 20-80 ft; a common catch on inshore rockfish trips along the Oregon and Washington coast.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13465,7 +13497,8 @@
       "explanation_warm": "Spring and early summer petrale sole move into shallower nearshore grounds (60-150 ft); they are the most prized of West Coast flatfish for the table.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "flatfish"
       ],
       "access": "boat"
     },
@@ -13501,7 +13534,9 @@
       "explanation_cold": "English sole are bay and nearshore residents found year-round on sandy and mud bottoms; they are active in cold water and accessible from shore in winter.",
       "explanation_warm": "Spring and summer are the most productive seasons for English sole in bays and estuaries; a fun light-tackle species great for introducing beginners to flatfish fishing.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -13535,7 +13570,9 @@
       "explanation_cold": "Arrowtooth flounder are abundant on the West Coast at 100-400 ft over sandy and soft bottom; they are common bycatch on halibut and other bottomfish trips.",
       "explanation_warm": "Available year-round; most commonly caught spring through fall on bottomfish trips off Oregon and Washington. Often misidentified \u2014 arrowtooth have large, arrow-shaped teeth unlike halibut.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -13607,7 +13644,8 @@
       "explanation_warm": "Spring through fall produces the most accessible fishing for China rockfish along rocky shores of the Pacific Northwest coast; they are easily recognized by their distinctive yellow racing stripe.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13644,7 +13682,8 @@
       "explanation_warm": "Spring and summer are most productive in the upper water column around kelp; they are a popular pier target in central and northern California.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13748,7 +13787,8 @@
       "explanation_warm": "Sockeye return to Pacific NW rivers July-August in massive numbers; they are notoriously difficult to catch on rod-and-reel because they stop feeding on return \u2014 very small aggravation presentations are the only reliable method.",
       "conditions": [],
       "targets": [
-        "pelagic"
+        "pelagic",
+        "salmon"
       ],
       "access": "boat"
     },
@@ -13784,7 +13824,9 @@
       "explanation_cold": "Rock sole are most active in cold water; they move into shallow estuaries and bays in spring to spawn.",
       "explanation_warm": "Spring spawning aggregations bring rock sole into accessible shallow water; they are a tasty and commonly caught flatfish on Pacific NW party boats.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -13858,7 +13900,8 @@
       "explanation_warm": "Spring and early summer produce the best fishing as fish school densely over offshore banks; a mainstay catch on Pacific NW party boat rockfish trips.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13895,7 +13938,8 @@
       "explanation_warm": "Accessible from spring through fall at 30-150 ft on rocky PNW reefs; recognized by distinctive tiger-stripe pattern.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -13969,7 +14013,8 @@
       "explanation_warm": "Spring and summer are the most accessible season for gopher rockfish near shallow rocky structure of central California; commonly caught from kayaks and small boats.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14005,7 +14050,8 @@
       "explanation_warm": "Summer is prime for kelp rockfish suspended in the kelp canopy at 5-30 ft; they are a top kayak and small-boat target in southern and central California kelp forests.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14040,7 +14086,9 @@
       "explanation_cold": "Dover sole inhabit deeper soft-bottom habitat (100-400 ft) year-round and are most accessible in winter on offshore party boat trips.",
       "explanation_warm": "Spring and early summer catch rates improve as fish move to shallower grounds; Dover sole are exceptional eating \u2014 one of the best-tasting flatfish on the West Coast.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -14073,7 +14121,9 @@
       "explanation_cold": "Rex sole are available year-round on sandy and soft bottom in nearshore waters; they concentrate in bays in winter.",
       "explanation_warm": "Spring and summer on sandy bottom at 30-150 ft; caught alongside other flatfish species on party boat bottomfish trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -14282,7 +14332,8 @@
       "explanation_warm": "Spring and summer are most accessible on offshore party boat trips to Pacific NW banks; they school densely over rocky bottom and provide fast-paced action when located.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14317,7 +14368,8 @@
       "explanation_warm": "Encountered as bycatch on deep-drop trips for sablefish and halibut; regulations are very conservative due to extreme age and slow recovery time \u2014 verify all current rockfish rules.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14388,7 +14440,8 @@
       "explanation_warm": "Spring and summer near shallow rocky structure in California bays and estuaries; commonly caught from docks, piers, and kayaks \u2014 one of the most accessible rockfish species.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14425,7 +14478,8 @@
       "explanation_warm": "Spring through fall on nearshore rocky reefs; a brightly colored species often caught alongside vermilion and copper rockfish on inshore trips.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14462,7 +14516,8 @@
       "explanation_warm": "Encountered on offshore rockfish trips spring through fall; canary rockfish are often prohibited from retention \u2014 verify current rockfish complex rules and area closures before keeping any.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14499,7 +14554,8 @@
       "explanation_warm": "Spring and summer near rocky structure at 30-150 ft; recognized by their distinctive star-shaped white spots on bright orange body \u2014 a visually striking southern California rockfish.",
       "conditions": [],
       "targets": [
-        "structure"
+        "structure",
+        "rockfish"
       ],
       "access": "boat"
     },
@@ -14638,7 +14694,9 @@
       "explanation_cold": "Chilipepper rockfish school densely at 150-450 ft over offshore banks fall through spring.",
       "explanation_warm": "Spring and early summer party-boat rockfish trips to Pacific banks produce limits of chilipeppers; they school tightly and once found, the action is fast.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -14671,7 +14729,9 @@
       "explanation_cold": "Shortbelly rockfish are mid-water schoolers at 100-400 ft year-round on the Pacific coast; they are an important baitfish for larger predators.",
       "explanation_warm": "Commonly caught as bycatch on offshore rockfish and tuna trips; not often targeted specifically but make excellent live bait for halibut and lingcod.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -14706,7 +14766,9 @@
       "explanation_cold": "Painted greenling are year-round residents on shallow rocky reefs along the Pacific coast.",
       "explanation_warm": "Spring through fall near exposed rocky shores and tidal zones at 5-30 ft; a beautifully marked species with striking crimson and white bars.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore"
     },
     {
@@ -15056,7 +15118,9 @@
       "explanation_cold": "Squarespot rockfish are year-round residents on shallow rocky reefs of California; they are often confused with small black rockfish.",
       "explanation_warm": "Spring through fall on shallow rocky reefs at 20-80 ft; commonly caught as part of mixed rockfish bags on inshore California trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15091,7 +15155,9 @@
       "explanation_cold": "Greenstriped rockfish school at 100-350 ft on offshore Pacific banks year-round.",
       "explanation_warm": "Party boat rockfish trips in spring and summer frequently encounter greenstriped rockfish on offshore banks; they are part of the mixed rockfish bag.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15124,7 +15190,9 @@
       "explanation_cold": "Splitnose rockfish inhabit deeper water (150-600 ft) on Pacific offshore banks year-round.",
       "explanation_warm": "Caught on deep rockfish trips in spring and summer; part of the mixed rockfish bag on offshore Pacific party boat trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15159,7 +15227,9 @@
       "explanation_cold": "Pygmy rockfish are one of the smallest California rockfish, found on shallow to mid-depth rocky reefs year-round.",
       "explanation_warm": "Spring through fall near rocky structure at 30-100 ft; often caught as part of mixed nearshore rockfish bags.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore"
     },
     {
@@ -15193,7 +15263,9 @@
       "explanation_cold": "Fourspot flounder are a summer visitor to Mid-Atlantic and New England coastal waters; they move offshore in fall and winter.",
       "explanation_warm": "Summer and early fall over sandy inshore bottom; often caught alongside summer flounder on the same rigs \u2014 similar tactics but fourspot tend to be smaller and less common.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -15549,7 +15621,9 @@
       "explanation_cold": "Halfbanded rockfish inhabit mid-depth rocky reefs on the Pacific coast year-round.",
       "explanation_warm": "Part of the mixed rockfish bag on Pacific party boat trips; spring and summer are prime seasons for offshore rockfish trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15584,7 +15658,9 @@
       "explanation_cold": "Honeycomb rockfish are a nearshore Pacific rockfish found year-round on rocky reefs.",
       "explanation_warm": "Spring through fall in California and Oregon; part of the nearshore rockfish complex bag limit.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15619,7 +15695,9 @@
       "explanation_cold": "Speckled rockfish are a mid-depth to deep Pacific rockfish found on offshore banks year-round.",
       "explanation_warm": "Party-boat rockfish trips in spring and summer encounter speckled rockfish on offshore banks; part of the mixed rockfish bag.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15653,7 +15731,9 @@
       "explanation_cold": "Swordspine rockfish are a deep-water Pacific rockfish on offshore banks year-round.",
       "explanation_warm": "Caught on deep rockfish drops on Pacific offshore party boats; part of the rockfish aggregate bag limit.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15686,7 +15766,9 @@
       "explanation_cold": "Stripetail rockfish school mid-water over offshore Pacific banks year-round.",
       "explanation_warm": "Caught alongside widow and chilipepper rockfish on mid-water party-boat drifts; part of the rockfish aggregate.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -15900,7 +15982,9 @@
       "explanation_cold": "Olive flounder inhabit sandy bays and nearshore areas year-round on the West Coast.",
       "explanation_warm": "Spring through fall in Pacific bays and estuaries; a common flatfish bycatch on Pacific Coast bottom rigs.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "incidental"
     },
     {
@@ -15933,7 +16017,9 @@
       "explanation_cold": "Dusky rockfish are an important commercial and recreational species in Alaska and the Pacific Northwest; school mid-water over offshore banks.",
       "explanation_warm": "Summer season on Alaska and PNW offshore banks; a bread-and-butter species on Alaska offshore trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore"
     },
     {
@@ -15968,7 +16054,9 @@
       "explanation_cold": "Speckled sand dabs inhabit deeper sandy bottom on the Pacific coast; similar habitat to Pacific sand dab but slightly deeper.",
       "explanation_warm": "Part of the sand dab catch on California party boat trips; nearly identical in taste and technique to Pacific sand dab.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -16003,7 +16091,9 @@
       "explanation_cold": "Butter sole inhabit sandy-bottom bays and nearshore areas year-round on the Pacific coast.",
       "explanation_warm": "Year-round in Pacific Northwest bays; a smaller flatfish commonly caught as bycatch while targeting Pacific halibut or starry flounder.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -16038,7 +16128,9 @@
       "explanation_cold": "Sand sole are a year-round Pacific flatfish on sandy bottom from California to Alaska.",
       "explanation_warm": "Year-round in Pacific coastal bays and estuaries; part of the diverse West Coast flatfish mix and caught on the same rigs as Pacific sand dab.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -17284,7 +17376,9 @@
       "explanation_cold": "Witch flounder (gray sole) inhabit deep sandy-mud bottom in New England offshore waters; they are excellent eating.",
       "explanation_warm": "Fall through winter on New England offshore trips; witch flounder (or 'gray sole') are considered some of the finest eating flatfish in the Northwest Atlantic \u2014 a welcome bycatch on deep cod trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -17319,7 +17413,9 @@
       "explanation_cold": "American plaice inhabit deep sandy-mud bottom in New England and Canadian waters; similar to yellowtail flounder but larger.",
       "explanation_warm": "Fall through spring on New England offshore trips; American plaice (dab) are excellent eating and frequently taken alongside haddock and cod on deep bank trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -17353,7 +17449,9 @@
       "explanation_cold": "Greenland halibut (turbot) inhabit very deep cold-water bottom in New England, Canadian, and Arctic waters.",
       "explanation_warm": "Deep cold-water specialty; Greenland halibut are primarily a commercial species and are rarely targeted recreationally in the US \u2014 a remarkable accidental catch on extremely deep winter trips.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -17603,7 +17701,9 @@
       "explanation_cold": "Yellowtail rockfish inhabit mid-depth rocky reef from California to Alaska; they school in large numbers and are among the most commonly caught rockfish on Pacific party boats.",
       "explanation_warm": "Year-round near Pacific rocky reef; yellowtail rockfish form large schools at mid-depth and are a staple catch on West Coast party boat trips \u2014 they hit jigs and bait readily and are excellent eating.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "shore"
     },
     {
@@ -17673,7 +17773,9 @@
       "explanation_cold": "Greenspotted rockfish inhabit rocky reef at moderate depth on the Pacific coast; common on Southern California party boat trips.",
       "explanation_warm": "Year-round on Southern California party boat trips; greenspotted rockfish are part of the mixed-rockfish bag and are excellent eating with firm white flesh.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -17708,7 +17810,9 @@
       "explanation_cold": "Sharpchin rockfish inhabit deep rocky bottom on the Pacific coast; a common deep-water rockfish species.",
       "explanation_warm": "Year-round on Pacific deep-water trips; sharpchin rockfish are part of the mixed-rockfish bag.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -17744,7 +17848,9 @@
       "explanation_cold": "Redbanded rockfish inhabit very deep water on the Pacific coast; they are one of the deepest-dwelling rockfish species.",
       "explanation_warm": "Extreme-depth specialty on Pacific offshore trips; redbanded rockfish are bright red with distinctive bands and have very large eyes adapted to the deep \u2014 a remarkable deep-drop catch.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -17980,7 +18086,9 @@
       "explanation_cold": "Darkblotched rockfish are a deep-dwelling rockfish inhabiting rocky bottom along the Pacific coast; they are a rebuilding stock under PFMC management.",
       "explanation_warm": "Deep-water bycatch on Pacific offshore rockfish trips; darkblotched rockfish count toward the general shelf rockfish bag limit. Check for any area closures.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "rockfish"
+      ],
       "access": "boat"
     },
     {
@@ -19001,7 +19109,9 @@
       "explanation_cold": "C-O sole are a small flatfish in Pacific bays; named for C-shaped and O-shaped marks on their tail.",
       "explanation_warm": "Year-round in Pacific coastal bays; distinctive C and O tail markings. Caught incidentally on bay bottom rigs.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -19038,7 +19148,9 @@
       "explanation_cold": "Longfin sanddabs are a small flatfish on sandy bottom along the California coast.",
       "explanation_warm": "Year-round on Pacific sandy bottom; delicious panfish \u2014 lightly fried whole or filleted, considered a delicacy.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "shore"
     },
     {
@@ -20168,7 +20280,9 @@
       "explanation_cold": "Yellowfin sole are a commercially important flatfish in Alaska and northern Pacific waters; they are among the most abundant flatfish in the Bering Sea.",
       "explanation_warm": "Fall through spring in Alaska and northern PNW coastal waters; yellowfin sole form large aggregations on sandy bottom \u2014 caught incidentally on halibut and cod gear.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {
@@ -20203,7 +20317,9 @@
       "explanation_cold": "Flathead sole inhabit deep sandy bottom in Alaska and the Pacific Northwest.",
       "explanation_warm": "Fall through spring in Alaska and PNW deep coastal waters; flathead sole are caught incidentally on bottom gear.",
       "conditions": [],
-      "targets": [],
+      "targets": [
+        "flatfish"
+      ],
       "access": "boat"
     },
     {

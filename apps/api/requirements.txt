@@ -8,4 +8,4 @@ sqlalchemy[asyncio]>=2.0,<3.0
 asyncpg>=0.29,<1.0
 alembic>=1.13,<2.0
 # AES-GCM for sealing permit numbers at rest (app/infra/field_crypto.py).
-cryptography>=42,<51
+cryptography>=51.0.1,<52

@@ -90,7 +90,7 @@ function GearRow({
   icon?: React.ReactNode
   label: string
   value: Gear | null
-  onChange: (value: Gear) => void
+  onChange: (value: Gear | null) => void
 }) {
   return (
     <div className="flex flex-col gap-2" role="group" aria-label={label}>
@@ -100,7 +100,8 @@ function GearRow({
       </span>
       <div className="flex gap-2">
         {(['yes', 'sometimes', 'no'] as const).map((option) => (
-          <Chip key={option} selected={value === option} onClick={() => onChange(option)}>
+          // Tapping the chosen answer again clears it (a mis-tap isn't stuck).
+          <Chip key={option} selected={value === option} onClick={() => onChange(value === option ? null : option)}>
             {option === 'yes' ? 'Yes' : option === 'sometimes' ? 'Sometimes' : 'No'}
           </Chip>
         ))}
@@ -677,7 +678,7 @@ export function ProfileSetup({
       {step === 4 && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-text-muted">
-            &quot;Pack for today&quot; will only suggest what you actually use.
+            &quot;Pack for today&quot; will only suggest what you actually use. Tap an answer again to clear it.
           </p>
           <GearRow label="Lures" icon={<GearIcon gear="lures" className="h-7 w-9 text-primary" />} value={lures} onChange={setLures} />
           <GearRow label="Live bait" icon={<GearIcon gear="live" className="h-7 w-9 text-primary" />} value={liveBait} onChange={setLiveBait} />
@@ -787,14 +788,16 @@ export function ProfileSetup({
 
       {step === 6 && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-text-muted">Changes which tips and pictures you see. You can change it any time.</p>
+          <p className="text-sm text-text-muted">
+            Changes which tips and pictures you see. You can change it any time, and tap your answer again to clear it.
+          </p>
           <div className="flex flex-col gap-2" role="group" aria-label="Experience">
             {EXPERIENCE.map((option, index) => (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={experience === option.value}
-                onClick={() => setExperience(option.value)}
+                onClick={() => setExperience((current) => (current === option.value ? null : option.value))}
                 className={cx(
                   CHIP,
                   'flex items-center gap-3 text-left',

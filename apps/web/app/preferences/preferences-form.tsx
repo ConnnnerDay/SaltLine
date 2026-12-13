@@ -208,8 +208,27 @@ export function PreferencesForm({
     setSaved(true)
   }
 
-  if (isLoading) return null
   const dirty = savedSnapshot !== null && JSON.stringify(preferences) !== savedSnapshot
+
+  // Back to what's saved: for a change made by accident.
+  function undoChanges() {
+    if (savedSnapshot === null) return
+    setPreferences(JSON.parse(savedSnapshot) as Preferences)
+    setHomeName(null)
+    setHomeCoords(null)
+    setSaved(false)
+    setSaveError(null)
+  }
+
+  // Leaving (closing the tab, reloading) with unsaved changes asks first.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  if (isLoading) return null
 
   if (loadError) {
     return (
@@ -246,6 +265,19 @@ export function PreferencesForm({
               {currentHome ?? 'None yet'}
             </span>
           </p>
+          {preferences.default_location_id && (
+            <button
+              type="button"
+              onClick={() => {
+                setHomeName(null)
+                setHomeCoords(null)
+                setPreferences((p) => ({ ...p, default_location_id: null }))
+              }}
+              className="-mt-1 self-start rounded text-sm font-semibold text-primary underline underline-offset-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              Remove home spot
+            </button>
+          )}
           <LocationSearch
             label="Change home spot"
             onSelect={(location) => {
@@ -467,7 +499,18 @@ export function PreferencesForm({
               'sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-2 rounded-lg border border-border bg-surface/95 p-2 shadow-card backdrop-blur-sm sm:bottom-4',
           )}
         >
-          {dirty && <p className="mb-2 text-center text-xs text-text-muted">You have unsaved changes.</p>}
+          {dirty && (
+            <p className="mb-2 flex items-center justify-center gap-2 text-xs text-text-muted">
+              You have unsaved changes.
+              <button
+                type="button"
+                onClick={undoChanges}
+                className="rounded font-semibold text-primary underline underline-offset-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                Undo changes
+              </button>
+            </p>
+          )}
           <Button type="submit" variant="primary" className="w-full" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save profile'}
           </Button>

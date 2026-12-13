@@ -265,19 +265,6 @@ export function PreferencesForm({
               {currentHome ?? 'None yet'}
             </span>
           </p>
-          {preferences.default_location_id && (
-            <button
-              type="button"
-              onClick={() => {
-                setHomeName(null)
-                setHomeCoords(null)
-                setPreferences((p) => ({ ...p, default_location_id: null }))
-              }}
-              className="-mt-1 self-start rounded text-sm font-semibold text-primary underline underline-offset-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-              Remove home spot
-            </button>
-          )}
           <LocationSearch
             label="Change home spot"
             onSelect={(location) => {

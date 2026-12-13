@@ -608,8 +608,10 @@ def _rerank_for_tackle(
                 "tier": _tier(score),
                 "reasons": [
                     *pick.get("reasons", []),
-                    f"Usually fished with {_TACKLE_NAMES[needs]} rod and line,"
-                    f" heavier than your {_TACKLE_NAMES[tackle]} gear",
+                    (
+                        f"Usually fished with {_TACKLE_NAMES[needs]} rod and line,"
+                        f" heavier than your {_TACKLE_NAMES[tackle]} gear"
+                    ),
                 ],
                 "heavy_for_tackle": True,
             }

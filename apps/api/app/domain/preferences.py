@@ -33,7 +33,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from sqlalchemy import JSON, Boolean, CheckConstraint, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -260,6 +260,13 @@ class UserPreferences(Base):
     theme: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
+def _zero_is_no_limit(value: float | None) -> float | None:
+    """A wind, surf or rain limit of 0 would flag every day as over it: a
+    slip (a drag to the bottom, a typed 0), never a real limit. Read and
+    saved as no limit."""
+    return None if value is not None and value <= 0 else value
+
+
 class PreferencesOut(BaseModel):
     """Response shape. Always returns a full object, even for a user with
     no row yet (sprint 36's endpoint creates one with these same
@@ -287,6 +294,10 @@ class PreferencesOut(BaseModel):
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
+
+    _no_zero_limits = field_validator(
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct"
+    )(_zero_is_no_limit)
 
 
 class PreferencesUpdate(BaseModel):
@@ -319,3 +330,7 @@ class PreferencesUpdate(BaseModel):
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
+
+    _no_zero_limits = field_validator(
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct"
+    )(_zero_is_no_limit)

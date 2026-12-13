@@ -391,6 +391,7 @@ export function PreferencesForm({
               inputMode="decimal"
               min={0}
               max={preferences.units === 'metric' ? 185 : 100}
+              placeholder="No limit"
               {...windInput}
             />
             <Field
@@ -400,6 +401,7 @@ export function PreferencesForm({
               step="any"
               min={0}
               max={preferences.units === 'metric' ? 18 : 60}
+              placeholder="No limit"
               {...surfInput}
             />
           </div>

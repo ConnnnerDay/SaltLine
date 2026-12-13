@@ -731,7 +731,8 @@ export function ProfileSetup({
                 type="number"
                 min="0"
                 max={units === 'metric' ? 185 : 100}
-                {...windInput}
+                placeholder="No limit"
+              {...windInput}
                 className="rounded-md border border-border bg-surface px-3 py-2.5 text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
@@ -742,7 +743,8 @@ export function ProfileSetup({
                 min="0"
                 max={units === 'metric' ? 18 : 60}
                 step="any"
-                {...surfInput}
+                placeholder="No limit"
+              {...surfInput}
                 className="rounded-md border border-border bg-surface px-3 py-2.5 text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>

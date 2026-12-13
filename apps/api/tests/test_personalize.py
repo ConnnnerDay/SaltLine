@@ -1168,3 +1168,19 @@ def test_bait_angler_keeps_bait_fish_where_they_were() -> None:
     out = personalize(_bait_fish_envelope(), PreferencesOut(uses_cut_bait=GearUse.YES))
     assert out.recommendations is not None
     assert out.recommendations["species"][0]["id"] == "sheepshead"
+
+
+def test_a_zero_limit_saved_before_counts_as_no_limit() -> None:
+    """Rows saved with 0 before 0 meant "no limit" don't flag every day."""
+    prefs = PreferencesOut.model_validate(
+        {"wind_threshold_kt": 0.0, "surf_threshold_ft": 0.0, "rain_limit_pct": 0}
+    )
+    assert prefs.wind_threshold_kt is None
+    assert prefs.surf_threshold_ft is None
+    assert prefs.rain_limit_pct is None
+    assert (
+        comfort_breaches(
+            {"wind_range_kt": [5, 10], "wave_range_ft": [1, 2], "precip_pct": 20}, prefs
+        )
+        == []
+    )

@@ -1124,3 +1124,47 @@ def test_fly_angler_window_stays_out_of_windy_hours() -> None:
     ).hourly_outlook
     assert bait is not None
     assert bait["your_window"]["start"][11:13] == "10"
+
+
+def _bait_fish_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("sheepshead", 74, ["structure"]), "lures": "Rarely taken on lures"},
+        _pick("bluefish", 70, ["pelagic"]),
+        _pick("red-drum", 66, ["bottom"]),
+    ]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_lure_angler_moves_bait_fish_down_with_reason() -> None:
+    out = personalize(
+        _bait_fish_envelope(),
+        PreferencesOut(uses_live_bait=GearUse.NO, uses_cut_bait=GearUse.NO),
+    )
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["bluefish", "red-drum", "sheepshead"]
+    assert species[2]["score"] == 59
+    assert species[2]["bait_mostly"] is True
+    assert "Mostly caught on bait, not lures" in species[2]["reasons"]
+    assert "bait_mostly" not in species[0]
+
+
+def test_lure_methods_count_unless_they_say_yes_to_bait() -> None:
+    from app.domain.personalize import lure_only
+    from app.domain.preferences import FishingMethod
+
+    fly = [FishingMethod.FLY, FishingMethod.CASTING]
+    assert lure_only(PreferencesOut(fishing_methods=fly))
+    assert not lure_only(PreferencesOut(fishing_methods=fly, uses_cut_bait=GearUse.YES))
+    assert not lure_only(
+        PreferencesOut(fishing_methods=[FishingMethod.CASTING, FishingMethod.BOTTOM])
+    )
+    assert not lure_only(PreferencesOut())
+
+
+def test_bait_angler_keeps_bait_fish_where_they_were() -> None:
+    out = personalize(_bait_fish_envelope(), PreferencesOut(uses_cut_bait=GearUse.YES))
+    assert out.recommendations is not None
+    assert out.recommendations["species"][0]["id"] == "sheepshead"

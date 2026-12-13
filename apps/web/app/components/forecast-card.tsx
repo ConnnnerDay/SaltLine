@@ -146,6 +146,8 @@ export type SpeciesPick = {
   /** That limit is only with natural bait (Florida's). */
   max_hooks_bait_only?: boolean
   matches_profile?: boolean
+  /** A lure or fly angler's pick that's caught on bait, not lures (apps/api). */
+  bait_mostly?: boolean
 }
 
 /** Sprint 35's `app.domain.guidance.FishingGuidance`. */
@@ -1028,6 +1030,11 @@ function WhatsBiting({
                   {pick.matches_profile && (
                     <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-contrast">
                       Your target
+                    </span>
+                  )}
+                  {pick.bait_mostly && (
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-muted">
+                      Mostly on bait
                     </span>
                   )}
                   {pickWarning(pick.id) && (

@@ -17,7 +17,9 @@ overlay applied per request on a copy -- it never changes the cache.
   "Pack for today" is rebuilt from the re-ranked picks.
 - Gear (`uses_lures`, `uses_live_bait`, `uses_cut_bait`): "Pack for today"
   drops lure rows for someone who never uses lures, and bait rows for
-  someone who uses neither live nor cut bait.
+  someone who uses neither live nor cut bait. A lure or fly angler (see
+  `lure_only`) also sees fish the catalogue says are caught on bait moved
+  down "What's biting", marked `bait_mostly` with a reason.
 - Favorite fish (`favorite_species`, the Fish guide's "My fish"): any of
   them biting here today (scored as usual, from any list) lead "What's
   biting", boosted `_FAVORITE_BONUS` points with a "One of your fish" reason.
@@ -29,6 +31,7 @@ overlay applied per request on a copy -- it never changes the cache.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from typing import Any
@@ -443,6 +446,56 @@ def _tier(score: float) -> str:
     if score >= GOOD_SCORE:
         return GuidanceTier.GOOD.value
     return GuidanceTier.FAIR.value
+
+
+_BAIT_METHODS = frozenset({"bottom", "float", "drifting"})
+# The catalogue's own wording for a fish that's caught on bait, not lures:
+# "Not a lure target", "Rarely taken on lures", "Primarily caught on bait",
+# "N/A" (crabs and bait fish) and the like, always at the start of the text.
+_BAIT_MOSTLY = re.compile(
+    r"^\s*(?:not\s+a\s+(?:primary\s+)?(?:lure\s+)?target|not\s+(?:typically|usually|"
+    r"commonly|often)\s+(?:targeted\s+with\s+lures|lure[- ]caught)|rarely|seldom|"
+    r"primarily\s+(?:caught\s+on\s+)?bait|n/a\b)",
+    re.IGNORECASE,
+)
+_BAIT_MOSTLY_PENALTY = 15
+
+
+def lure_only(prefs: PreferencesOut) -> bool:
+    """They fish lures or flies, not bait: both bait answers are "no", or
+    every way they fish is a lure way and neither bait answer is "yes"."""
+    live, cut = prefs.uses_live_bait, prefs.uses_cut_bait
+    if live == "no" and cut == "no":
+        return True
+    methods = {str(getattr(m, "value", m)) for m in prefs.fishing_methods or []}
+    return bool(methods) and not methods & _BAIT_METHODS and "yes" not in (live, cut)
+
+
+def bait_mostly(lures: str | None) -> bool:
+    """The fish's own lure notes say it's caught on bait, not lures."""
+    return bool(lures and _BAIT_MOSTLY.match(lures))
+
+
+def _rerank_for_lures(species: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """For a lure or fly angler: fish the catalogue says are caught on bait
+    drop `_BAIT_MOSTLY_PENALTY` points, say why, and are marked
+    `bait_mostly`. They stay listed: the angler may still want to know."""
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        if bait_mostly(pick.get("lures")):
+            score = max(0, pick["score"] - _BAIT_MOSTLY_PENALTY)
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [
+                    *pick.get("reasons", []),
+                    "Mostly caught on bait, not lures",
+                ],
+                "bait_mostly": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
 
 
 def _rerank_for_targets(
@@ -950,6 +1003,11 @@ def personalize(
             recommendations["species"], targets
         )
         recommendations["pack"] = _rebuilt_pack(recommendations, conditions, envelope)
+
+    if recommendations and lure_only(prefs):
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_lures(recommendations[key])
 
     if recommendations and prefs.favorite_species:
         favorites = _favorite_picks(

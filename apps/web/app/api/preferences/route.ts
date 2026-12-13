@@ -29,6 +29,7 @@ export type Preferences = {
    * day out (%), and the coldest daytime high they'll fish in (°F). */
   rain_limit_pct?: number | null
   min_air_temp_f?: number | null
+  min_visibility_nm?: number | null
   /** How the forecast's tabbed sections are arranged (ForecastTabs). */
   forecast_layout?: ForecastLayout | null
   /** "My fish": species ids starred in the Fish guide. */

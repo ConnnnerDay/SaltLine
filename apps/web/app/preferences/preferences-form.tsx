@@ -437,6 +437,8 @@ export function PreferencesForm({
             units={preferences.units}
             onRainChange={(value) => setPreferences((p) => ({ ...p, rain_limit_pct: value }))}
             onMinHighChange={(value) => setPreferences((p) => ({ ...p, min_air_temp_f: value }))}
+            fogNm={preferences.min_visibility_nm ?? null}
+            onFogChange={(value) => setPreferences((p) => ({ ...p, min_visibility_nm: value }))}
           />
         </Group>
 

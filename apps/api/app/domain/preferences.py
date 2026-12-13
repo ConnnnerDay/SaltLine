@@ -251,6 +251,9 @@ class UserPreferences(Base):
     # flagged and rated a step lower, like wind and surf.
     rain_limit_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
     min_air_temp_f: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Fog: hours the forecast gives visibility under this (nm) are left out
+    # of their best window and named. Hour by hour, never the whole day.
+    min_visibility_nm: Mapped[float | None] = mapped_column(Float, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -291,12 +294,13 @@ class PreferencesOut(BaseModel):
     tide_preference: TidePreference | None = None
     rain_limit_pct: int | None = None
     min_air_temp_f: float | None = None
+    min_visibility_nm: float | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
 
     _no_zero_limits = field_validator(
-        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct"
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
     )(_zero_is_no_limit)
 
 
@@ -327,10 +331,11 @@ class PreferencesUpdate(BaseModel):
     tide_preference: TidePreference | None = None
     rain_limit_pct: int | None = Field(default=None, ge=0, le=100)
     min_air_temp_f: float | None = Field(default=None, ge=-40, le=100)
+    min_visibility_nm: float | None = Field(default=None, ge=0, le=10)
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
 
     _no_zero_limits = field_validator(
-        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct"
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
     )(_zero_is_no_limit)

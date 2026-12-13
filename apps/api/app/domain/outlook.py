@@ -21,7 +21,11 @@ from pydantic import BaseModel
 
 from app.domain.models import Observation
 from app.domain.scoring import STYLE_PROFILES, score_conditions, storm_level
-from app.domain.timing import HOUR_STYLES, hourly_wind_for_day
+from app.domain.timing import (
+    HOUR_STYLES,
+    hourly_visibility_for_day,
+    hourly_wind_for_day,
+)
 from app.infra.timezones import safe_zone
 from app.providers.astronomy import (
     SolunarPeriod,
@@ -38,6 +42,52 @@ class DayTide(BaseModel):
     time: datetime
     kind: str
     height_ft: float
+
+
+# Below this the forecast calls it fog for anyone without a limit of their
+# own: about where a boat a mile off is lost from sight.
+FOG_NM = 1.0
+
+
+class FogSpan(BaseModel):
+    """A stretch of hours the forecast gives visibility under a limit.
+    `end` is the end of the last such hour."""
+
+    start: datetime
+    end: datetime
+    min_nm: float
+
+
+def fog_spans(
+    by_hour: dict[int, float], day: date, tz_name: str, limit_nm: float = FOG_NM
+) -> list[FogSpan]:
+    """The day's foggy stretches, hour by hour: each run of hours under
+    *limit_nm*, never the whole day for a morning that burns off."""
+    zone = safe_zone(tz_name)
+    spans: list[FogSpan] = []
+    for hour in sorted(by_hour):
+        nm = by_hour[hour]
+        if nm >= limit_nm:
+            continue
+        start = datetime.combine(day, time(hour), tzinfo=zone)
+        last = spans[-1] if spans else None
+        if last is not None and last.end == start:
+            last.end = start + timedelta(hours=1)
+            last.min_nm = min(last.min_nm, nm)
+        else:
+            spans.append(
+                FogSpan(start=start, end=start + timedelta(hours=1), min_nm=nm)
+            )
+    return spans
+
+
+FOG_WINDOW_NOTE = "Fog possible during part of this window"
+
+
+def window_overlaps(
+    window_start: datetime, window_end: datetime, spans: list[FogSpan]
+) -> bool:
+    return any(s.start < window_end and window_start < s.end for s in spans)
 
 
 class DayWindow(BaseModel):
@@ -180,6 +230,10 @@ class DayOutlook(BaseModel):
     best_window: DayWindow | None = None
     # The same, for each way of fishing (`best_window` is the surf one).
     best_window_by_style: dict[str, DayWindow | None] = {}
+    fog: list[FogSpan] = []
+    """Stretches the forecast gives visibility under `FOG_NM`."""
+    visibility_nm_by_hour: dict[int, float] = {}
+    """Local hour -> forecast visibility, for a limit of the angler's own."""
 
 
 def _label(index: int, day: date) -> str:
@@ -225,6 +279,7 @@ def build_day_outlook(
     tide_strength: dict[date, float] | None = None,
     max_current_by_day: dict[date, float] | None = None,
     hourly_winds: list[tuple[datetime, float]] | None = None,
+    hourly_visibility: list[tuple[datetime, float]] | None = None,
 ) -> list[DayOutlook]:
     """*hourly_winds*: (time, kt) from an hourly forecast, when there is
     one; each style's best window avoids the hours too windy for it."""
@@ -309,8 +364,17 @@ def build_day_outlook(
             )
             for style in STYLE_PROFILES
         }
+        visibility = hourly_visibility_for_day(hourly_visibility or [], day, tz_name)
+        fog = fog_spans(visibility, day, tz_name)
+        for style, window in windows.items():
+            if window is not None and window_overlaps(window.start, window.end, fog):
+                windows[style] = window.model_copy(
+                    update={"reasons": [*window.reasons, FOG_WINDOW_NOTE]}
+                )
         out.append(
             DayOutlook(
+                fog=fog,
+                visibility_nm_by_hour=visibility,
                 high_f=weather.high_f if weather else None,
                 low_f=weather.low_f if weather else None,
                 sky=weather.sky if weather else None,

@@ -29,7 +29,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
 import type { ForecastEnvelope } from '@/app/components/forecast-card'
-import { height, speed, temp, unitLabel, type Units } from '@/lib/units'
+import { height, speed, temp, unitLabel, visibility, type Units } from '@/lib/units'
 import { limitsFor } from '@/lib/fishing-style'
 import { coastFor } from '@/lib/bait-catching'
 import { useUnitInput } from '@/lib/use-unit-input'
@@ -152,6 +152,7 @@ export function ProfileSetup({
   const [surfFt, setSurfFt] = useState<number | null>(null)
   const [rainPct, setRainPct] = useState<number | null>(null)
   const [minHighF, setMinHighF] = useState<number | null>(null)
+  const [fogNm, setFogNm] = useState<number | null>(null)
   const windInput = useUnitInput(windKt, 'speed', units, (value) => {
     setWindKt(value)
     setComfort(null)
@@ -194,7 +195,7 @@ export function ProfileSetup({
     targets.length > 0,
     times.length > 0 || tide !== null,
     lures !== null || liveBait !== null || cutBait !== null,
-    windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null,
+    windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null || fogNm !== null,
     experience !== null,
     true,
   ][step]
@@ -257,6 +258,7 @@ export function ProfileSetup({
         if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
         if (typeof draft.rainPct === 'number') setRainPct(draft.rainPct)
         if (typeof draft.minHighF === 'number') setMinHighF(draft.minHighF)
+        if (typeof draft.fogNm === 'number') setFogNm(draft.fogNm)
         if (draft.units === 'metric' || draft.units === 'imperial') {
           unitsTouched.current = true
           setUnits(draft.units)
@@ -273,13 +275,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -307,6 +309,7 @@ export function ProfileSetup({
         setSurfFt((current) => current ?? saved.surf_threshold_ft)
         setRainPct((current) => current ?? saved.rain_limit_pct ?? null)
         setMinHighF((current) => current ?? saved.min_air_temp_f ?? null)
+        setFogNm((current) => current ?? saved.min_visibility_nm ?? null)
         if (!unitsTouched.current) setUnits(saved.units)
         setExperience((current) => current ?? saved.experience)
       })
@@ -360,6 +363,7 @@ export function ProfileSetup({
       surf_threshold_ft: surfFt,
       rain_limit_pct: rainPct,
       min_air_temp_f: minHighF,
+      min_visibility_nm: fogNm,
       units,
       experience,
       ...(theme ? { theme } : {}),
@@ -782,7 +786,15 @@ export function ProfileSetup({
               </Button>
             </div>
           )}
-          <WeatherLimits rainPct={rainPct} minHighF={minHighF} units={units} onRainChange={setRainPct} onMinHighChange={setMinHighF} />
+          <WeatherLimits
+            rainPct={rainPct}
+            minHighF={minHighF}
+            units={units}
+            onRainChange={setRainPct}
+            onMinHighChange={setMinHighF}
+            fogNm={fogNm}
+            onFogChange={setFogNm}
+          />
         </div>
       )}
 
@@ -874,6 +886,7 @@ export function ProfileSetup({
                     surfFt !== null && `surf ${height(surfFt, units)}`,
                     rainPct !== null && `rain over ${rainPct}%`,
                     minHighF !== null && `high under ${temp(minHighF, units)}`,
+                    fogNm !== null && `fog under ${visibility(fogNm, units)}`,
                   ]
                     .filter(Boolean)
                     .join(', ') || null,
@@ -973,6 +986,7 @@ type Draft = {
   surfFt: number | null
   rainPct?: number | null
   minHighF?: number | null
+  fogNm?: number | null
   units: Units
   experience: string | null
 }

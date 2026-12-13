@@ -49,6 +49,7 @@ from app.domain.guidance import (
     rate_picks_for_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
+from app.domain.outlook import FOG_WINDOW_NOTE, fog_spans, window_overlaps
 from app.domain.preferences import PreferencesOut
 from app.domain.scoring import (
     _VERDICT_CHALLENGING,
@@ -314,6 +315,47 @@ def casting_wind_limit(prefs: PreferencesOut) -> float | None:
     if not methods or any(m not in ("fly", "casting") for m in methods):
         return None
     return max(_METHOD_WIND[m][0][0] for m in methods)
+
+
+def _apply_fog_limit(
+    conditions: dict[str, Any], prefs: PreferencesOut, tz_name: str
+) -> dict[str, Any]:
+    """Each day's foggy stretches against the angler's own visibility limit
+    (`min_visibility_nm`), hour by hour from the day's forecast, and its
+    best window's fog note to match. Never the whole day: fog that burns
+    off by 9 leaves the rest of it alone, and the rating is untouched."""
+    limit = prefs.min_visibility_nm
+    days = conditions.get("days")
+    if not limit or not days:
+        return conditions
+    out_days: list[dict[str, Any]] = []
+    for day in days:
+        by_hour = {
+            int(hour): float(nm)
+            for hour, nm in (day.get("visibility_nm_by_hour") or {}).items()
+        }
+        if not by_hour:
+            out_days.append(day)
+            continue
+        day_date = date.fromisoformat(str(day["date"]))
+        spans = fog_spans(by_hour, day_date, tz_name, limit)
+        window = day.get("best_window")
+        if window:
+            reasons = [r for r in window.get("reasons", []) if r != FOG_WINDOW_NOTE]
+            start = datetime.fromisoformat(str(window["start"]))
+            end = datetime.fromisoformat(str(window["end"]))
+            if window_overlaps(start, end, spans):
+                reasons.append(FOG_WINDOW_NOTE)
+            window = {**window, "reasons": reasons}
+        out_days.append(
+            {
+                **day,
+                "fog": [span.model_dump(mode="json") for span in spans],
+                "fog_limit_nm": limit,
+                **({"best_window": window} if window else {}),
+            }
+        )
+    return {**conditions, "days": out_days}
 
 
 def _verdict_for(score: float) -> str:
@@ -634,6 +676,19 @@ def your_window(
             note = f"{wanted} tide"
         if on_tide:
             hours, tide_note = on_tide, note
+    # Out of the hours the forecast gives fog thicker than their limit,
+    # when some of their hours are clear enough. Hour by hour.
+    fog_note: str | None = None
+    vis_limit = prefs.min_visibility_nm
+    if vis_limit:
+        clear = [
+            h
+            for h in hours
+            if h.get("visibility_nm") is None or h["visibility_nm"] >= vis_limit
+        ]
+        if clear and len(clear) < len(hours):
+            hours = clear
+            fog_note = f"Out of the forecast fog (visibility under {vis_limit:g} nm)"
     # A fly or lure caster's window stays out of the windy hours, when
     # some of their hours are light enough.
     wind_note: str | None = None
@@ -663,6 +718,14 @@ def your_window(
         reasons.append(f"{tide_note} (your preference)")
     if wind_note:
         reasons.append(wind_note)
+    if fog_note:
+        reasons.append(fog_note)
+    elif vis_limit and any(
+        h.get("visibility_nm") is not None and h["visibility_nm"] < vis_limit
+        for h in best_run
+    ):
+        # Every hour they fish is foggy: the window still shows, and says so.
+        reasons.append(FOG_WINDOW_NOTE)
     return {
         "start": best_run[0]["time"],
         "end": best_run[-1]["time"],
@@ -862,6 +925,7 @@ def personalize(
     if conditions is not None:
         conditions = _score_for_style(conditions, prefs)
         conditions = _apply_method_wind(conditions, prefs)
+        conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
 
     breaches = comfort_breaches(conditions, prefs)
     if breaches and conditions is not None:

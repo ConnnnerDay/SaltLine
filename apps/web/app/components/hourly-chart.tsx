@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { HourlyOutlook } from './forecast-card'
 import { cx } from './ui/cx'
-import { speed, type Units } from '@/lib/units'
+import { speed, visibility, type Units } from '@/lib/units'
 
 /**
  * The "Fishing activity" column chart: one column per hour, height =
@@ -52,13 +52,21 @@ export function HourlyChart({
   outlook,
   best = [],
   units = 'imperial',
+  fogLimitNm = 1,
 }: {
   outlook: HourlyOutlook
   best?: number[]
   units?: Units
+  /** Hours under this visibility (nm) are marked as fog: the angler's own
+   * limit, or 1 nm. */
+  fogLimitNm?: number
 }) {
   // Wind under the hours, when the forecast has it hour by hour.
   const hasWind = outlook.hours.some((hour) => hour.wind_kt != null)
+  // Fog, hour by hour: only the hours the forecast gives visibility under
+  // the limit (theirs, or 1 nm), never the whole day.
+  const foggy = (hour: (typeof outlook.hours)[number]) => hour.visibility_nm != null && hour.visibility_nm < fogLimitNm
+  const hasFog = outlook.hours.some(foggy)
   const windiest = Math.max(1, ...outlook.hours.map((hour) => hour.wind_kt ?? 0))
   const [picked, setPicked] = useState<number | null>(null)
   const count = outlook.hours.length
@@ -102,6 +110,11 @@ export function HourlyChart({
             </span>
             {shownHour.wind_kt != null && !shownHour.reasons.some((reason) => reason.startsWith('Wind ')) && (
               <span className="text-text-muted">Wind {speed(shownHour.wind_kt, units)}</span>
+            )}
+            {shownHour.visibility_nm != null && shownHour.visibility_nm < 5 && (
+              <span className={foggy(shownHour) ? 'font-semibold text-marginal-text' : 'text-text-muted'}>
+                {foggy(shownHour) ? 'Fog possible: ' : ''}visibility {visibility(shownHour.visibility_nm, units)}
+              </span>
             )}
             {shownHour.reasons.length > 0 && (
               <span className="text-text-muted">
@@ -215,6 +228,23 @@ export function HourlyChart({
         </div>
       )}
 
+      {/* Fog: a band under the hours the forecast gives visibility under
+          the limit, so a foggy dawn that clears by 9 shows as just that. */}
+      {hasFog && (
+        <div className="flex h-2" title={`Fog possible (visibility under ${visibility(fogLimitNm, units)})`}>
+          {outlook.hours.map((hour, index) => (
+            <span
+              key={`fog-${hour.hour}`}
+              className={cx(
+                'h-full flex-1 transition-opacity',
+                foggy(hour) ? 'bg-text-muted' : 'bg-transparent',
+                picked !== null && picked !== index ? 'opacity-25' : 'opacity-60',
+              )}
+            />
+          ))}
+        </div>
+      )}
+
       {/* Axis labels in HTML (crisp text at any width): every 6 hours on
           phones, every 3 on wider screens, plus "Now". */}
       <div className="relative h-4 text-xs tabular-nums text-text-muted">
@@ -259,6 +289,12 @@ export function HourlyChart({
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-1.5 rounded-t-sm bg-text-muted opacity-50" />
             Wind (up to {speed(windiest, units)})
+          </span>
+        )}
+        {hasFog && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-3 bg-text-muted opacity-60" />
+            Fog possible (under {visibility(fogLimitNm, units)})
           </span>
         )}
         {bestFrom !== null && (

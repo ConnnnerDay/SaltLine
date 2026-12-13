@@ -138,6 +138,8 @@ class HourlyActivity(BaseModel):
     tide_time: datetime | None
     feeding: FeedingBand | None
     wind_kt: float | None = None
+    visibility_nm: float | None = None
+    """The grid forecast's visibility for this hour (fog), when there is one."""
     """The hour's forecast wind (kt), when there's an hour-by-hour
     forecast: personalization keeps a fly or lure caster's window out of
     the windiest hours."""
@@ -432,6 +434,21 @@ def hourly_wind_for_day(
     }
 
 
+def hourly_visibility_for_day(
+    visibility: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> forecast visibility (nm) on *day*: the lowest the
+    forecast gives inside that hour. Hour by hour, never one figure for the
+    day: fog can roll in and burn off within an hour or two."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, nm in visibility:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours[local.hour] = min(nm, hours.get(local.hour, nm))
+    return hours
+
+
 def _dedupe(reasons: list[str]) -> list[str]:
     return list(dict.fromkeys(reasons))
 
@@ -445,6 +462,7 @@ def build_hourly_outlook(
     now: datetime,
     tz_name: str,
     hourly_wind: dict[int, float] | None = None,
+    hourly_visibility: dict[int, float] | None = None,
 ) -> HourlyOutlook:
     """*hourly_wind*: local hour -> forecast wind (kt) for today, when
     there is an hour-by-hour forecast; each style weighs it against its
@@ -525,6 +543,7 @@ def build_hourly_outlook(
                 tide_time=tide_prediction.time if tide_prediction is not None else None,
                 feeding=feeding_tag[h],
                 wind_kt=(hourly_wind or {}).get(h),
+                visibility_nm=(hourly_visibility or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)
@@ -540,5 +559,6 @@ __all__ = [
     "SunEvent",
     "TideEvent",
     "build_hourly_outlook",
+    "hourly_visibility_for_day",
     "hourly_wind_for_day",
 ]

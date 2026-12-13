@@ -83,6 +83,8 @@ export type HourlyActivity = {
   feeding: 'major' | 'minor' | null
   /** The hour's forecast wind (kt), when there's an hour-by-hour forecast. */
   wind_kt?: number | null
+  /** The hour's forecast visibility (nm), from the NWS grid forecast. */
+  visibility_nm?: number | null
 }
 
 /** apps/api's personalized "your window": the best stretch inside the
@@ -1912,7 +1914,12 @@ export function ForecastCard({
                     )}
                     {forecast.hourly_outlook && (
                       <>
-                        <HourlyChart outlook={forecast.hourly_outlook} best={bestWindow?.hours.map((hour) => hour.hour)} units={requestUnits()} />
+                        <HourlyChart
+                          outlook={forecast.hourly_outlook}
+                          best={bestWindow?.hours.map((hour) => hour.hour)}
+                          units={requestUnits()}
+                          fogLimitNm={profile?.min_visibility_nm ?? 1}
+                        />
                         <details className="collapsible group border-t border-border pt-3">
                           <summary className="flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary">
                             Hour by hour

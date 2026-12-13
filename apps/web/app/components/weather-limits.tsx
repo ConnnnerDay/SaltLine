@@ -1,6 +1,6 @@
 'use client'
 
-import type { Units } from '@/lib/units'
+import { visibility, type Units } from '@/lib/units'
 import { cx } from './ui/cx'
 
 /**
@@ -18,6 +18,10 @@ const RAIN: { value: number | null; label: string }[] = [
 ]
 
 const COLD_F = [60, 50, 40] as const
+
+/** Fog: visibility (nm) under which an hour is left out of their best
+ * window and named. Hour by hour, never the whole day. */
+const FOG_NM = [3, 1, 0.5] as const
 
 const toC = (f: number) => Math.round(((f - 32) * 5) / 9)
 
@@ -64,13 +68,24 @@ export function WeatherLimits({
   units,
   onRainChange,
   onMinHighChange,
+  fogNm = null,
+  onFogChange,
 }: {
   rainPct: number | null
   minHighF: number | null
   units: Units
   onRainChange: (value: number | null) => void
   onMinHighChange: (value: number | null) => void
+  fogNm?: number | null
+  onFogChange?: (value: number | null) => void
 }) {
+  const fogBase = [
+    { value: null as number | null, label: 'Fog doesn’t stop me' },
+    ...FOG_NM.map((nm) => ({ value: nm as number | null, label: `Under ${visibility(nm, units)}` })),
+  ]
+  const fogOptions = fogNm !== null && !FOG_NM.includes(fogNm as (typeof FOG_NM)[number])
+    ? [...fogBase, { value: fogNm, label: `Under ${visibility(fogNm, units)}` }]
+    : fogBase
   const cold = [
     { value: null as number | null, label: 'Cold doesn’t stop me' },
     ...COLD_F.map((f) => ({ value: f as number | null, label: `High under ${units === 'metric' ? `${toC(f)}°C` : `${f}°F`}` })),
@@ -86,6 +101,14 @@ export function WeatherLimits({
     <div className="flex flex-col gap-4">
       <Choices label="Skip days when the chance of rain is" options={rainOptions} value={rainPct} onChange={onRainChange} />
       <Choices label="Skip days that stay cold" options={coldOptions} value={minHighF} onChange={onMinHighChange} />
+      {onFogChange && (
+        <div className="flex flex-col gap-1.5">
+          <Choices label="Steer around fog, when visibility is" options={fogOptions} value={fogNm} onChange={onFogChange} />
+          <p className="text-xs text-text-muted">
+            Hour by hour, not the whole day: your best window skips the foggy hours and each day says when fog is possible. Fog can roll in and lift faster than any forecast.
+          </p>
+        </div>
+      )}
       <p className="text-xs text-text-muted">
         Both come from the National Weather Service forecast for each day. Thunderstorms always count against a day, whatever you pick here.
       </p>

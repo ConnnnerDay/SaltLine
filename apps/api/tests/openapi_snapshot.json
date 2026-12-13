@@ -1762,6 +1762,17 @@
             ],
             "title": "Min Air Temp F"
           },
+          "min_visibility_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Visibility Nm"
+          },
           "profile_completed": {
             "default": false,
             "title": "Profile Completed",
@@ -1990,6 +2001,19 @@
               }
             ],
             "title": "Min Air Temp F"
+          },
+          "min_visibility_nm": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Visibility Nm"
           },
           "profile_completed": {
             "anyOf": [

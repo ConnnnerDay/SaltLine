@@ -210,6 +210,7 @@ from app.domain.scoring import (
 from app.domain.timing import (
     HourlyOutlook,
     build_hourly_outlook,
+    hourly_visibility_for_day,
     hourly_wind_for_day,
 )
 from app.domain.wind import WindEffect, wind_effect_for
@@ -1283,6 +1284,10 @@ async def assemble_forecast(
         (entry.time, entry.speed_kt)
         for entry in (point_weather.hourly_wind if point_weather else [])
     ]
+    hourly_visibility = [
+        (entry.time, entry.nm)
+        for entry in (point_weather.hourly_visibility if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1305,6 +1310,7 @@ async def assemble_forecast(
                 if (speed := _max_current_on(currents, day)) is not None
             },
             hourly_winds=hourly_winds,
+            hourly_visibility=hourly_visibility,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1360,6 +1366,11 @@ async def assemble_forecast(
             now.astimezone(safe_zone(location.timezone)).date(),
             location.timezone,
             wind_range,
+        ),
+        hourly_visibility=hourly_visibility_for_day(
+            hourly_visibility,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
         ),
     )
 

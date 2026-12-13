@@ -1,6 +1,6 @@
 import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
-import { degrees, heightRange, speedRange } from '@/lib/units'
+import { degrees, heightRange, speedRange, visibility } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
 import { limitsFor } from '@/lib/fishing-style'
 import { compassLabel, todaysBestRange, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
@@ -48,6 +48,10 @@ export type DayOutlook = {
   /** Why the wind marks the day down for how they fish ("hard fly
    * casting"), from apps/api's `method_wind`. */
   method_wind?: string | null
+  /** Stretches the forecast gives visibility under 1 nm, or under the
+   * angler's own `fog_limit_nm`: hour by hour, never the whole day. */
+  fog?: { start: string; end: string; min_nm: number }[] | null
+  fog_limit_nm?: number | null
 }
 
 const METER: Record<string, string> = {
@@ -74,6 +78,7 @@ export function NextDays({
 
   const timezone = forecast.location.timezone
   const tideTime = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit' })
+  const fogHour = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric' })
   const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
   // The top score; tied days all get the tag ("Tied best"), and if every
   // day ties there is no best day to point out.
@@ -195,6 +200,15 @@ export function NextDays({
               {day.method_wind && (
                 <p className="text-xs leading-snug text-marginal-text">
                   For how you fish: {day.method_wind}
+                </p>
+              )}
+              {day.fog && day.fog.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  Fog possible{' '}
+                  {day.fog
+                    .map((span) => `${fogHour.format(new Date(span.start))}–${fogHour.format(new Date(span.end))}`)
+                    .join(', ')}
+                  , down to {visibility(Math.min(...day.fog.map((span) => span.min_nm)), units)}. It can come and go faster than forecast.
                 </p>
               )}
               {(() => {

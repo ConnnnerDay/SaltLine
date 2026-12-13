@@ -1,8 +1,9 @@
-"""add fog limit and keep-or-release to user_preferences
+"""add fog limit, keep-or-release and tackle to user_preferences
 
 Hours the forecast gives visibility under `min_visibility_nm` are left
 out of the angler's best window and named; hour by hour, never the day.
-`keep_fish` is whether they keep fish to eat (KeepFish values).
+`keep_fish` is whether they keep fish to eat (KeepFish values), and
+`tackle` the heaviest rod and line they usually bring (Tackle values).
 
 Revision ID: e5b7d2c9a184
 Revises: c3e8a1d5f942
@@ -28,9 +29,13 @@ def upgrade() -> None:
     op.add_column(
         "user_preferences", sa.Column("min_visibility_nm", sa.Float(), nullable=True)
     )
-    op.add_column("user_preferences", sa.Column("keep_fish", sa.String(), nullable=True))
+    op.add_column(
+        "user_preferences", sa.Column("keep_fish", sa.String(), nullable=True)
+    )
+    op.add_column("user_preferences", sa.Column("tackle", sa.String(), nullable=True))
 
 
 def downgrade() -> None:
+    op.drop_column("user_preferences", "tackle")
     op.drop_column("user_preferences", "keep_fish")
     op.drop_column("user_preferences", "min_visibility_nm")

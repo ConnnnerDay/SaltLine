@@ -59,7 +59,8 @@
         "note": "Red drum spawn near inlets, passes, and the surf zone; large 'bull reds' congregate in accessible numbers \u2014 releasing large breeders protects the fishery."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "black-drum",
@@ -113,7 +114,8 @@
         "note": "Black drum gather in large pods near inlets and inshore structure to spawn; their low drumming is audible underwater and signals active fish."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bluefish",
@@ -167,7 +169,8 @@
         "note": "Bluefish spawn in nearshore and offshore waters; large schools blitzing baitfish near the surface are common sights during spawning season."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "speckled-trout",
@@ -224,7 +227,8 @@
         "note": "Seatrout spawn repeatedly over seagrass beds and shallow bays; males produce a distinctive drumming call at dawn and dusk to attract females \u2014 active fish are vocal fish."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "whiting-sea-mullet",
@@ -279,7 +283,8 @@
         "note": "Whiting spawn in the nearshore surf over sandy bottom; schooling fish stage along the beach face and in cuts \u2014 light tackle with small hooks and fresh shrimp is ideal."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spot",
@@ -331,7 +336,8 @@
         "note": "Spot migrate offshore to spawn in fall; the 'spot run' is one of the most anticipated autumn events for surf and pier anglers across the Southeast."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-croaker",
@@ -384,7 +390,8 @@
         "note": "Croaker move offshore in fall to spawn; the 'croaker run' concentrates fish along piers and inlets before they head to deeper water."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sheepshead",
@@ -434,7 +441,8 @@
         "note": "Sheepshead move to nearshore reefs, jetties, and passes to spawn; large females are especially active \u2014 fiddler crabs fished straight down on structure are deadly."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "flounder",
@@ -490,7 +498,8 @@
         "note": "Summer flounder migrate offshore to the continental shelf edge to spawn; the fall run through inlets consistently produces the season's largest fish."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pompano",
@@ -541,7 +550,8 @@
         "note": "Pompano spawn in nearshore surf waters; fish are especially active along beach troughs and passes during this run \u2014 sand fleas and Fishbites are top baits."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spanish-mackerel",
@@ -593,7 +603,8 @@
         "note": "Spanish mackerel spawn in nearshore and offshore waters; large surface-busting schools are common \u2014 a white or silver spoon on a long cast is hard to beat."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "snook",
@@ -643,7 +654,8 @@
         "note": "Snook aggregate at passes and inlets to spawn on outgoing tides; topwater lures and large live baits work best during low-light spawning pushes."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "striped-bass",
@@ -695,7 +707,8 @@
         "note": "Striped bass migrate up coastal rivers and estuaries to spawn; fish stage at river mouths and inlet channels \u2014 early morning tidal flows concentrate pre-spawn fish."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "tautog",
@@ -745,7 +758,8 @@
         "note": "Tautog spawn on rocky reefs and around jetty structure; spawning fish are less wary than usual and respond well to fresh green crab on a knocker rig."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "black-sea-bass",
@@ -793,7 +807,8 @@
         "note": "Black sea bass gather on nearshore reefs and wrecks to spawn; males darken dramatically and defend territories, making them more aggressive biters."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "barred-surfperch",
@@ -846,7 +861,8 @@
         "note": "Surfperch are livebearers that release pups in late winter and early spring; newly delivered females feed aggressively in the heavy shorebreak \u2014 the best surf fishing of the year."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "redtail-surfperch",
@@ -888,7 +904,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "california-halibut",
@@ -941,7 +958,8 @@
         "note": "California halibut spawn over nearshore sandy bottom; post-spawn fish flood into bays and estuaries in large numbers and bite aggressively on live anchovies."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "corbina",
@@ -990,7 +1008,8 @@
         "note": "Corbina spawn in the summer surf zone over sandy bottom; sight-fishing to fish tailing in the shallows with a sand crab on a light leader is a California tradition."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowfin-croaker",
@@ -1039,7 +1058,8 @@
         "note": "Yellowfin croaker spawn in the surf zone in summer alongside spotfin croaker; beach fishing with sand crabs and fresh clam siphon at night is highly productive."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "black-rockfish",
@@ -1080,7 +1100,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "lingcod",
@@ -1131,7 +1152,8 @@
         "note": "Lingcod spawn on rocky reefs in winter; males guard large white egg masses and are highly aggressive \u2014 fishing near the nest is extremely effective but regulated."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "ulua-giant-trevally",
@@ -1185,7 +1207,8 @@
         "note": "Ulua spawn in open water near current rips and offshore pinnacles; spawning fish are highly aggressive and prowl reef edges at dawn and dusk."
       },
       "table_fare": "fair",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "papio",
@@ -1226,7 +1249,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "oio-bonefish",
@@ -1278,7 +1302,8 @@
         "note": "Bonefish aggregate in large schools on shallow Hawaiian flats to spawn; spawning pods of 50+ fish are visible from shore and respond to small crab imitations."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "moi",
@@ -1331,7 +1356,8 @@
         "note": "Moi spawn nearshore in summer; schooling fish in the surf along sandy beaches are at their most catchable \u2014 light tackle with small hooks and cut shrimp are traditional."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "weakfish-gray-trout",
@@ -1381,7 +1407,8 @@
         "note": "Weakfish move into estuaries and bays to spawn; they are most active at night around piers and jetty edges \u2014 soft plastics and live shrimp under a light both work."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "scup-porgy",
@@ -1430,7 +1457,8 @@
         "note": "Scup spawn in nearshore and inshore waters; large aggregations make late spring one of the most productive times for porgies off piers and jetties."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "winter-flounder",
@@ -1477,7 +1505,8 @@
         "note": "Winter flounder are unique in spawning inshore on sandy bottom near eelgrass beds during the coldest months; they congregate in harbors and estuaries and are taken on small hooks baited with bloodworms or clam fished tight to the bottom."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-mackerel",
@@ -1515,7 +1544,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "false-albacore",
@@ -1563,7 +1593,8 @@
         "note": "False albacore push inshore during their summer-fall spawn, crashing baitfish at the surface within casting range of beaches and jetties \u2014 fast-retrieved epoxy jigs and small metal slabs draw explosive strikes."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-bonito",
@@ -1612,7 +1643,8 @@
         "note": "Bonito spawn in open water offshore; active schools blitzing baitfish near the surface are a reliable sign of spawning season presence."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "northern-kingfish",
@@ -1663,7 +1695,8 @@
         "note": "Northern kingfish are surf-zone spawners from spring through summer, best targeted in the trough just behind the breakers using sand fleas, bloodworms, or small pieces of shrimp on a simple bottom rig."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cunner-bergall",
@@ -1698,7 +1731,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pollock",
@@ -1742,7 +1776,8 @@
         "note": "Pollock spawn in cold northern waters in late winter and are caught from shore on jigs and metal lures near rocky structure; winter concentrations near offshore banks bring them within reach of boat anglers."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "white-perch",
@@ -1780,7 +1815,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "hickory-shad",
@@ -1824,7 +1860,8 @@
         "note": "Hickory shad are among the earliest spring river runners and eagerly strike small darts and shad rigs near current seams; their arrival signals that American shad and stripers are not far behind."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "american-eel",
@@ -1864,7 +1901,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "northern-puffer-blowfish",
@@ -1900,7 +1938,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Parts of puffers can be poisonous, and the risk depends on the species and the water. Check local rules and advice before keeping one."
+      "eating_note": "Parts of puffers can be poisonous, and the risk depends on the species and the water. Check local rules and advice before keeping one.",
+      "tackle": "light"
     },
     {
       "id": "sea-robin",
@@ -1937,7 +1976,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "smooth-dogfish",
@@ -1978,7 +2018,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "spiny-dogfish",
@@ -2013,7 +2054,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "clearnose-skate",
@@ -2050,7 +2092,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "cobia",
@@ -2103,7 +2146,8 @@
         "note": "Cobia follow rays and large sharks inshore to spawn; sight-casting to individual fish near channel markers and nearshore structure is highly effective."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "king-mackerel",
@@ -2156,7 +2200,8 @@
         "note": "King mackerel spawn in offshore waters; fish push large baitfish schools to the surface and are highly aggressive near any bait concentration."
       },
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "atlantic-spadefish",
@@ -2208,7 +2253,8 @@
         "note": "Atlantic spadefish gather in large schools around nearshore buoys, wrecks, and bridge pilings to spawn; chumming with small moon jellies or clam bits and free-lining tiny circle hooks into the school is the classic approach."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gray-triggerfish",
@@ -2261,7 +2307,8 @@
         "note": "Gray triggerfish spawn near reefs and hard structure through the warm months and nest on the bottom where males guard egg beds, making them especially territorial and catchable on small pieces of blue crab or squid."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "southern-flounder",
@@ -2315,7 +2362,8 @@
         "note": "Southern flounder migrate from estuaries to nearshore water to spawn in fall; creek mouths and inlets funnel fish and concentrate large catches."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gulf-flounder",
@@ -2371,7 +2419,8 @@
         "note": "Gulf flounder migrate toward offshore spawning grounds in fall, staging in passes and inlets where gigging and slow-dragged live mud minnows intercept fish making the transition from estuaries to open water."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "southern-kingfish",
@@ -2426,7 +2475,8 @@
         "note": "Southern kingfish spawn in the nearshore surf and are considered prime table fare; they hit shrimp and sand fleas fished on the bottom in the trough and are especially active on incoming tides."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gulf-kingfish",
@@ -2478,7 +2528,8 @@
         "note": "Gulf kingfish move into the surf zone to spawn in warm months and feed actively in the wash; small pieces of fresh shrimp or bloodworm on a bottom rig cast beyond the breakers produces consistent results."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "silver-perch",
@@ -2517,7 +2568,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sand-seatrout-white-trout",
@@ -2566,7 +2618,8 @@
         "note": "Sand seatrout spawn in estuaries and nearshore waters through spring and summer; they respond readily to small jigs and live shrimp fished over sandy bottom near grass edges."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "silver-seatrout",
@@ -2620,7 +2673,8 @@
         "note": "Silver seatrout have one of the longest spawn seasons of any coastal species, remaining active in nearshore and estuarine waters from spring through fall and responding to small soft plastics and shrimp."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pinfish",
@@ -2660,7 +2714,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mangrove-snapper",
@@ -2711,7 +2766,8 @@
         "note": "Gray snapper move to nearshore reefs and passes to spawn; this is the easiest time to target larger fish that normally hug structure tightly."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jack-crevalle",
@@ -2764,7 +2820,8 @@
         "note": "Jack crevalle spawn in nearshore and estuarine waters; aggressive schools herding baitfish along the beach and in passes are a summer spectacle."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "blue-runner",
@@ -2816,7 +2873,8 @@
         "note": "Blue runners spawn nearshore through the warm season and are excellent live baits for larger predators; schools chasing bait near the surface can be taken on small jigs and used immediately as live offerings for kingfish or cobia."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ladyfish",
@@ -2866,7 +2924,8 @@
         "note": "Ladyfish move to offshore spawning grounds in fall, but pre-spawn fish concentrate in inlets and passes where light-tackle anglers find them aggressive on small spoons and soft plastics."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "tarpon",
@@ -2918,7 +2977,8 @@
         "note": "Tarpon spawn offshore in summer and stage in nearshore passes; large 'rolling' fish visible at dawn are staging for offshore spawning runs \u2014 permit-style presentations work."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "tripletail",
@@ -2970,7 +3030,8 @@
         "note": "Tripletail hang near floating structure and channel buoys during spawn staging; sight-fishing to individual fish with a live shrimp is extremely effective."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "permit",
@@ -3019,7 +3080,8 @@
         "note": "Permit spawn offshore then return to flats and passes; large aggregations near inlet edges before the spawn are a rare opportunity."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lookdown",
@@ -3066,7 +3128,8 @@
         "note": "Lookdown spawn in nearshore waters near piers and structure in summer; they gather in loose schools and can be taken on tiny jigs or small pieces of shrimp, offering a fun light-tackle challenge."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "great-barracuda",
@@ -3103,7 +3166,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "bonefish",
@@ -3141,7 +3205,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sand-perch",
@@ -3177,7 +3242,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "tomtate",
@@ -3215,7 +3281,8 @@
       ],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "oyster-toadfish",
@@ -3251,7 +3318,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-sharpnose-shark",
@@ -3290,7 +3358,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "medium"
     },
     {
       "id": "sandbar-shark",
@@ -3330,7 +3399,8 @@
       ],
       "access": "protected",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blacktip-shark",
@@ -3371,7 +3441,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "spinner-shark",
@@ -3409,7 +3480,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "bonnethead-shark",
@@ -3446,7 +3518,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "medium"
     },
     {
       "id": "bull-shark",
@@ -3486,7 +3559,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "atlantic-stingray",
@@ -3523,7 +3597,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "southern-stingray",
@@ -3559,7 +3634,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "cownose-ray",
@@ -3596,7 +3672,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "calico-surfperch",
@@ -3648,7 +3725,8 @@
         "note": "Calico surfperch are livebearers that release young in late winter and early spring; gravid females are the largest fish of the year and congregate in the inner surf trough, where sand crabs and small worms produce the best results."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "walleye-surfperch",
@@ -3697,7 +3775,8 @@
         "note": "Walleye surfperch give birth to live young in spring and gravid fish stack up in the surf zone and around piers; they are caught on small hooks baited with pieces of bloodworm or tiny jigs and are often the most abundant species in the wash."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "silver-surfperch",
@@ -3734,7 +3813,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rubberlip-seaperch",
@@ -3772,7 +3852,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pile-perch",
@@ -3810,7 +3891,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-seaperch",
@@ -3846,7 +3928,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shiner-perch",
@@ -3883,7 +3966,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "black-perch",
@@ -3922,7 +4006,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jacksmelt",
@@ -3972,7 +4057,8 @@
         "note": "Jacksmelt spawn in bays and nearshore in spring and are a targeted species for pier anglers using multi-hook Sabiki or live bait rigs suspended under a float; spawning fish school tightly and can be taken several at a time."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "white-croaker",
@@ -4024,7 +4110,8 @@
         "note": "White croaker spawn in nearshore sandy areas through the warm months and are among the most common fish caught from piers and beaches; small pieces of shrimp or squid on a bottom rig produce consistent action."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "starry-flounder",
@@ -4074,7 +4161,8 @@
         "note": "Starry flounder enter bays and estuaries to spawn in winter, making them accessible from shore during cold months; slow-drifted live pile worms or ghost shrimp on a light bottom rig produce fish in shallow estuarine flats."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-sanddab",
@@ -4113,7 +4201,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kelp-greenling",
@@ -4162,7 +4251,8 @@
         "note": "Kelp greenling spawn in fall with males guarding colorful blue-speckled egg masses on rocky substrate; spawning fish are concentrated near rocky reefs and respond to small jigs and soft crabs fished tight to the bottom."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cabezon",
@@ -4214,7 +4304,8 @@
         "note": "Cabezon spawn on rocky reefs in winter; males guard adhesive egg masses fiercely and attack lures or baits that intrude on the nest site."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "grass-rockfish",
@@ -4255,7 +4346,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blue-rockfish",
@@ -4306,7 +4398,8 @@
         "note": "Blue rockfish release live larvae in late fall through early spring and school in dense mid-water columns near rocky reefs and kelp; they aggressively hit small jigs and soft plastics worked at mid-depth and are among the most accessible rockfish for shore anglers."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "copper-rockfish",
@@ -4345,7 +4438,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "monkeyface-prickleback",
@@ -4383,7 +4477,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-bass-west-coast",
@@ -4421,7 +4516,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "chinook-salmon",
@@ -4462,7 +4558,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "coho-salmon",
@@ -4501,7 +4598,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "leopard-shark",
@@ -4552,7 +4650,8 @@
         "note": "Leopard sharks pup in warm, shallow bays in summer; large aggregations of pregnant females in very shallow water are an iconic California sight \u2014 strictly catch-and-release."
       },
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "medium"
     },
     {
       "id": "bat-ray",
@@ -4602,7 +4701,8 @@
         "note": "Bat rays pup in very shallow bay flats in summer and are often visible as they cruise in only inches of water; large baits of squid or clam fished on the bottom in mudflat areas produce these hard-fighting rays."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pacific-mackerel",
@@ -4655,7 +4755,8 @@
         "note": "Pacific mackerel are pelagic spring-summer spawners that show up in large schools near piers and kelp; they are caught on Sabiki rigs or small jigs and make excellent live bait for larger pelagics and halibut."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotfin-croaker",
@@ -4703,7 +4804,8 @@
         "note": "Spotfin croaker spawn in the nearshore surf zone in summer; males produce a loud drumming sound at night \u2014 surf anglers targeting them after dark have an advantage."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kelp-bass-calico-bass",
@@ -4754,7 +4856,8 @@
         "note": "Kelp bass spawn repeatedly over kelp beds in warm months; males defend nest sites aggressively and bite surface plugs and swimbaits more readily than at any other time."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "barred-sand-bass",
@@ -4803,7 +4906,8 @@
         "note": "Barred sand bass aggregate in massive spawning schools over sandy bottom in summer; this is when the largest bass of the year are caught on swimbaits and drop-shots."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotted-sand-bass",
@@ -4838,7 +4942,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "california-sheephead",
@@ -4889,7 +4994,8 @@
         "note": "California sheephead are hermaphroditic \u2014 all fish are born female and larger individuals transition to bold red-and-black males that dominate spawning areas in the kelp; targeting structure near kelp edges with live lobster or crab imitations is most productive."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "opaleye",
@@ -4938,7 +5044,8 @@
         "note": "Opaleye spawn over rocky reefs in spring and gather in schools near kelp and rocky structure; they are taken on small hooks baited with green sea lettuce or peas and require light line to fool their wary behavior."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "halfmoon",
@@ -4986,7 +5093,8 @@
         "note": "Halfmoon spawn near kelp and rocky areas in spring and early summer; they are a popular pier and boat target taken on small hooks with pieces of mussel or shrimp, and their aggressive nature makes them easy to locate around structure."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jack-mackerel",
@@ -5036,7 +5144,8 @@
         "note": "Jack mackerel spawn in open water off the coast; large nearshore schools in spring are a reliable sign of spawning aggregations \u2014 they hit small chrome jigs readily."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-barracuda",
@@ -5072,7 +5181,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "pacific-bonito",
@@ -5121,7 +5231,8 @@
         "note": "Pacific bonito spawn in open water off Southern California; surface-busting schools chasing anchovies are the hallmark of spawning season \u2014 fast-moving chrome jigs are go-to."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowtail",
@@ -5170,7 +5281,8 @@
         "note": "Yellowtail spawn in offshore waters; warm-water eddies push fish close to the kelp line and island structure \u2014 live sardines on a slow-troll or flylined are the top producers."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "queenfish",
@@ -5206,7 +5318,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sargo",
@@ -5243,7 +5356,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shovelnose-guitarfish",
@@ -5292,7 +5406,8 @@
         "note": "Shovelnose guitarfish pup in nearshore sandy areas in summer and are a fun target for beach and pier anglers; whole squid or pieces of anchovy fished on the bottom near sandflats produce these unique-looking rays."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "round-stingray",
@@ -5327,7 +5442,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "omilu-bluefin-trevally",
@@ -5379,7 +5495,8 @@
         "note": "Omilu spawn in nearshore reef areas; active schools herding baitfish near the surface are common during spawning season \u2014 small poppers and jigs are very effective."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "menpachi",
@@ -5436,7 +5553,8 @@
         "note": "Menpachi are nocturnal spawners that hide in reef crevices by day and emerge at night; nighttime bottom fishing with small shrimp or cut squid near rocky ledges and caves produces these prized reef fish."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "aholehole",
@@ -5489,7 +5607,8 @@
         "note": "Aholehole spawn nearshore in summer and are an important baitfish and light-tackle target; they school in shallow nearshore areas and under pier lights at night where small hooks baited with tiny pieces of shrimp produce quick catches."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "weke-goatfish",
@@ -5528,7 +5647,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "akule",
@@ -5567,7 +5687,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "opelu",
@@ -5605,7 +5726,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "taape",
@@ -5641,7 +5763,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "toau",
@@ -5680,7 +5803,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "uku",
@@ -5719,7 +5843,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "kaku-barracuda",
@@ -5771,7 +5896,8 @@
         "note": "Kaku spawn nearshore around Hawaii in spring and summer; larger fish cruise reef edges and sandy flats and respond well to fast-retrieved silver lures or live fish baits cast along reef drop-offs."
       },
       "table_fare": "fair",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "medium"
     },
     {
       "id": "nenue",
@@ -5807,7 +5933,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kala",
@@ -5843,7 +5970,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "manini",
@@ -5879,7 +6007,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "uhu-parrotfish",
@@ -5914,7 +6043,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "amaama-mullet",
@@ -5956,7 +6086,8 @@
         3
       ],
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mu",
@@ -6010,7 +6141,8 @@
         "note": "Mu spawn on Hawaiian reefs through the warm season and are prized table fish targeted by bottom anglers using live shrimp or small crabs fished near coral structure at dusk and dawn."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "roi",
@@ -6049,7 +6181,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "light"
     },
     {
       "id": "pigfish",
@@ -6087,7 +6220,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lemon-shark",
@@ -6125,7 +6259,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "dusky-shark",
@@ -6164,7 +6299,8 @@
       ],
       "access": "protected",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "greater-amberjack",
@@ -6219,7 +6355,8 @@
         "note": "Amberjack spawn over offshore structure; their aggressive feeding during spawn staging makes them susceptible to live bait and heavy jigs."
       },
       "table_fare": "good",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "almaco-jack",
@@ -6256,7 +6393,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "banded-rudderfish",
@@ -6293,7 +6431,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "red-snapper",
@@ -6345,7 +6484,8 @@
         "note": "Red snapper spawn repeatedly near reefs and hard structure; peak activity aligns with full and new moons \u2014 one of the most moon-phase-sensitive species."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "vermilion-snapper-beeliner",
@@ -6400,7 +6540,8 @@
         "note": "Vermilion snapper are active spawners through most of the warm season at offshore ledges and structure, responding well to small cut squid or shrimp on a double-drop rig fished just off the bottom."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lane-snapper",
@@ -6449,7 +6590,8 @@
         "note": "Lane snapper spawn through the summer on nearshore reefs and are among the most willing biters; they respond to small pieces of shrimp or squid and make great table fare despite their modest size."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gag-grouper",
@@ -6502,7 +6644,8 @@
         "note": "Gag grouper aggregate on deep offshore reefs and ledges to spawn; nearshore wrecks hold fish staging for the offshore run \u2014 live bait on heavy tackle is key."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "red-grouper",
@@ -6553,7 +6696,8 @@
         "note": "Red grouper form spawning aggregations on offshore rocky bottom and ledges; males hold territories aggressively and will attack almost any presented bait."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "scamp-grouper",
@@ -6603,7 +6747,8 @@
         "note": "Scamp gather at predictable aggregation sites on offshore reefs in spring; fishing live bait on the bottom around these ledges during the full moon phase can yield multiple fish from a single drop."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "black-grouper",
@@ -6653,7 +6798,8 @@
         "note": "Black grouper are winter-spring aggregation spawners that gather on deep offshore reefs; live pinfish or grunts fished on heavy bottom rigs near ledge structure are the most effective approach."
       },
       "table_fare": "good",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "mahi-mahi-dolphinfish",
@@ -6710,7 +6856,8 @@
         "note": "Mahi spawn repeatedly in warm offshore water; weedlines and floating debris concentrate both bait and spawning fish \u2014 look for the sargassum."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "wahoo",
@@ -6764,7 +6911,8 @@
         "note": "Wahoo spawn offshore in warm blue water and are caught by high-speed trolling along temperature breaks and current edges \u2014 the faster the lure, the better for triggering their aggressive strike."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blackfin-tuna",
@@ -6819,7 +6967,8 @@
         "note": "Blackfin tuna spawn offshore through the warm season and school near the surface around weedlines and current rips; chunking with small pieces of ballyhoo or fast-trolling cedar plugs are reliable methods."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "yellowfin-tuna",
@@ -6865,7 +7014,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "sailfish",
@@ -6904,7 +7054,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blue-marlin",
@@ -6944,7 +7095,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "white-marlin",
@@ -6984,7 +7136,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "white-grunt",
@@ -7037,7 +7190,8 @@
         "note": "White grunt are prolific spawners on nearshore reefs through the warm months and are one of the most abundant reef fish anglers encounter; they take shrimp and cut squid readily and are excellent live bait for larger grouper and snapper."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "red-porgy",
@@ -7090,7 +7244,8 @@
       },
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "hogfish",
@@ -7145,7 +7300,8 @@
         "note": "Hogfish form harems on nearshore reefs through the warm months with dominant males actively defending territory, making them visible and catchable on the bottom with small live shrimp or sand fleas."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "planehead-filefish",
@@ -7183,7 +7339,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "american-shad",
@@ -7228,7 +7385,8 @@
         "note": "Shad make their famous upriver spawning migration; the run timing is closely tied to water temperature crossing 50\u00b0F \u2014 one of the year's most reliable seasonal triggers."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-mullet",
@@ -7276,7 +7434,8 @@
         "note": "The fall mullet run is one of the most reliable coastal events on the East Coast \u2014 huge schools stage near inlets before migrating offshore to spawn, drawing bluefish, stripers, and tarpon into feeding frenzies along the beach."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ribbonfish-atlantic-cutlassfish",
@@ -7315,7 +7474,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "hardhead-catfish-sea-catfish",
@@ -7354,7 +7514,8 @@
       ],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gafftopsail-catfish",
@@ -7404,7 +7565,8 @@
         "note": "Gafftopsail catfish are summer mouthbrooders with males carrying egg clusters in their mouths; they school near piers and bridges and readily take cut shrimp or fish, offering easy action on light tackle."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "atlantic-needlefish",
@@ -7441,7 +7603,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lizardfish",
@@ -7478,7 +7641,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sand-tiger-shark",
@@ -7514,7 +7678,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "tiger-shark",
@@ -7549,7 +7714,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "scalloped-hammerhead-shark",
@@ -7586,7 +7752,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "shortfin-mako-shark",
@@ -7625,7 +7792,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "thresher-shark",
@@ -7663,7 +7831,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "bluntnose-stingray",
@@ -7700,7 +7869,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "butterfly-ray",
@@ -7737,7 +7907,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "eagle-ray-spotted",
@@ -7774,7 +7945,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "bermuda-chub-sea-chub",
@@ -7813,7 +7985,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "butterfish",
@@ -7850,7 +8023,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "harvestfish",
@@ -7886,7 +8060,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "star-drum",
@@ -7923,7 +8098,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "banded-drum",
@@ -7960,7 +8136,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-menhaden-bunker",
@@ -8011,7 +8188,8 @@
         "note": "Atlantic menhaden move offshore in fall to spawn in massive pods \u2014 these bunker schools draw the most intense striper and bluefish blitzes of the year, and casting into or just beyond the pod with a large chunk of bunker or a bunker-colored plug triggers explosive strikes."
       },
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "round-scad-cigar-minnow",
@@ -8048,7 +8226,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ballyhoo-balao",
@@ -8084,7 +8263,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-thread-herring-greenback",
@@ -8120,7 +8300,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bigeye-scad",
@@ -8155,7 +8336,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "spanish-sardine",
@@ -8190,7 +8372,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "african-pompano",
@@ -8225,7 +8408,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "bar-jack",
@@ -8259,7 +8443,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rainbow-runner",
@@ -8306,7 +8491,8 @@
         "note": "Rainbow runner spawn offshore in warm water and travel in fast-moving schools near the surface around floating structure and weedlines; small jigs and spoons retrieved quickly trigger their aggressive feeding response."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "skipjack-tuna",
@@ -8356,7 +8542,8 @@
       },
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yellowtail-snapper",
@@ -8404,7 +8591,8 @@
         "note": "Yellowtail snapper spawn over offshore reefs; spawning fish feed aggressively near structure and respond to free-lined bait drifted back in the current."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "mutton-snapper",
@@ -8451,7 +8639,8 @@
         "note": "Mutton snapper congregate at predictable aggregation sites on offshore reefs during summer full moons; these spawning groupings offer a rare chance to catch multiple large fish from one spot on live pilchards or cut bait."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "black-snapper-black-sea-bass-juvenile",
@@ -8489,7 +8678,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "slippery-dick-wrasse",
@@ -8525,7 +8715,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "remora-sharksucker",
@@ -8560,7 +8751,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "atlantic-bumper",
@@ -8595,7 +8787,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "windowpane-flounder",
@@ -8634,7 +8827,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spottail-pinfish",
@@ -8672,7 +8866,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sheepshead-minnow-killifish",
@@ -8712,7 +8907,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mojarra-yellowfin-mojarra",
@@ -8748,7 +8944,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blueline-tilefish",
@@ -8789,7 +8986,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "golden-tilefish",
@@ -8828,7 +9026,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "snowy-grouper",
@@ -8869,7 +9068,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "wreckfish",
@@ -8904,7 +9104,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "tilefish-blueline-juvenilegrey",
@@ -8942,7 +9143,8 @@
       "access": "incidental",
       "federal_waters_only": true,
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "conger-eel",
@@ -8983,7 +9185,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "hogchoker",
@@ -9024,7 +9227,8 @@
       ],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "knobbed-porgy",
@@ -9061,7 +9265,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "whitebone-porgy",
@@ -9099,7 +9304,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jolthead-porgy",
@@ -9136,7 +9342,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "grass-porgy",
@@ -9173,7 +9380,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "saucereye-porgy",
@@ -9209,7 +9417,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blue-striped-grunt",
@@ -9246,7 +9455,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sailors-choice-grunt",
@@ -9283,7 +9493,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "margate",
@@ -9318,7 +9529,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "porkfish",
@@ -9352,7 +9564,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bandtail-puffer",
@@ -9389,7 +9602,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "checkered-puffer",
@@ -9426,7 +9640,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-burrfish-spiny-boxfish",
@@ -9465,7 +9680,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "scrawled-cowfish",
@@ -9503,7 +9719,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ocean-triggerfish",
@@ -9540,7 +9757,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "queen-triggerfish",
@@ -9576,7 +9794,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "scrawled-filefish",
@@ -9612,7 +9831,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "orange-filefish",
@@ -9649,7 +9869,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "nurse-shark",
@@ -9685,7 +9906,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "finetooth-shark",
@@ -9722,7 +9944,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "atlantic-angel-shark",
@@ -9758,7 +9981,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "yellow-jack",
@@ -9792,7 +10016,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "horse-eye-jack",
@@ -9826,7 +10051,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "medium"
     },
     {
       "id": "palometa",
@@ -9872,7 +10098,8 @@
         "note": "Palometa spawn in warm nearshore waters and are common in South Florida and Keys surf zones where they can be taken on small jigs and flies in the wash \u2014 their bold finnage and scrappy fight make them a top light-tackle target."
       },
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cero-mackerel",
@@ -9920,7 +10147,8 @@
         "note": "Cero mackerel are a spring-summer species concentrated in South Florida and the Keys where spawning fish roam near reef edges; trolling small feathers or casting silver spoons near surface activity produces fast action."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bigeye-tuna",
@@ -9959,7 +10187,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "albacore-tuna",
@@ -10010,7 +10239,8 @@
       },
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "frigate-mackerel",
@@ -10045,7 +10275,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sergeant-major-damselfish",
@@ -10083,7 +10314,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rock-hind",
@@ -10120,7 +10352,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "red-hind",
@@ -10168,7 +10401,8 @@
         "note": "Red hind are spring-summer reef spawners that congregate at established aggregation sites; they eagerly take small live baitfish or cut squid dropped to the bottom and are a prized target in the Florida Keys and Caribbean waters."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yellowedge-grouper",
@@ -10208,7 +10442,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "coney",
@@ -10242,7 +10477,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sand-tilefish",
@@ -10279,7 +10515,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "spotted-scorpionfish",
@@ -10316,7 +10553,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "goosefish-monkfish",
@@ -10350,7 +10588,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "spotted-moray-eel",
@@ -10388,7 +10627,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "green-moray-eel",
@@ -10426,7 +10666,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "southern-sennet",
@@ -10461,7 +10702,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "greater-soapfish",
@@ -10497,7 +10739,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowmouth-grouper",
@@ -10534,7 +10777,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "medium"
     },
     {
       "id": "warsaw-grouper",
@@ -10571,7 +10815,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "northern-stargazer",
@@ -10611,7 +10856,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "blue-tang-surgeonfish",
@@ -10646,7 +10892,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gray-angelfish",
@@ -10682,7 +10929,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "spotfin-butterflyfish",
@@ -10717,7 +10965,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "doctorfish-tang",
@@ -10750,7 +10999,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "squirrelfish",
@@ -10786,7 +11036,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "red-lionfish-invasive",
@@ -10824,7 +11075,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": "Venomous spines: handle with care. The meat itself isn't venomous."
+      "eating_note": "Venomous spines: handle with care. The meat itself isn't venomous.",
+      "tackle": "light"
     },
     {
       "id": "puddingwife-wrasse",
@@ -10859,7 +11111,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bluehead-wrasse",
@@ -10893,7 +11146,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-sea-robin",
@@ -10929,7 +11183,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "northern-sea-robin",
@@ -10965,7 +11220,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-herring",
@@ -10999,7 +11255,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blueback-herring",
@@ -11043,7 +11300,8 @@
         "note": "Blueback herring run slightly later than alewives and push further upriver; the overlapping runs create weeks of sustained bait-school activity at river mouths that draws stripers, bass, and shad."
       },
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "alewife",
@@ -11085,7 +11343,8 @@
         "note": "Alewife spawning runs up coastal rivers in spring create dense bait concentrations at river mouths; striped bass and bluefish stack up at these chokepoints to intercept the migrants."
       },
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "winter-skate",
@@ -11119,7 +11378,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "little-skate",
@@ -11153,7 +11413,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cubera-snapper",
@@ -11199,7 +11460,8 @@
         "note": "Cubera snapper form deep-reef spawning aggregations in summer, most reliably during full-moon periods; large live blue crabs or whole grunt fished on heavy tackle near vertical structure produce these trophy fish."
       },
       "table_fare": "fair",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "schoolmaster-snapper",
@@ -11235,7 +11497,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "silk-snapper",
@@ -11274,7 +11537,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "queen-snapper",
@@ -11314,7 +11578,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yellowtail-damselfish",
@@ -11347,7 +11612,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "creole-wrasse",
@@ -11382,7 +11648,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "leopard-toadfish",
@@ -11419,7 +11686,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "channel-catfish",
@@ -11457,7 +11725,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "fringed-flounder",
@@ -11499,7 +11768,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blackcheek-tonguefish",
@@ -11536,7 +11806,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "largemouth-bass",
@@ -11576,7 +11847,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "blue-catfish",
@@ -11613,7 +11885,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "barrelfish",
@@ -11649,7 +11922,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blackbelly-rosefish",
@@ -11686,7 +11960,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yellow-perch",
@@ -11724,7 +11999,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotted-hake",
@@ -11759,7 +12035,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "red-hake-ling",
@@ -11793,7 +12070,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "longhorn-sculpin",
@@ -11827,7 +12105,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-cod",
@@ -11873,7 +12152,8 @@
         "note": "Atlantic cod aggregate on offshore banks in winter to spawn, and these cold-weather concentrations are targeted by boat anglers with heavy jigs or bait rigs fished deep on rocky bottom."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "bigeye-priacanthus-arenatus",
@@ -11911,7 +12191,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "short-bigeye",
@@ -11949,7 +12230,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ocean-pout",
@@ -11981,7 +12263,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "amberjack-juvenile-banded",
@@ -12018,7 +12301,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "sargassumfish",
@@ -12053,7 +12337,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lesser-amberjack",
@@ -12089,7 +12374,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "misty-grouper",
@@ -12127,7 +12413,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "kitty-mitchell-yellowfin-grouper",
@@ -12164,7 +12451,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "nassau-grouper",
@@ -12198,7 +12486,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-wolffish",
@@ -12230,7 +12519,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "lined-seahorse",
@@ -12267,7 +12557,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dusky-pipefish",
@@ -12304,7 +12595,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shortnose-batfish",
@@ -12341,7 +12633,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "flying-gurnard",
@@ -12377,7 +12670,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowhead-wrasse",
@@ -12410,7 +12704,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "barbfish-scorpionfish",
@@ -12447,7 +12742,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "plumed-scorpionfish",
@@ -12484,7 +12780,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-blenny",
@@ -12521,7 +12818,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "feather-blenny",
@@ -12559,7 +12857,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "naked-goby",
@@ -12598,7 +12897,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "smooth-trunkfish",
@@ -12631,7 +12931,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "honeycomb-cowfish",
@@ -12664,7 +12965,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "ocean-sunfish-mola-mola",
@@ -12701,7 +13003,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sharksucker-whitefin",
@@ -12736,7 +13039,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "redear-sunfish-shellcracker",
@@ -12774,7 +13078,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bluegill",
@@ -12813,7 +13118,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "warmouth",
@@ -12850,7 +13156,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "flathead-catfish",
@@ -12886,7 +13193,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "longnose-gar",
@@ -12923,7 +13231,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "vermilion-rockfish",
@@ -12975,7 +13284,8 @@
         "note": "Vermilion rockfish are livebearers that release larvae in winter and early spring; they hold near rocky structure and respond to jigs and live anchovies fished at depth, with larger fish often found near the base of steep rocky walls."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "white-seabass",
@@ -13026,7 +13336,8 @@
         "note": "White seabass move into kelp beds to spawn during squid spawning aggregations; following squid boats at night is one of the most productive WSB tactics of the year."
       },
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "thornback-ray",
@@ -13062,7 +13373,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "rock-greenling",
@@ -13100,7 +13412,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-staghorn-sculpin",
@@ -13139,7 +13452,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-herring",
@@ -13185,7 +13499,8 @@
         "note": "Pacific herring mass-spawn in bays and nearshore in winter, turning the water milky green with milt \u2014 these massive baitball events draw striped bass, halibut, and diving birds, and Sabiki rigs or small jigs fished in the melee produce instant limits."
       },
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-sardine",
@@ -13223,7 +13538,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "northern-anchovy",
@@ -13264,7 +13580,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "longfin-inshore-squid",
@@ -13302,7 +13619,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blue-shark",
@@ -13340,7 +13658,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "great-hammerhead-shark",
@@ -13378,7 +13697,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "black-marlin",
@@ -13414,7 +13734,8 @@
       ],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "chum-salmon-dog-salmon",
@@ -13451,7 +13772,8 @@
       ],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "haddock",
@@ -13492,7 +13814,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-halibut",
@@ -13530,7 +13853,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pink-salmon-humpy",
@@ -13567,7 +13891,8 @@
       ],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sablefish-black-cod",
@@ -13605,7 +13930,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "swordfish",
@@ -13645,7 +13971,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "atlantic-bluefin-tuna",
@@ -13684,7 +14011,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "steelhead-trout-sea-run-rainbow",
@@ -13722,7 +14050,8 @@
       ],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-cod",
@@ -13761,7 +14090,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yelloweye-rockfish",
@@ -13799,7 +14129,8 @@
       ],
       "access": "protected",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "quillback-rockfish",
@@ -13839,7 +14170,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "olive-rockfish",
@@ -13879,7 +14211,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "opakapaka-pink-snapper",
@@ -13917,7 +14250,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "onaga-long-tail-red-snapper",
@@ -13954,7 +14288,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "hapuupuu-hawaiian-grouper",
@@ -13992,7 +14327,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "striped-marlin",
@@ -14028,7 +14364,8 @@
       ],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "opah-moonfish",
@@ -14066,7 +14403,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "porbeagle-shark",
@@ -14105,7 +14443,8 @@
       "access": "boat",
       "federal_waters_only": true,
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "acadian-redfish-ocean-perch",
@@ -14143,7 +14482,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "petrale-sole",
@@ -14182,7 +14522,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "english-sole",
@@ -14221,7 +14562,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "arrowtooth-flounder",
@@ -14259,7 +14601,8 @@
       ],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "cusk",
@@ -14297,7 +14640,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "china-rockfish",
@@ -14337,7 +14681,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "black-and-yellow-rockfish",
@@ -14377,7 +14722,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "surf-smelt-pacific",
@@ -14412,7 +14758,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lehi-amberjack-silvermouth-jack",
@@ -14451,7 +14798,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "heavy"
     },
     {
       "id": "sockeye-salmon-red-salmon",
@@ -14488,7 +14836,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rock-sole",
@@ -14527,7 +14876,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bocaccio",
@@ -14567,7 +14917,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "widow-rockfish",
@@ -14607,7 +14958,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "tiger-rockfish",
@@ -14647,7 +14999,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "treefish",
@@ -14686,7 +15039,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gopher-rockfish",
@@ -14726,7 +15080,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kelp-rockfish",
@@ -14765,7 +15120,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dover-sole",
@@ -14803,7 +15159,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rex-sole",
@@ -14840,7 +15197,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-spiny-dogfish",
@@ -14878,7 +15236,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "sixgill-shark",
@@ -14913,7 +15272,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "sevengill-shark",
@@ -14950,7 +15310,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "tope-shark-soupfin",
@@ -14986,7 +15347,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "kumu-whitesaddle-goatfish",
@@ -15023,7 +15385,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-ocean-perch",
@@ -15063,7 +15426,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rougheye-rockfish",
@@ -15101,7 +15465,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "longspine-thornyhead",
@@ -15137,7 +15502,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "brown-rockfish",
@@ -15177,7 +15543,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rosy-rockfish",
@@ -15217,7 +15584,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "canary-rockfish",
@@ -15257,7 +15625,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "starry-rockfish",
@@ -15297,7 +15666,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shortspine-thornyhead",
@@ -15333,7 +15703,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "rainbow-seaperch",
@@ -15370,7 +15741,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pink-seaperch",
@@ -15407,7 +15779,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "chilipepper-rockfish",
@@ -15445,7 +15818,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "shortbelly-rockfish",
@@ -15482,7 +15856,8 @@
       ],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "painted-greenling",
@@ -15521,7 +15896,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shortbill-spearfish",
@@ -15558,7 +15934,8 @@
       ],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "sand-drum",
@@ -15597,7 +15974,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "southern-puffer",
@@ -15634,7 +16012,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": "Parts of puffers can be poisonous, and the risk depends on the species and the water. Check local rules and advice before keeping one."
+      "eating_note": "Parts of puffers can be poisonous, and the risk depends on the species and the water. Check local rules and advice before keeping one.",
+      "tackle": "light"
     },
     {
       "id": "gulf-toadfish",
@@ -15671,7 +16050,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sea-raven",
@@ -15707,7 +16087,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "moano-goatfish",
@@ -15743,7 +16124,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-silverside",
@@ -15781,7 +16163,8 @@
       ],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "lumpfish",
@@ -15814,7 +16197,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "scaled-sardine-pilchard",
@@ -15854,7 +16238,8 @@
       ],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "squarespot-rockfish",
@@ -15893,7 +16278,8 @@
       ],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "greenstriped-rockfish",
@@ -15932,7 +16318,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "splitnose-rockfish",
@@ -15969,7 +16356,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "pygmy-rockfish",
@@ -16008,7 +16396,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "fourspot-flounder",
@@ -16046,7 +16435,8 @@
       ],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotfin-mojarra",
@@ -16083,7 +16473,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-mojarra",
@@ -16120,7 +16511,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "longbill-spearfish",
@@ -16155,7 +16547,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "bay-anchovy",
@@ -16192,7 +16585,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mummichog",
@@ -16232,7 +16626,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-killifish",
@@ -16272,7 +16667,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "florida-gar",
@@ -16310,7 +16706,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "chain-pickerel",
@@ -16348,7 +16745,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "awa-milkfish",
@@ -16385,7 +16783,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "halfbanded-rockfish",
@@ -16424,7 +16823,8 @@
       ],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "honeycomb-rockfish",
@@ -16463,7 +16863,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "speckled-rockfish",
@@ -16502,7 +16903,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "swordspine-rockfish",
@@ -16540,7 +16942,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "stripetail-rockfish",
@@ -16577,7 +16980,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "buffalo-sculpin",
@@ -16614,7 +17018,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "freshwater-drum",
@@ -16653,7 +17058,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "gulf-pipefish",
@@ -16690,7 +17096,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bowfin",
@@ -16729,7 +17136,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "walleye-coastal",
@@ -16768,7 +17176,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "olive-flounder",
@@ -16805,7 +17214,8 @@
       ],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dusky-rockfish",
@@ -16842,7 +17252,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "speckled-sand-dab",
@@ -16881,7 +17292,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "butter-sole",
@@ -16920,7 +17332,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sand-sole",
@@ -16959,7 +17372,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "night-smelt",
@@ -16994,7 +17408,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-guitarfish",
@@ -17031,7 +17446,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "barndoor-skate",
@@ -17068,7 +17484,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "french-grunt",
@@ -17105,7 +17522,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cottonwick-grunt",
@@ -17142,7 +17560,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "caesar-grunt",
@@ -17179,7 +17598,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kole-surgeonfish",
@@ -17214,7 +17634,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gizzard-shad",
@@ -17253,7 +17674,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "balloonfish",
@@ -17290,7 +17712,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sharpnose-puffer",
@@ -17328,7 +17751,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "fringed-filefish",
@@ -17364,7 +17788,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "leatherjacket-atlantic",
@@ -17400,7 +17825,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gray-smoothhound",
@@ -17437,7 +17863,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "brown-smoothhound",
@@ -17474,7 +17901,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "pacific-electric-ray",
@@ -17511,7 +17939,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pacific-tomcod",
@@ -17547,7 +17976,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "eulachon-smelt",
@@ -17581,7 +18011,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "black-croaker-xieb",
@@ -17617,7 +18048,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "silver-hake-whiting",
@@ -17653,7 +18085,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "offshore-hake",
@@ -17689,7 +18122,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "goldface-tilefish",
@@ -17728,7 +18162,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blackline-tilefish",
@@ -17767,7 +18202,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pilotfish",
@@ -17803,7 +18239,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "ocean-surgeon",
@@ -17840,7 +18277,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "foureye-butterflyfish",
@@ -17876,7 +18314,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spanish-hogfish",
@@ -17913,7 +18352,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rock-beauty",
@@ -17949,7 +18389,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "french-angelfish",
@@ -17985,7 +18426,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "queen-angelfish",
@@ -18021,7 +18463,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "white-seaperch",
@@ -18059,7 +18502,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "weke-ula-goatfish",
@@ -18095,7 +18539,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "clown-wrasse",
@@ -18131,7 +18576,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-whiting-hake",
@@ -18167,7 +18613,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blacksmith-pacific",
@@ -18205,7 +18652,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "plainfin-midshipman",
@@ -18241,7 +18689,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "witch-flounder",
@@ -18279,7 +18728,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "american-plaice",
@@ -18318,7 +18768,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "greenland-halibut-turbot",
@@ -18356,7 +18807,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "three-line-grunt",
@@ -18393,7 +18845,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "belted-sandfish",
@@ -18430,7 +18883,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yelloweye-snapper",
@@ -18468,7 +18922,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "wenchman-snapper",
@@ -18506,7 +18961,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "longspine-porgy",
@@ -18543,7 +18999,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-threadfin",
@@ -18582,7 +19039,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowtail-rockfish",
@@ -18622,7 +19080,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "cowcod",
@@ -18659,7 +19118,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "greenspotted-rockfish",
@@ -18698,7 +19158,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "sharpchin-rockfish",
@@ -18737,7 +19198,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "redbanded-rockfish",
@@ -18777,7 +19239,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "california-moray",
@@ -18814,7 +19277,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "chain-moray",
@@ -18850,7 +19314,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "dolly-varden",
@@ -18885,7 +19350,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-bluefin-tuna",
@@ -18920,7 +19386,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice."
+      "eating_note": "Some health agencies advise eating it less often because of mercury, especially for children and pregnant women. Check your state's advice.",
+      "tackle": "heavy"
     },
     {
       "id": "pacific-sailfish",
@@ -18954,7 +19421,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "ehu-squirrelfish-snapper",
@@ -18990,7 +19458,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "darkblotched-rockfish",
@@ -19029,7 +19498,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "pacific-grenadier",
@@ -19065,7 +19535,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "banded-guitarfish",
@@ -19103,7 +19574,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "rock-wrasse",
@@ -19141,7 +19613,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "se\u00f1orita-wrasse",
@@ -19179,7 +19652,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "walleye-pollock",
@@ -19217,7 +19691,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "bank-sea-bass",
@@ -19256,7 +19731,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rock-sea-bass",
@@ -19295,7 +19771,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dog-snapper",
@@ -19332,7 +19809,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one."
+      "eating_note": "Ciguatera has been reported from this fish in some tropical waters, more often in big ones. Check local advice before eating one.",
+      "tackle": "medium"
     },
     {
       "id": "mahogany-snapper",
@@ -19369,7 +19847,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "glasseye-snapper",
@@ -19405,7 +19884,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "graysby",
@@ -19441,7 +19921,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "caribbean-reef-shark",
@@ -19477,7 +19958,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "skilletfish",
@@ -19513,7 +19995,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-cusk-eel",
@@ -19551,7 +20034,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gray-tilefish",
@@ -19590,7 +20074,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pacific-spadefish",
@@ -19625,7 +20110,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "brown-shark-sandbar",
@@ -19662,7 +20148,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "blacknose-shark",
@@ -19699,7 +20186,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "topsmelt",
@@ -19737,7 +20225,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sharpnose-surfperch",
@@ -19776,7 +20265,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spiny-lobster-pacific",
@@ -19812,7 +20302,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "tiger-grouper",
@@ -19849,7 +20340,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "atlantic-torpedo-ray",
@@ -19886,7 +20378,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "cardinal-soldierfish",
@@ -19923,7 +20416,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-sierra-mackerel",
@@ -19958,7 +20452,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "salema",
@@ -19996,7 +20491,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mutton-hamlet",
@@ -20033,7 +20529,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "wolf-eel",
@@ -20070,7 +20567,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "c-o-sole",
@@ -20110,7 +20608,8 @@
       ],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "longfin-sanddab",
@@ -20151,7 +20650,8 @@
       ],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "horn-shark",
@@ -20189,7 +20689,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "swellshark",
@@ -20227,7 +20728,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "smoothhound-shark",
@@ -20266,7 +20768,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "big-skate",
@@ -20305,7 +20808,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "longnose-skate",
@@ -20343,7 +20847,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "california-skate",
@@ -20382,7 +20887,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "oceanic-bonito",
@@ -20416,7 +20922,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "pacific-saury",
@@ -20451,7 +20958,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "california-flying-fish",
@@ -20485,7 +20993,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "alligator-gar",
@@ -20522,7 +21031,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "spotted-gar",
@@ -20560,7 +21070,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shortnose-gar",
@@ -20598,7 +21109,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotted-drum",
@@ -20635,7 +21147,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jackknife-fish",
@@ -20672,7 +21185,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "highhat",
@@ -20709,7 +21223,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cubbyu",
@@ -20748,7 +21263,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "reef-squirrelfish",
@@ -20785,7 +21301,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "longspine-squirrelfish",
@@ -20822,7 +21339,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "banded-butterflyfish",
@@ -20859,7 +21377,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "reef-butterflyfish",
@@ -20896,7 +21415,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "neon-goby",
@@ -20933,7 +21453,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "cleaning-goby",
@@ -20970,7 +21491,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sharknose-goby",
@@ -21007,7 +21529,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "spotted-goatfish",
@@ -21045,7 +21568,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellow-goatfish",
@@ -21082,7 +21606,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "red-goatfish",
@@ -21120,7 +21645,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "latin-grunt",
@@ -21157,7 +21683,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "porcupinefish",
@@ -21195,7 +21722,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "orangespotted-filefish",
@@ -21233,7 +21761,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-chub",
@@ -21270,7 +21799,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "white-hake",
@@ -21307,7 +21837,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "yellowfin-sole",
@@ -21347,7 +21878,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "flathead-sole",
@@ -21386,7 +21918,8 @@
       ],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "inshore-shark",
@@ -21423,7 +21956,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "rough-scad",
@@ -21461,7 +21995,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mackerel-scad",
@@ -21499,7 +22034,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "fat-snook",
@@ -21536,7 +22072,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "swordspine-snook",
@@ -21573,7 +22110,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "moonfish-atlantic",
@@ -21612,7 +22150,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dungeness-crab-shore",
@@ -21650,7 +22189,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "blue-crab-atlantic",
@@ -21689,7 +22229,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "stone-crab",
@@ -21728,7 +22269,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "rock-crab-pacific",
@@ -21767,7 +22309,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "american-lobster-recreational",
@@ -21803,7 +22346,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "gulf-menhaden",
@@ -21842,7 +22386,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-anchovy",
@@ -21880,7 +22425,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "tomcod-atlantic",
@@ -21915,7 +22461,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sheepshead-porgy",
@@ -21953,7 +22500,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "mud-snapper",
@@ -21991,7 +22539,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "dwarf-sand-perch",
@@ -22029,7 +22578,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "butter-hamlet",
@@ -22066,7 +22616,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "yellowfin-mojarra",
@@ -22104,7 +22655,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "arctic-char-sea-run",
@@ -22138,7 +22690,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "northern-pipefish",
@@ -22175,7 +22728,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "atlantic-halfbeak",
@@ -22214,7 +22768,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "bait",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "midnight-parrotfish",
@@ -22251,7 +22806,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "stoplight-parrotfish",
@@ -22288,7 +22844,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-lamprey",
@@ -22322,7 +22879,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "green-sturgeon",
@@ -22359,7 +22917,8 @@
       "targets": [],
       "access": "protected",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "white-sturgeon-sport",
@@ -22397,7 +22956,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "market-squid-pacific",
@@ -22436,7 +22996,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "humboldt-squid",
@@ -22474,7 +23035,8 @@
       "targets": [],
       "access": "boat",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "roosterfish",
@@ -22508,7 +23070,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "heavy"
     },
     {
       "id": "pacific-crevalle-jack",
@@ -22542,7 +23105,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "dwarf-perch",
@@ -22580,7 +23144,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "rarely",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "pacific-corvina",
@@ -22614,7 +23179,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "spotfin-surfperch",
@@ -22655,7 +23221,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "kawakawa-mackerel-tuna",
@@ -22693,7 +23260,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "fair",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "gindai-pink-snapper-hawaii",
@@ -22733,7 +23301,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "kalekale-sunset-snapper-hawaii",
@@ -22773,7 +23342,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "medium"
     },
     {
       "id": "tilapia-invasive-florida",
@@ -22811,7 +23381,8 @@
       "targets": [],
       "access": "tidal",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "striped-bonito-pacific",
@@ -22846,7 +23417,8 @@
       "targets": [],
       "access": "shore",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "shrimp-spot-prawn-pacific",
@@ -22882,7 +23454,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "sea-lamprey-anadromous",
@@ -22917,7 +23490,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "no",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     },
     {
       "id": "jonah-crab",
@@ -22955,7 +23529,8 @@
       "targets": [],
       "access": "incidental",
       "table_fare": "good",
-      "eating_note": null
+      "eating_note": null,
+      "tackle": "light"
     }
   ]
 }

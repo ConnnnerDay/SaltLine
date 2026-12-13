@@ -25,6 +25,7 @@ import {
   type Gear,
   type GroupPhoto,
   KEEP_FISH,
+  TACKLE,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
@@ -145,6 +146,7 @@ export function ProfileSetup({
   const [liveBait, setLiveBait] = useState<Gear | null>(null)
   const [cutBait, setCutBait] = useState<Gear | null>(null)
   const [keepFish, setKeepFish] = useState<string | null>(null)
+  const [tackle, setTackle] = useState<string | null>(null)
   const [comfort, setComfort] = useState<string | null>(null)
   // Limits are stored in knots / feet and typed in the chosen units.
   const [units, setUnits] = useState<Units>('imperial')
@@ -196,7 +198,7 @@ export function ProfileSetup({
     types.length > 0 || methods.length > 0,
     targets.length > 0,
     times.length > 0 || tide !== null,
-    lures !== null || liveBait !== null || cutBait !== null || keepFish !== null,
+    lures !== null || liveBait !== null || cutBait !== null || keepFish !== null || tackle !== null,
     windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null || fogNm !== null,
     experience !== null,
     true,
@@ -257,6 +259,7 @@ export function ProfileSetup({
         if (draft.liveBait) setLiveBait(draft.liveBait)
         if (draft.cutBait) setCutBait(draft.cutBait)
         if (typeof draft.keepFish === 'string') setKeepFish(draft.keepFish)
+        if (typeof draft.tackle === 'string') setTackle(draft.tackle)
         if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
         if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
         if (typeof draft.rainPct === 'number') setRainPct(draft.rainPct)
@@ -278,13 +281,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -309,6 +312,7 @@ export function ProfileSetup({
         setLiveBait((current) => current ?? saved.uses_live_bait)
         setCutBait((current) => current ?? saved.uses_cut_bait)
         setKeepFish((current) => current ?? saved.keep_fish ?? null)
+        setTackle((current) => current ?? saved.tackle ?? null)
         setWindKt((current) => current ?? saved.wind_threshold_kt)
         setSurfFt((current) => current ?? saved.surf_threshold_ft)
         setRainPct((current) => current ?? saved.rain_limit_pct ?? null)
@@ -364,6 +368,7 @@ export function ProfileSetup({
       uses_live_bait: liveBait,
       uses_cut_bait: cutBait,
       keep_fish: keepFish as Preferences['keep_fish'],
+      tackle: tackle as Preferences['tackle'],
       wind_threshold_kt: windKt,
       surf_threshold_ft: surfFt,
       rain_limit_pct: rainPct,
@@ -709,6 +714,24 @@ export function ProfileSetup({
               Keepers see fish that are commonly kept to eat higher up. What you can keep, and how many, still depends on the rules where you fish.
             </p>
           </div>
+          <div className="flex flex-col gap-2" role="group" aria-label="Heaviest rod and line you usually bring">
+            <span className="text-sm font-medium text-text">Heaviest rod and line you usually bring</span>
+            <div className="flex flex-wrap gap-2">
+              {TACKLE.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={tackle === option.value}
+                  onClick={() => setTackle((current) => (current === option.value ? null : option.value))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="text-xs text-text-muted">
+              {TACKLE.find((option) => option.value === tackle)?.detail ??
+                'Fish usually caught on heavier gear move down your list, and Pack for today says when the sinker is more than your rod casts well.'}
+            </p>
+          </div>
         </div>
       )}
 
@@ -900,6 +923,7 @@ export function ProfileSetup({
                     .join(', ') || null,
               },
               { step: 4, label: 'Keep fish', value: KEEP_FISH.find((option) => option.value === keepFish)?.label ?? null },
+              { step: 4, label: 'Tackle', value: TACKLE.find((option) => option.value === tackle)?.label ?? null },
               {
                 step: 5,
                 label: 'Limits',
@@ -1006,6 +1030,7 @@ type Draft = {
   liveBait: Gear | null
   cutBait: Gear | null
   keepFish?: string | null
+  tackle?: string | null
   windKt: number | null
   surfFt: number | null
   rainPct?: number | null

@@ -580,6 +580,85 @@ def _rerank_for_eating(
     return sorted(out, key=lambda pick: pick["score"], reverse=True)
 
 
+_TACKLE_RANK = {"light": 0, "medium": 1, "heavy": 2}
+_TACKLE_PENALTY = 12
+# About the heaviest sinker each class of rod casts comfortably, in ounces.
+# Rods are rated for a range, so this is a rough guide, not a limit.
+_TACKLE_CAST_OZ = {"light": 1.0, "medium": 4.0}
+_TACKLE_NAMES = {"light": "light", "medium": "medium", "heavy": "heavy"}
+
+
+def _rerank_for_tackle(
+    species: list[dict[str, Any]], tackle: str
+) -> list[dict[str, Any]]:
+    """Fish usually fished with heavier rod and line than the angler brings
+    move down, tagged `heavy_for_tackle`. They stay in the list: fish vary
+    in size, and a small one can come on lighter gear."""
+    mine = _TACKLE_RANK.get(tackle)
+    if mine is None:
+        return species
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        needs = pick.get("tackle")
+        if needs in _TACKLE_RANK and _TACKLE_RANK[needs] > mine:
+            score = pick["score"] - _TACKLE_PENALTY
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [
+                    *pick.get("reasons", []),
+                    f"Usually fished with {_TACKLE_NAMES[needs]} rod and line,"
+                    f" heavier than your {_TACKLE_NAMES[tackle]} gear",
+                ],
+                "heavy_for_tackle": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
+_NUM = r"\d+/\d+|\d+(?:\.\d+)?"
+
+
+def _number(text: str) -> float:
+    if "/" in text:
+        top, bottom = text.split("/")
+        return int(top) / int(bottom)
+    return float(text)
+
+
+def _max_ounces(text: str) -> float | None:
+    """The heaviest weight a sinker line names, in ounces ("2-4 oz pyramid"
+    is 4, "1/2 oz" is 0.5, "1 lb" is 16). None when it names no weight."""
+    found: list[float] = []
+    lowered = text.lower()
+    for unit, scale in (("oz", 1.0), ("(?:lb|pound)", 16.0)):
+        pattern = rf"({_NUM})(?:\s*(?:-|\u2013|to)\s*({_NUM}))?\s*{unit}"
+        for low, high in re.findall(pattern, lowered):
+            found.append(scale * _number(high or low))
+    return max(found) if found else None
+
+
+def _tackle_weight_note(pack: dict[str, Any], tackle: str) -> dict[str, Any]:
+    """Say on the Weight row when the day's sinker is more than their rod
+    usually casts comfortably."""
+    limit = _TACKLE_CAST_OZ.get(tackle)
+    if limit is None:
+        return pack
+    rows = []
+    for row in pack.get("rows", []):
+        if row.get("kind") == "weight":
+            ounces = _max_ounces(str(row.get("value", "")))
+            if ounces is not None and ounces > limit:
+                row = {
+                    **row,
+                    "value": f"{row['value']} (more than most {tackle} rods cast"
+                    f" well; check your rod's rating)",
+                }
+        rows.append(row)
+    return {**pack, "rows": rows}
+
+
 def _rerank_for_targets(
     species: list[dict[str, Any]], targets: list[str]
 ) -> list[dict[str, Any]]:
@@ -1108,11 +1187,19 @@ def personalize(
         )
         recommendations["pack"] = _rebuilt_pack(recommendations, conditions, envelope)
 
-    keep = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
-    if recommendations and keep in _EATING_BONUS:
+    keep_choice = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
+    if recommendations and keep_choice in _EATING_BONUS:
         for key in ("species", "boat_species"):
             if recommendations.get(key):
-                recommendations[key] = _rerank_for_eating(recommendations[key], keep)
+                recommendations[key] = _rerank_for_eating(
+                    recommendations[key], keep_choice
+                )
+
+    tackle = str(getattr(prefs.tackle, "value", prefs.tackle or ""))
+    if recommendations and tackle in _TACKLE_RANK:
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_tackle(recommendations[key], tackle)
 
     if recommendations and lure_only(prefs):
         for key in ("species", "boat_species"):
@@ -1187,8 +1274,10 @@ def personalize(
             )
             if tip:
                 pack = {**pack, "rows": [tip, *pack["rows"]]}
-        if keep == "release":
+        if keep_choice == "release":
             pack = {**pack, "rows": [*pack["rows"], _RELEASE_TIP]}
+        if tackle in _TACKLE_CAST_OZ:
+            pack = _tackle_weight_note(pack, tackle)
         recommendations["pack"] = pack
 
     hourly = hours_for_style(all_hours, main_style(prefs)) if all_hours else None

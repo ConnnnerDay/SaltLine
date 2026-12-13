@@ -106,6 +106,16 @@ class TidePreference(str, Enum):
     MOVING = "moving"
 
 
+class Tackle(str, Enum):
+    """The heaviest rod and line they usually bring. Fish usually fished
+    with heavier tackle move down "What's biting", and Pack for today says
+    when the day's sinker is more than that rod casts comfortably."""
+
+    LIGHT = "light"  # about 6-12 lb line, light spinning rod
+    MEDIUM = "medium"  # about 12-20 lb line, 7-9 ft rod
+    HEAVY = "heavy"  # 20 lb and up: surf, pier or boat rods
+
+
 class KeepFish(str, Enum):
     """Whether they keep fish to eat: fish commonly kept to eat move up
     "What's biting" for a keeper; a catch-and-release angler gets release
@@ -266,6 +276,7 @@ class UserPreferences(Base):
     min_visibility_nm: Mapped[float | None] = mapped_column(Float, nullable=True)
     # KeepFish values: whether they keep fish to eat.
     keep_fish: Mapped[str | None] = mapped_column(String, nullable=True)
+    tackle: Mapped[str | None] = mapped_column(String, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -308,6 +319,7 @@ class PreferencesOut(BaseModel):
     min_air_temp_f: float | None = None
     min_visibility_nm: float | None = None
     keep_fish: KeepFish | None = None
+    tackle: Tackle | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
@@ -346,6 +358,7 @@ class PreferencesUpdate(BaseModel):
     min_air_temp_f: float | None = Field(default=None, ge=-40, le=100)
     min_visibility_nm: float | None = Field(default=None, ge=0, le=10)
     keep_fish: KeepFish | None = None
+    tackle: Tackle | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None

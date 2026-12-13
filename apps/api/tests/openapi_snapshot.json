@@ -1820,6 +1820,16 @@
             ],
             "title": "Surf Threshold Ft"
           },
+          "tackle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tackle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "target_groups": {
             "anyOf": [
               {
@@ -2081,6 +2091,16 @@
               }
             ],
             "title": "Surf Threshold Ft"
+          },
+          "tackle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tackle"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "target_groups": {
             "anyOf": [
@@ -3004,6 +3024,17 @@
             ],
             "title": "Table Fare"
           },
+          "tackle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tackle"
+          },
           "targets": {
             "default": [],
             "items": {
@@ -3329,6 +3360,16 @@
         ],
         "title": "SpotReportOut",
         "type": "object"
+      },
+      "Tackle": {
+        "description": "The heaviest rod and line they usually bring. Fish usually fished\nwith heavier tackle move down \"What's biting\", and Pack for today says\nwhen the day's sinker is more than that rod casts comfortably.",
+        "enum": [
+          "light",
+          "medium",
+          "heavy"
+        ],
+        "title": "Tackle",
+        "type": "string"
       },
       "TargetGroup": {
         "description": "The original profile's \"What are you mostly fishing for?\".",

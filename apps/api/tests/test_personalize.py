@@ -1222,3 +1222,54 @@ def test_catch_and_release_gets_release_tips_and_no_eating_boost() -> None:
     assert out.recommendations is not None
     assert out.recommendations["species"][0]["id"] == "ladyfish"
     assert out.recommendations["pack"]["rows"][-1]["label"] == "Releasing"
+
+
+def _tackle_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("bull-shark", 80, ["shark"]), "tackle": "heavy"},
+        {**_pick("red-drum", 75, ["inshore_slam"]), "tackle": "medium"},
+        {**_pick("spot", 70, ["bottom"]), "tackle": "light"},
+    ]
+    recs["pack"] = {
+        "headline": "Today",
+        "rows": [{"kind": "weight", "label": "Weight", "value": "2-4 oz pyramid"}],
+    }
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
+    from app.domain.preferences import Tackle
+
+    out = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT))
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["spot", "bull-shark", "red-drum"]
+    assert species[1]["heavy_for_tackle"] is True
+    assert (
+        "Usually fished with heavy rod and line, heavier than your light gear"
+        in species[1]["reasons"]
+    )
+    assert "heavy_for_tackle" not in species[0]
+    weight = out.recommendations["pack"]["rows"][0]["value"]
+    assert "more than most light rods cast well" in weight
+
+    medium = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM))
+    assert medium.recommendations is not None
+    ids = [p["id"] for p in medium.recommendations["species"]]
+    assert ids == ["red-drum", "spot", "bull-shark"]
+    assert medium.recommendations["pack"]["rows"][0]["value"] == "2-4 oz pyramid"
+
+    heavy = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.HEAVY))
+    assert heavy.recommendations is not None
+    assert heavy.recommendations["species"][0]["id"] == "bull-shark"
+
+
+def test_sinker_weights_read_fractions_and_pounds() -> None:
+    from app.domain.personalize import _max_ounces
+
+    assert _max_ounces("2-4 oz pyramid") == 4
+    assert _max_ounces("1/4-1/2 oz split shot") == 0.5
+    assert _max_ounces("8 oz to 1 lb bank sinker") == 16
+    assert _max_ounces("None") is None

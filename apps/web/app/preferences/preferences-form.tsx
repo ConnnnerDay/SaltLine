@@ -23,6 +23,7 @@ import {
   targetGroupsFor,
   type Gear,
   KEEP_FISH,
+  TACKLE,
 } from '@/lib/profile-options'
 
 const EMPTY: Preferences = {
@@ -37,6 +38,7 @@ const EMPTY: Preferences = {
   uses_live_bait: null,
   uses_cut_bait: null,
   keep_fish: null,
+  tackle: null,
   experience: null,
   profile_completed: false,
   target_groups: null,
@@ -413,6 +415,23 @@ export function PreferencesForm({
             />
             <p className="mt-1 text-xs text-text-muted">
               Keepers see fish commonly kept to eat higher up. What you can keep still depends on the rules where you fish.
+            </p>
+          </div>
+          <div className="mt-4">
+            <Chips
+              label="Heaviest rod and line you usually bring"
+              options={TACKLE.map(({ value, label }) => ({ value, label }))}
+              isOn={(value) => preferences.tackle === value}
+              onToggle={(value) =>
+                setPreferences((p) => ({
+                  ...p,
+                  tackle: p.tackle === value ? null : (value as Preferences['tackle']),
+                }))
+              }
+            />
+            <p className="mt-1 text-xs text-text-muted">
+              {TACKLE.find((option) => option.value === preferences.tackle)?.detail ??
+                'Fish usually caught on heavier gear move down your list.'}
             </p>
           </div>
         </Group>

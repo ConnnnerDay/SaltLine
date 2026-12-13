@@ -156,3 +156,12 @@ export const KEEP_FISH = [
   { value: 'sometimes', label: 'Sometimes' },
   { value: 'release', label: 'Release almost everything' },
 ] as const
+
+/** The heaviest rod and line they usually bring. Fish usually fished with
+ * heavier gear move down "What's biting", and Pack for today says when the
+ * day's sinker is more than that rod casts well. */
+export const TACKLE = [
+  { value: 'light', label: 'Light', detail: 'About 6–12 lb line, light spinning rod' },
+  { value: 'medium', label: 'Medium', detail: 'About 12–20 lb line, 7–9 ft rod' },
+  { value: 'heavy', label: 'Heavy', detail: '20 lb and up: surf, pier or boat rods' },
+] as const

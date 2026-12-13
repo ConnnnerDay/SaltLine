@@ -92,6 +92,7 @@ def test_get_with_no_row_returns_defaults(client: TestClient) -> None:
         "min_air_temp_f": None,
         "min_visibility_nm": None,
         "keep_fish": None,
+        "tackle": None,
         "forecast_layout": None,
         "favorite_species": None,
         "theme": None,

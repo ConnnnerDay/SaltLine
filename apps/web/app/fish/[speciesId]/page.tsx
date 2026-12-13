@@ -368,6 +368,22 @@ export default async function FishDetailPage({ params }: Props) {
                     </dd>
                   </>
                 )}
+                {fish.access !== 'protected' && fish.tackle && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Tackle</dt>
+                    <dd className="text-text">
+                      Usually {fish.tackle} rod and line
+                      <span className="block text-xs text-text-muted">
+                        {fish.tackle === 'light'
+                          ? 'About 6–12 lb line'
+                          : fish.tackle === 'medium'
+                            ? 'About 12–20 lb line'
+                            : '20 lb line and up'}
+                        ; size up for big fish, heavy current or structure.
+                      </span>
+                    </dd>
+                  </>
+                )}
                 {fish.access !== 'protected' && quickBait && (
                   <>
                     <dt className="font-semibold text-text-muted">Bait</dt>

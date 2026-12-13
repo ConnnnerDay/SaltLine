@@ -61,6 +61,8 @@ export type FishDetail = FishSummary & {
   table_fare?: TableFare | null
   /** A risk worth checking before eating it, worded for where it applies. */
   eating_note?: string | null
+  /** The rod and line it's usually fished with (apps/api `tackle`). */
+  tackle?: 'light' | 'medium' | 'heavy' | null
   regulations: FishRegulation[]
 }
 

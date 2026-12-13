@@ -238,6 +238,9 @@ class SpeciesPick(BaseModel):
     eating_note: str | None = None
     """A risk worth checking before eating it (ciguatera in some tropical
     waters, mercury advice, puffer toxins), worded for where it applies."""
+    tackle: str | None = None
+    """The rod and line it's usually fished with: "light", "medium" or
+    "heavy". Sized for the fish and the water it lives in, not a rule."""
     targets: list[str] = []
     """The original profile's target groups this species belongs to
     (bottom, pelagic, structure, gamefish, inshore_slam, salmon, flatfish,
@@ -2350,6 +2353,7 @@ def build_fishing_guidance(
                     targets=species.get("targets", []),
                     table_fare=species.get("table_fare"),
                     eating_note=species.get("eating_note"),
+                    tackle=species.get("tackle"),
                     regulation=regulation,
                 ),
             )

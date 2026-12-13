@@ -155,6 +155,8 @@ export type SpeciesPick = {
   /** A caution on eating it that depends on where and what size, such as
    * ciguatera in some tropical waters or mercury advice. */
   eating_note?: string | null
+  /** Usually fished with heavier rod and line than the angler brings. */
+  heavy_for_tackle?: boolean
 }
 
 /** Sprint 35's `app.domain.guidance.FishingGuidance`. */
@@ -1042,6 +1044,11 @@ function WhatsBiting({
                   {pick.good_eating && (
                     <span className="rounded-full border border-go-border bg-go-bg px-2 py-0.5 text-xs font-semibold text-go-text">
                       Good to eat
+                    </span>
+                  )}
+                  {pick.heavy_for_tackle && (
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-muted">
+                      Heavier gear
                     </span>
                   )}
                   {pick.bait_mostly && (

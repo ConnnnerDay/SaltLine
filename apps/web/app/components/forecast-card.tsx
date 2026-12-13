@@ -150,6 +150,11 @@ export type SpeciesPick = {
   matches_profile?: boolean
   /** A lure or fly angler's pick that's caught on bait, not lures (apps/api). */
   bait_mostly?: boolean
+  /** A keeper's pick that's commonly kept to eat (apps/api). */
+  good_eating?: boolean
+  /** A caution on eating it that depends on where and what size, such as
+   * ciguatera in some tropical waters or mercury advice. */
+  eating_note?: string | null
 }
 
 /** Sprint 35's `app.domain.guidance.FishingGuidance`. */
@@ -1034,6 +1039,11 @@ function WhatsBiting({
                       Your target
                     </span>
                   )}
+                  {pick.good_eating && (
+                    <span className="rounded-full border border-go-border bg-go-bg px-2 py-0.5 text-xs font-semibold text-go-text">
+                      Good to eat
+                    </span>
+                  )}
                   {pick.bait_mostly && (
                     <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-muted">
                       Mostly on bait
@@ -1062,6 +1072,12 @@ function WhatsBiting({
                         {pick.hook_size}
                       </>
                     )}
+                  </p>
+                )}
+                {pick.eating_note && profile?.keep_fish && profile.keep_fish !== 'release' && (
+                  <p className="text-sm text-text">
+                    <span className="text-text-muted">If you keep it: </span>
+                    {pick.eating_note}
                   </p>
                 )}
                 {pick.regulation && (

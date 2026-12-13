@@ -22,6 +22,7 @@ import {
   TARGET_GROUPS,
   targetGroupsFor,
   type Gear,
+  KEEP_FISH,
 } from '@/lib/profile-options'
 
 const EMPTY: Preferences = {
@@ -35,6 +36,7 @@ const EMPTY: Preferences = {
   uses_lures: null,
   uses_live_bait: null,
   uses_cut_bait: null,
+  keep_fish: null,
   experience: null,
   profile_completed: false,
   target_groups: null,
@@ -396,6 +398,22 @@ export function PreferencesForm({
                 />
               </div>
             ))}
+          </div>
+          <div className="mt-4">
+            <Chips
+              label="Keep fish to eat?"
+              options={[...KEEP_FISH]}
+              isOn={(value) => preferences.keep_fish === value}
+              onToggle={(value) =>
+                setPreferences((p) => ({
+                  ...p,
+                  keep_fish: p.keep_fish === value ? null : (value as Preferences['keep_fish']),
+                }))
+              }
+            />
+            <p className="mt-1 text-xs text-text-muted">
+              Keepers see fish commonly kept to eat higher up. What you can keep still depends on the rules where you fish.
+            </p>
           </div>
         </Group>
 

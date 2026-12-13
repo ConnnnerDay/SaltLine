@@ -1289,6 +1289,16 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "KeepFish": {
+        "description": "Whether they keep fish to eat: fish commonly kept to eat move up\n\"What's biting\" for a keeper; a catch-and-release angler gets release\ntips instead. Never a claim about what may be kept: that's the rules'.",
+        "enum": [
+          "keep",
+          "sometimes",
+          "release"
+        ],
+        "title": "KeepFish",
+        "type": "string"
+      },
       "LegalNow": {
         "properties": {
           "boat_status": {
@@ -1751,6 +1761,16 @@
               }
             ]
           },
+          "keep_fish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeepFish"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_air_temp_f": {
             "anyOf": [
               {
@@ -1983,6 +2003,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ForecastLayout"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "keep_fish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeepFish"
               },
               {
                 "type": "null"
@@ -2873,6 +2903,17 @@
             "title": "Conditions",
             "type": "array"
           },
+          "eating_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eating Note"
+          },
           "explanation_cold": {
             "title": "Explanation Cold",
             "type": "string"
@@ -2951,6 +2992,17 @@
                 "type": "null"
               }
             ]
+          },
+          "table_fare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Fare"
           },
           "targets": {
             "default": [],

@@ -24,6 +24,7 @@ import {
   EXPERIENCE,
   type Gear,
   type GroupPhoto,
+  KEEP_FISH,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
@@ -143,6 +144,7 @@ export function ProfileSetup({
   const [lures, setLures] = useState<Gear | null>(null)
   const [liveBait, setLiveBait] = useState<Gear | null>(null)
   const [cutBait, setCutBait] = useState<Gear | null>(null)
+  const [keepFish, setKeepFish] = useState<string | null>(null)
   const [comfort, setComfort] = useState<string | null>(null)
   // Limits are stored in knots / feet and typed in the chosen units.
   const [units, setUnits] = useState<Units>('imperial')
@@ -194,7 +196,7 @@ export function ProfileSetup({
     types.length > 0 || methods.length > 0,
     targets.length > 0,
     times.length > 0 || tide !== null,
-    lures !== null || liveBait !== null || cutBait !== null,
+    lures !== null || liveBait !== null || cutBait !== null || keepFish !== null,
     windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null || fogNm !== null,
     experience !== null,
     true,
@@ -254,6 +256,7 @@ export function ProfileSetup({
         if (draft.lures) setLures(draft.lures)
         if (draft.liveBait) setLiveBait(draft.liveBait)
         if (draft.cutBait) setCutBait(draft.cutBait)
+        if (typeof draft.keepFish === 'string') setKeepFish(draft.keepFish)
         if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
         if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
         if (typeof draft.rainPct === 'number') setRainPct(draft.rainPct)
@@ -275,13 +278,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -305,6 +308,7 @@ export function ProfileSetup({
         setLures((current) => current ?? saved.uses_lures)
         setLiveBait((current) => current ?? saved.uses_live_bait)
         setCutBait((current) => current ?? saved.uses_cut_bait)
+        setKeepFish((current) => current ?? saved.keep_fish ?? null)
         setWindKt((current) => current ?? saved.wind_threshold_kt)
         setSurfFt((current) => current ?? saved.surf_threshold_ft)
         setRainPct((current) => current ?? saved.rain_limit_pct ?? null)
@@ -359,6 +363,7 @@ export function ProfileSetup({
       uses_lures: lures,
       uses_live_bait: liveBait,
       uses_cut_bait: cutBait,
+      keep_fish: keepFish as Preferences['keep_fish'],
       wind_threshold_kt: windKt,
       surf_threshold_ft: surfFt,
       rain_limit_pct: rainPct,
@@ -687,6 +692,23 @@ export function ProfileSetup({
           <GearRow label="Lures" icon={<GearIcon gear="lures" className="h-7 w-9 text-primary" />} value={lures} onChange={setLures} />
           <GearRow label="Live bait" icon={<GearIcon gear="live" className="h-7 w-9 text-primary" />} value={liveBait} onChange={setLiveBait} />
           <GearRow label="Cut bait" icon={<GearIcon gear="cut" className="h-7 w-9 text-primary" />} value={cutBait} onChange={setCutBait} />
+          <div className="flex flex-col gap-2" role="group" aria-label="Do you keep fish to eat?">
+            <span className="text-sm font-medium text-text">Do you keep fish to eat?</span>
+            <div className="flex flex-wrap gap-2">
+              {KEEP_FISH.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={keepFish === option.value}
+                  onClick={() => setKeepFish((current) => (current === option.value ? null : option.value))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="text-xs text-text-muted">
+              Keepers see fish that are commonly kept to eat higher up. What you can keep, and how many, still depends on the rules where you fish.
+            </p>
+          </div>
         </div>
       )}
 
@@ -877,6 +899,7 @@ export function ProfileSetup({
                     .map(([name, value]) => (value === 'sometimes' ? `${name} (sometimes)` : name))
                     .join(', ') || null,
               },
+              { step: 4, label: 'Keep fish', value: KEEP_FISH.find((option) => option.value === keepFish)?.label ?? null },
               {
                 step: 5,
                 label: 'Limits',
@@ -982,6 +1005,7 @@ type Draft = {
   lures: Gear | null
   liveBait: Gear | null
   cutBait: Gear | null
+  keepFish?: string | null
   windKt: number | null
   surfFt: number | null
   rainPct?: number | null

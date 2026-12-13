@@ -20,6 +20,7 @@ export type Preferences = {
   uses_lures: 'yes' | 'sometimes' | 'no' | null
   uses_live_bait: 'yes' | 'sometimes' | 'no' | null
   uses_cut_bait: 'yes' | 'sometimes' | 'no' | null
+  keep_fish?: 'keep' | 'sometimes' | 'release' | null
   experience: 'beginner' | 'intermediate' | 'experienced' | null
   profile_completed: boolean
   target_groups: string[] | null

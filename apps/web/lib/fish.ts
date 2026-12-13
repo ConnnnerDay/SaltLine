@@ -57,7 +57,23 @@ export type FishDetail = FishSummary & {
   explanation_cold: string
   explanation_warm: string
   conditions: string[]
+  /** How often anglers keep it to eat (apps/api `table_fare`). */
+  table_fare?: TableFare | null
+  /** A risk worth checking before eating it, worded for where it applies. */
+  eating_note?: string | null
   regulations: FishRegulation[]
+}
+
+export type TableFare = 'good' | 'fair' | 'rarely' | 'no' | 'bait'
+
+/** Plain words for `table_fare`. How many can be kept, and when, is the
+ * regulation's to say: these are only about eating. */
+export const TABLE_FARE: Record<TableFare, string> = {
+  good: 'Commonly kept to eat',
+  fair: 'Some anglers keep it to eat',
+  rarely: 'Rarely kept to eat',
+  no: 'Not eaten',
+  bait: 'Mostly used as bait',
 }
 
 /** apps/api's `conditions_region` keys, in coast order. */

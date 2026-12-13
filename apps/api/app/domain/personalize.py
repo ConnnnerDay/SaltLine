@@ -540,6 +540,46 @@ def _rerank_for_lures(species: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(out, key=lambda pick: pick["score"], reverse=True)
 
 
+_EATING_BONUS = {"keep": 8, "sometimes": 4}
+_RELEASE_TIP = {
+    "kind": "tip",
+    "label": "Releasing",
+    "value": (
+        "A circle hook, wet hands and a quick photo help a released fish swim "
+        "off strong. Fish pulled up from deep water may need a descending "
+        "device: some places require one, so check the rules where you fish."
+    ),
+}
+
+
+def _rerank_for_eating(
+    species: list[dict[str, Any]], keep: str
+) -> list[dict[str, Any]]:
+    """For someone who keeps fish to eat: fish commonly kept to eat move up,
+    marked `good_eating`. Only the open-season ones say "season open here";
+    whether a given fish is big enough, and how many, is still the rules'."""
+    bonus = _EATING_BONUS.get(keep, 0)
+    if not bonus:
+        return species
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        if pick.get("table_fare") == "good":
+            score = pick["score"] + bonus
+            status = (pick.get("regulation") or {}).get("season_status")
+            reason = "Commonly kept to eat" + (
+                " (season open here this month)" if status == "open" else ""
+            )
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [*pick.get("reasons", []), reason],
+                "good_eating": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
 def _rerank_for_targets(
     species: list[dict[str, Any]], targets: list[str]
 ) -> list[dict[str, Any]]:
@@ -1068,6 +1108,12 @@ def personalize(
         )
         recommendations["pack"] = _rebuilt_pack(recommendations, conditions, envelope)
 
+    keep = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
+    if recommendations and keep in _EATING_BONUS:
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_eating(recommendations[key], keep)
+
     if recommendations and lure_only(prefs):
         for key in ("species", "boat_species"):
             if recommendations.get(key):
@@ -1141,6 +1187,8 @@ def personalize(
             )
             if tip:
                 pack = {**pack, "rows": [tip, *pack["rows"]]}
+        if keep == "release":
+            pack = {**pack, "rows": [*pack["rows"], _RELEASE_TIP]}
         recommendations["pack"] = pack
 
     hourly = hours_for_style(all_hours, main_style(prefs)) if all_hours else None

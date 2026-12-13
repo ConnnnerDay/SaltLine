@@ -11,7 +11,7 @@ import { SpeciesPhotoFigure } from '@/app/components/species-photo'
 import { auth } from '@/lib/auth'
 import { InternalApiError, internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
-import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, TARGET_LABEL, ZONE_LABEL, absentIn, monthSpan, monthsFor, seasonKey, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
+import { ACCESS_LABEL, MONTH_NAMES, TABLE_FARE, REGION_LABEL, TARGET_LABEL, ZONE_LABEL, absentIn, monthSpan, monthsFor, seasonKey, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
 import { localizeText, temp, type Units } from '@/lib/units'
 import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
@@ -358,6 +358,15 @@ export default async function FishDetailPage({ params }: Props) {
                       <dd className="text-text">{quickKeep}</dd>
                     </>
                   )
+                )}
+                {fish.access !== 'protected' && fish.table_fare && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Eating</dt>
+                    <dd className="text-text">
+                      {TABLE_FARE[fish.table_fare]}
+                      {fish.eating_note && <span className="block text-xs text-marginal-text">{fish.eating_note}</span>}
+                    </dd>
+                  </>
                 )}
                 {fish.access !== 'protected' && quickBait && (
                   <>

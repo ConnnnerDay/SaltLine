@@ -106,6 +106,16 @@ class TidePreference(str, Enum):
     MOVING = "moving"
 
 
+class KeepFish(str, Enum):
+    """Whether they keep fish to eat: fish commonly kept to eat move up
+    "What's biting" for a keeper; a catch-and-release angler gets release
+    tips instead. Never a claim about what may be kept: that's the rules'."""
+
+    KEEP = "keep"  # usually keep some to eat
+    SOMETIMES = "sometimes"
+    RELEASE = "release"  # release almost everything
+
+
 class GearUse(str, Enum):
     YES = "yes"
     SOMETIMES = "sometimes"
@@ -254,6 +264,8 @@ class UserPreferences(Base):
     # Fog: hours the forecast gives visibility under this (nm) are left out
     # of their best window and named. Hour by hour, never the whole day.
     min_visibility_nm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # KeepFish values: whether they keep fish to eat.
+    keep_fish: Mapped[str | None] = mapped_column(String, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -295,6 +307,7 @@ class PreferencesOut(BaseModel):
     rain_limit_pct: int | None = None
     min_air_temp_f: float | None = None
     min_visibility_nm: float | None = None
+    keep_fish: KeepFish | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
@@ -332,6 +345,7 @@ class PreferencesUpdate(BaseModel):
     rain_limit_pct: int | None = Field(default=None, ge=0, le=100)
     min_air_temp_f: float | None = Field(default=None, ge=-40, le=100)
     min_visibility_nm: float | None = Field(default=None, ge=0, le=10)
+    keep_fish: KeepFish | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None

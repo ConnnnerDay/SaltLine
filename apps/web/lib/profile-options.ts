@@ -148,3 +148,11 @@ export const EXPERIENCE = [
   },
 ] as const
 
+/** Whether they keep fish to eat: fish commonly kept to eat move up
+ * "What's biting" for a keeper; catch and release gets release tips.
+ * What may be kept, and how many, is always the rules' to say. */
+export const KEEP_FISH = [
+  { value: 'keep', label: 'Usually keep some to eat' },
+  { value: 'sometimes', label: 'Sometimes' },
+  { value: 'release', label: 'Release almost everything' },
+] as const

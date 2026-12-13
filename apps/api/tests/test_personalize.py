@@ -1184,3 +1184,41 @@ def test_a_zero_limit_saved_before_counts_as_no_limit() -> None:
         )
         == []
     )
+
+
+def _eating_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("ladyfish", 74, ["gamefish"]), "table_fare": "rarely"},
+        {
+            **_pick("spot", 70, ["bottom"]),
+            "table_fare": "good",
+            "regulation": {"state": "NC", "season_status": "open"},
+        },
+        {**_pick("red-drum", 69, ["inshore_slam"]), "table_fare": "good"},
+    ]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_a_keeper_sees_fish_commonly_kept_to_eat_move_up() -> None:
+    from app.domain.preferences import KeepFish
+
+    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP))
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["spot", "red-drum", "ladyfish"]
+    assert species[0]["good_eating"] is True
+    assert "Commonly kept to eat (season open here this month)" in species[0]["reasons"]
+    # No season known: no claim about it.
+    assert "Commonly kept to eat" in species[1]["reasons"]
+    assert "good_eating" not in species[2]
+
+
+def test_catch_and_release_gets_release_tips_and_no_eating_boost() -> None:
+    from app.domain.preferences import KeepFish
+
+    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.RELEASE))
+    assert out.recommendations is not None
+    assert out.recommendations["species"][0]["id"] == "ladyfish"
+    assert out.recommendations["pack"]["rows"][-1]["label"] == "Releasing"

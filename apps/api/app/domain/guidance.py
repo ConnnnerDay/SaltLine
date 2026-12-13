@@ -231,6 +231,13 @@ class SpeciesPick(BaseModel):
     sinker: str
     lures: str
     regulation: Regulation | None = None
+    table_fare: str | None = None
+    """How often anglers keep it to eat: "good" (commonly kept), "fair"
+    (some keep it), "rarely", "no" (not eaten) or "bait". Whether it can
+    be kept here, and how many, is the regulation's to say."""
+    eating_note: str | None = None
+    """A risk worth checking before eating it (ciguatera in some tropical
+    waters, mercury advice, puffer toxins), worded for where it applies."""
     targets: list[str] = []
     """The original profile's target groups this species belongs to
     (bottom, pelagic, structure, gamefish, inshore_slam, salmon, flatfish,
@@ -2341,6 +2348,8 @@ def build_fishing_guidance(
                     **fit_tackle(species, regulation),
                     sinker=species["sinker"],
                     targets=species.get("targets", []),
+                    table_fare=species.get("table_fare"),
+                    eating_note=species.get("eating_note"),
                     regulation=regulation,
                 ),
             )

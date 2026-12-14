@@ -192,6 +192,7 @@ from app.domain.normalize import (
     normalize_water_temperature,
 )
 from app.domain.outlook import (
+    THUNDER_PCT,
     DayOutlook,
     DayScore,
     WaveStory,
@@ -773,9 +774,10 @@ def _precip_today(
 
 
 _STORM_RANK = {"slight": 1, "chance": 2, "likely": 3}
-# The hourly chance of thunder that makes each grade (NWS words 10-24%
-# a "slight chance", 25-54% a "chance", 55% and up "likely").
-_THUNDER_GRADES = (("likely", 55.0), ("chance", 25.0), ("slight", 10.0))
+# The hourly chance of thunder that makes each grade: "likely" from 55%,
+# a "chance" from the Week tab's storm threshold (`THUNDER_PCT`), "slight"
+# from 10%.
+_THUNDER_GRADES = (("likely", 55.0), ("chance", THUNDER_PCT), ("slight", 10.0))
 
 
 def _clock(moment: datetime) -> str:

@@ -336,6 +336,10 @@ class ForecastScore(BaseModel):
     verdict: ScoreVerdict
     factors: list[ScoreFactor]
     summary: str
+    # What the score would be without the thunderstorm cap, when the cap
+    # lowered it: `personalize` lifts the cap for an angler whose usual
+    # hours miss the storm hours.
+    storm_cap_from: int | None = None
 
 
 def wind_orientation_for_region(conditions_region: str) -> str:
@@ -1067,15 +1071,19 @@ def score_conditions(
     # keep it out of Fair or better, whatever the fish are doing.
     if dangerous:
         score = min(score, _VERDICT_CHALLENGING - 1)
-    elif storms:
+    uncapped = score
+    if storms and not dangerous:
         score = min(score, _VERDICT_FAIR - 1)
     # Big surf: 9-14 ft seas at Brookings were rating Good for surf
     # fishing because calm wind and a strong bite made up the points.
     if profile.surf_cap and wave_range is not None:
         if wave_range[1] > _SURF_POOR_FT:
             score = min(score, _VERDICT_CHALLENGING - 1)
+            uncapped = min(uncapped, _VERDICT_CHALLENGING - 1)
         elif wave_range[1] > _WAVE_HEAVY_FT:
             score = min(score, _VERDICT_FAIR - 1)
+            uncapped = min(uncapped, _VERDICT_FAIR - 1)
+    storm_cap_from = round(uncapped) if round(uncapped) > round(score) else None
     if score >= _VERDICT_EXCELLENT:
         verdict = ScoreVerdict.EXCELLENT
     elif score >= _VERDICT_GOOD:
@@ -1091,5 +1099,9 @@ def score_conditions(
     summary = _summary(factors[:4])
 
     return ForecastScore(
-        score=round(score), verdict=verdict, factors=factors, summary=summary
+        score=round(score),
+        verdict=verdict,
+        factors=factors,
+        summary=summary,
+        storm_cap_from=storm_cap_from,
     )

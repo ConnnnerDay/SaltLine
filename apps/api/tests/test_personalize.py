@@ -1410,3 +1410,62 @@ def test_closed_season_fish_count_for_a_catch_and_release_angler() -> None:
     assert season(KeepFish.RELEASE) == (
         "1 of what you fish for in their best water at 60°F"
     )
+
+
+def test_storm_cap_lifts_when_storms_miss_usual_hours() -> None:
+    """Storms likely at 7-10 PM don't cap a dawn-and-morning angler's day,
+    but still do for an evening angler."""
+    from datetime import date as _date
+
+    from app.domain.personalize import _apply_storm_hours
+
+    conditions = {
+        "score": {
+            "score": 47,
+            "verdict": "Challenging",
+            "factors": [
+                {"impact": -15, "description": "Thunderstorms likely 7 PM–10 PM"},
+                {"impact": 8, "description": "Dawn bite window"},
+            ],
+            "summary": "",
+            "storm_cap_from": 62,
+        },
+        "days": [
+            {
+                "date": "2026-07-01",
+                "storms": [
+                    {
+                        "start": "2026-07-01T19:00:00-04:00",
+                        "end": "2026-07-01T22:00:00-04:00",
+                        "max_pct": 60,
+                    }
+                ],
+            }
+        ],
+    }
+    today = _date(2026, 7, 1)
+    tz = "America/New_York"
+    morning = _apply_storm_hours(conditions, {5, 6, 7, 8, 9, 10}, today, tz)
+    assert morning["score"]["score"] == 71
+    assert morning["score"]["verdict"] == "Good"
+    storm = next(
+        f for f in morning["score"]["factors"] if f["description"].startswith("Thunder")
+    )
+    assert storm == {
+        "impact": -6,
+        "description": "Thunderstorms likely 7 PM\u201310 PM, outside your usual hours",
+    }
+    evening = _apply_storm_hours(conditions, {18, 19, 20}, today, tz)
+    assert evening["score"]["score"] == 47
+    assert _apply_storm_hours(conditions, set(), today, tz)["score"]["score"] == 47
+
+
+def test_storm_cap_is_recorded_only_when_it_lowers_the_score() -> None:
+    from app.domain.scoring import score_conditions
+
+    capped = score_conditions(
+        (5, 8), (1, 2), storms=True, storm_chance="likely", sky="clear"
+    )
+    calm = score_conditions((5, 8), (1, 2))
+    assert capped.storm_cap_from is None or capped.storm_cap_from > (capped.score or 0)
+    assert calm.storm_cap_from is None

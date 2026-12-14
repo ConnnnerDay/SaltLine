@@ -450,6 +450,66 @@ def _verdict_for(score: float) -> str:
     return "Poor"
 
 
+def _as_datetime(value: Any) -> datetime:
+    return value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+
+
+# Thunderstorms likely, but only outside the angler's usual hours: no cap,
+# and the line counts for this much instead of the full storm penalty.
+_STORMS_ELSEWHERE_IMPACT = -6
+
+
+def _apply_storm_hours(
+    conditions: dict[str, Any], usual: set[int], today: date, tz_name: str
+) -> dict[str, Any]:
+    """*conditions* with today's thunderstorm cap lifted when the storm
+    hours (the hourly forecast's, as the Week tab names them) all miss the
+    angler's usual hours. Storms likely at 8 PM shouldn't cap the day of
+    someone who fishes dawn and morning. Without usual hours or hourly
+    storm data, the cap stays."""
+    score = dict(conditions.get("score") or {})
+    lifted_from = score.get("storm_cap_from")
+    if not usual or lifted_from is None or score.get("score") is None:
+        return conditions
+    day = next(
+        (d for d in conditions.get("days") or [] if d.get("date") == today.isoformat()),
+        None,
+    )
+    spans = (day or {}).get("storms") or []
+    if not spans:
+        return conditions
+    zone = safe_zone(tz_name)
+    stormy: set[int] = set()
+    for span in spans:
+        moment = _as_datetime(span["start"]).astimezone(zone)
+        end = _as_datetime(span["end"]).astimezone(zone)
+        while moment < end:
+            stormy.add(moment.hour)
+            moment += timedelta(hours=1)
+    if not stormy or stormy & usual:
+        return conditions
+    factors = []
+    gained = 0
+    for factor in score.get("factors") or []:
+        description = str(factor.get("description") or "")
+        if description.startswith("Thunderstorms"):
+            gained = _STORMS_ELSEWHERE_IMPACT - int(factor.get("impact") or 0)
+            factor = {
+                **factor,
+                "impact": _STORMS_ELSEWHERE_IMPACT,
+                "description": f"{description}, outside your usual hours",
+            }
+        factors.append(factor)
+    new = max(SCORE_FLOOR, min(100, lifted_from + gained))
+    score.update(
+        score=new,
+        verdict=_verdict_for(new),
+        factors=sorted(factors, key=lambda f: -abs(f["impact"])),
+        storm_cap_from=None,
+    )
+    return {**conditions, "score": score}
+
+
 def _apply_method_wind(
     conditions: dict[str, Any], prefs: PreferencesOut
 ) -> dict[str, Any]:
@@ -1357,6 +1417,12 @@ def personalize(
 
     if conditions is not None:
         conditions = _score_for_style(conditions, prefs)
+        conditions = _apply_storm_hours(
+            conditions,
+            usual_hours_for(prefs, all_hours),
+            local_today,
+            envelope.location.timezone,
+        )
         conditions = _apply_method_wind(conditions, prefs)
         conditions = _apply_target_season(conditions, envelope.recommendations, prefs)
         conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)

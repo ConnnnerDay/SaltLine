@@ -1721,13 +1721,16 @@ export function ForecastCard({
   const verdict = score?.verdict ?? 'Unknown'
   const conditions = forecast.conditions
   // The waves a shore angler's sinker fights: the beach's surf, not the
-  // marine forecast's seas further out.
+  // marine forecast's seas further out. The near-shore range is the rest of
+  // today's, the same one the score uses (never under a nearby buoy).
   const shoreWaves = nearShoreWaves(
     (conditions as { weather?: { surf_zone?: { periods?: { surf_height: string | null }[] } | null } | null } | null)
       ?.weather?.surf_zone?.periods?.[0]?.surf_height,
-    (forecast.hourly_outlook?.hours ?? [])
-      .filter((hour) => new Date(hour.time).getTime() >= Date.parse(forecast.generated_at) - 3_600_000)
-      .map((hour) => hour.wave_ft),
+    conditions?.shore_wave_range_ft
+      ? conditions.shore_wave_range_ft
+      : (forecast.hourly_outlook?.hours ?? [])
+          .filter((hour) => new Date(hour.time).getTime() >= Date.parse(forecast.generated_at) - 3_600_000)
+          .map((hour) => hour.wave_ft),
     conditions?.wave_range_ft,
   )
   const waterTemp = conditions?.water_temperature

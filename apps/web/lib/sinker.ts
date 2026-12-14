@@ -81,7 +81,7 @@ export function sinkerAdvice(
 }
 
 /** The waves a shore angler's sinker fights, best source first: the surf
- * zone forecast's surf height at the beach, else the next 24 hours of
+ * zone forecast's surf height at the beach, else the rest of today's
  * near-shore waves, else the marine forecast's seas (which run well past
  * the breakers and can be twice the surf). */
 export function nearShoreWaves(

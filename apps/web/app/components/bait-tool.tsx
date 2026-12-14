@@ -24,6 +24,10 @@ export type BaitTool =
   | 'scraper'
   | 'squid_jig'
   | 'fiddler_bucket'
+  | 'eel_pot'
+  | 'grunion'
+  | 'ohiki'
+  | 'tiny_hook'
 
 export const TOOL_FOR: Partial<Record<BaitMethodId, BaitTool>> = {
   sand_fleas: 'rake',
@@ -42,6 +46,11 @@ export const TOOL_FOR: Partial<Record<BaitMethodId, BaitTool>> = {
   bait_pump: 'bait_pump',
   opae: 'dip_net',
   squid: 'squid_jig',
+  eels: 'eel_pot',
+  grunion: 'grunion',
+  ohiki: 'ohiki',
+  oama: 'tiny_hook',
+  shiner_perch: 'tiny_hook',
 }
 
 const DESCRIPTIONS: Record<BaitTool, string> = {
@@ -60,6 +69,14 @@ const DESCRIPTIONS: Record<BaitTool, string> = {
   fork: 'A digging fork turning over mud on a low-tide flat, with worms in the turned mud.',
   scraper: 'A putty knife scraping mussels and barnacles off a piling at the low-tide line.',
   squid_jig: 'A squid jig sinking at the edge of a light at night: a shrimp-shaped body with a crown of fine barbless pins at the tail.',
+  eel_pot:
+    'A cylinder eel pot on the bottom of a creek on a rope to a float, with a funnel at the end, bait inside and an eel going in.',
+  grunion:
+    'Grunion spawning on wet sand at night after a high tide: silver fish half-buried tail first, with a wave sliding back, caught by hand.',
+  ohiki:
+    'A flashlight beam on a sandy beach at night with pale ghost crabs running toward their holes and a bucket beside it.',
+  tiny_hook:
+    'A light rod tip over the water with a small float and a tiny hook baited with a pinch of bread, small fish nosing it.',
   fiddler_bucket:
     'A bucket sunk level with the mud on a low-tide marsh bank, with fiddler crabs (one big claw each) walking toward it from their burrows.',
 }
@@ -235,6 +252,77 @@ function crabTrap(ctx: Ctx, crab: string) {
       <Label x={176} y={64}>Bait hung</Label>
       <Label x={176} y={78}>inside</Label>
     </>
+  )
+}
+
+/** A label on a night scene: light text with a dark halo in either theme,
+ * since the sky behind it is dark in both. */
+function NightLabel({
+  x,
+  y,
+  children,
+  anchor = 'start',
+}: {
+  x: number
+  y: number
+  children: string
+  anchor?: 'start' | 'middle' | 'end'
+}) {
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      strokeWidth={2.4}
+      strokeLinejoin="round"
+      stroke="#0f1c2b"
+      strokeOpacity={0.7}
+      paintOrder="stroke"
+      fill="#e6ecef"
+      className="text-[11.5px] font-medium"
+    >
+      {children}
+    </text>
+  )
+}
+
+function Eel({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path
+        d="M 0 0 C 8 -6 16 6 24 0 C 30 -4 36 2 40 0"
+        fill="none"
+        stroke="#4a4a2a"
+        strokeWidth={3.4}
+        strokeLinecap="round"
+      />
+      <path d="M 0 0 C 8 -6 16 6 24 0 C 30 -4 36 2 40 0" fill="none" stroke="#a7a26a" strokeWidth={1} opacity={0.6} />
+      <circle cx={1.4} cy={-0.6} r={0.6} fill="#1c1917" />
+    </g>
+  )
+}
+
+function Grunion({ x, y, angle = -60 }: { x: number; y: number; angle?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <path d="M -10 0 C -6 -3 4 -3 8 -0.6 L 12 -3 L 11 0 L 12 3 L 8 0.6 C 4 3 -6 3 -10 0 Z" fill="#dfe7ec" stroke="#5d6b75" strokeWidth={0.5} />
+      <path d="M -8 0 H 7" stroke="#6d8fb0" strokeWidth={1} opacity={0.8} />
+      <circle cx={-7} cy={-0.6} r={0.8} fill="#1c1917" />
+    </g>
+  )
+}
+
+function GhostCrab({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g stroke="#bdb49b" strokeWidth={0.8} fill="none" strokeLinecap="round">
+        <path d="M -4 1 l -4 3 M -3 2 l -3 4 M 4 1 l 4 3 M 3 2 l 3 4" />
+      </g>
+      <path d="M -5 0 C -4 -3.4 4 -3.4 5 0 C 3 2.4 -3 2.4 -5 0 Z" fill="#efe7d2" stroke="#9c9277" strokeWidth={0.5} />
+      <path d="M -2 -2.6 V -5 M 2 -2.6 V -5" stroke="#9c9277" strokeWidth={0.6} />
+      <circle cx={-2} cy={-5.2} r={0.8} fill="#1c1917" />
+      <circle cx={2} cy={-5.2} r={0.8} fill="#1c1917" />
+    </g>
   )
 }
 
@@ -553,6 +641,92 @@ const DRAW: Record<BaitTool, (ctx: Ctx) => React.ReactNode> = {
         })}
       </g>
       <Label x={236} y={110} anchor="end">Crown of barbless pins</Label>
+    </>
+  ),
+  eel_pot: (ctx) => (
+    <>
+      <Water {...ctx} floor={100} />
+      {/* A cylinder pot lying on the bottom, funnel toward the current. */}
+      <ellipse cx={170} cy={82} rx={12} ry={18} fill={ctx.url('wire')} stroke={STEEL.dark} strokeWidth={1.2} />
+      <path d="M 70 64 H 170 M 70 100 H 170" stroke={STEEL.dark} strokeWidth={1.2} />
+      <rect x={70} y={64} width={100} height={36} fill={ctx.url('wire')} />
+      <rect x={70} y={64} width={100} height={36} fill={ctx.url('galv')} />
+      <ellipse cx={70} cy={82} rx={12} ry={18} fill={ctx.url('wire')} stroke={STEEL.dark} strokeWidth={1.2} />
+      {/* The funnel: wide at the mouth, a small hole inside. */}
+      <path d="M 60 66 L 86 79 M 60 98 L 86 85" stroke={STEEL.mid} strokeWidth={1} />
+      <ellipse cx={87} cy={82} rx={2.4} ry={3.6} fill="#2c3135" opacity={0.6} />
+      {/* Bait inside, and an eel nosing in. */}
+      <path d="M 128 76 c 3 -3 12 -3 14 0 l -1 9 c -4 2 -9 2 -12 0 Z" fill="#f2b6a8" stroke="#b5655a" strokeWidth={0.5} />
+      <Eel x={14} y={84} />
+      <Rope d="M 170 64 C 178 40 196 22 214 10" />
+      <ellipse cx={218} cy={8} rx={8} ry={4} fill="#f08a4b" stroke="#a63f1a" strokeWidth={0.6} />
+      <Label x={6} y={14}>Set overnight on the bottom</Label>
+      <Label x={6} y={58}>Funnel in</Label>
+      <Label x={236} y={30} anchor="end">Float</Label>
+      <Label x={128} y={114} anchor="middle">Bait inside</Label>
+    </>
+  ),
+  grunion: (ctx) => (
+    <>
+      {/* Night: the wet slope after a high tide, a wave sliding back. */}
+      <rect x={0} y={0} width={240} height={120} fill="#0f1c2b" opacity={0.85} />
+      <circle cx={210} cy={18} r={7} fill="#f3eccf" opacity={0.9} />
+      <path d="M 0 40 C 60 44 140 52 240 60 V 120 H 0 Z" fill={ctx.url('sand')} />
+      <path d="M 0 40 C 60 44 140 52 240 60 V 34 C 140 30 60 26 0 22 Z" fill={ctx.url('water')} />
+      <path d="M 0 40 C 60 44 140 52 240 60" fill="none" stroke="#ffffff" strokeWidth={1.6} opacity={0.55} strokeDasharray="4 3" />
+      <path d="M 0 52 C 60 56 140 64 240 72" fill="none" stroke="#ffffff" strokeWidth={0.6} opacity={0.25} />
+      {/* Females dug in tail first, males curled beside them. */}
+      <Grunion x={70} y={70} angle={-70} />
+      <Grunion x={84} y={74} angle={-20} />
+      <Grunion x={132} y={78} angle={-75} />
+      <Grunion x={146} y={84} angle={10} />
+      <Grunion x={180} y={88} angle={-65} />
+      <NightLabel x={6} y={14}>Night, after the high tide</NightLabel>
+      <NightLabel x={236} y={112} anchor="end">By hand only, on open run nights</NightLabel>
+    </>
+  ),
+  ohiki: (ctx) => (
+    <>
+      <rect x={0} y={0} width={240} height={120} fill="#0f1c2b" opacity={0.85} />
+      <path d="M 0 30 C 80 26 160 34 240 30 V 0 H 0 Z" fill={ctx.url('water')} />
+      <rect x={0} y={30} width={240} height={90} fill={ctx.url('sand')} />
+      {/* The flashlight's beam fanning across the sand. */}
+      <path d="M 26 104 L 230 48 L 230 112 Z" fill={ctx.url('light')} />
+      <rect x={10} y={100} width={22} height={8} rx={2} transform="rotate(-14 21 104)" fill="#3d464e" stroke="#1c2125" strokeWidth={0.6} />
+      {[
+        [96, 92],
+        [150, 70],
+        [198, 86],
+      ].map(([hx, hy]) => (
+        <ellipse key={hx} cx={hx + 18} cy={hy + 6} rx={3} ry={1.4} fill="#3e3222" />
+      ))}
+      <GhostCrab x={96} y={92} />
+      <GhostCrab x={150} y={70} />
+      <GhostCrab x={198} y={86} />
+      <rect x={40} y={56} width={20} height={22} rx={2} fill={ctx.url('bucket')} />
+      <ellipse cx={50} cy={56} rx={10} ry={2.6} fill="#7a2f12" />
+      <NightLabel x={6} y={14}>Night, on the dry sand</NightLabel>
+      <NightLabel x={236} y={42} anchor="end">Run to their holes</NightLabel>
+    </>
+  ),
+  tiny_hook: (ctx) => (
+    <>
+      <Water {...ctx} top={36} floor={104} />
+      <path d="M 0 36 q 15 -2 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" fill="none" className="stroke-primary" strokeWidth={1} opacity={0.55} />
+      {/* A light rod tip and line down to a small float. */}
+      <Wire d="M 0 6 L 96 14" width={2.2} color={STEEL} />
+      <path d="M 96 14 L 120 32" stroke="#8c99a4" strokeWidth={0.6} />
+      <ellipse cx={120} cy={34} rx={3} ry={5} fill="#f2762e" stroke="#a8461a" strokeWidth={0.5} />
+      <path d="M 120 39 V 70" stroke="#8c99a4" strokeWidth={0.6} />
+      {/* The tiny hook with a pinch of bread. */}
+      <path d="M 120 70 v 5 a 3 3 0 0 1 -6 0" fill="none" stroke="#3d464e" strokeWidth={0.9} />
+      <circle cx={117} cy={77} r={2.6} fill="#f4ecd8" stroke="#c9b893" strokeWidth={0.4} />
+      <Minnow x={98} y={80} scale={0.7} />
+      <Minnow x={138} y={74} flip scale={0.6} />
+      <Minnow x={130} y={90} flip scale={0.7} />
+      <Label x={6} y={30}>Light rod</Label>
+      <Label x={128} y={32}>Small float</Label>
+      <Label x={236} y={114} anchor="end">Tiny hook, a pinch of bait</Label>
     </>
   ),
   fiddler_bucket: (ctx) => (

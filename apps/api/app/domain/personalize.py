@@ -878,7 +878,11 @@ def your_window(
     limit_notes: list[str] = []
     for key, limit, note in (
         ("gust_kt", prefs.wind_threshold_kt, "gusts under your {:g} kt limit"),
-        ("wave_ft", prefs.surf_threshold_ft, "near-shore waves under your {:g} ft limit"),
+        (
+            "wave_ft",
+            prefs.surf_threshold_ft,
+            "near-shore waves under your {:g} ft limit",
+        ),
     ):
         if not limit:
             continue

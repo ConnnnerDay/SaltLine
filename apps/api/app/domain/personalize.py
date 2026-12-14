@@ -187,6 +187,13 @@ def cut_to_top(recommendations: dict[str, Any]) -> dict[str, Any]:
     """Each list cut back to the top MAX_PICKS (release list included: fish
     the shortlist moved there come after the ones already on it)."""
     out = dict(recommendations)
+    if out.get("release_species"):
+        # Fish people are reporting here first: they're the ones named.
+        out["release_species"] = sorted(
+            out["release_species"],
+            key=lambda pick: bool(pick.get("seen_nearby")),
+            reverse=True,
+        )
     for key in ("species", "boat_species", "release_species"):
         if len(out.get(key) or []) > MAX_PICKS:
             out[key] = out[key][:MAX_PICKS]

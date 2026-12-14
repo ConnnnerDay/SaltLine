@@ -79,3 +79,16 @@ def test_reports_override_the_calendar_but_not_the_in_season_count() -> None:
     # "N fish in their best water" stays about the water, not the reports.
     assert {f.id for f in seen.season_fish} == {f.id for f in plain.season_fish}
     assert all(f.score >= SCORE_THRESHOLD for f in seen.season_fish)
+
+
+def test_a_reported_fish_with_unconfirmed_rules_is_listed_to_release() -> None:
+    # NC has no rule on file for oyster toadfish: never a keeper pick, but
+    # people reporting one here still see it, as one to release or check.
+    plain = _guidance(max_picks=100)
+    assert "oyster-toadfish" not in {
+        p.id for p in [*plain.species, *plain.release_species]
+    }
+    seen = _guidance({"oyster-toadfish": 2}, max_picks=100)
+    assert "oyster-toadfish" not in {p.id for p in seen.species}
+    released = next(p for p in seen.release_species if p.id == "oyster-toadfish")
+    assert released.seen_nearby == 2

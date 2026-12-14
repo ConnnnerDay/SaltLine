@@ -234,6 +234,10 @@ class SpeciesPick(BaseModel):
     sinker: str
     lures: str
     regulation: Regulation | None = None
+    seen_nearby: int = 0
+    """iNaturalist reports of it near the spot lately (`seen_nearby.py`).
+    A fish people are reporting whose keep rules today can't be confirmed
+    is listed to release, not dropped."""
     table_fare: str | None = None
     """How often anglers keep it to eat: "good" (commonly kept), "fair"
     (some keep it), "rarely", "no" (not eaten) or "bait". Whether it can
@@ -2288,10 +2292,11 @@ def apply_residency(
             )
             access = str(species.get("access", "shore"))
             status = _status_for(regulation, access)
+            unconfirmed = status not in _RELEASE_ONLY and status != "open"
             if (
-                status == "prohibited"
+                status in ("prohibited", "no_fishing")
                 or _boat_closed_only(regulation, access)
-                or (status not in _RELEASE_ONLY and status != "open")
+                or (unconfirmed and not pick.get("seen_nearby"))
             ):
                 continue
             species = for_region(species, region, zone) if region else species
@@ -2302,7 +2307,7 @@ def apply_residency(
                 if regulation
                 else None,
             }
-            if status in _RELEASE_ONLY:
+            if status in _RELEASE_ONLY or unconfirmed:
                 target = "release_species"
             elif key == "release_species":
                 target = _PICK_LISTS.get(species.get("access", "shore"), "species")
@@ -2424,7 +2429,11 @@ def build_fishing_guidance(
         if status in _RELEASE_ONLY:
             pool = picks["release"]
         elif state and status != "open":
-            continue
+            # Season unconfirmed: people reporting it here still want to
+            # know it's around, but only as one to release or check first.
+            if not seen:
+                continue
+            pool = picks["release"]
         else:
             pool = picks[access]
         pool.append(
@@ -2463,6 +2472,7 @@ def build_fishing_guidance(
                     eating_note=species.get("eating_note"),
                     tackle=species.get("tackle"),
                     regulation=regulation,
+                    seen_nearby=seen,
                 ),
             )
         )

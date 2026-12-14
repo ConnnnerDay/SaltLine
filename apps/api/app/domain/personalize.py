@@ -510,6 +510,57 @@ def _apply_storm_hours(
     return {**conditions, "score": score}
 
 
+# Rough enough to make a new angler's day harder (casting, holding bottom,
+# reading the water), when they haven't set their own limit for it.
+_BEGINNER_WIND_KT = 20.0
+_BEGINNER_SHORE_WAVES_FT = 5.0
+_BEGINNER_SEAS_FT = 4.0
+_BEGINNER_IMPACT = -5
+
+
+def _apply_beginner(
+    conditions: dict[str, Any], prefs: PreferencesOut
+) -> dict[str, Any]:
+    """*conditions* with today's score marked down a little for an angler
+    who's just starting out when it's rough (wind from 20 kt, near-shore
+    waves from 5 ft, or seas from 4 ft on a boat or kayak), with the
+    reason. Skipped for whatever they've set a comfort limit on: their
+    own limit already speaks for them."""
+    if str(getattr(prefs.experience, "value", prefs.experience)) != "beginner":
+        return conditions
+    score = dict(conditions.get("score") or {})
+    if score.get("score") is None or score.get("verdict") not in _VERDICT_ORDER:
+        return conditions
+    rough: list[str] = []
+    wind = conditions.get("wind_range_kt")
+    if not prefs.wind_threshold_kt and wind and float(wind[1]) >= _BEGINNER_WIND_KT:
+        rough.append(f"wind up to {float(wind[1]):g} kt")
+    shore = str(score.get("style") or "surf") in SHORE_STYLES
+    waves = (
+        conditions.get("shore_wave_range_ft") if shore else None
+    ) or conditions.get("wave_range_ft")
+    limit = _BEGINNER_SHORE_WAVES_FT if shore else _BEGINNER_SEAS_FT
+    if not prefs.surf_threshold_ft and waves and float(waves[1]) >= limit:
+        rough.append(
+            f"{'waves near shore' if shore else 'seas'} up to {float(waves[1]):g} ft"
+        )
+    if not rough:
+        return conditions
+    new = max(SCORE_FLOOR, min(100, score["score"] + _BEGINNER_IMPACT))
+    factor = {
+        "impact": _BEGINNER_IMPACT,
+        "description": f"Harder going for a newer angler ({' and '.join(rough)})",
+    }
+    score["factors"] = sorted(
+        [*(score.get("factors") or []), factor], key=lambda f: -abs(f["impact"])
+    )
+    score["score"] = round(new)
+    lowered = _verdict_for(new)
+    if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(score["verdict"]):
+        score["verdict"] = lowered
+    return {**conditions, "score": score}
+
+
 def _apply_method_wind(
     conditions: dict[str, Any], prefs: PreferencesOut
 ) -> dict[str, Any]:
@@ -1424,6 +1475,7 @@ def personalize(
             envelope.location.timezone,
         )
         conditions = _apply_method_wind(conditions, prefs)
+        conditions = _apply_beginner(conditions, prefs)
         conditions = _apply_target_season(conditions, envelope.recommendations, prefs)
         conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
         conditions = _apply_hourly_limits(conditions, prefs, envelope.location.timezone)

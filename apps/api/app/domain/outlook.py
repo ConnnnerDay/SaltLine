@@ -20,9 +20,17 @@ from itertools import pairwise
 from pydantic import BaseModel
 
 from app.domain.models import Observation
-from app.domain.scoring import STYLE_PROFILES, score_conditions, storm_level
+from app.domain.scoring import (
+    STYLE_PROFILES,
+    compass_name,
+    onshore_offshore_dirs,
+    score_conditions,
+    storm_level,
+)
 from app.domain.timing import (
     HOUR_STYLES,
+    hourly_first_for_day,
+    hourly_mean_for_day,
     hourly_percent_for_day,
     hourly_visibility_for_day,
     hourly_wind_for_day,
@@ -157,6 +165,34 @@ def over_spans(
 
 # From this many days out, a day's hours and best window are a rough guide.
 ROUGH_AFTER_DAYS = 3
+
+
+def offshore_spans(
+    wind_dir_by_hour: dict[int, float],
+    wind_by_hour: dict[int, float],
+    coast: str,
+    day: date,
+    tz_name: str,
+) -> list[HourSpan]:
+    """Stretches of the day the wind blows off the land (5 kt or more),
+    only when part of the day: for a kayak it pushes you away from shore,
+    and it often lays the near-shore water down. No call where the shore
+    faces every way (islands, fjords). `peak` is the strongest wind."""
+    _, offshore = onshore_offshore_dirs(coast)
+    if not offshore:
+        return []
+    off_by_hour = {
+        hour: wind_by_hour.get(hour, 0.0)
+        for hour, degrees in wind_dir_by_hour.items()
+        if compass_name(degrees) in offshore and wind_by_hour.get(hour, 0.0) >= 5
+    }
+    if not off_by_hour or len(off_by_hour) == len(wind_dir_by_hour):
+        return []
+    return over_spans(
+        {h: off_by_hour.get(h, -1.0) for h in wind_dir_by_hour}, day, tz_name, 0.0
+    )
+
+
 # Gusts named on a day for anyone without a wind limit of their own.
 GUST_KT = 25.0
 # A day's forecast rain (inches) that often leaves inshore water muddy and
@@ -350,6 +386,14 @@ class DayOutlook(BaseModel):
     """Local hour -> forecast gusts, for a wind limit of the angler's own."""
     wave_ft_by_hour: dict[int, float] = {}
     """Local hour -> forecast wave height, for the angler's surf limit."""
+    rain_pct_by_hour: dict[int, float] = {}
+    """Local hour -> forecast chance of rain, for a rain limit over the
+    angler's own hours rather than the day's wettest."""
+    temp_f_by_hour: dict[int, float] = {}
+    """Local hour -> forecast air temperature, for a cold limit over the
+    angler's own hours rather than the day's high."""
+    offshore_wind: list[HourSpan] = []
+    """Part-day stretches the wind blows off the land (`offshore_spans`)."""
     muddy_water: str | None = None
     """Heavy rain that day or the day before: a note for inshore anglers."""
     rough: bool = False
@@ -405,6 +449,9 @@ def build_day_outlook(
     hourly_gusts: list[tuple[datetime, float]] | None = None,
     hourly_waves: list[tuple[datetime, float]] | None = None,
     hourly_rain: list[tuple[datetime, float]] | None = None,
+    hourly_rain_pct: list[tuple[datetime, float]] | None = None,
+    hourly_temp: list[tuple[datetime, float]] | None = None,
+    hourly_wind_dir: list[tuple[datetime, float]] | None = None,
 ) -> list[DayOutlook]:
     """*hourly_winds*: (time, kt) from an hourly forecast, when there is
     one; each style's best window avoids the hours too windy for it."""
@@ -520,6 +567,17 @@ def build_day_outlook(
                     hourly_waves or [], day, tz_name
                 ),
                 muddy_water=muddy_water_note(day, rain_totals),
+                offshore_wind=offshore_spans(
+                    hourly_first_for_day(hourly_wind_dir or [], day, tz_name),
+                    day_wind,
+                    coast,
+                    day,
+                    tz_name,
+                ),
+                rain_pct_by_hour=hourly_percent_for_day(
+                    hourly_rain_pct or [], day, tz_name
+                ),
+                temp_f_by_hour=hourly_mean_for_day(hourly_temp or [], day, tz_name),
                 rough=(day - today).days >= ROUGH_AFTER_DAYS,
                 high_f=weather.high_f if weather else None,
                 low_f=weather.low_f if weather else None,

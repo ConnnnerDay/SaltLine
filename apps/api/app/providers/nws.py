@@ -297,6 +297,11 @@ class PointWeather(BaseModel):
     hourly_gust_kt: list[HourlyValue] = Field(default_factory=list, exclude=True)
     hourly_wave_ft: list[HourlyValue] = Field(default_factory=list, exclude=True)
     hourly_rain_mm: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour chance of rain (percent) and air temperature (F).
+    hourly_rain_pct: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_temp_f: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour wind direction (degrees the wind blows from).
+    hourly_wind_dir: list[HourlyValue] = Field(default_factory=list, exclude=True)
 
 
 _METERS_PER_NM = 1852.0
@@ -370,6 +375,15 @@ def parse_grid_extras(
         if mm >= 0
     ]
     return gusts, waves, rain
+
+
+def parse_grid_temperature(grid: object) -> list[HourlyValue]:
+    """Each hour's air temperature from the grid forecast (Celsius there),
+    in Fahrenheit."""
+    return [
+        HourlyValue(time=time, value=round(celsius * 9 / 5 + 32, 1))
+        for time, celsius in _grid_hours(grid, "temperature")
+    ]
 
 
 def parse_grid_percent(grid: object, name: str) -> list[HourlyValue]:
@@ -1070,6 +1084,12 @@ async def _point_weather_at(
             weather.hourly_wave_ft,
             weather.hourly_rain_mm,
         ) = parse_grid_extras(grid)
+        weather.hourly_rain_pct = parse_grid_percent(grid, "probabilityOfPrecipitation")
+        weather.hourly_temp_f = parse_grid_temperature(grid)
+        weather.hourly_wind_dir = [
+            HourlyValue(time=time, value=degrees % 360)
+            for time, degrees in _grid_hours(grid, "windDirection")
+        ]
     return weather
 
 

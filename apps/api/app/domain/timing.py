@@ -152,6 +152,8 @@ class HourlyActivity(BaseModel):
     """The grid forecast's gusts this hour (kt)."""
     wave_ft: float | None = None
     """The grid forecast's wave height this hour (ft)."""
+    rain_pct: float | None = None
+    """The grid forecast's chance of rain this hour (percent)."""
 
 
 class StyleHour(BaseModel):
@@ -472,6 +474,34 @@ def hourly_percent_for_day(
     return hours
 
 
+def hourly_first_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the first forecast value inside that hour on *day*
+    (wind direction, which can't be averaged as a plain number)."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours.setdefault(local.hour, value)
+    return hours
+
+
+def hourly_mean_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the average forecast value inside that hour on *day*
+    (air temperature)."""
+    tz = safe_zone(tz_name)
+    sums: dict[int, list[float]] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            sums.setdefault(local.hour, []).append(value)
+    return {hour: round(sum(v) / len(v), 1) for hour, v in sums.items()}
+
+
 def _dedupe(reasons: list[str]) -> list[str]:
     return list(dict.fromkeys(reasons))
 
@@ -490,6 +520,7 @@ def build_hourly_outlook(
     hourly_thunder: dict[int, float] | None = None,
     hourly_gust: dict[int, float] | None = None,
     hourly_wave: dict[int, float] | None = None,
+    hourly_rain_pct: dict[int, float] | None = None,
 ) -> HourlyOutlook:
     """*hourly_wind*: local hour -> forecast wind (kt) for today, when
     there is an hour-by-hour forecast; each style weighs it against its
@@ -575,6 +606,7 @@ def build_hourly_outlook(
                 thunder_pct=(hourly_thunder or {}).get(h),
                 gust_kt=(hourly_gust or {}).get(h),
                 wave_ft=(hourly_wave or {}).get(h),
+                rain_pct=(hourly_rain_pct or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)
@@ -590,6 +622,8 @@ __all__ = [
     "SunEvent",
     "TideEvent",
     "build_hourly_outlook",
+    "hourly_first_for_day",
+    "hourly_mean_for_day",
     "hourly_percent_for_day",
     "hourly_visibility_for_day",
     "hourly_wind_for_day",

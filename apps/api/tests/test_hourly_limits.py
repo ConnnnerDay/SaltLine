@@ -112,3 +112,59 @@ def test_window_stays_in_the_hours_under_their_limits() -> None:
 
 def test_over_the_limit_all_day_is_not_a_stretch() -> None:
     assert over_spans({h: 30.0 for h in range(24)}, date(2026, 12, 14), TZ, 20) == []
+
+
+def test_rain_and_cold_are_judged_on_their_usual_hours() -> None:
+    from app.domain.personalize import comfort_breaches
+
+    day = {
+        "precip_pct": 80,
+        "high_f": 58.0,
+        # Rain only overnight; a cold dawn under a mild afternoon.
+        "rain_pct_by_hour": {"2": 80.0, "7": 10.0, "15": 20.0},
+        "temp_f_by_hour": {"7": 41.0, "15": 58.0},
+    }
+    prefs = PreferencesOut(rain_limit_pct=50, min_air_temp_f=50)
+    dawn = comfort_breaches(day, prefs, {6, 7, 8})
+    assert dawn == ["41°F at most in your usual hours (your limit 50°F)"]
+    afternoon = comfort_breaches(day, prefs, {14, 15, 16})
+    assert afternoon == []
+    # Without usual hours, the day's own figures, as before.
+    whole_day = comfort_breaches(day, prefs, None)
+    assert whole_day == ["80% chance of rain (your limit 50%)"]
+
+
+def test_rainy_stretches_over_their_limit_are_named() -> None:
+    conditions = {
+        "days": [{"date": "2026-12-14", "rain_pct_by_hour": {"8": 10.0, "15": 70.0}}]
+    }
+    day = _apply_hourly_limits(conditions, PreferencesOut(rain_limit_pct=50), TZ)[
+        "days"
+    ][0]
+    assert [datetime.fromisoformat(s["start"]).hour for s in day["rain_over"]] == [15]
+
+
+def test_offshore_wind_is_named_only_for_the_hours_it_blows_off_the_land() -> None:
+    from app.domain.outlook import offshore_spans
+
+    day = date(2026, 6, 1)
+    # East-facing beach: west wind is off the land. Light W at night,
+    # 12 kt W late morning, then the sea breeze swings it onshore.
+    direction = {h: 270.0 if h < 13 else 90.0 for h in range(24)}
+    wind = {h: 3.0 if h < 9 else 12.0 for h in range(24)}
+    spans = offshore_spans(direction, wind, "east", day, "UTC")
+    assert len(spans) == 1
+    assert spans[0].start.hour == 9 and spans[0].peak == 12.0
+    # All day offshore: nothing named (the day's wind already says it).
+    assert (
+        offshore_spans(
+            {h: 270.0 for h in range(24)},
+            {h: 10.0 for h in range(24)},
+            "east",
+            day,
+            "UTC",
+        )
+        == []
+    )
+    # Islands face every way: no call.
+    assert offshore_spans(direction, wind, "hawaii", day, "UTC") == []

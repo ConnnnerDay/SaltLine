@@ -60,6 +60,11 @@ export type DayOutlook = {
   /** Stretches with waves over the angler's `surf_limit_ft`. */
   surf_over?: { start: string; end: string; peak: number }[] | null
   surf_limit_ft?: number | null
+  /** Stretches with a rain chance over the angler's `rain_limit_pct`. */
+  rain_over?: { start: string; end: string; peak: number }[] | null
+  rain_limit_pct?: number | null
+  /** Stretches the wind blows off the land at 5 kt or more. */
+  offshore_wind?: { start: string; end: string; peak: number }[] | null
   /** Heavy rain that day or the day before: a note for inshore anglers. */
   muddy_water?: string | null
   /** Three or more days out: the hours and best window can shift. */
@@ -101,6 +106,7 @@ export function NextDays({
   const topCount = days.filter((day) => day.score === topScore).length
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
+  const kayak = profile?.fishing_types?.includes('kayak') ?? false
   // One height scale for every card's tide curve, so the days compare.
   const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
   const tideRange: [number, number] = tideHeights.length
@@ -245,6 +251,20 @@ export function NextDays({
                   Near-shore waves over your {height(day.surf_limit_ft ?? 0, units)} limit{' '}
                   {day.surf_over.map((span) => spanText(span)).join(', ')} (up to{' '}
                   {height(Math.max(...day.surf_over.map((span) => span.peak)), units)})
+                </p>
+              )}
+              {day.rain_over && day.rain_over.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  Rain chance over your {day.rain_limit_pct}% limit{' '}
+                  {day.rain_over.map((span) => spanText(span)).join(', ')} (up to{' '}
+                  {Math.round(Math.max(...day.rain_over.map((span) => span.peak)))}%)
+                </p>
+              )}
+              {kayak && day.offshore_wind && day.offshore_wind.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  Wind off the land {day.offshore_wind.map((span) => spanText(span)).join(', ')} (up to{' '}
+                  {speed(Math.max(...day.offshore_wind.map((span) => span.peak)), units)}): it pushes a kayak away from
+                  shore, so paddling back is into the wind.
                 </p>
               )}
               {day.muddy_water && <p className="text-xs leading-snug text-text-muted">{day.muddy_water}</p>}

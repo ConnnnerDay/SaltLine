@@ -365,6 +365,11 @@ _COMPASS_16 = (
 )  # fmt: skip
 
 
+def compass_name(degrees: float) -> str:
+    """The 16-point compass name for a bearing ("SW" for 225)."""
+    return _COMPASS_16[round((degrees % 360) / 22.5) % 16]
+
+
 def wind_orientation_for(location: object) -> str:
     """The orientation to score wind against: "facing:<deg>" when the spot
     knows which way its beach faces (Naples faces west, Malibu south),

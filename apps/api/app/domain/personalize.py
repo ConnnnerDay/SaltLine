@@ -373,8 +373,9 @@ def _apply_hourly_limits(
     over it are named, never the whole day, and the rating is untouched."""
     wind_limit = prefs.wind_threshold_kt
     surf_limit = prefs.surf_threshold_ft
+    rain_limit = prefs.rain_limit_pct
     days = conditions.get("days")
-    if not days or (not wind_limit and not surf_limit):
+    if not days or (not wind_limit and not surf_limit and not rain_limit):
         return conditions
     out_days: list[dict[str, Any]] = []
     for day in days:
@@ -397,6 +398,13 @@ def _apply_hourly_limits(
             spans = over_spans(waves, day_date, tz_name, surf_limit)
             update["surf_over"] = [span.model_dump(mode="json") for span in spans]
             update["surf_limit_ft"] = surf_limit
+        rain = {
+            int(h): float(v) for h, v in (day.get("rain_pct_by_hour") or {}).items()
+        }
+        if rain_limit and rain:
+            spans = over_spans(rain, day_date, tz_name, rain_limit)
+            update["rain_over"] = [span.model_dump(mode="json") for span in spans]
+            update["rain_limit_pct"] = rain_limit
         out_days.append({**day, **update})
     return {**conditions, "days": out_days}
 
@@ -475,13 +483,18 @@ def _apply_method_wind(
 
 
 def comfort_breaches(
-    conditions: dict[str, Any] | None, prefs: PreferencesOut
+    conditions: dict[str, Any] | None,
+    prefs: PreferencesOut,
+    usual_hours: set[int] | None = None,
 ) -> list[str]:
     """Plain-language reasons the day exceeds the user's limits (by the high
     end of the forecast range, the conservative reading). *conditions* is
     the day's conditions or one outlook day; rain chance and the day's
     high come from the day itself (`precip_pct`, `high_f`), or for today's
-    conditions from its first outlook day."""
+    conditions from its first outlook day. With *usual_hours* (the local
+    hours they usually fish) and an hour-by-hour forecast for the day,
+    rain and cold are judged on those hours: rain due overnight doesn't
+    mark a morning trip, and a mild afternoon doesn't hide a cold dawn."""
     if not conditions:
         return []
     reasons: list[str] = []
@@ -506,23 +519,54 @@ def comfort_breaches(
         reasons.append(
             f"surf up to {waves[1]:g} ft (your limit {prefs.surf_threshold_ft:g} ft)"
         )
-    rain = day.get("precip_pct")
+    rain_hours = _in_usual_hours(day.get("rain_pct_by_hour"), usual_hours)
+    rain = max(rain_hours) if rain_hours else day.get("precip_pct")
     if (
         prefs.rain_limit_pct is not None
         and rain is not None
         and rain > prefs.rain_limit_pct
     ):
-        reasons.append(f"{rain}% chance of rain (your limit {prefs.rain_limit_pct}%)")
-    high = day.get("high_f")
+        where = " in your usual hours" if rain_hours else ""
+        reasons.append(
+            f"{rain:.0f}% chance of rain{where} (your limit {prefs.rain_limit_pct}%)"
+        )
+    temp_hours = _in_usual_hours(day.get("temp_f_by_hour"), usual_hours)
+    warmest = max(temp_hours) if temp_hours else day.get("high_f")
     if (
         prefs.min_air_temp_f is not None
-        and high is not None
-        and high < prefs.min_air_temp_f
+        and warmest is not None
+        and warmest < prefs.min_air_temp_f
     ):
         reasons.append(
-            f"a high of {high:.0f}°F (your limit {prefs.min_air_temp_f:.0f}°F)"
+            (
+                f"{warmest:.0f}°F at most in your usual hours"
+                if temp_hours
+                else f"a high of {warmest:.0f}°F"
+            )
+            + f" (your limit {prefs.min_air_temp_f:.0f}°F)"
         )
     return reasons
+
+
+def _in_usual_hours(
+    by_hour: dict[Any, Any] | None, usual_hours: set[int] | None
+) -> list[float]:
+    """The day's hourly values in the hours they usually fish; empty when
+    either is missing, so the day's own figure is used instead."""
+    if not by_hour or not usual_hours:
+        return []
+    return [float(v) for h, v in by_hour.items() if int(h) in usual_hours]
+
+
+def usual_hours_for(prefs: PreferencesOut, outlook: dict[str, Any] | None) -> set[int]:
+    """The local hours their usual times cover (empty without any)."""
+    if not prefs.fishing_times:
+        return set()
+    by_time = time_hours(outlook or {})
+    hours: set[int] = set()
+    for time in prefs.fishing_times:
+        hours |= by_time.get(str(getattr(time, "value", time)), set())
+    return hours
 
 
 def _tier(score: float) -> str:
@@ -883,6 +927,7 @@ def your_window(
             prefs.surf_threshold_ft,
             "near-shore waves under your {:g} ft limit",
         ),
+        ("rain_pct", prefs.rain_limit_pct, "rain chance under your {:g}% limit"),
     ):
         if not limit:
             continue
@@ -1154,7 +1199,8 @@ def personalize(
         conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
         conditions = _apply_hourly_limits(conditions, prefs, envelope.location.timezone)
 
-    breaches = comfort_breaches(conditions, prefs)
+    usual = usual_hours_for(prefs, all_hours)
+    breaches = comfort_breaches(conditions, prefs, usual)
     if breaches and conditions is not None:
         score = dict(conditions.get("score") or {})
         if score.get("verdict"):
@@ -1197,7 +1243,7 @@ def personalize(
         if breaches:
             days[0]["comfort_reasons"] = breaches
         for index, day in enumerate(days[1:], start=1):
-            over = comfort_breaches(day, prefs)
+            over = comfort_breaches(day, prefs, usual)
             if over and day.get("verdict"):
                 days[index] = {
                     **day,

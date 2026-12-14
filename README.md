@@ -1,239 +1,153 @@
-# Fishing Forecast
+# Saltline
 
-> **ARCHIVED — reference only, not the active application.** As of recovery
-> gate R3, the canonical application path is [`apps/web`](apps/web) (Next.js)
-> and [`apps/api`](apps/api) (FastAPI) — see
-> [`docs/CANONICAL_ROADMAP.md`](docs/CANONICAL_ROADMAP.md) and
-> [`docs/R3_CANONICAL_PATH.md`](docs/R3_CANONICAL_PATH.md). Everything this
-> file documents below (the self-hosted Flask app) is retired outright per
-> the product decisions on record and kept only as evidence for porting
-> characterized logic into `apps/api`, per
-> [`docs/R1_RECONCILIATION_AUDIT.md`](docs/R1_RECONCILIATION_AUDIT.md). Do
-> not run this app in production or add features to it.
+A saltwater fishing forecast for the US coast. Pick a spot (one of the
+curated beaches, piers and inlets, or any point you drop on the map) and
+Saltline turns live NOAA and National Weather Service data into a plain
+answer: how good the fishing is for the rest of today, the best hours to
+go, what's biting, and how to rig for it, all fitted to how you fish.
 
-A self-hosted Flask web app that combines NOAA/NWS/NDBC marine data with species logic, rig guidance, and personal fishing preferences to generate a practical fishing game plan for any US coastal spot.
+## What it does
 
-## Project status
+- **Today's forecast.** A 0–100 score with every reason behind it ("Why
+  this score"), the best window to go, and an hour-by-hour chart of fishing
+  activity, wind, gusts, near-shore waves, rain, thunder and fog. Today's
+  score covers the rest of today, not tomorrow.
+- **The next few days.** A card per day with its rating, best window, tide
+  curve, wind and waves, plus the part-day stretches that matter (storms,
+  fog, gusts or rain over your limits, wind against the tide in inlets).
+- **Fitted to you.** Your profile (where and how you fish, what you fish
+  for, keep or release, tackle, wind, surf, rain, cold and fog limits,
+  usual times and tide) changes the score, the best window, the fish list,
+  the rigs and the sinker sizes.
+- **What's biting.** Fish ranked for the spot, season and water
+  temperature, with bait, rig, hook and sinker for each, and recent nearby
+  sightings.
+- **Rules.** State size, bag and season rules per fish (resident or not,
+  shore or boat, with your permits), "Can I keep it?" with a measuring
+  board, and federal notices.
+- **Guides.** A fish guide (575 fish), rigs and knots with drawings you can
+  tap, and catching your own bait.
+- **Your stuff.** Saved spots, a catch log that records the conditions and
+  shows your patterns, alerts by email when a saved spot looks good, spot
+  reports, and a data export.
+- **Accounts.** Email and password, Google or Apple, two-step sign-in and
+  passkeys. Catch spots, catch notes and permit numbers are encrypted at
+  rest.
 
-**This codebase is v1** — a self-hosted Flask website, retired. It is kept only as reference material for porting its forecast/species/regulations logic into `apps/api` under characterization tests.
+## How it's built
 
-**`/v2`** was an in-repo pivot attempt (React/Vite + custom JWT auth + SQLite) that predates the canonical architecture decision. It is also archived/reference-only — see [`v2/README.md`](v2/README.md). Everything below documents the v1 app as it exists today, for historical/porting reference.
+Two apps in [`apps/`](apps):
 
-## Highlights
+| App | What it is |
+|---|---|
+| [`apps/web`](apps/web) | Next.js (React, Tailwind). Every page, sign-in (Better Auth), and a backend-for-frontend: the browser only ever talks to it. |
+| [`apps/api`](apps/api) | FastAPI. Fetches and combines the public data, scores it, and stores forecasts, preferences, saved spots, catches, alerts and permits. Only accepts requests signed by `apps/web`. |
 
-- **Live fishing outlook dashboard** with conditions cards, a 0–100 go/no-go index, plain-language "why" explanation, and a day timeline that overlays feeding windows, tide states, and sunrise/sunset on the hourly activity chart
-- **Personal comfort thresholds** — set a max wind and max surf you'll fish; the rating downgrades and flags any day that exceeds your limits
-- **Nationwide coverage** — pick a curated coastal spot, or get a forecast for *any* US coastal point: the engine resolves the nearest NOAA tide/water-temp station and NDBC buoy on the fly (zip search, device GPS, or map tap)
-- **Location-aware forecast engine** — wind, waves, tide windows, sunrise/sunset, solunar, pressure, weather
-- **851-species database** with ranked targets, natural bait picks, rig recommendations, knots, and spot tips
-- **Fishing styles & profiles** — customize tactics by style (surf, pier, kayak, etc.) and personal preferences
-- **Opt-in alerts** — email and/or browser web-push when a saved location hits your chosen rating, with per-user thresholds and once-a-day-per-location dedupe
-- **Regulations coverage** — 2,700+ regulation entries across U.S. states and coasts
-- **User accounts** — register, log in with a password, catch logging, favorites, profile setup
-- **Shareable forecast links** via `/f/<location_id>`
-- **SQLite-backed caching + background refresh** for fast page loads and stale-while-refresh behavior
-- **PWA/offline-ready** (manifest + service worker)
-- **Security hardening** — CSRF, session versioning, rate limiting, CSP headers
+Both use one PostgreSQL database with separate least-privilege roles and
+schemas: `auth` for the website, `forecast` for the API. Architecture
+decisions are in [`docs/architecture.md`](docs/architecture.md) and the
+threat model in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
----
+### Data sources
 
-## Requirements
+All free and public, no API keys:
 
-- Python **3.9+**
-- Linux/macOS/WSL (Windows works, but service instructions use systemd)
-- No API keys required for core forecast features
+- **National Weather Service:** marine zone forecasts, hourly grid
+  forecasts (wind, gusts, waves, rain, thunder, sky, visibility,
+  temperature), surf zone forecasts and alerts
+- **NOAA CO-OPS:** tide predictions, tidal currents, water temperature
+- **NDBC buoys:** waves, wind and water temperature
+- **iNaturalist:** recent fish sightings near a spot
+- Sun, moon and solunar times are calculated in the app.
 
-Python packages (`requirements.txt`):
+## Run it
 
-- `Flask` — web framework
-- `Werkzeug` — WSGI utilities and password hashing
-- `requests` — HTTP client for NWS/NOAA/NDBC calls
-- `gunicorn` — production WSGI server
-- `beautifulsoup4` — regulation HTML parsing
-- `python-dotenv` — loads `.env` in development
-
----
-
-## Quick start (local dev)
-
-```bash
-git clone https://github.com/ConnnnerDay/surf-pier-forecast.git
-cd surf-pier-forecast
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-python app.py
-```
-
-Open: **http://localhost:5757**
-
-The SQLite database (`data/app.db`) and `data/` directory are created automatically on first startup.
-
----
-
-## One-click install (systemd)
+### On a home server (Debian or Ubuntu)
 
 ```bash
+git clone https://github.com/ConnnnerDay/SaltLine.git
+cd SaltLine
 ./install.sh
 ```
 
-What it does:
-1. Installs system packages (`python3-venv`, `python3-pip`)
-2. Creates `.venv` and installs all dependencies
-3. Initializes the SQLite database (`migrate_sqlite.py`)
-4. Installs and starts `surf-forecast.service`
-5. Enables auto-start on boot
+This sets up PostgreSQL, both apps, a private `saltline.env` with random
+secrets, and a `saltline` systemd service that starts on boot. Run it
+again after `git pull` to update. Details, and what to put in front of it
+before exposing it to the internet, are in
+[`apps/web/README.md`](apps/web/README.md) ("Running both apps on one
+machine" and "Abuse protection").
 
-Useful service commands:
+### For development
+
+Needs Python 3.11+, Node 22+ and PostgreSQL 16.
 
 ```bash
-sudo systemctl status surf-forecast
-sudo systemctl restart surf-forecast
-sudo journalctl -u surf-forecast -f
+apps/setup.sh     # creates apps/api/.venv and runs npm install in apps/web
 ```
 
----
+Then follow the database setup in [`apps/web/README.md`](apps/web/README.md)
+("Authentication locally") and [`apps/api/README.md`](apps/api/README.md),
+and run both apps with the same signing key:
 
-## Configuration
+```bash
+# terminal 1
+cd apps/api && source .venv/bin/activate
+INTERNAL_SIGNING_KEY_ID=dev-key INTERNAL_SIGNING_KEY_SECRET=dev-secret-please-change \
+  uvicorn app.main:app --reload --port 8000
 
-| Variable | Default | Description |
+# terminal 2
+cd apps/web
+INTERNAL_API_BASE_URL=http://localhost:8000 \
+INTERNAL_SIGNING_KEY_ID=dev-key INTERNAL_SIGNING_KEY_SECRET=dev-secret-please-change \
+  npm run dev
+```
+
+Open http://localhost:3000.
+
+## Settings
+
+The ones you're most likely to need. `install.sh` writes all of these into
+`saltline.env`; each app's README has the full list.
+
+| Variable | Used by | What it's for |
 |---|---|---|
-| `SECRET_KEY` | auto-generated | Flask session signing key. Set a fixed value in production so all gunicorn workers share it. |
-| `PORT` | `5757` | Dev server port. |
-| `FLASK_DEBUG` | `0` | Set to `1` for debug mode. Never use in production. |
-| `TRUSTED_PROXY` | _(unset)_ | Set to `1` when behind nginx/Caddy so rate limiting uses the real client IP. |
-| `SESSION_COOKIE_SECURE` | _(unset)_ | Set to `1` to mark session cookies `Secure` (HTTPS only). Required in production. |
-| `DEFAULT_LAT` / `DEFAULT_LNG` | Wrightsville Beach NC | Fallback coordinates when no location is set. |
-| `ADMIN_USERS` | _(unset)_ | Comma-separated usernames granted admin access. |
+| `INTERNAL_SIGNING_KEY_ID`, `INTERNAL_SIGNING_KEY_SECRET` | both | Signs every request from the website to the API. Must match on both. |
+| `INTERNAL_API_BASE_URL` | web | Where the API is (e.g. `http://127.0.0.1:8000`). |
+| `DATABASE_URL` | both | Each app's own Postgres connection (different roles). |
+| `BETTER_AUTH_SECRET` | web | Signs sessions and encrypts two-step secrets. |
+| `NEXT_PUBLIC_SITE_URL` | both | The address people open; links, cookies and passkeys use it. |
+| `SALTLINE_TRUSTED_ORIGINS` | web | Other addresses sign-in is allowed from. |
+| `FIELD_ENCRYPTION_KEY_ID`, `FIELD_ENCRYPTION_KEY` | api | Encrypts catch spots, notes and permit numbers. Back it up. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_USE_TLS` | both | Email for alerts, confirmations and password resets. Unset: no email is sent and new accounts skip email confirmation. |
+| `GOOGLE_CLIENT_ID`/`_SECRET`, `APPLE_*` | web | Optional Google and Apple sign-in. |
+| `ALERTS_ENABLED`, `ALERT_POLL_SECONDS` | api | The background alert checker. |
+| `SALTLINE_CLIENT_IP_HEADER` | web | Which header holds the real client IP behind a proxy (e.g. `cf-connecting-ip`). |
 
-### Notifications (opt-in)
-
-Users can opt in (Account → Fishing Condition Alerts) to be alerted when a
-saved location's forecast meets their chosen rating. A background poller
-checks at most once per day per location and delivers over the channels each
-user enables. Everything is a safe no-op until a user opts in **and** the
-channel below is configured.
-
-| Variable | Default | Description |
-|---|---|---|
-| `NOTIFICATIONS_ENABLED` | `1` | Set to `0` to disable the background notification poller entirely. |
-| `NOTIFICATION_POLL_INTERVAL` | `900` | Poll interval in seconds (set `0` to disable). |
-| `SITE_URL` | _(unset)_ | Absolute base URL used to build links in push/email alerts. |
-| `SMTP_*` | _(unset)_ | Email channel — see the SMTP variables above; alerts email only when SMTP is configured. |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | _(unset)_ | Web Push (VAPID) credentials. Generate with `python -m py_vapid --gen`; push is disabled until all three are set. Requires the optional `pywebpush` dependency. |
-
----
-
-## Core routes
-
-### Pages
-
-- `/` — dashboard
-- `/setup` — location picker
-- `/profile` — fishing profile setup
-- `/account` — account/settings
-- `/f/<location_id>` — shareable location forecast
-- `/login`, `/register`
-
-### APIs
-
-- `/api/forecast` (legacy JSON)
-- `/api/v1/forecast`
-- `/api/v1/forecast/<location_id>/status` — poll for cache freshness
-- `/api/v1/profile`
-- `/api/v1/log` — catch log entries
-- `/api/openapi.json`
-- `/api/refresh` (POST)
-
----
-
-## Data sources
-
-- **NWS** — marine forecast, grid data, weather alerts
-- **NOAA CO-OPS** — water temperature and tide predictions
-- **NDBC** — buoy wave and wind observations
-- **Astronomy math** — sunrise/sunset, moon phase, solunar timing
-
----
-
-## Database & caching
-
-SQLite DB: `data/app.db` (auto-created on first run)
-
-Primary tables:
-- `users` — accounts, hashed passwords, session versioning
-- `profiles` — fishing preferences, theme, units, favorites
-- `locations` — user default locations
-- `forecast_cache` — cached forecast results (4-hour TTL)
-- `catch_log` — fishing log entries
-- `reg_scrape_cache` — regulation cache
-- `species_image_cache` — Wikipedia species photo cache
-
-Initialize or re-initialize the database:
+## Checks
 
 ```bash
-python migrate_sqlite.py
+apps/check.sh
 ```
 
-Cache behavior:
-- Dashboard serves stale cache immediately and enqueues a background refresh
-- Missing cache is generated synchronously once, then reused
-- Poll `/api/v1/forecast/<location_id>/status` for `last_generated_at`, `is_stale`, `is_refreshing`
+Runs what CI runs (`.github/workflows/apps-ci.yml`): `ruff`, `mypy` and
+`pytest` for the API, and lint and a production build for the website.
+The browser tests (Playwright) are in `apps/web/e2e` and run in CI against
+both apps and a real Postgres. `.github/workflows/security.yml` scans for
+secrets and audits both apps' dependencies.
 
----
-
-## Security
-
-- **Session versioning** — new logins increment a version counter; older sessions are invalidated
-- **CSRF protection** — double-submit cookie for form POSTs; Origin/Referer validation for JSON requests
-- **Password complexity** — 8+ characters, uppercase, lowercase, and a number required
-- **Rate limiting** — login, registration, and API endpoints are rate-limited per IP
-- **HTTP security headers** — CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options`, HSTS (over TLS)
-
----
-
-## Development
-
-```bash
-# Install dev deps (linter, type checker, test runner)
-pip install -r requirements-dev.txt
-
-# Run all tests
-pytest -q
-
-# Single file / pattern
-pytest tests/test_forecast.py
-pytest -k "test_species" -v
-
-# Lint
-ruff check .
-ruff format .
-mypy .
-```
-
-Project layout:
+## Repository layout
 
 ```text
-app.py                  # app factory + middleware
-locations.py            # curated coastal locations + dynamic any-point resolution
-data/
-  species_classifications.json  # species category/classification data
-domain/                 # forecast + species domain logic
-services/               # external data integrations (NWS/NOAA/NDBC/astro)
-storage/                # SQLite DAL and species loader
-web/                    # Flask blueprints (views / api / auth)
-templates/              # Jinja2 pages and partials
-static/                 # CSS, JS, images, icons, PWA manifest
-tests/                  # pytest unit and integration tests
+apps/
+  api/          FastAPI service (app/, migrations/, tests/)
+  web/          Next.js website (app/, lib/, e2e/)
+  setup.sh      install both apps' dependencies
+  check.sh      run CI's checks locally
+docs/           architecture, threat model, roadmap and decision records
+scripts/
+  run-saltline.sh   starts both apps (what the systemd service runs)
+install.sh      one-command home-server install and update
 ```
 
----
-
-## Troubleshooting
-
-- **"This site can't be reached"** — the app is not running. Start it with `source .venv/bin/activate && python app.py`, or check the service with `sudo systemctl status surf-forecast`.
-- **Port in use** — set `PORT=8080 python app.py` to use a different port
-- **Service not starting** — check `journalctl -u surf-forecast -n 100`
-- **No forecast data** — verify internet access; NOAA/NWS/NDBC endpoints may be temporarily unavailable
-- **Auth form POST 400** — CSRF token missing/expired; refresh the page and retry
+The `.project/` folder and `apt.txt`, `variables.env` and the
+`*Build.bash`/`onStart.bash` files are NVIDIA AI Workbench project files.

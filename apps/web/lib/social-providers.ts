@@ -4,7 +4,7 @@ import { createPrivateKey, sign } from 'node:crypto'
  * "Sign in with Google / Apple" (amended ADR-005, 2026-11-25). Each turns
  * on by itself when its credentials are set on the server, like email
  * does with SMTP_HOST, and stays hidden until then. Env names follow the
- * legacy app's (CLAUDE.md): GOOGLE_CLIENT_ID/SECRET and
+ * legacy app's: GOOGLE_CLIENT_ID/SECRET and
  * APPLE_CLIENT_ID/TEAM_ID/KEY_ID/PRIVATE_KEY.
  *
  * Redirect URLs to register with each provider:

@@ -1,9 +1,7 @@
 # apps
 
-The canonical application path — see
-[`docs/CANONICAL_ROADMAP.md`](../docs/CANONICAL_ROADMAP.md)'s technical
-contract, [`docs/R3_CANONICAL_PATH.md`](../docs/R3_CANONICAL_PATH.md), and
-each app's own README for what each one is and its current status.
+Saltline's two apps. See the [root README](../README.md) for what the app
+does, and each app's own README for the details.
 
 - [`web/`](web/) — Next.js backend-for-frontend
 - [`api/`](api/) — FastAPI service
@@ -21,22 +19,27 @@ ruff/mypy/pytest/httpx), then runs `npm install` in `apps/web`.
 
 ## Run
 
-Two independent apps, run in separate terminals — there's no shared dev
-server yet (that arrives with the signed `apps/web` → `apps/api` internal
-request path in a later sprint):
+Both apps, with the same signing key (any value works locally as long as
+both sides agree). The website also needs Postgres for sign-in: see
+`web/README.md` ("Authentication locally").
 
 ```bash
 # terminal 1
 cd apps/api
 source .venv/bin/activate
-uvicorn app.main:app --reload --port 8000
+INTERNAL_SIGNING_KEY_ID=dev-key INTERNAL_SIGNING_KEY_SECRET=dev-secret-please-change \
+  uvicorn app.main:app --reload --port 8000
 
 # terminal 2
 cd apps/web
-npm run dev
+INTERNAL_API_BASE_URL=http://localhost:8000 \
+INTERNAL_SIGNING_KEY_ID=dev-key INTERNAL_SIGNING_KEY_SECRET=dev-secret-please-change \
+  npm run dev
 ```
 
-`apps/web`: http://localhost:3000 · `apps/api` docs: http://localhost:8000/docs
+`apps/web`: http://localhost:3000 · `apps/api` docs: http://localhost:8000/docs (start it with `API_DOCS=1`)
+
+On a home server, `../install.sh` sets up and runs both as one service.
 
 ## Check
 

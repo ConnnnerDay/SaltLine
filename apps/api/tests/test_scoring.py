@@ -619,6 +619,14 @@ class TestWeatherAndAlerts:
         assert drop == base - 5
         assert warm == base + 3
         assert not any("warmed" in f.description for f in hot.factors)
+        # 88°F summer water cooling to 84: relief, not a cold shock.
+        cooling = score_conditions(
+            (5.0, 8.0),
+            (1.0, 2.0),
+            water_temperature=_water_temp(84),
+            water_temp_change_24h=-4,
+        )
+        assert not any("dropped" in f.description for f in cooling.factors)
 
     def test_no_pre_front_bonus_once_the_storm_is_here(self) -> None:
         gale = score_conditions((25.0, 30.0), (6.0, 11.0), pressure_trend="falling")

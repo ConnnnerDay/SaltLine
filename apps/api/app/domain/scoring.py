@@ -964,7 +964,8 @@ def score_conditions(
         score += 3
         factors.append(
             ScoreFactor(
-                impact=3, description="Overcast: fish feed more boldly out of the glare"
+                impact=3,
+                description="Overcast: fish often feed more boldly out of the glare",
             )
         )
     elif sky == "snow":
@@ -973,15 +974,18 @@ def score_conditions(
             ScoreFactor(impact=-6, description="Snow or ice in the forecast")
         )
 
-    # A quick drop (upwelling, a front stirring the water) shuts fish down
-    # for a day or two; cool water warming up turns them on.
+    # A quick drop (upwelling, a front stirring the water) often slows fish
+    # for a day or two; cool water warming up often wakes them. In hot
+    # summer water a cool-down is relief, not a shock, so it doesn't count.
     if water_temp_change_24h is not None:
-        if water_temp_change_24h <= -3:
+        if water_temp_change_24h <= -3 and (
+            water_temperature is None or water_temperature.value < 78
+        ):
             score -= 5
             factors.append(
                 ScoreFactor(
                     impact=-5,
-                    description=f"Water dropped {-water_temp_change_24h:g}°F since yesterday: fish slow down",
+                    description=f"Water dropped {-water_temp_change_24h:g}°F since yesterday: fish often slow down",
                 )
             )
         elif (
@@ -993,7 +997,7 @@ def score_conditions(
             factors.append(
                 ScoreFactor(
                     impact=3,
-                    description=f"Water warmed {water_temp_change_24h:g}°F since yesterday: fish turn on",
+                    description=f"Water warmed {water_temp_change_24h:g}°F since yesterday: fish often turn on",
                 )
             )
 

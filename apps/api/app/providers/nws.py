@@ -209,8 +209,8 @@ class MarinePeriod(BaseModel):
 
 
 class MarineZoneConditions(BaseModel):
-    """Wind and wave ranges parsed from an NWS marine zone forecast's first
-    ~24 hours (3 periods). `None` fields mean the source text didn't
+    """Wind and wave ranges parsed from an NWS marine zone forecast for the
+    rest of today (`todays_periods`). `None` fields mean the source text didn't
     mention that quantity in the periods examined, not that it was zero.
     """
 
@@ -457,19 +457,33 @@ class WeatherAlert(BaseModel):
     expires: datetime | None = None
 
 
+def todays_periods(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The forecast periods that make up the rest of today: the first
+    period, plus tonight when the first is still the daytime one. Never
+    tomorrow, so a gale due at sunrise doesn't sink tonight's score;
+    tomorrow has its own day card."""
+    if not periods:
+        return []
+    first = periods[0]
+    if not _is_night_period(str(first.get("name") or "")) and len(periods) > 1:
+        second = periods[1]
+        if _is_night_period(str(second.get("name") or "")):
+            return [first, second]
+    return [first]
+
+
 def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneConditions:
     """Extract wind and wave ranges from NWS marine forecast periods.
 
-    Examines the first 3 periods (~24 hours) and regex-parses wind speed
-    (kt), wind direction, and sea height (ft) from each period's
-    `detailedForecast` text. Ported verbatim in behavior from the legacy
-    `services/nws.py:parse_conditions`.
+    Reads the rest of today's periods (`todays_periods`) and regex-parses
+    wind speed (kt), wind direction, and sea height (ft) from each
+    period's `detailedForecast` text.
     """
     wind_ranges: list[tuple[float, float]] = []
     wave_ranges: list[tuple[float, float]] = []
     wind_directions: list[str] = []
 
-    for period in periods[:3]:
+    for period in todays_periods(periods):
         text = period.get("detailedForecast", "")
 
         dir_match = _WIND_DIR_RE.search(text)
@@ -643,7 +657,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
 
 def parse_gridpoint_wind(periods: list[dict[str, Any]]) -> GridpointWindForecast:
     """Extract wind speed/direction from a standard NWS grid forecast's
-    first 3 periods. Unlike `parse_marine_zone_conditions`'s free-text
+    periods for the rest of today (`todays_periods`). Unlike `parse_marine_zone_conditions`'s free-text
     regex parsing, the gridpoint API returns `windSpeed` ("10 mph" or "5
     to 10 mph") and `windDirection` (already abbreviated, e.g. "SW") as
     separate structured fields — no direction-text regex or `_DIR_MAP`
@@ -655,7 +669,7 @@ def parse_gridpoint_wind(periods: list[dict[str, Any]]) -> GridpointWindForecast
     wind_ranges: list[tuple[float, float]] = []
     wind_dirs: list[str] = []
 
-    for period in periods[:3]:
+    for period in todays_periods(periods):
         speed_match = _GRIDPOINT_WIND_SPEED_RE.search(period.get("windSpeed", "") or "")
         if speed_match:
             low = float(speed_match.group(1)) * _MPH_TO_KNOTS

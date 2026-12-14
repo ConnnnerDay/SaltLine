@@ -252,7 +252,7 @@ export type ForecastEnvelope = {
     water_temperature: Observation
     wind_range_kt: [number, number] | null
     wave_range_ft: [number, number] | null
-    /** The next 24 hours of near-shore waves (NWS grid): what shore styles
+    /** The rest of today of near-shore waves (NWS grid): what shore styles
      * fish in and are scored on. */
     shore_wave_range_ft?: [number, number] | null
     /** The marine forecast's first periods as they read. */
@@ -1793,7 +1793,7 @@ export function ForecastCard({
         : conditions?.wind_range_kt
           ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
           : '—',
-      note: windStory ? windStory.note : conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
+      note: windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'unavailable',
       windFrom: conditions?.wind_range_kt ? windDir : null,
       rule: 'border-t-border',
     },
@@ -1812,7 +1812,7 @@ export function ForecastCard({
         : seasStory
           ? `seas ${seasStory.note}`
           : conditions?.wave_range_ft
-            ? 'next 24 h'
+            ? 'rest of today'
             : 'unavailable',
       rule: 'border-t-border',
     },

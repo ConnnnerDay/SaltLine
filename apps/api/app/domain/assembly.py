@@ -159,7 +159,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
@@ -367,7 +367,7 @@ class ForecastConditions(BaseModel):
     currents: TidalCurrents | None = None
     wind_range_kt: tuple[float, float] | None
     wave_range_ft: tuple[float, float] | None
-    # The next 24 hours of near-shore waves (`near_shore_range`), when the
+    # The rest of today of near-shore waves (`near_shore_range`), when the
     # NWS grid forecasts them: what shore styles are scored on.
     shore_wave_range_ft: tuple[float, float] | None = None
     # The marine forecast's first periods as they read ("Tonight: seas 3 to
@@ -704,6 +704,13 @@ async def _currents_or_none(
     except Exception:
         _logger.warning("tidal currents unavailable for %s", location.id, exc_info=True)
         return None
+
+
+def _next_local_midnight(now: datetime, tz_name: str) -> datetime:
+    """The start of tomorrow at the spot, as an aware datetime."""
+    zone = safe_zone(tz_name)
+    tomorrow = now.astimezone(zone).date() + timedelta(days=1)
+    return datetime.combine(tomorrow, time.min, tzinfo=zone)
 
 
 def _max_current_on(currents: TidalCurrents | None, day: date) -> float | None:
@@ -1243,16 +1250,17 @@ async def assemble_forecast(
         and marine_zone_wind is not None
         and wave_range is None
     )
-    # Shore anglers fish the waves at the beach: the next 24 hours of the
-    # near-shore forecast, never under what a nearby buoy reads now. Boats
-    # and kayaks keep the marine forecast's seas.
+    # Shore anglers fish the waves at the beach: the rest of today of the
+    # near-shore forecast (at least the next 6 hours, late at night), never
+    # under what a nearby buoy reads now. Boats and kayaks keep the marine
+    # forecast's seas, which cover the same rest of today.
     shore_wave_range = near_shore_range(
         [
             (entry.time, entry.value)
             for entry in (point_weather.hourly_wave_ft if point_weather else [])
         ],
         now - timedelta(hours=1),
-        now + timedelta(hours=24),
+        max(_next_local_midnight(now, location.timezone), now + timedelta(hours=6)),
         floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
     )
     score_by_style = {

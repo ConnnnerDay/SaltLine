@@ -28,8 +28,8 @@ from app.providers.nws import (
 )
 
 
-def _period(text: str) -> dict[str, str]:
-    return {"detailedForecast": text}
+def _period(text: str, name: str = "") -> dict[str, str]:
+    return {"detailedForecast": text, "name": name}
 
 
 def test_parse_marine_zone_conditions_abbreviated_direction() -> None:
@@ -60,23 +60,32 @@ def test_parse_marine_zone_conditions_spelled_out_direction_and_around() -> None
     assert result.wave_high_ft == 2.0
 
 
-def test_parse_marine_zone_conditions_takes_min_max_across_first_three_periods() -> (
-    None
-):
+def test_parse_marine_zone_conditions_covers_today_and_tonight_only() -> None:
     periods = [
-        _period("N wind 5 to 10 kt. Seas 1 to 2 ft."),
-        _period("NE wind 15 to 20 kt. Seas 3 to 4 ft."),
-        _period("E wind 8 kt. Seas 2 ft."),
-        _period("S wind 30 kt. Seas 8 ft."),  # outside the first-3 window, ignored
+        _period("N wind 5 to 10 kt. Seas 1 to 2 ft.", "Today"),
+        _period("NE wind 15 to 20 kt. Seas 3 to 4 ft.", "Tonight"),
+        _period("E wind 30 kt. Seas 8 ft.", "Mon"),  # tomorrow: its own day card
     ]
 
     result = parse_marine_zone_conditions(periods)
 
     assert result.wind_direction == "N"
-    assert result.wind_low_kt == 5.0
-    assert result.wind_high_kt == 20.0
-    assert result.wave_low_ft == 1.0
-    assert result.wave_high_ft == 4.0
+    assert (result.wind_low_kt, result.wind_high_kt) == (5.0, 20.0)
+    assert (result.wave_low_ft, result.wave_high_ft) == (1.0, 4.0)
+
+
+def test_parse_marine_zone_conditions_at_night_reads_tonight_alone() -> None:
+    """At 10 PM tomorrow morning's gale doesn't count against tonight."""
+    periods = [
+        _period("SE wind 10 to 15 kt. Seas 3 to 5 ft.", "Tonight"),
+        _period("SE wind 30 to 35 kt. Seas 10 to 13 ft.", "Mon"),
+        _period("S wind 20 kt. Seas 7 ft.", "Mon Night"),
+    ]
+
+    result = parse_marine_zone_conditions(periods)
+
+    assert (result.wind_low_kt, result.wind_high_kt) == (10.0, 15.0)
+    assert (result.wave_low_ft, result.wave_high_ft) == (3.0, 5.0)
 
 
 def test_parse_marine_zone_conditions_missing_fields_are_none() -> None:
@@ -127,8 +136,10 @@ async def test_fetch_marine_zone_conditions_propagates_provider_error() -> None:
             await fetch_marine_zone_conditions(client)
 
 
-def _gridpoint_period(wind_speed: str = "", wind_direction: str = "") -> dict[str, str]:
-    return {"windSpeed": wind_speed, "windDirection": wind_direction}
+def _gridpoint_period(
+    wind_speed: str = "", wind_direction: str = "", name: str = ""
+) -> dict[str, str]:
+    return {"windSpeed": wind_speed, "windDirection": wind_direction, "name": name}
 
 
 def test_parse_gridpoint_wind_single_value() -> None:
@@ -164,12 +175,11 @@ def test_parse_gridpoint_wind_direction_is_already_abbreviated_no_mapping_needed
     assert result.wind_direction == "SW"
 
 
-def test_parse_gridpoint_wind_takes_min_max_across_first_three_periods() -> None:
+def test_parse_gridpoint_wind_covers_today_and_tonight_only() -> None:
     periods = [
-        _gridpoint_period("5 mph", "N"),
-        _gridpoint_period("15 mph", "NE"),
-        _gridpoint_period("8 mph", "E"),
-        _gridpoint_period("30 mph", "S"),  # outside the first-3 window, ignored
+        _gridpoint_period("5 mph", "N", "This Afternoon"),
+        _gridpoint_period("15 mph", "NE", "Tonight"),
+        _gridpoint_period("30 mph", "S", "Monday"),  # tomorrow, ignored
     ]
 
     result = parse_gridpoint_wind(periods)
@@ -665,9 +675,10 @@ def test_cwf_periods_for_a_zone_inside_a_range_header() -> None:
 
     periods = parse_cwf_zone_periods(_CWF_SAMPLE, "PKZ741")
     conditions = parse_marine_zone_conditions(periods)
+    # Issued for tonight: Saturday's lighter wind is tomorrow's card.
     assert conditions.wind_direction == "SW"
-    assert (conditions.wind_low_kt, conditions.wind_high_kt) == (10.0, 20.0)
-    assert (conditions.wave_low_ft, conditions.wave_high_ft) == (3.0, 5.0)
+    assert (conditions.wind_low_kt, conditions.wind_high_kt) == (20.0, 20.0)
+    assert (conditions.wave_low_ft, conditions.wave_high_ft) == (5.0, 5.0)
 
 
 def test_cwf_has_nothing_for_an_unlisted_zone() -> None:

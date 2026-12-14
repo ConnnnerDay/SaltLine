@@ -11,12 +11,12 @@ import { SpeciesPhotoFigure } from '@/app/components/species-photo'
 import { auth } from '@/lib/auth'
 import { InternalApiError, internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
-import { ACCESS_LABEL, MONTH_NAMES, REGION_LABEL, TARGET_LABEL, ZONE_LABEL, absentIn, monthSpan, monthsFor, seasonKey, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
+import { ACCESS_LABEL, MONTH_NAMES, TABLE_FARE, REGION_LABEL, TARGET_LABEL, ZONE_LABEL, absentIn, monthSpan, monthsFor, seasonKey, seasonOf, spawningIn, type FishDetail } from '@/lib/fish'
 import { localizeText, temp, type Units } from '@/lib/units'
 import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
-import { RIGS, rigsFor } from '@/lib/rigs'
+import { RIGS, rigsForFish } from '@/lib/rigs'
 import { orderForAngler, rigFit } from '@/lib/rig-fit'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
 import { requestUnits, setRequestUnits } from '@/lib/request-units'
@@ -215,7 +215,7 @@ export default async function FishDetailPage({ params }: Props) {
   // The rigs this fish's setup describes (Rigs & tips' matcher), the one
   // that suits how this angler fishes first (rig-fit.ts), at most 2.
   const fit = rigFit(prefs)
-  const rigIds = orderForAngler(rigsFor(`${fish.rig} ${fish.sinker}`), fit).slice(0, 2)
+  const rigIds = orderForAngler(rigsForFish(`${fish.rig} ${fish.sinker}`, fish.lures, fit.methods.includes('fly')), fit).slice(0, 2)
   const say = (text: string) => localizeText(text, units)
   const home = locations.find((spot) => spot.id === prefs?.default_location_id)
   // The home spot's state is taken as where the angler lives: resident
@@ -358,6 +358,31 @@ export default async function FishDetailPage({ params }: Props) {
                       <dd className="text-text">{quickKeep}</dd>
                     </>
                   )
+                )}
+                {fish.access !== 'protected' && fish.table_fare && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Eating</dt>
+                    <dd className="text-text">
+                      {TABLE_FARE[fish.table_fare]}
+                      {fish.eating_note && <span className="block text-xs text-marginal-text">{fish.eating_note}</span>}
+                    </dd>
+                  </>
+                )}
+                {fish.access !== 'protected' && fish.tackle && (
+                  <>
+                    <dt className="font-semibold text-text-muted">Tackle</dt>
+                    <dd className="text-text">
+                      Usually {fish.tackle} rod and line
+                      <span className="block text-xs text-text-muted">
+                        {fish.tackle === 'light'
+                          ? 'About 6–12 lb line'
+                          : fish.tackle === 'medium'
+                            ? 'About 12–20 lb line'
+                            : '20 lb line and up'}
+                        ; size up for big fish, heavy current or structure.
+                      </span>
+                    </dd>
+                  </>
                 )}
                 {fish.access !== 'protected' && quickBait && (
                   <>

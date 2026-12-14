@@ -36,6 +36,8 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
   // Phones: reports fold to one line so today's score stays on the first
   // screen. Wide screens have the room and always show them in full.
   const [expanded, setExpanded] = useState(false)
+  // Taking a report down asks once: there's no putting it back.
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
   const folded = !expanded && !open
 
   const act = (url: string, init: RequestInit, after?: () => void) => {
@@ -134,11 +136,29 @@ export function SpotReportsPanel({ locationId, reports }: { locationId: string; 
                     {report.still_there} still there · {report.cleared} cleared
                   </span>
                 )}
-                {report.mine ? (
+                {report.mine && confirmingId === report.id ? (
+                  <span className="flex flex-wrap items-center gap-3" role="group" aria-label="Confirm take down">
+                    <span className="font-semibold text-text">Take it down? It can&apos;t be put back.</span>
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => {
+                        setConfirmingId(null)
+                        act(`/api/spot-reports/${report.id}`, { method: 'DELETE' })
+                      }}
+                      className="rounded-md border border-danger-text px-2.5 py-1 font-semibold text-danger-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    >
+                      Yes, take down
+                    </button>
+                    <button type="button" onClick={() => setConfirmingId(null)} className="font-semibold text-text-muted hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                      Cancel
+                    </button>
+                  </span>
+                ) : report.mine ? (
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => act(`/api/spot-reports/${report.id}`, { method: 'DELETE' })}
+                    onClick={() => setConfirmingId(report.id)}
                     className="font-semibold text-text-muted underline-offset-2 hover:underline"
                   >
                     Take down

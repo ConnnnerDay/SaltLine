@@ -8,6 +8,7 @@ import { LocationSearch } from '@/app/components/location-search'
 import { UseMyLocationButton } from '@/app/components/use-my-location-button'
 import { SpotMap } from '@/app/components/spot-map'
 import type { Units } from '@/lib/units'
+import { HeadArt } from '@/app/components/head-art'
 
 /**
  * Sprint 31 (text search plus device geolocation -- see LocationSearch's
@@ -64,12 +65,15 @@ export function LocationsSearchPage({
     <main>
       <Container>
         <div className="mx-auto flex max-w-7xl flex-col gap-6 py-10 pb-16 sm:py-14">
-          <header>
-            <h1 className="page-title">Find your spot</h1>
-            <p className="mt-3 text-text-muted">
-              Pick a beach, pier or inlet from {locations.length || 101} we know well, tap the map anywhere on the
-              coast, or use where you&apos;re standing.
-            </p>
+          <header className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="page-title">Find your spot</h1>
+              <p className="mt-3 text-text-muted">
+                Pick a beach, pier or inlet from {locations.length || 101} we know well, tap the map anywhere on the
+                coast, or use where you&apos;re standing.
+              </p>
+            </div>
+            <HeadArt kind="find" />
           </header>
 
           {/* Wide screens: search and the list on the left, the map beside

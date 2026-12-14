@@ -60,7 +60,8 @@ def test_compute_sun_times_summer_day_longer_than_winter_day() -> None:
 
 def test_compute_sun_times_naive_datetime_is_localized() -> None:
     lat, lng, tz_name = _ATLANTIC
-    naive = datetime(2024, 7, 15)  # deliberately naive to test localization
+    # Deliberately naive, to test localization.
+    naive = datetime.fromisoformat("2024-07-15T00:00:00")
 
     result = compute_sun_times(naive, lat, lng, tz_name)
 

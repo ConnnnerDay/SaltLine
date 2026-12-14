@@ -38,6 +38,8 @@ export function PermitsSection({
   initialPermits: UserPermit[] | null
 }) {
   const [permits, setPermits] = useState(initialPermits ?? [])
+  // Removing asks once: its number and expiry would have to be typed again.
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
   const [permitId, setPermitId] = useState('')
   const [number, setNumber] = useState('')
   const [expiresOn, setExpiresOn] = useState('')
@@ -79,6 +81,7 @@ export function PermitsSection({
   }
 
   async function remove(id: number) {
+    setConfirmingId(null)
     const previous = permits
     setPermits((current) => current.filter((permit) => permit.id !== id))
     const response = await fetch(`/api/permits/${id}`, { method: 'DELETE' }).catch(() => null)
@@ -130,9 +133,21 @@ export function PermitsSection({
                   )}
                 </span>
               </div>
-              <Button variant="secondary" type="button" onClick={() => remove(permit.id)}>
-                Remove
-              </Button>
+              {confirmingId === permit.id ? (
+                <div className="flex flex-wrap items-center justify-end gap-3 text-xs" role="group" aria-label="Confirm remove">
+                  <span className="font-semibold text-text">Remove it? You&apos;d have to add it again.</span>
+                  <button type="button" onClick={() => remove(permit.id)} className="rounded-md border border-danger-text px-2.5 py-1 font-semibold text-danger-text hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                    Yes, remove
+                  </button>
+                  <button type="button" onClick={() => setConfirmingId(null)} className="font-semibold text-text-muted hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <Button variant="secondary" type="button" onClick={() => setConfirmingId(permit.id)}>
+                  Remove
+                </Button>
+              )}
             </li>
           ))}
         </ul>

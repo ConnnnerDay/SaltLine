@@ -105,6 +105,13 @@ export function distance(mi: number, units: Units): string {
   return `${text} ${units === 'metric' ? 'km' : 'mi'}`
 }
 
+/** Visibility in nautical miles -> "0.5 nm" / "0.9 km" (boaters' fog). */
+export function visibility(nm: number, units: Units): string {
+  const value = units === 'metric' ? nm * 1.852 : nm
+  const text = value < 10 ? tidy(value, 1) : String(Math.round(value))
+  return `${text} ${units === 'metric' ? 'km' : 'nm'}`
+}
+
 /** Inches -> "18 in" / "46 cm". */
 export function length(inches: number, units: Units): string {
   return units === 'metric' ? `${Math.round(inches * IN_TO_CM)} cm` : `${tidy(inches, 1)} in`

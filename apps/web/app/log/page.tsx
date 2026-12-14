@@ -9,6 +9,7 @@ import { homeLocationId } from '@/lib/home-location'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import type { Preferences } from '@/app/api/preferences/route'
 import { CatchLog, type LocationOption } from './catch-log'
+import { HeadArt } from '@/app/components/head-art'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'My catches' }
@@ -72,12 +73,15 @@ export default async function LogPage({ searchParams }: Props) {
     <main>
       <Container>
         <div className="flex flex-col gap-6 py-10 sm:py-14">
-          <header>
-            <h1 className="page-title">My catches</h1>
-            <p className="mt-3 text-text-muted">
-              Each fish you log keeps the tide, wind and water it came on. Give it a few trips and it starts
-              showing you when to go.
-            </p>
+          <header className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="page-title">My catches</h1>
+              <p className="mt-3 text-text-muted">
+                Each fish you log keeps the tide, wind and water it came on. Give it a few trips and it starts
+                showing you when to go.
+              </p>
+            </div>
+            <HeadArt kind="catches" />
           </header>
           <CatchLog
             units={units}

@@ -231,6 +231,16 @@ class SpeciesPick(BaseModel):
     sinker: str
     lures: str
     regulation: Regulation | None = None
+    table_fare: str | None = None
+    """How often anglers keep it to eat: "good" (commonly kept), "fair"
+    (some keep it), "rarely", "no" (not eaten) or "bait". Whether it can
+    be kept here, and how many, is the regulation's to say."""
+    eating_note: str | None = None
+    """A risk worth checking before eating it (ciguatera in some tropical
+    waters, mercury advice, puffer toxins), worded for where it applies."""
+    tackle: str | None = None
+    """The rod and line it's usually fished with: "light", "medium" or
+    "heavy". Sized for the fish and the water it lives in, not a rule."""
     targets: list[str] = []
     """The original profile's target groups this species belongs to
     (bottom, pelagic, structure, gamefish, inshore_slam, salmon, flatfish,
@@ -573,6 +583,19 @@ class PackForToday(BaseModel):
     rows: list[PackRow]
 
 
+class SeasonFish(BaseModel):
+    """One fish that's in season and legal to keep here today, for counting
+    the season (every one, not only the top picks)."""
+
+    id: str
+    score: float
+    targets: list[str] = []
+    boat: bool = False
+    # Closed to keeping today (catch and release only): still a day's
+    # fishing for someone who lets them go.
+    release_only: bool = False
+
+
 class FishingGuidance(BaseModel):
     basis: GuidanceBasis
     species: list[SpeciesPick]
@@ -596,6 +619,10 @@ class FishingGuidance(BaseModel):
     calendar: list[CalendarRow] = []
     """Every catalogue species offered in the region, month by month --
     the legacy "Species Calendar" (`build_species_calendar`)."""
+    season_fish: list[SeasonFish] = []
+    """Every shore and boat fish in season and open to keep here today
+    (the picks above are only the top few), so the score's season line
+    can count them all, or only the groups an angler fishes for."""
     disclaimer: str = DISCLAIMER
 
 
@@ -2290,7 +2317,7 @@ def build_fishing_guidance(
             regulation_for(
                 species["id"],
                 state,
-                today or date.today(),
+                today or datetime.now(UTC).date(),
                 reg_areas,
                 resident=resident,
                 permits=permits,
@@ -2341,6 +2368,9 @@ def build_fishing_guidance(
                     **fit_tackle(species, regulation),
                     sinker=species["sinker"],
                     targets=species.get("targets", []),
+                    table_fare=species.get("table_fare"),
+                    eating_note=species.get("eating_note"),
+                    tackle=species.get("tackle"),
                     regulation=regulation,
                 ),
             )
@@ -2362,6 +2392,21 @@ def build_fishing_guidance(
             state=state,
         ),
         species=top_picks,
+        season_fish=[
+            SeasonFish(
+                id=pick.id,
+                score=pick.score,
+                targets=pick.targets,
+                boat=boat,
+                release_only=release,
+            )
+            for boat, release, pool in (
+                (False, False, picks["shore"]),
+                (True, False, picks["boat"]),
+                (False, True, picks["release"]),
+            )
+            for _, pick in pool
+        ],
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],
         tidal_species=[pick for _, pick in picks["tidal"][:max_picks]],
         release_species=[pick for _, pick in picks["release"][:max_picks]],

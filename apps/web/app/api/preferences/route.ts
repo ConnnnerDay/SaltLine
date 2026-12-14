@@ -20,6 +20,9 @@ export type Preferences = {
   uses_lures: 'yes' | 'sometimes' | 'no' | null
   uses_live_bait: 'yes' | 'sometimes' | 'no' | null
   uses_cut_bait: 'yes' | 'sometimes' | 'no' | null
+  keep_fish?: 'keep' | 'sometimes' | 'release' | null
+  tackle?: 'light' | 'medium' | 'heavy' | null
+  sight_fishing?: boolean | null
   experience: 'beginner' | 'intermediate' | 'experienced' | null
   profile_completed: boolean
   target_groups: string[] | null
@@ -29,6 +32,7 @@ export type Preferences = {
    * day out (%), and the coldest daytime high they'll fish in (°F). */
   rain_limit_pct?: number | null
   min_air_temp_f?: number | null
+  min_visibility_nm?: number | null
   /** How the forecast's tabbed sections are arranged (ForecastTabs). */
   forecast_layout?: ForecastLayout | null
   /** "My fish": species ids starred in the Fish guide. */

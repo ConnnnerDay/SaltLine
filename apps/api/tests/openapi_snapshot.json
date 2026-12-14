@@ -1045,8 +1045,7 @@
           "dock",
           "wade",
           "kayak",
-          "inshore",
-          "offshore"
+          "inshore"
         ],
         "title": "FishingType",
         "type": "string"
@@ -1288,6 +1287,16 @@
         },
         "title": "HTTPValidationError",
         "type": "object"
+      },
+      "KeepFish": {
+        "description": "Whether they keep fish to eat: fish commonly kept to eat move up\n\"What's biting\" for a keeper; a catch-and-release angler gets release\ntips instead. Never a claim about what may be kept: that's the rules'.",
+        "enum": [
+          "keep",
+          "sometimes",
+          "release"
+        ],
+        "title": "KeepFish",
+        "type": "string"
       },
       "LegalNow": {
         "properties": {
@@ -1751,6 +1760,16 @@
               }
             ]
           },
+          "keep_fish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeepFish"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_air_temp_f": {
             "anyOf": [
               {
@@ -1761,6 +1780,17 @@
               }
             ],
             "title": "Min Air Temp F"
+          },
+          "min_visibility_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Visibility Nm"
           },
           "profile_completed": {
             "default": false,
@@ -1778,6 +1808,17 @@
             ],
             "title": "Rain Limit Pct"
           },
+          "sight_fishing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sight Fishing"
+          },
           "surf_threshold_ft": {
             "anyOf": [
               {
@@ -1788,6 +1829,16 @@
               }
             ],
             "title": "Surf Threshold Ft"
+          },
+          "tackle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tackle"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "target_groups": {
             "anyOf": [
@@ -1978,6 +2029,16 @@
               }
             ]
           },
+          "keep_fish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeepFish"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_air_temp_f": {
             "anyOf": [
               {
@@ -1990,6 +2051,19 @@
               }
             ],
             "title": "Min Air Temp F"
+          },
+          "min_visibility_nm": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Visibility Nm"
           },
           "profile_completed": {
             "anyOf": [
@@ -2015,6 +2089,17 @@
             ],
             "title": "Rain Limit Pct"
           },
+          "sight_fishing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sight Fishing"
+          },
           "surf_threshold_ft": {
             "anyOf": [
               {
@@ -2027,6 +2112,16 @@
               }
             ],
             "title": "Surf Threshold Ft"
+          },
+          "tackle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tackle"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "target_groups": {
             "anyOf": [
@@ -2849,6 +2944,17 @@
             "title": "Conditions",
             "type": "array"
           },
+          "eating_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eating Note"
+          },
           "explanation_cold": {
             "title": "Explanation Cold",
             "type": "string"
@@ -2927,6 +3033,28 @@
                 "type": "null"
               }
             ]
+          },
+          "table_fare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Fare"
+          },
+          "tackle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tackle"
           },
           "targets": {
             "default": [],
@@ -3253,6 +3381,16 @@
         ],
         "title": "SpotReportOut",
         "type": "object"
+      },
+      "Tackle": {
+        "description": "The heaviest rod and line they usually bring. Fish usually fished\nwith heavier tackle move down \"What's biting\", and Pack for today says\nwhen the day's sinker is more than that rod casts comfortably.",
+        "enum": [
+          "light",
+          "medium",
+          "heavy"
+        ],
+        "title": "Tackle",
+        "type": "string"
       },
       "TargetGroup": {
         "description": "The original profile's \"What are you mostly fishing for?\".",

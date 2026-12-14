@@ -58,7 +58,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
-from app.domain.scoring import STYLE_PROFILES
+from app.domain.scoring import SCORE_FLOOR, STYLE_PROFILES
 from app.infra.timezones import safe_zone
 from app.providers.astronomy import SolunarPeriod, SolunarTimes, SunTimes
 from app.providers.noaa_coops import TidePrediction
@@ -137,6 +137,23 @@ class HourlyActivity(BaseModel):
     tide_event: TideEvent | None
     tide_time: datetime | None
     feeding: FeedingBand | None
+    wind_kt: float | None = None
+    """The hour's forecast wind (kt), when there's an hour-by-hour
+    forecast: personalization keeps a fly or lure caster's window out of
+    the windiest hours."""
+    visibility_nm: float | None = None
+    """The grid forecast's visibility for this hour (fog), when there is one."""
+    sky_cover_pct: float | None = None
+    """The grid forecast's sky cover for this hour (percent): a sight
+    fisher's window looks for bright hours."""
+    thunder_pct: float | None = None
+    """The grid forecast's chance of thunder in this hour (percent)."""
+    gust_kt: float | None = None
+    """The grid forecast's gusts this hour (kt)."""
+    wave_ft: float | None = None
+    """The grid forecast's wave height this hour (ft)."""
+    rain_pct: float | None = None
+    """The grid forecast's chance of rain this hour (percent)."""
 
 
 class StyleHour(BaseModel):
@@ -199,9 +216,6 @@ HOUR_STYLES: dict[str, HourStyle] = {
     # after dark, so the night isn't marked down.
     "dock": HourStyle(turn=0.4, running=12.0, incoming=4.0, night=1.0),
     "inshore": HourStyle(turn=0.6, running=10.0, incoming=6.0, night=0.5),
-    "offshore": HourStyle(
-        turn=0.2, running=0.0, incoming=0.0, night=0.5, bright_moon=False
-    ),
 }
 
 _RUNNING_RADIUS_H = 1.5
@@ -393,7 +407,8 @@ def _style_levels(
             mult = hourly_wind_multiplier(style, wind)
             if mult < 1:
                 reason_parts[h].append(f"Wind {wind:.0f} kt")
-        levels.append(min(100, round(normalized[h] * mult)))
+        # Never 0: some chance of a fish every hour (`SCORE_FLOOR`).
+        levels.append(max(SCORE_FLOOR, min(100, round(normalized[h] * mult))))
     return levels, reason_parts
 
 
@@ -428,6 +443,63 @@ def hourly_wind_for_day(
     }
 
 
+def hourly_visibility_for_day(
+    visibility: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> forecast visibility (nm) on *day*: the lowest the
+    forecast gives inside that hour. Hour by hour, never one figure for the
+    day: fog can roll in and burn off within an hour or two."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, nm in visibility:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours[local.hour] = min(nm, hours.get(local.hour, nm))
+    return hours
+
+
+def hourly_percent_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the highest forecast percentage inside that hour on
+    *day* (sky cover, thunder chance). Hour by hour, never the day's."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours[local.hour] = max(value, hours.get(local.hour, value))
+    return hours
+
+
+def hourly_first_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the first forecast value inside that hour on *day*
+    (wind direction, which can't be averaged as a plain number)."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours.setdefault(local.hour, value)
+    return hours
+
+
+def hourly_mean_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the average forecast value inside that hour on *day*
+    (air temperature)."""
+    tz = safe_zone(tz_name)
+    sums: dict[int, list[float]] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            sums.setdefault(local.hour, []).append(value)
+    return {hour: round(sum(v) / len(v), 1) for hour, v in sums.items()}
+
+
 def _dedupe(reasons: list[str]) -> list[str]:
     return list(dict.fromkeys(reasons))
 
@@ -441,6 +513,12 @@ def build_hourly_outlook(
     now: datetime,
     tz_name: str,
     hourly_wind: dict[int, float] | None = None,
+    hourly_visibility: dict[int, float] | None = None,
+    hourly_sky_cover: dict[int, float] | None = None,
+    hourly_thunder: dict[int, float] | None = None,
+    hourly_gust: dict[int, float] | None = None,
+    hourly_wave: dict[int, float] | None = None,
+    hourly_rain_pct: dict[int, float] | None = None,
 ) -> HourlyOutlook:
     """*hourly_wind*: local hour -> forecast wind (kt) for today, when
     there is an hour-by-hour forecast; each style weighs it against its
@@ -520,6 +598,13 @@ def build_hourly_outlook(
                 ),
                 tide_time=tide_prediction.time if tide_prediction is not None else None,
                 feeding=feeding_tag[h],
+                wind_kt=(hourly_wind or {}).get(h),
+                visibility_nm=(hourly_visibility or {}).get(h),
+                sky_cover_pct=(hourly_sky_cover or {}).get(h),
+                thunder_pct=(hourly_thunder or {}).get(h),
+                gust_kt=(hourly_gust or {}).get(h),
+                wave_ft=(hourly_wave or {}).get(h),
+                rain_pct=(hourly_rain_pct or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)
@@ -535,5 +620,9 @@ __all__ = [
     "SunEvent",
     "TideEvent",
     "build_hourly_outlook",
+    "hourly_first_for_day",
+    "hourly_mean_for_day",
+    "hourly_percent_for_day",
+    "hourly_visibility_for_day",
     "hourly_wind_for_day",
 ]

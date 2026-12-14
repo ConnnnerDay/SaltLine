@@ -56,7 +56,7 @@ cover/
 .venv/
 venv/
 *.pyc
-/data/
+
 .env
 
 # Workbench Project Layout

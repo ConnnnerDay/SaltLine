@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer'
 
-// Same SMTP_* env var convention CLAUDE.md documents for the retired
-// legacy Flask app (SMTP_HOST/PORT/USER/PASS/FROM/USE_TLS) -- reused
+// Same SMTP_* env var convention as the retired legacy Flask app
+// (see the root README's Settings table) (SMTP_HOST/PORT/USER/PASS/FROM/USE_TLS) -- reused
 // here rather than inventing a second naming scheme for the same
 // concept. If unset, this module logs the link instead of sending real
 // mail (matching the legacy app's own documented behavior: "if unset,

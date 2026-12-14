@@ -86,12 +86,16 @@ export function ComfortPreview({
   windKt: number | null
   surfFt: number | null
   units: Units
-  /** Given, the flag can be dragged (or arrow-keyed) to set the wind limit. */
-  onWindChange?: (kt: number) => void
-  /** Given, the wave can be dragged up and down to set the surf limit. */
-  onSurfChange?: (ft: number) => void
+  /** Given, the flag can be dragged (or arrow-keyed) to set the wind limit;
+   * hanging limp, or "Remove", is no limit (`null`), never 0 kt. */
+  onWindChange?: (kt: number | null) => void
+  /** Given, the wave can be dragged up and down to set the surf limit; flat,
+   * or "Remove", is no limit (`null`), never 0 ft. */
+  onSurfChange?: (ft: number | null) => void
 }) {
   const svgRef = useRef<SVGSVGElement>(null)
+  // A limit of 0 would flag every day, so the bottom of each drag is "no limit".
+  const limit = (value: number) => (value > 0 ? value : null)
   const dragging = useRef<'surf' | 'wind' | null>(null)
   const wind = Math.max(0, windKt ?? 0)
   const surf = Math.max(0, surfFt ?? 0)
@@ -116,12 +120,12 @@ export function ComfortPreview({
   const apply = (event: PointerEvent, what: 'surf' | 'wind') => {
     const p = point(event)
     if (!p) return
-    if (what === 'surf') onSurfChange?.(snapSurf((SAND_Y - p.y) / PX_PER_FT, units))
+    if (what === 'surf') onSurfChange?.(limit(snapSurf((SAND_Y - p.y) / PX_PER_FT, units)))
     else {
       // The flag swings from hanging down (calm) to straight out (25 kt).
       const angle = (Math.atan2(p.y - FLAG_TOP, p.x - FLAG_X) * 180) / Math.PI
       const swing = Math.min(80, Math.max(0, angle))
-      onWindChange?.(snapWind(MAX_WIND_KT * (1 - swing / 80), units))
+      onWindChange?.(limit(snapWind(MAX_WIND_KT * (1 - swing / 80), units)))
     }
   }
   const start = (what: 'surf' | 'wind') => (event: PointerEvent) => {
@@ -139,8 +143,8 @@ export function ComfortPreview({
     const step = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowDown' || event.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     event.preventDefault()
-    if (what === 'surf') onSurfChange?.(snapSurf(surf + step * (units === 'metric' ? 0.1 / 0.3048 : 0.5), units))
-    else onWindChange?.(snapWind(wind + step * (units === 'metric' ? 1 / 1.852 : 1), units))
+    if (what === 'surf') onSurfChange?.(limit(snapSurf(surf + step * (units === 'metric' ? 0.1 / 0.3048 : 0.5), units)))
+    else onWindChange?.(limit(snapWind(wind + step * (units === 'metric' ? 1 / 1.852 : 1), units)))
   }
   const tipAngle = (droop * Math.PI) / 180
   const tip = { x: FLAG_X + 26 * Math.cos(tipAngle), y: FLAG_TOP + 26 * Math.sin(tipAngle) }
@@ -275,16 +279,38 @@ export function ComfortPreview({
         )}
       </svg>
       <figcaption className="flex flex-col gap-0.5 text-xs text-text-muted">
-        {(onSurfChange || onWindChange) && <span>Drag the wave up or down, and the flag out, to set your limits.</span>}
-        <span>
-          <span className="font-semibold text-text">{windKt === null ? 'No wind limit' : speed(wind, units)}</span>
-          {windKt !== null && <>: {windSea(wind)}</>}
+        {(onSurfChange || onWindChange) && (
+          <span>Drag the wave up or down, and the flag out, to set your limits. All the way down is no limit.</span>
+        )}
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span>
+            <span className="font-semibold text-text">{windKt === null ? 'No wind limit' : speed(wind, units)}</span>
+            {windKt !== null && <>: {windSea(wind)}</>}
+          </span>
+          {windKt !== null && onWindChange && <Remove what="wind" onClick={() => onWindChange(null)} />}
         </span>
-        <span>
-          <span className="font-semibold text-text">{surfFt === null ? 'No surf limit' : height(surf, units)} surf</span>
-          {surfFt !== null && <>: {surfSize(surf)} on an adult</>}
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span>
+            <span className="font-semibold text-text">{surfFt === null ? 'No surf limit' : `${height(surf, units)} surf`}</span>
+            {surfFt !== null && <>: {surfSize(surf)} on an adult</>}
+          </span>
+          {surfFt !== null && onSurfChange && <Remove what="surf" onClick={() => onSurfChange(null)} />}
         </span>
       </figcaption>
     </figure>
+  )
+}
+
+/** Clears one limit (back to "no limit"), for a value set by accident. */
+function Remove({ what, onClick }: { what: 'wind' | 'surf'; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Remove your ${what} limit`}
+      className="rounded font-semibold text-primary underline underline-offset-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    >
+      Remove
+    </button>
   )
 }

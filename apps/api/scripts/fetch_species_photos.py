@@ -862,10 +862,10 @@ def main() -> None:
             continue
         target = _PHOTO_DIR / f"{species_id}.jpg"
         try:
-            image = (
+            data = (
                 _fetch(photo["image_url"]) if inat else _fetch_thumb(photo["image_url"])
             )
-            _save_resized(image, target)
+            _save_resized(data, target)
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"  failed {species_id} download: {exc}")
             continue

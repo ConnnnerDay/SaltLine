@@ -28,8 +28,8 @@ from app.providers.nws import (
 )
 
 
-def _period(text: str) -> dict[str, str]:
-    return {"detailedForecast": text}
+def _period(text: str, name: str = "") -> dict[str, str]:
+    return {"detailedForecast": text, "name": name}
 
 
 def test_parse_marine_zone_conditions_abbreviated_direction() -> None:
@@ -37,7 +37,9 @@ def test_parse_marine_zone_conditions_abbreviated_direction() -> None:
 
     result = parse_marine_zone_conditions(periods)
 
-    assert result.model_copy(update={"days": []}) == MarineZoneConditions(
+    assert result.model_copy(
+        update={"days": [], "periods": []}
+    ) == MarineZoneConditions(
         wind_low_kt=10.0,
         wind_high_kt=15.0,
         wind_direction="SW",
@@ -58,23 +60,32 @@ def test_parse_marine_zone_conditions_spelled_out_direction_and_around() -> None
     assert result.wave_high_ft == 2.0
 
 
-def test_parse_marine_zone_conditions_takes_min_max_across_first_three_periods() -> (
-    None
-):
+def test_parse_marine_zone_conditions_covers_today_and_tonight_only() -> None:
     periods = [
-        _period("N wind 5 to 10 kt. Seas 1 to 2 ft."),
-        _period("NE wind 15 to 20 kt. Seas 3 to 4 ft."),
-        _period("E wind 8 kt. Seas 2 ft."),
-        _period("S wind 30 kt. Seas 8 ft."),  # outside the first-3 window, ignored
+        _period("N wind 5 to 10 kt. Seas 1 to 2 ft.", "Today"),
+        _period("NE wind 15 to 20 kt. Seas 3 to 4 ft.", "Tonight"),
+        _period("E wind 30 kt. Seas 8 ft.", "Mon"),  # tomorrow: its own day card
     ]
 
     result = parse_marine_zone_conditions(periods)
 
     assert result.wind_direction == "N"
-    assert result.wind_low_kt == 5.0
-    assert result.wind_high_kt == 20.0
-    assert result.wave_low_ft == 1.0
-    assert result.wave_high_ft == 4.0
+    assert (result.wind_low_kt, result.wind_high_kt) == (5.0, 20.0)
+    assert (result.wave_low_ft, result.wave_high_ft) == (1.0, 4.0)
+
+
+def test_parse_marine_zone_conditions_at_night_reads_tonight_alone() -> None:
+    """At 10 PM tomorrow morning's gale doesn't count against tonight."""
+    periods = [
+        _period("SE wind 10 to 15 kt. Seas 3 to 5 ft.", "Tonight"),
+        _period("SE wind 30 to 35 kt. Seas 10 to 13 ft.", "Mon"),
+        _period("S wind 20 kt. Seas 7 ft.", "Mon Night"),
+    ]
+
+    result = parse_marine_zone_conditions(periods)
+
+    assert (result.wind_low_kt, result.wind_high_kt) == (10.0, 15.0)
+    assert (result.wave_low_ft, result.wave_high_ft) == (3.0, 5.0)
 
 
 def test_parse_marine_zone_conditions_missing_fields_are_none() -> None:
@@ -82,7 +93,9 @@ def test_parse_marine_zone_conditions_missing_fields_are_none() -> None:
 
     result = parse_marine_zone_conditions(periods)
 
-    assert result.model_copy(update={"days": []}) == MarineZoneConditions()
+    assert (
+        result.model_copy(update={"days": [], "periods": []}) == MarineZoneConditions()
+    )
 
 
 def test_parse_marine_zone_conditions_empty_periods() -> None:
@@ -123,8 +136,10 @@ async def test_fetch_marine_zone_conditions_propagates_provider_error() -> None:
             await fetch_marine_zone_conditions(client)
 
 
-def _gridpoint_period(wind_speed: str = "", wind_direction: str = "") -> dict[str, str]:
-    return {"windSpeed": wind_speed, "windDirection": wind_direction}
+def _gridpoint_period(
+    wind_speed: str = "", wind_direction: str = "", name: str = ""
+) -> dict[str, str]:
+    return {"windSpeed": wind_speed, "windDirection": wind_direction, "name": name}
 
 
 def test_parse_gridpoint_wind_single_value() -> None:
@@ -160,12 +175,11 @@ def test_parse_gridpoint_wind_direction_is_already_abbreviated_no_mapping_needed
     assert result.wind_direction == "SW"
 
 
-def test_parse_gridpoint_wind_takes_min_max_across_first_three_periods() -> None:
+def test_parse_gridpoint_wind_covers_today_and_tonight_only() -> None:
     periods = [
-        _gridpoint_period("5 mph", "N"),
-        _gridpoint_period("15 mph", "NE"),
-        _gridpoint_period("8 mph", "E"),
-        _gridpoint_period("30 mph", "S"),  # outside the first-3 window, ignored
+        _gridpoint_period("5 mph", "N", "This Afternoon"),
+        _gridpoint_period("15 mph", "NE", "Tonight"),
+        _gridpoint_period("30 mph", "S", "Monday"),  # tomorrow, ignored
     ]
 
     result = parse_gridpoint_wind(periods)
@@ -661,9 +675,10 @@ def test_cwf_periods_for_a_zone_inside_a_range_header() -> None:
 
     periods = parse_cwf_zone_periods(_CWF_SAMPLE, "PKZ741")
     conditions = parse_marine_zone_conditions(periods)
+    # Issued for tonight: Saturday's lighter wind is tomorrow's card.
     assert conditions.wind_direction == "SW"
-    assert (conditions.wind_low_kt, conditions.wind_high_kt) == (10.0, 20.0)
-    assert (conditions.wave_low_ft, conditions.wave_high_ft) == (3.0, 5.0)
+    assert (conditions.wind_low_kt, conditions.wind_high_kt) == (20.0, 20.0)
+    assert (conditions.wave_low_ft, conditions.wave_high_ft) == (5.0, 5.0)
 
 
 def test_cwf_has_nothing_for_an_unlisted_zone() -> None:
@@ -815,3 +830,88 @@ def test_parse_hourly_wind_reads_each_hour_in_knots() -> None:
         (6, 8.7, "SW"),
         (7, 13.0, None),
     ]
+
+
+def test_marine_periods_read_as_the_forecast_says_not_one_envelope() -> None:
+    from app.providers.nws import parse_marine_periods
+
+    periods = parse_marine_periods(
+        [
+            {
+                "name": "Tonight",
+                "detailedForecast": "SE winds 10 to 15 kt with gusts up to 20 kt, "
+                "increasing to 20 to 25 kt. Seas 3 to 5 ft, building to 5 to 7 ft "
+                "after midnight. Wave Detail: SE 4 ft at 5 seconds.",
+            },
+            {
+                "name": "Mon",
+                "detailedForecast": "S winds 30 to 35 kt. Seas 8 to 11 ft, building "
+                "to 10 to 13 ft in the afternoon.",
+            },
+        ]
+    )
+    tonight, mon = periods
+    assert tonight.name == "Tonight" and tonight.wind_direction == "SE"
+    assert tonight.wind_start_kt == (10.0, 15.0) and tonight.wind_end_kt == (20.0, 25.0)
+    assert tonight.seas_start_ft == (3.0, 5.0) and tonight.seas_end_ft == (5.0, 7.0)
+    assert mon.seas_start_ft == (8.0, 11.0) and mon.seas_end_ft == (10.0, 13.0)
+
+
+_LOCAL_TEXT = (
+    "Malibu to Santa Monica and the San Pedro Channel, NE wind 15 to 25 kt "
+    "becoming N 10 to 20 kt this afternoon. Otherwise, N wind 10 to 15 kt "
+    "becoming NW 5 to 10 kt this afternoon. Seas 2 to 3 ft."
+)
+
+
+def test_named_area_wind_isnt_given_to_the_rest_of_the_zone() -> None:
+    """A spot outside the named area reads the "Otherwise" wind, with the
+    named area's stronger wind as a note."""
+    result = parse_marine_zone_conditions(
+        [_period(_LOCAL_TEXT, "Today")], ("Huntington Beach",)
+    )
+    assert (result.wind_low_kt, result.wind_high_kt) == (5, 15)
+    assert result.wind_direction == "N"
+    assert (result.wave_low_ft, result.wave_high_ft) == (2, 3)
+    assert result.local_wind is not None
+    assert result.local_wind.area == "Malibu to Santa Monica and the San Pedro Channel"
+    assert result.local_wind.direction == "NE"
+    assert result.local_wind.wind_kt == (10, 25)
+    assert result.periods[0].wind_start_kt == (10, 15)
+    assert result.periods[0].local_wind == result.local_wind
+    assert result.days[0].wind_high_kt == 15
+
+
+def test_spot_in_the_named_area_keeps_its_wind() -> None:
+    for place in ("Santa Monica", "Malibu", "Cabrillo Beach (San Pedro)"):
+        result = parse_marine_zone_conditions([_period(_LOCAL_TEXT, "Today")], (place,))
+        assert (result.wind_low_kt, result.wind_high_kt) == (10, 25), place
+        assert result.periods[0].wind_end_kt == (10, 20)
+        assert (result.wave_low_ft, result.wave_high_ft) == (2, 3)
+        assert result.local_wind is None
+
+
+def test_text_without_otherwise_is_read_whole() -> None:
+    result = parse_marine_zone_conditions(
+        [_period("SW wind 10 to 15 kt. Seas 2 to 3 ft.", "Today")],
+        ("Huntington Beach",),
+    )
+    assert (result.wind_low_kt, result.wind_high_kt) == (10, 15)
+    assert result.local_wind is None
+
+
+def test_marine_places_for_pins() -> None:
+    from app.domain.assembly import _marine_places
+    from app.providers.locations import ResolvedLocation
+
+    def loc(name: str, dynamic: bool) -> ResolvedLocation:
+        return ResolvedLocation(
+            id="x", name=name, state="CA", lat=34.0, lng=-118.5,
+            timezone="America/Los_Angeles", coops_station="", water_temp_station="",
+            ndbc_stations=[], nws_zone="PZZ655", temp_region="", conditions_region="",
+            temp_offset=0, is_dynamic=dynamic,
+        )  # fmt: skip
+
+    assert _marine_places(loc("Santa Monica", False)) == ("Santa Monica",)
+    assert _marine_places(loc("Near Santa Monica", True)) == ("Santa Monica",)
+    assert _marine_places(loc("12 mi NW of Santa Monica", True)) == ()

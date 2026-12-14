@@ -798,11 +798,11 @@ Neon one (sprints 9/10 still own that). Implemented:
   function the CLI calls internally, straight from the already-current
   `better-auth` already installed, zero extra dependencies.
 - **`lib/email.ts`** -- verification/reset-password email via
-  `nodemailer`, reusing CLAUDE.md's exact `SMTP_*` env var convention
+  `nodemailer`, reusing the exact `SMTP_*` env var convention
   from the retired legacy app rather than inventing a second naming
   scheme. `lib/auth.ts`'s `requireEmailVerification`/`sendOnSignUp` key
   off whether SMTP is actually configured, the same "if unset, accounts
-  auto-confirm and no emails are sent" behavior CLAUDE.md documents for
+  auto-confirm and no emails are sent" behavior of
   that legacy app -- an unconfigured `SMTP_HOST` (true in this sandbox)
   never leaves a real signup stuck waiting on a link nothing can send.
 - **Rate limiting** -- ADR-005's "separate rate limits" per action,
@@ -1712,8 +1712,8 @@ BETTER_AUTH_SECRET=dev-secret-please-change-this-too \
 
 Open http://localhost:3000/register, create an account, and the header
 should flip to "Sign out" immediately. Verification/reset emails aren't
-actually sent unless `SMTP_HOST` (and friends — see CLAUDE.md's env var
-table, reused verbatim) is also set; unset, `lib/email.ts` logs the link
+actually sent unless `SMTP_HOST` (and friends — see the root README's
+Settings table) is also set; unset, `lib/email.ts` logs the link
 to the server console instead, and new accounts skip email verification
 entirely (`lib/auth.ts`'s `requireEmailVerification` follows
 `SMTP_HOST`'s presence).
@@ -1736,7 +1736,7 @@ testing), so set `NEXT_PUBLIC_SITE_URL` to that address first.
   `APPLE_TEAM_ID`, `APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY` (the .p8
   file's contents; write line breaks as `\n` to keep it on one line).
 
-**Email** (`SMTP_HOST` and friends, see CLAUDE.md) also turns on
+**Email** (`SMTP_HOST` and friends, see the root README's Settings) also turns on
 required email confirmation, the resend buttons and email change.
 
 `PASSWORD_BREACH_CHECK=0` turns off the breached-password check (on by

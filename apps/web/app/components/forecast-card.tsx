@@ -10,7 +10,7 @@ import { SinkerIcon } from './how-art'
 import { HookIt } from './hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { runsFor } from '@/lib/runs'
-import { sinkerAdvice } from '@/lib/sinker'
+import { nearShoreWaves, sinkerAdvice } from '@/lib/sinker'
 import { bagPhrase, sizePhrase } from '@/lib/size-rule'
 import { SizeRuler } from './size-ruler'
 import { KeepCheck } from './keep-check'
@@ -21,7 +21,7 @@ import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RigJump } from './rig-jump'
-import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, type RigId } from '@/lib/rigs'
+import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, rigsForFish, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
@@ -46,6 +46,48 @@ import { ForecastTabs } from './forecast-tabs'
 import { ForecastLayoutProvider, HeadlineStats, ShowIf, WithinBitingCount, type StatTileData } from './forecast-layout'
 import type { NearbyCam } from '@/lib/get-cams'
 import { SpeciesPhotoFigure } from './species-photo'
+
+export type MarinePeriod = {
+  name: string
+  wind_direction: string | null
+  wind_start_kt: [number, number] | null
+  wind_end_kt: [number, number] | null
+  seas_start_ft: [number, number] | null
+  seas_end_ft: [number, number] | null
+  // A named part of the zone whose wind differs ("Malibu to Santa Monica
+  // and the San Pedro Channel"); the numbers above are for the rest of it.
+  local_wind?: { area: string; direction: string | null; wind_kt: [number, number] } | null
+}
+
+const SHORE_STYLES = new Set(['surf', 'wade', 'pier', 'bridge', 'jetty', 'dock'])
+
+/** "tonight, building to 5–7 ft · Mon 8–13 ft": how a marine forecast's
+ * wind or seas change, period by period, rather than one 24-hour range
+ * from the calmest hour to the roughest. */
+function periodStory(
+  periods: MarinePeriod[],
+  start: (period: MarinePeriod) => [number, number] | null,
+  end: (period: MarinePeriod) => [number, number] | null,
+  format: (range: [number, number]) => string,
+): { now: [number, number]; note: string } | null {
+  const first = periods[0]
+  const firstStart = first ? start(first) : null
+  if (!first || !firstStart) return null
+  const parts: string[] = []
+  const firstEnd = end(first)
+  const when = first.name.toLowerCase()
+  if (firstEnd && firstEnd[1] !== firstStart[1]) {
+    parts.push(`${when}, ${firstEnd[1] > firstStart[1] ? 'building' : 'easing'} to ${format(firstEnd)}`)
+  } else {
+    parts.push(when)
+  }
+  // The next period, at its roughest, when it's a change.
+  const next = periods[1]
+  const nextRanges = next ? [start(next), end(next)].filter((range): range is [number, number] => range !== null) : []
+  const nextBig = nextRanges.length > 0 ? nextRanges.reduce((a, b) => (b[1] > a[1] ? b : a)) : null
+  if (next && nextBig && nextBig[1] !== (firstEnd ?? firstStart)[1]) parts.push(`${next.name} ${format(nextBig)}`)
+  return { now: firstStart, note: parts.join(' · ') }
+}
 
 export type ForecastVerdict = 'Excellent' | 'Good' | 'Fair' | 'Challenging' | 'Poor' | 'Unknown'
 
@@ -81,6 +123,16 @@ export type HourlyActivity = {
   tide_event: 'high' | 'low' | null
   tide_time: string | null
   feeding: 'major' | 'minor' | null
+  /** The hour's forecast wind (kt), when there's an hour-by-hour forecast. */
+  wind_kt?: number | null
+  /** The hour's forecast visibility (nm), from the NWS grid forecast. */
+  visibility_nm?: number | null
+  /** Forecast sky cover and chance of thunder this hour (percent). */
+  sky_cover_pct?: number | null
+  thunder_pct?: number | null
+  /** Forecast gusts (kt) and wave height (ft) this hour. */
+  gust_kt?: number | null
+  wave_ft?: number | null
 }
 
 /** apps/api's personalized "your window": the best stretch inside the
@@ -144,6 +196,15 @@ export type SpeciesPick = {
   /** That limit is only with natural bait (Florida's). */
   max_hooks_bait_only?: boolean
   matches_profile?: boolean
+  /** A lure or fly angler's pick that's caught on bait, not lures (apps/api). */
+  bait_mostly?: boolean
+  /** A keeper's pick that's commonly kept to eat (apps/api). */
+  good_eating?: boolean
+  /** A caution on eating it that depends on where and what size, such as
+   * ciguatera in some tropical waters or mercury advice. */
+  eating_note?: string | null
+  /** Usually fished with heavier rod and line than the angler brings. */
+  heavy_for_tackle?: boolean
 }
 
 /** Sprint 35's `app.domain.guidance.FishingGuidance`. */
@@ -194,6 +255,13 @@ export type ForecastEnvelope = {
     water_temperature: Observation
     wind_range_kt: [number, number] | null
     wave_range_ft: [number, number] | null
+    /** The rest of today of near-shore waves (NWS grid): what shore styles
+     * fish in and are scored on. */
+    shore_wave_range_ft?: [number, number] | null
+    /** The marine forecast's first periods as they read. */
+    marine_periods?: MarinePeriod[]
+    /** Near-shore waves now and at their biggest in the next 24 hours. */
+    shore_waves?: { now_ft: number; peak_ft: number; peak_at: string } | null
     wind_direction: string | null
   } | null
   tides: ForecastTides | null
@@ -910,7 +978,9 @@ function pickRigs(pick: SpeciesPick, fit: RigFit): RigId[] {
   // Not a rig with more hooks than the spot allows for this fish
   // (Florida: one hook with bait for redfish, trout and pompano).
   const limit = { max: pick.max_hooks ?? null, baitOnly: Boolean(pick.max_hooks_bait_only) }
-  return orderForAngler(rigsFor(pick.rig), fit).filter((id) => !fit.leftOut[id] && rigAllowed(id, limit))
+  return orderForAngler(rigsForFish(pick.rig, pick.lures, fit.methods.includes('fly')), fit).filter(
+    (id) => !fit.leftOut[id] && rigAllowed(id, limit),
+  )
 }
 
 function WhatsBiting({
@@ -1026,6 +1096,21 @@ function WhatsBiting({
                       Your target
                     </span>
                   )}
+                  {pick.good_eating && (
+                    <span className="rounded-full border border-go-border bg-go-bg px-2 py-0.5 text-xs font-semibold text-go-text">
+                      Good to eat
+                    </span>
+                  )}
+                  {pick.heavy_for_tackle && (
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-muted">
+                      Heavier gear
+                    </span>
+                  )}
+                  {pick.bait_mostly && (
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-muted">
+                      Mostly on bait
+                    </span>
+                  )}
                   {pickWarning(pick.id) && (
                     <span className="rounded-full border border-marginal-border bg-marginal-bg px-2 py-0.5 text-xs font-bold text-marginal-text">
                       ⚠ {pickWarning(pick.id)}
@@ -1049,6 +1134,12 @@ function WhatsBiting({
                         {pick.hook_size}
                       </>
                     )}
+                  </p>
+                )}
+                {pick.eating_note && profile?.keep_fish && profile.keep_fish !== 'release' && (
+                  <p className="text-sm text-text">
+                    <span className="text-text-muted">If you keep it: </span>
+                    {pick.eating_note}
                   </p>
                 )}
                 {pick.regulation && (
@@ -1109,11 +1200,14 @@ function RigsAndTips({
   guidance,
   profile = null,
   conditions = null,
+  shoreWaves,
   spot = null,
 }: {
   guidance: FishingGuidance
   profile?: Preferences | null
   conditions?: { wind_range_kt: [number, number] | null; wave_range_ft: [number, number] | null } | null
+  /** The waves at the beach for sinker sizing (`nearShoreWaves`). */
+  shoreWaves?: { range: [number, number] | null; label: string }
   /** Where and when: picks the bait that can be caught here this month. */
   spot?: {
     lat?: number
@@ -1125,7 +1219,12 @@ function RigsAndTips({
   } | null
 }) {
   const waters = watersFor(profile)
-  const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
+  const sinkers = sinkerAdvice(
+    waters.slice(0, 3),
+    shoreWaves ? shoreWaves.range : conditions?.wave_range_ft,
+    conditions?.wind_range_kt,
+    shoreWaves?.label,
+  )
   // Where, how and with what they fish (rig-fit.ts): a pick's main rig
   // is the one that suits them, and rigs their bait choices rule out
   // (lures, live bait) are left off with a note.
@@ -1624,6 +1723,19 @@ export function ForecastCard({
 
   const verdict = score?.verdict ?? 'Unknown'
   const conditions = forecast.conditions
+  // The waves a shore angler's sinker fights: the beach's surf, not the
+  // marine forecast's seas further out. The near-shore range is the rest of
+  // today's, the same one the score uses (never under a nearby buoy).
+  const shoreWaves = nearShoreWaves(
+    (conditions as { weather?: { surf_zone?: { periods?: { surf_height: string | null }[] } | null } | null } | null)
+      ?.weather?.surf_zone?.periods?.[0]?.surf_height,
+    conditions?.shore_wave_range_ft
+      ? conditions.shore_wave_range_ft
+      : (forecast.hourly_outlook?.hours ?? [])
+          .filter((hour) => new Date(hour.time).getTime() >= Date.parse(forecast.generated_at) - 3_600_000)
+          .map((hour) => hour.wave_ft),
+    conditions?.wave_range_ft,
+  )
   const waterTemp = conditions?.water_temperature
   const sourcesDown = forecast.sources.filter((source) => source.state !== 'ok').length
   const weatherNow = (
@@ -1653,6 +1765,25 @@ export function ForecastCard({
   const barometer = (
     forecast.conditions as { weather?: { barometer?: { latest_mb: number; trend: string } | null } | null } | null
   )?.weather?.barometer
+  // Wind and seas as the marine forecast tells it, period by period; the
+  // waves at the beach for anglers who fish from shore.
+  const periods = conditions?.marine_periods ?? []
+  const windStory = periodStory(periods, (p) => p.wind_start_kt, (p) => p.wind_end_kt, (range) => speedRange(range, units))
+  const seasStory = periodStory(periods, (p) => p.seas_start_ft, (p) => p.seas_end_ft, (range) => heightRange(range, units))
+  const windDir = periods[0]?.wind_direction ?? conditions?.wind_direction ?? null
+  const localWind = periods.slice(0, 2).find((p) => p.local_wind)?.local_wind ?? null
+  const fishesFromShore = SHORE_STYLES.has(profile?.fishing_types?.[0] ?? 'surf')
+  const beachWaves = fishesFromShore ? (conditions?.shore_waves ?? null) : null
+  const peakLabel = beachWaves
+    ? new Intl.DateTimeFormat('en-US', { timeZone: forecast.location.timezone, weekday: 'short', hour: 'numeric' }).format(
+        new Date(beachWaves.peak_at),
+      )
+    : ''
+  const shoreNote = beachWaves
+    ? beachWaves.peak_ft - beachWaves.now_ft >= 1
+      ? `near shore now, building to ${heightRange([beachWaves.peak_ft, beachWaves.peak_ft], units)} by ${peakLabel}`
+      : 'near shore, about the same next 24 h'
+    : ''
   const statCandidates: (StatTileData | false | null | undefined)[] = [
     waterTemp && {
       key: 'water',
@@ -1664,18 +1795,38 @@ export function ForecastCard({
     {
       key: 'wind',
       label: 'Wind',
-      value: conditions?.wind_range_kt
-        ? `${conditions.wind_direction ? `${compassLabel(conditions.wind_direction)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
-        : '—',
-      note: conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
-      windFrom: conditions?.wind_range_kt ? conditions.wind_direction : null,
+      value: windStory
+        ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(windStory.now, units)}`
+        : conditions?.wind_range_kt
+          ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
+          : '—',
+      note: [
+        windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'no wind forecast right now',
+        localWind &&
+          `${localWind.area}: ${localWind.direction ? `${compassLabel(localWind.direction)} ` : ''}${speedRange(localWind.wind_kt, units)}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      windFrom: conditions?.wind_range_kt ? windDir : null,
       rule: 'border-t-border',
     },
     {
       key: 'waves',
       label: 'Waves',
-      value: conditions?.wave_range_ft ? heightRange(conditions.wave_range_ft, units) : '—',
-      note: conditions?.wave_range_ft ? 'next 24 h' : 'unavailable',
+      value: beachWaves
+        ? heightRange([beachWaves.now_ft, beachWaves.now_ft], units)
+        : seasStory
+          ? heightRange(seasStory.now, units)
+          : conditions?.wave_range_ft
+            ? heightRange(conditions.wave_range_ft, units)
+            : '—',
+      note: beachWaves
+        ? `${shoreNote}${seasStory ? ` · seas ${heightRange(seasStory.now, units)} ${periods[0].name.toLowerCase()}` : ''}`
+        : seasStory
+          ? `seas ${seasStory.note}`
+          : conditions?.wave_range_ft
+            ? 'rest of today'
+            : 'no wave forecast right now',
       rule: 'border-t-border',
     },
     {
@@ -1901,7 +2052,12 @@ export function ForecastCard({
                     )}
                     {forecast.hourly_outlook && (
                       <>
-                        <HourlyChart outlook={forecast.hourly_outlook} best={bestWindow?.hours.map((hour) => hour.hour)} />
+                        <HourlyChart
+                          outlook={forecast.hourly_outlook}
+                          best={bestWindow?.hours.map((hour) => hour.hour)}
+                          units={requestUnits()}
+                          fogLimitNm={profile?.min_visibility_nm ?? 1}
+                        />
                         <details className="collapsible group border-t border-border pt-3">
                           <summary className="flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary">
                             Hour by hour
@@ -2041,6 +2197,7 @@ export function ForecastCard({
                             guidance={forecast.recommendations}
                             profile={profile}
                             conditions={conditions}
+                            shoreWaves={shoreWaves}
                             spot={{
                               ...forecast.location,
                               at: forecast.generated_at,
@@ -2083,7 +2240,7 @@ export function ForecastCard({
                           .filter(
                             (row) =>
                               row.kind !== 'weight' ||
-                              sinkerAdvice(watersFor(profile).slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt).length === 0,
+                              sinkerAdvice(watersFor(profile).slice(0, 3), shoreWaves.range, conditions?.wind_range_kt).length === 0,
                           )
                           .map((row) => (
                           <div key={row.kind} className="contents">

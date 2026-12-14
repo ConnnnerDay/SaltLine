@@ -45,7 +45,7 @@ import { internalApiFetch } from './internal-api-client'
  * and emailVerification.sendOnSignUp both key off whether SMTP is
  * actually configured (lib/email.ts's `smtpConfigured`) -- the same
  * "if unset, accounts auto-confirm and no emails are sent" convention
- * CLAUDE.md documents for the retired legacy app, so an unconfigured
+ * the retired legacy app used, so an unconfigured
  * SMTP_HOST never leaves a real signup stuck waiting on a link nothing
  * can send. Once SMTP is configured (any environment, dev included),
  * verification becomes real and required.

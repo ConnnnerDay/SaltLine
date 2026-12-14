@@ -337,12 +337,12 @@ def test_boat_fish_join_for_boaters_and_freshwater_fish_never_do() -> None:
     # Surf anglers: shore fish only, unchanged.
     assert picks(FishingType.SURF) == shore_ids
     assert picks() == shore_ids
-    # Offshore only: boat fish lead; never tidal-creek fish.
-    offshore = picks(FishingType.OFFSHORE)
-    assert offshore[0] in boat_ids and not set(offshore) & tidal_ids
-    # Surf and offshore: the lists take turns, shore first -- even when
-    # shore fish score higher (condition bonuses offshore fish never get).
-    mixed = picks(FishingType.SURF, FishingType.OFFSHORE)
+    # Inshore boat only: boat fish lead; never tidal-creek fish.
+    boat = picks(FishingType.INSHORE)
+    assert set(boat) & boat_ids and not set(boat) & tidal_ids
+    # Surf and an inshore boat: the lists take turns, shore first -- even
+    # when shore fish score higher (condition bonuses boat fish never get).
+    mixed = picks(FishingType.SURF, FishingType.INSHORE)
     assert mixed[0] in shore_ids and mixed[1] in boat_ids and mixed[2] in shore_ids
     # Kayak, wading, bridge: shore fish only -- the "tidal" list is
     # freshwater river fish, never a saltwater spot's pick.
@@ -559,7 +559,7 @@ def test_merged_picks_never_put_a_lower_tier_first() -> None:
             wave_range_ft=(2.0, 3.0),
         ).model_dump(mode="json")
         envelope = _envelope().model_copy(update={"recommendations": guidance})
-        for kinds in ([FishingType.KAYAK], [FishingType.SURF, FishingType.OFFSHORE]):
+        for kinds in ([FishingType.KAYAK], [FishingType.SURF, FishingType.INSHORE]):
             out = personalize(envelope, PreferencesOut(fishing_types=kinds))
             tiers = [
                 order[_tier(p["score"])] for p in (out.recommendations or {})["species"]
@@ -691,10 +691,12 @@ def test_release_list_drops_boat_fish_for_shore_anglers() -> None:
         "grass-porgy"
     ]
     boat = personalize(
-        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.OFFSHORE])
+        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.INSHORE])
     )
     assert boat.recommendations is not None
-    assert len(boat.recommendations["release_species"]) == 3
+    # Red porgy and tilefish live in federal waters, miles out: not for
+    # an inshore boat either.
+    assert [p["id"] for p in boat.recommendations["release_species"]] == ["grass-porgy"]
     unset = personalize(envelope, PreferencesOut())
     assert unset.recommendations is not None
     assert [p["id"] for p in unset.recommendations["release_species"]] == [
@@ -715,7 +717,7 @@ def test_without_boat_release_keeps_shore_fish() -> None:
     assert recs["release_species"][0]["id"] == "golden-tilefish"  # not mutated
 
 
-def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
+def test_tuna_quota_notices_reach_no_one() -> None:
     from app.api.v1.forecasts import personalized_with
 
     base = _envelope()
@@ -738,10 +740,9 @@ def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
 
     shore = personalize(envelope, PreferencesOut(fishing_types=[FishingType.SURF]))
     assert titles(shore) == ["Red Snapper Season"]
-    offshore = personalize(
-        envelope, PreferencesOut(fishing_types=[FishingType.OFFSHORE])
-    )
-    assert len(titles(offshore)) == 2
+    # Offshore-only notices: the app is for inshore fishing, boats included.
+    boat = personalize(envelope, PreferencesOut(fishing_types=[FishingType.INSHORE]))
+    assert titles(boat) == ["Red Snapper Season"]
     assert titles(personalized_with(envelope, None)) == ["Red Snapper Season"]
 
 
@@ -840,8 +841,9 @@ def test_fish_out_of_reach_stay_out_even_starred() -> None:
     # An inshore boat: snapper, but no offshore-only tuna.
     inshore = ids(FishingType.INSHORE)
     assert "red-snapper" in inshore and "skipjack-tuna" not in inshore
-    # Offshore: both.
-    assert set(starred) <= ids(FishingType.OFFSHORE)
+    # A profile saved with the old "offshore" choice reads as inshore.
+    legacy = PreferencesOut.model_validate({"fishing_types": ["offshore", "inshore"]})
+    assert legacy.fishing_types == [FishingType.INSHORE]
 
 
 def test_hours_and_day_windows_follow_the_main_style() -> None:
@@ -1091,3 +1093,410 @@ def test_method_wind_lowers_windy_outlook_days_too() -> None:
     days = (out.conditions or {})["days"]
     assert days[0]["score"] == 70 and days[0]["verdict"] == "Good"
     assert days[1]["score"] == 50 and days[1]["verdict"] == "Fair"
+    assert days[1]["method_wind"] == "too windy for most fly casting"
+    assert "method_wind" not in days[0]
+
+
+def test_fly_angler_window_stays_out_of_windy_hours() -> None:
+    from app.domain.preferences import FishingMethod, FishingTime
+
+    envelope = _timed_envelope()
+    outlook = dict(envelope.hourly_outlook or {})
+    # A calm morning, a sea breeze by late morning.
+    outlook["hours"] = [
+        {**h, "wind_kt": 6 if h["hour"] < 9 else 17} for h in outlook["hours"]
+    ]
+    envelope = envelope.model_copy(update={"hourly_outlook": outlook})
+    morning = [FishingTime.DAWN, FishingTime.MORNING]
+    fly = personalize(
+        envelope,
+        PreferencesOut(fishing_times=morning, fishing_methods=[FishingMethod.FLY]),
+        now=_TIMED_NOW,
+    ).hourly_outlook
+    assert fly is not None
+    window = fly["your_window"]
+    # 10-11 AM is prime but blowing 17 kt; the calm dawn wins.
+    assert (window["start"][11:13], window["end"][11:13]) == ("06", "07")
+    assert "wind 10 kt or less for casting" in window["reasons"]
+    # A bait angler keeps the prime hours.
+    bait = personalize(
+        envelope,
+        PreferencesOut(fishing_times=morning, fishing_methods=[FishingMethod.BOTTOM]),
+        now=_TIMED_NOW,
+    ).hourly_outlook
+    assert bait is not None
+    assert bait["your_window"]["start"][11:13] == "10"
+
+
+def _bait_fish_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("sheepshead", 74, ["structure"]), "lures": "Rarely taken on lures"},
+        _pick("bluefish", 70, ["pelagic"]),
+        _pick("red-drum", 66, ["bottom"]),
+    ]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_lure_angler_moves_bait_fish_down_with_reason() -> None:
+    out = personalize(
+        _bait_fish_envelope(),
+        PreferencesOut(uses_live_bait=GearUse.NO, uses_cut_bait=GearUse.NO),
+    )
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["bluefish", "red-drum", "sheepshead"]
+    assert species[2]["score"] == 59
+    assert species[2]["bait_mostly"] is True
+    assert "Mostly caught on bait, not lures" in species[2]["reasons"]
+    assert "bait_mostly" not in species[0]
+
+
+def test_lure_methods_count_unless_they_say_yes_to_bait() -> None:
+    from app.domain.personalize import lure_only
+    from app.domain.preferences import FishingMethod
+
+    fly = [FishingMethod.FLY, FishingMethod.CASTING]
+    assert lure_only(PreferencesOut(fishing_methods=fly))
+    assert not lure_only(PreferencesOut(fishing_methods=fly, uses_cut_bait=GearUse.YES))
+    assert not lure_only(
+        PreferencesOut(fishing_methods=[FishingMethod.CASTING, FishingMethod.BOTTOM])
+    )
+    assert not lure_only(PreferencesOut())
+
+
+def test_bait_angler_keeps_bait_fish_where_they_were() -> None:
+    out = personalize(_bait_fish_envelope(), PreferencesOut(uses_cut_bait=GearUse.YES))
+    assert out.recommendations is not None
+    assert out.recommendations["species"][0]["id"] == "sheepshead"
+
+
+def test_a_zero_limit_saved_before_counts_as_no_limit() -> None:
+    """Rows saved with 0 before 0 meant "no limit" don't flag every day."""
+    prefs = PreferencesOut.model_validate(
+        {"wind_threshold_kt": 0.0, "surf_threshold_ft": 0.0, "rain_limit_pct": 0}
+    )
+    assert prefs.wind_threshold_kt is None
+    assert prefs.surf_threshold_ft is None
+    assert prefs.rain_limit_pct is None
+    assert (
+        comfort_breaches(
+            {"wind_range_kt": [5, 10], "wave_range_ft": [1, 2], "precip_pct": 20}, prefs
+        )
+        == []
+    )
+
+
+def _eating_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("ladyfish", 74, ["gamefish"]), "table_fare": "rarely"},
+        {
+            **_pick("spot", 70, ["bottom"]),
+            "table_fare": "good",
+            "regulation": {"state": "NC", "season_status": "open"},
+        },
+        {**_pick("red-drum", 69, ["inshore_slam"]), "table_fare": "good"},
+    ]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_a_keeper_sees_fish_commonly_kept_to_eat_move_up() -> None:
+    from app.domain.preferences import KeepFish
+
+    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP))
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["spot", "red-drum", "ladyfish"]
+    assert species[0]["good_eating"] is True
+    assert "Commonly kept to eat (season open here this month)" in species[0]["reasons"]
+    # No season known: no claim about it.
+    assert "Commonly kept to eat" in species[1]["reasons"]
+    assert "good_eating" not in species[2]
+
+
+def test_catch_and_release_gets_release_tips_and_no_eating_boost() -> None:
+    from app.domain.preferences import KeepFish
+
+    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.RELEASE))
+    assert out.recommendations is not None
+    assert out.recommendations["species"][0]["id"] == "ladyfish"
+    assert out.recommendations["pack"]["rows"][-1]["label"] == "Releasing"
+
+
+def _tackle_envelope() -> ForecastEnvelope:
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [
+        {**_pick("bull-shark", 80, ["shark"]), "tackle": "heavy"},
+        {**_pick("red-drum", 75, ["inshore_slam"]), "tackle": "medium"},
+        {**_pick("spot", 70, ["bottom"]), "tackle": "light"},
+    ]
+    recs["pack"] = {
+        "headline": "Today",
+        "rows": [{"kind": "weight", "label": "Weight", "value": "2-4 oz pyramid"}],
+    }
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
+    from app.domain.preferences import Tackle
+
+    out = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT))
+    assert out.recommendations is not None
+    species = out.recommendations["species"]
+    assert [p["id"] for p in species] == ["spot", "bull-shark", "red-drum"]
+    assert species[1]["heavy_for_tackle"] is True
+    assert (
+        "Usually fished with heavy rod and line, heavier than your light gear"
+        in species[1]["reasons"]
+    )
+    assert "heavy_for_tackle" not in species[0]
+    weight = out.recommendations["pack"]["rows"][0]["value"]
+    assert "more than most light rods cast well" in weight
+
+    medium = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM))
+    assert medium.recommendations is not None
+    ids = [p["id"] for p in medium.recommendations["species"]]
+    assert ids == ["red-drum", "spot", "bull-shark"]
+    assert medium.recommendations["pack"]["rows"][0]["value"] == "2-4 oz pyramid"
+
+    heavy = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.HEAVY))
+    assert heavy.recommendations is not None
+    assert heavy.recommendations["species"][0]["id"] == "bull-shark"
+
+
+def test_sinker_weights_read_fractions_and_pounds() -> None:
+    from app.domain.personalize import _max_ounces
+
+    assert _max_ounces("2-4 oz pyramid") == 4
+    assert _max_ounces("1/4-1/2 oz split shot") == 0.5
+    assert _max_ounces("8 oz to 1 lb bank sinker") == 16
+    assert _max_ounces("None") is None
+
+
+def test_deep_and_offshore_boat_fish_are_out_of_an_inshore_boats_reach() -> None:
+    from app.domain.personalize import unreachable_ids
+
+    out = unreachable_ids({"inshore"})
+    # Deep-drop and offshore-trolling fish, not just federal-waters ones.
+    for fish in (
+        "sablefish-black-cod",
+        "longspine-thornyhead",
+        "opakapaka-pink-snapper",
+        "striped-marlin",
+        "yellowfin-tuna",
+    ):
+        assert fish in out, fish
+    # An inshore boat's reef and nearshore fish stay in reach.
+    for fish in ("red-snapper", "gag-grouper", "canary-rockfish", "white-seabass"):
+        assert fish not in out, fish
+
+
+def test_season_line_counts_only_the_fish_you_fish_for() -> None:
+    """Three fish in their best water, none of them bottom fish: the
+    general "Good season" doesn't hold for a bottom-fish angler."""
+    from app.domain.preferences import TargetGroup
+
+    envelope = _guided_envelope()
+    conditions = dict(envelope.conditions or {})
+    conditions["water_temperature"] = {"value": 65.0, "unit": "degF"}
+    conditions["score"] = {
+        "verdict": "Good",
+        "score": 68,
+        "summary": "",
+        "factors": [
+            {
+                "impact": 6,
+                "description": "Good season: 3 fish in their best water at 65°F",
+            }
+        ],
+    }
+    recommendations = dict(envelope.recommendations or {})
+    recommendations["species"] = [
+        _pick("bluefish", 80, ["pelagic"]),
+        _pick("spanish-mackerel", 75, ["pelagic"]),
+        _pick("false-albacore", 72, ["pelagic"]),
+    ]
+    # Every fish in season here, not just the top picks: the bottom fish
+    # rank below them but still count.
+    recommendations["season_fish"] = [
+        {"id": "bluefish", "score": 80, "targets": ["pelagic"]},
+        {"id": "spanish-mackerel", "score": 75, "targets": ["pelagic"]},
+        {"id": "false-albacore", "score": 72, "targets": ["pelagic"]},
+        {"id": "spot", "score": 40, "targets": ["bottom"]},
+        {"id": "golden-tilefish", "score": 90, "targets": ["bottom"], "boat": True},
+    ]
+    envelope = envelope.model_copy(
+        update={"conditions": conditions, "recommendations": recommendations}
+    )
+
+    out = personalize(envelope, PreferencesOut(target_groups=[TargetGroup.BOTTOM]))
+    assert out.conditions is not None
+    score = out.conditions["score"]
+    lines = [f["description"] for f in score["factors"]]
+    assert lines == [
+        "Slow season for what you fish for: few in their best water at 65°F"
+    ]
+    assert score["score"] == 68 - 6 - 2
+    assert score["verdict"] == "Fair"  # 60, under Good's 64
+
+    # An inshore boat counts boat fish in reach; tilefish is offshore.
+    from app.domain.preferences import FishingType
+
+    boat = personalize(
+        envelope,
+        PreferencesOut(
+            target_groups=[TargetGroup.BOTTOM], fishing_types=[FishingType.INSHORE]
+        ),
+    )
+    assert boat.conditions is not None
+    assert boat.conditions["score"]["factors"][0]["description"].startswith(
+        "Slow season for what you fish for"
+    )
+
+    # No target groups: the spot's general season line stays.
+    plain = personalize(envelope, PreferencesOut())
+    assert plain.conditions is not None
+    assert plain.conditions["score"]["score"] == 68
+
+
+def test_closed_season_fish_count_for_a_catch_and_release_angler() -> None:
+    """Flounder closed to keeping in December: a keeper is told so, while
+    someone who lets them go still has a flounder day."""
+    from app.domain.preferences import KeepFish, TargetGroup
+
+    envelope = _guided_envelope()
+    conditions = dict(envelope.conditions or {})
+    conditions["water_temperature"] = {"value": 60.0, "unit": "degF"}
+    conditions["score"] = {
+        "verdict": "Good",
+        "score": 70,
+        "summary": "",
+        "factors": [
+            {
+                "impact": 6,
+                "description": "Good season: 4 fish in their best water at 60°F",
+            }
+        ],
+    }
+    recommendations = dict(envelope.recommendations or {})
+    recommendations["season_fish"] = [
+        {"id": "bluefish", "score": 80, "targets": ["pelagic"]},
+        {
+            "id": "southern-flounder",
+            "score": 74,
+            "targets": ["flatfish"],
+            "release_only": True,
+        },
+    ]
+    envelope = envelope.model_copy(
+        update={"conditions": conditions, "recommendations": recommendations}
+    )
+
+    def season(keep: KeepFish | None) -> str:
+        out = personalize(
+            envelope,
+            PreferencesOut(target_groups=[TargetGroup.FLATFISH], keep_fish=keep),
+        )
+        assert out.conditions is not None
+        return out.conditions["score"]["factors"][0]["description"]
+
+    assert season(KeepFish.KEEP) == (
+        "What you fish for is closed to keeping here now (catch and release only)"
+    )
+    assert season(KeepFish.RELEASE) == (
+        "1 of what you fish for in their best water at 60°F"
+    )
+
+
+def test_storm_cap_lifts_when_storms_miss_usual_hours() -> None:
+    """Storms likely at 7-10 PM don't cap a dawn-and-morning angler's day,
+    but still do for an evening angler."""
+    from datetime import date as _date
+
+    from app.domain.personalize import _apply_storm_hours
+
+    conditions = {
+        "score": {
+            "score": 47,
+            "verdict": "Challenging",
+            "factors": [
+                {"impact": -15, "description": "Thunderstorms likely 7 PM–10 PM"},
+                {"impact": 8, "description": "Dawn bite window"},
+            ],
+            "summary": "",
+            "storm_cap_from": 62,
+        },
+        "days": [
+            {
+                "date": "2026-07-01",
+                "storms": [
+                    {
+                        "start": "2026-07-01T19:00:00-04:00",
+                        "end": "2026-07-01T22:00:00-04:00",
+                        "max_pct": 60,
+                    }
+                ],
+            }
+        ],
+    }
+    today = _date(2026, 7, 1)
+    tz = "America/New_York"
+    morning = _apply_storm_hours(conditions, {5, 6, 7, 8, 9, 10}, today, tz)
+    assert morning["score"]["score"] == 71
+    assert morning["score"]["verdict"] == "Good"
+    storm = next(
+        f for f in morning["score"]["factors"] if f["description"].startswith("Thunder")
+    )
+    assert storm == {
+        "impact": -6,
+        "description": "Thunderstorms likely 7 PM\u201310 PM, outside your usual hours",
+    }
+    evening = _apply_storm_hours(conditions, {18, 19, 20}, today, tz)
+    assert evening["score"]["score"] == 47
+    assert _apply_storm_hours(conditions, set(), today, tz)["score"]["score"] == 47
+
+
+def test_storm_cap_is_recorded_only_when_it_lowers_the_score() -> None:
+    from app.domain.scoring import score_conditions
+
+    capped = score_conditions(
+        (5, 8), (1, 2), storms=True, storm_chance="likely", sky="clear"
+    )
+    calm = score_conditions((5, 8), (1, 2))
+    assert capped.storm_cap_from is None or capped.storm_cap_from > (capped.score or 0)
+    assert calm.storm_cap_from is None
+
+
+def test_beginner_markdown_in_rough_conditions() -> None:
+    from app.domain.personalize import _apply_beginner
+    from app.domain.preferences import Experience
+
+    conditions = {
+        "score": {"score": 60, "verdict": "Fair", "factors": [], "style": "surf"},
+        "wind_range_kt": [15, 22],
+        "shore_wave_range_ft": [3, 4],
+        "wave_range_ft": [6, 9],
+    }
+    out = _apply_beginner(conditions, PreferencesOut(experience=Experience.BEGINNER))
+    assert out["score"]["score"] == 55
+    assert out["score"]["factors"][0]["description"] == (
+        "Harder going for a newer angler (wind up to 22 kt)"
+    )
+    # Their own wind limit speaks for them; the others aren't marked down.
+    assert (
+        _apply_beginner(
+            conditions,
+            PreferencesOut(experience=Experience.BEGINNER, wind_threshold_kt=25),
+        )["score"]["score"]
+        == 60
+    )
+    assert (
+        _apply_beginner(conditions, PreferencesOut(experience=Experience.EXPERIENCED))[
+            "score"
+        ]["score"]
+        == 60
+    )

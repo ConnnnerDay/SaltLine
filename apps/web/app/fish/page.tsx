@@ -10,6 +10,7 @@ import { toGuideFish, type FishSummary } from '@/lib/fish'
 import { FishGuide, type LegalNow } from './fish-guide'
 import { SPECIES_PHOTOS } from '@/app/components/species-photo'
 import { thumbnailSrc } from '@/lib/thumbnail-src'
+import { HeadArt } from '@/app/components/head-art'
 
 export const metadata: Metadata = { title: 'Fish guide' }
 
@@ -45,11 +46,14 @@ export default async function FishPage() {
     <main>
       <Container>
         <div className="flex flex-col gap-6 py-10 pb-16 sm:py-14">
-          <header>
-            <h1 className="page-title">Fish guide</h1>
-            <p className="mt-3 max-w-2xl text-text-muted">
-              What&apos;s out there, when it runs, and how to hook it, from spot and whiting to king mackerel.
-            </p>
+          <header className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="page-title">Fish guide</h1>
+              <p className="mt-3 max-w-2xl text-text-muted">
+                What&apos;s out there, when it runs, and how to hook it, from spot and whiting to king mackerel.
+              </p>
+            </div>
+            <HeadArt kind="fish" />
           </header>
           <FishGuide
             // Just each photo's URL: the full credits manifest stays on the server.

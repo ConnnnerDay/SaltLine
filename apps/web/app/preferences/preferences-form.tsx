@@ -13,13 +13,17 @@ import { Button, Card, Field } from '@/app/components/ui'
 import { cx } from '@/app/components/ui/cx'
 import type { Preferences } from '@/app/api/preferences/route'
 import { LocationSearch } from '@/app/components/location-search'
+import { coastFor } from '@/lib/bait-catching'
 import {
   EXPERIENCE,
   FISHING_TIMES,
   FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
+  targetGroupsFor,
   type Gear,
+  KEEP_FISH,
+  TACKLE,
 } from '@/lib/profile-options'
 
 const EMPTY: Preferences = {
@@ -33,6 +37,9 @@ const EMPTY: Preferences = {
   uses_lures: null,
   uses_live_bait: null,
   uses_cut_bait: null,
+  keep_fish: null,
+  tackle: null,
+  sight_fishing: null,
   experience: null,
   profile_completed: false,
   target_groups: null,
@@ -120,9 +127,13 @@ const GEAR_OPTIONS = [
 
 export function PreferencesForm({
   locationNames = {},
+  locationCoords = {},
 }: {
   /** Curated location id -> "Name, ST", to show the home spot by name. */
   locationNames?: Record<string, string>
+  /** Curated location id -> [lat, lng], to order the fish groups for the
+   * home spot's coast. */
+  locationCoords?: Record<string, [number, number]>
 }) {
   const [preferences, setPreferences] = useState<Preferences>(EMPTY)
   const [isLoading, setIsLoading] = useState(true)
@@ -145,6 +156,7 @@ export function PreferencesForm({
   // there's something to save and stay in view until it's saved.
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null)
   const [homeName, setHomeName] = useState<string | null>(null)
+  const [homeCoords, setHomeCoords] = useState<[number, number] | null>(null)
   const requestIdRef = useRef(0)
   // Limits are typed in the chosen units, stored in knots / feet.
   const windInput = useUnitInput(preferences.wind_threshold_kt, 'speed', preferences.units, (value) =>
@@ -201,8 +213,27 @@ export function PreferencesForm({
     setSaved(true)
   }
 
-  if (isLoading) return null
   const dirty = savedSnapshot !== null && JSON.stringify(preferences) !== savedSnapshot
+
+  // Back to what's saved: for a change made by accident.
+  function undoChanges() {
+    if (savedSnapshot === null) return
+    setPreferences(JSON.parse(savedSnapshot) as Preferences)
+    setHomeName(null)
+    setHomeCoords(null)
+    setSaved(false)
+    setSaveError(null)
+  }
+
+  // Leaving (closing the tab, reloading) with unsaved changes asks first.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  if (isLoading) return null
 
   if (loadError) {
     return (
@@ -217,6 +248,13 @@ export function PreferencesForm({
     )
   }
 
+  // The home spot's coast puts its fish groups first: a picked spot, a
+  // curated one, or a dropped pin (its id is "pt_<lat>_<lng>").
+  const pin = /^pt_(-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?)$/.exec(preferences.default_location_id ?? '')
+  const homeAt: [number, number] | null =
+    homeCoords ??
+    (preferences.default_location_id ? locationCoords[preferences.default_location_id] : undefined) ??
+    (pin ? [Number(pin[1]), Number(pin[2])] : null)
   const currentHome = homeName ?? (preferences.default_location_id ? (locationNames[preferences.default_location_id] ?? 'A custom spot') : null)
 
   return (
@@ -236,6 +274,7 @@ export function PreferencesForm({
             label="Change home spot"
             onSelect={(location) => {
               setHomeName(`${location.name}, ${location.state}`)
+              setHomeCoords([location.lat, location.lng])
               setPreferences((p) => ({ ...p, default_location_id: location.id }))
             }}
           />
@@ -282,8 +321,15 @@ export function PreferencesForm({
           />
           <p className="-mt-1 text-xs text-text-muted">Picks the rigs and knots you&apos;re shown.</p>
           <Chips
+            label="Do you sight fish?"
+            options={[{ value: 'yes', label: 'Yes: flats, tailing or cruising fish' }]}
+            isOn={() => preferences.sight_fishing === true}
+            onToggle={() => setPreferences((p) => ({ ...p, sight_fishing: p.sight_fishing ? null : true }))}
+          />
+          <p className="-mt-1 text-xs text-text-muted">Your best window looks for the sun well up, a mostly clear sky and light wind, when some of your hours have them.</p>
+          <Chips
             label="Mostly fishing for"
-            options={TARGET_GROUPS}
+            options={targetGroupsFor(coastFor(homeAt?.[0], homeAt?.[1]))}
             icon={(value) => <TargetIcon group={value} className="h-6 w-8 shrink-0" />}
             isOn={(value) => preferences.target_groups?.includes(value) ?? false}
             onToggle={(value) =>
@@ -363,6 +409,39 @@ export function PreferencesForm({
               </div>
             ))}
           </div>
+          <div className="mt-4">
+            <Chips
+              label="Keep fish to eat?"
+              options={[...KEEP_FISH]}
+              isOn={(value) => preferences.keep_fish === value}
+              onToggle={(value) =>
+                setPreferences((p) => ({
+                  ...p,
+                  keep_fish: p.keep_fish === value ? null : (value as Preferences['keep_fish']),
+                }))
+              }
+            />
+            <p className="mt-1 text-xs text-text-muted">
+              Keepers see fish commonly kept to eat higher up. What you can keep still depends on the rules where you fish.
+            </p>
+          </div>
+          <div className="mt-4">
+            <Chips
+              label="Heaviest rod and line you usually bring"
+              options={TACKLE.map(({ value, label }) => ({ value, label }))}
+              isOn={(value) => preferences.tackle === value}
+              onToggle={(value) =>
+                setPreferences((p) => ({
+                  ...p,
+                  tackle: p.tackle === value ? null : (value as Preferences['tackle']),
+                }))
+              }
+            />
+            <p className="mt-1 text-xs text-text-muted">
+              {TACKLE.find((option) => option.value === preferences.tackle)?.detail ??
+                'Fish usually caught on heavier gear move down your list.'}
+            </p>
+          </div>
         </Group>
 
         <Group
@@ -376,6 +455,7 @@ export function PreferencesForm({
               inputMode="decimal"
               min={0}
               max={preferences.units === 'metric' ? 185 : 100}
+              placeholder="No limit"
               {...windInput}
             />
             <Field
@@ -385,6 +465,7 @@ export function PreferencesForm({
               step="any"
               min={0}
               max={preferences.units === 'metric' ? 18 : 60}
+              placeholder="No limit"
               {...surfInput}
             />
           </div>
@@ -401,6 +482,8 @@ export function PreferencesForm({
             units={preferences.units}
             onRainChange={(value) => setPreferences((p) => ({ ...p, rain_limit_pct: value }))}
             onMinHighChange={(value) => setPreferences((p) => ({ ...p, min_air_temp_f: value }))}
+            fogNm={preferences.min_visibility_nm ?? null}
+            onFogChange={(value) => setPreferences((p) => ({ ...p, min_visibility_nm: value }))}
           />
         </Group>
 
@@ -450,7 +533,18 @@ export function PreferencesForm({
               'sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-2 rounded-lg border border-border bg-surface/95 p-2 shadow-card backdrop-blur-sm sm:bottom-4',
           )}
         >
-          {dirty && <p className="mb-2 text-center text-xs text-text-muted">You have unsaved changes.</p>}
+          {dirty && (
+            <p className="mb-2 flex items-center justify-center gap-2 text-xs text-text-muted">
+              You have unsaved changes.
+              <button
+                type="button"
+                onClick={undoChanges}
+                className="rounded font-semibold text-primary underline underline-offset-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                Undo changes
+              </button>
+            </p>
+          )}
           <Button type="submit" variant="primary" className="w-full" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save profile'}
           </Button>

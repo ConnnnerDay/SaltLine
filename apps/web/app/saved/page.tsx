@@ -9,6 +9,7 @@ import { fetchForecast } from '@/lib/get-forecast'
 import { currentTime } from '@/lib/clock'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import { SavedLocationsList, type SavedLocationWithForecast } from './saved-locations-list'
+import { HeadArt } from '@/app/components/head-art'
 
 export const metadata: Metadata = { title: 'Saved spots' }
 
@@ -72,9 +73,12 @@ export default async function SavedPage() {
     <main>
       <Container>
         <div className="flex flex-col gap-6 py-10 sm:py-14">
-          <header>
-            <h1 className="page-title">Saved spots</h1>
-            <p className="mt-3 text-text-muted">Your spots, rated for today. Tap one for the full forecast.</p>
+          <header className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="page-title">Saved spots</h1>
+              <p className="mt-3 text-text-muted">Your spots, rated for today. Tap one for the full forecast.</p>
+            </div>
+            <HeadArt kind="spots" />
           </header>
           <SavedLocationsList
             initialLocations={locations}

@@ -17,7 +17,9 @@ overlay applied per request on a copy -- it never changes the cache.
   "Pack for today" is rebuilt from the re-ranked picks.
 - Gear (`uses_lures`, `uses_live_bait`, `uses_cut_bait`): "Pack for today"
   drops lure rows for someone who never uses lures, and bait rows for
-  someone who uses neither live nor cut bait.
+  someone who uses neither live nor cut bait. A lure or fly angler (see
+  `lure_only`) also sees fish the catalogue says are caught on bait moved
+  down "What's biting", marked `bait_mostly` with a reason.
 - Favorite fish (`favorite_species`, the Fish guide's "My fish"): any of
   them biting here today (scored as usual, from any list) lead "What's
   biting", boosted `_FAVORITE_BONUS` points with a "One of your fish" reason.
@@ -29,6 +31,7 @@ overlay applied per request on a copy -- it never changes the cache.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from typing import Any
@@ -46,12 +49,22 @@ from app.domain.guidance import (
     rate_picks_for_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
+from app.domain.outlook import (
+    FOG_WINDOW_NOTE,
+    STORM_WINDOW_NOTE,
+    THUNDER_PCT,
+    fog_spans,
+    over_spans,
+    window_overlaps,
+)
 from app.domain.preferences import PreferencesOut
 from app.domain.scoring import (
     _VERDICT_CHALLENGING,
     _VERDICT_EXCELLENT,
     _VERDICT_FAIR,
     _VERDICT_GOOD,
+    SCORE_FLOOR,
+    SHORE_STYLES,
     STYLE_PROFILES,
 )
 from app.infra.timezones import safe_zone
@@ -92,21 +105,47 @@ def _boat_only_ids() -> frozenset[str]:
     )
 
 
-_BOAT_KINDS = {"inshore", "offshore"}
+_BOAT_KINDS = {"inshore"}
+
+
+# A boat fish's rig that says it's offshore fishing: deep-drop gear, an
+# electric reel, an offshore trolling spread or offshore banks.
+_OFFSHORE_RIG_RE = re.compile(
+    r"deep[- ]?drop|electric reel|offshore (?:trolling|banks|trips|reef)|\boffshore\b",
+    re.IGNORECASE,
+)
+# "at 150-400 ft": the shallowest depth the rig names.
+_RIG_DEPTH_RE = re.compile(r"\b(\d{2,4})\s*(?:-|to|–)\s*\d{2,4}\s*ft\b", re.IGNORECASE)
+# From this depth (ft) a fish is offshore fishing, not an inshore boat's.
+OFFSHORE_DEPTH_FT = 150
+# Offshore fish whose rig text doesn't say so.
+_OFFSHORE_EXTRA = frozenset({"pacific-bluefin-tuna"})
+
+
+def _is_offshore_fish(species: dict[str, Any]) -> bool:
+    if species.get("federal_waters_only") or species["id"] in _OFFSHORE_EXTRA:
+        return True
+    if species.get("access") != "boat":
+        return False
+    rig = str(species.get("rig") or "")
+    if _OFFSHORE_RIG_RE.search(rig):
+        return True
+    depth = _RIG_DEPTH_RE.search(rig)
+    return depth is not None and int(depth.group(1)) >= OFFSHORE_DEPTH_FT
 
 
 @lru_cache(maxsize=1)
 def _federal_only_ids() -> frozenset[str]:
-    """Fish that live only in federal waters, miles offshore (tunas,
-    billfish, tilefish): out of reach of an inshore boat."""
-    return frozenset(s["id"] for s in load_catalogue() if s.get("federal_waters_only"))
+    """Offshore fish: federal-waters fish (tunas, billfish, tilefish) and
+    boat fish fished deep or far out (deep-drop rockfish and snappers,
+    offshore trolling): out of reach of an inshore boat."""
+    return frozenset(s["id"] for s in load_catalogue() if _is_offshore_fish(s))
 
 
 def unreachable_ids(fishing_kinds: set[str]) -> frozenset[str]:
     """Fish this angler can't get to the way they fish: boat-only fish
-    without a boat, offshore-only fish without an offshore boat."""
-    if "offshore" in fishing_kinds:
-        return frozenset()
+    without a boat, and federal-waters fish (miles offshore) for everyone:
+    the app is for inshore fishing."""
     if fishing_kinds & _BOAT_KINDS:
         return _federal_only_ids()
     return _boat_only_ids()
@@ -117,7 +156,7 @@ def without_boat_release(
 ) -> dict[str, Any]:
     """*recommendations* minus fish in "Catch and release only right now"
     the angler can't reach: from shore (signed-out visitors included), no
-    boat-only fish; from an inshore boat, no offshore-only fish."""
+    boat-only fish; from an inshore boat, no federal-waters fish."""
     release = recommendations.get("release_species") or []
     out_of_reach = unreachable_ids(fishing_kinds or set())
     reachable = [pick for pick in release if pick.get("id") not in out_of_reach]
@@ -129,7 +168,8 @@ def without_boat_release(
 def without_offshore_notices(conditions: dict[str, Any]) -> dict[str, Any]:
     """*conditions* minus federal notices for highly migratory species
     (tunas, billfish, pelagic sharks: quota transfers, permit categories),
-    which only offshore boats fish for. Reef-fish and other notices stay."""
+    which are for offshore boats, not this app. Reef-fish and other notices
+    stay."""
     notices = conditions.get("fishery_notices") or []
     kept = [
         notice
@@ -302,6 +342,102 @@ def method_wind(
     return best
 
 
+def casting_wind_limit(prefs: PreferencesOut) -> float | None:
+    """The most wind (kt) the way this angler fishes takes without
+    losing points (`_METHOD_WIND`'s first band) when every way they fish
+    is casting a fly or a lure; None otherwise (bait, trolling or a drift
+    in the mix: the wind doesn't pick their hours)."""
+    methods = [str(getattr(m, "value", m)) for m in prefs.fishing_methods or []]
+    if not methods or any(m not in ("fly", "casting") for m in methods):
+        return None
+    return max(_METHOD_WIND[m][0][0] for m in methods)
+
+
+def _apply_fog_limit(
+    conditions: dict[str, Any], prefs: PreferencesOut, tz_name: str
+) -> dict[str, Any]:
+    """Each day's foggy stretches against the angler's own visibility limit
+    (`min_visibility_nm`), hour by hour from the day's forecast, and its
+    best window's fog note to match. Never the whole day: fog that burns
+    off by 9 leaves the rest of it alone, and the rating is untouched."""
+    limit = prefs.min_visibility_nm
+    days = conditions.get("days")
+    if not limit or not days:
+        return conditions
+    out_days: list[dict[str, Any]] = []
+    for day in days:
+        by_hour = {
+            int(hour): float(nm)
+            for hour, nm in (day.get("visibility_nm_by_hour") or {}).items()
+        }
+        if not by_hour:
+            out_days.append(day)
+            continue
+        day_date = date.fromisoformat(str(day["date"]))
+        spans = fog_spans(by_hour, day_date, tz_name, limit)
+        window = day.get("best_window")
+        if window:
+            reasons = [r for r in window.get("reasons", []) if r != FOG_WINDOW_NOTE]
+            start = datetime.fromisoformat(str(window["start"]))
+            end = datetime.fromisoformat(str(window["end"]))
+            if window_overlaps(start, end, spans):
+                reasons.append(FOG_WINDOW_NOTE)
+            window = {**window, "reasons": reasons}
+        out_days.append(
+            {
+                **day,
+                "fog": [span.model_dump(mode="json") for span in spans],
+                "fog_limit_nm": limit,
+                **({"best_window": window} if window else {}),
+            }
+        )
+    return {**conditions, "days": out_days}
+
+
+def _apply_hourly_limits(
+    conditions: dict[str, Any], prefs: PreferencesOut, tz_name: str
+) -> dict[str, Any]:
+    """Each day's gusts against the angler's wind limit and waves against
+    their surf limit, hour by hour from the grid forecast: the stretches
+    over it are named, never the whole day, and the rating is untouched."""
+    wind_limit = prefs.wind_threshold_kt
+    surf_limit = prefs.surf_threshold_ft
+    rain_limit = prefs.rain_limit_pct
+    days = conditions.get("days")
+    if not days or (not wind_limit and not surf_limit and not rain_limit):
+        return conditions
+    out_days: list[dict[str, Any]] = []
+    for day in days:
+        if not day.get("date"):
+            out_days.append(day)
+            continue
+        day_date = date.fromisoformat(str(day["date"]))
+        update: dict[str, Any] = {}
+        gusts = {
+            int(h): float(v) for h, v in (day.get("gust_kt_by_hour") or {}).items()
+        }
+        if wind_limit and gusts:
+            spans = over_spans(gusts, day_date, tz_name, wind_limit)
+            update["gusts"] = [span.model_dump(mode="json") for span in spans]
+            update["gust_limit_kt"] = wind_limit
+        waves = {
+            int(h): float(v) for h, v in (day.get("wave_ft_by_hour") or {}).items()
+        }
+        if surf_limit and waves:
+            spans = over_spans(waves, day_date, tz_name, surf_limit)
+            update["surf_over"] = [span.model_dump(mode="json") for span in spans]
+            update["surf_limit_ft"] = surf_limit
+        rain = {
+            int(h): float(v) for h, v in (day.get("rain_pct_by_hour") or {}).items()
+        }
+        if rain_limit and rain:
+            spans = over_spans(rain, day_date, tz_name, rain_limit)
+            update["rain_over"] = [span.model_dump(mode="json") for span in spans]
+            update["rain_limit_pct"] = rain_limit
+        out_days.append({**day, **update})
+    return {**conditions, "days": out_days}
+
+
 def _verdict_for(score: float) -> str:
     for threshold, name in (
         (_VERDICT_EXCELLENT, "Excellent"),
@@ -312,6 +448,117 @@ def _verdict_for(score: float) -> str:
         if score >= threshold:
             return name
     return "Poor"
+
+
+def _as_datetime(value: Any) -> datetime:
+    return value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+
+
+# Thunderstorms likely, but only outside the angler's usual hours: no cap,
+# and the line counts for this much instead of the full storm penalty.
+_STORMS_ELSEWHERE_IMPACT = -6
+
+
+def _apply_storm_hours(
+    conditions: dict[str, Any], usual: set[int], today: date, tz_name: str
+) -> dict[str, Any]:
+    """*conditions* with today's thunderstorm cap lifted when the storm
+    hours (the hourly forecast's, as the Week tab names them) all miss the
+    angler's usual hours. Storms likely at 8 PM shouldn't cap the day of
+    someone who fishes dawn and morning. Without usual hours or hourly
+    storm data, the cap stays."""
+    score = dict(conditions.get("score") or {})
+    lifted_from = score.get("storm_cap_from")
+    if not usual or lifted_from is None or score.get("score") is None:
+        return conditions
+    day = next(
+        (d for d in conditions.get("days") or [] if d.get("date") == today.isoformat()),
+        None,
+    )
+    spans = (day or {}).get("storms") or []
+    if not spans:
+        return conditions
+    zone = safe_zone(tz_name)
+    stormy: set[int] = set()
+    for span in spans:
+        moment = _as_datetime(span["start"]).astimezone(zone)
+        end = _as_datetime(span["end"]).astimezone(zone)
+        while moment < end:
+            stormy.add(moment.hour)
+            moment += timedelta(hours=1)
+    if not stormy or stormy & usual:
+        return conditions
+    factors = []
+    gained = 0
+    for factor in score.get("factors") or []:
+        description = str(factor.get("description") or "")
+        if description.startswith("Thunderstorms"):
+            gained = _STORMS_ELSEWHERE_IMPACT - int(factor.get("impact") or 0)
+            factor = {
+                **factor,
+                "impact": _STORMS_ELSEWHERE_IMPACT,
+                "description": f"{description}, outside your usual hours",
+            }
+        factors.append(factor)
+    new = max(SCORE_FLOOR, min(100, lifted_from + gained))
+    score.update(
+        score=new,
+        verdict=_verdict_for(new),
+        factors=sorted(factors, key=lambda f: -abs(f["impact"])),
+        storm_cap_from=None,
+    )
+    return {**conditions, "score": score}
+
+
+# Rough enough to make a new angler's day harder (casting, holding bottom,
+# reading the water), when they haven't set their own limit for it.
+_BEGINNER_WIND_KT = 20.0
+_BEGINNER_SHORE_WAVES_FT = 5.0
+_BEGINNER_SEAS_FT = 4.0
+_BEGINNER_IMPACT = -5
+
+
+def _apply_beginner(
+    conditions: dict[str, Any], prefs: PreferencesOut
+) -> dict[str, Any]:
+    """*conditions* with today's score marked down a little for an angler
+    who's just starting out when it's rough (wind from 20 kt, near-shore
+    waves from 5 ft, or seas from 4 ft on a boat or kayak), with the
+    reason. Skipped for whatever they've set a comfort limit on: their
+    own limit already speaks for them."""
+    if str(getattr(prefs.experience, "value", prefs.experience)) != "beginner":
+        return conditions
+    score = dict(conditions.get("score") or {})
+    if score.get("score") is None or score.get("verdict") not in _VERDICT_ORDER:
+        return conditions
+    rough: list[str] = []
+    wind = conditions.get("wind_range_kt")
+    if not prefs.wind_threshold_kt and wind and float(wind[1]) >= _BEGINNER_WIND_KT:
+        rough.append(f"wind up to {float(wind[1]):g} kt")
+    shore = str(score.get("style") or "surf") in SHORE_STYLES
+    waves = (
+        conditions.get("shore_wave_range_ft") if shore else None
+    ) or conditions.get("wave_range_ft")
+    limit = _BEGINNER_SHORE_WAVES_FT if shore else _BEGINNER_SEAS_FT
+    if not prefs.surf_threshold_ft and waves and float(waves[1]) >= limit:
+        rough.append(
+            f"{'waves near shore' if shore else 'seas'} up to {float(waves[1]):g} ft"
+        )
+    if not rough:
+        return conditions
+    new = max(SCORE_FLOOR, min(100, score["score"] + _BEGINNER_IMPACT))
+    factor = {
+        "impact": _BEGINNER_IMPACT,
+        "description": f"Harder going for a newer angler ({' and '.join(rough)})",
+    }
+    score["factors"] = sorted(
+        [*(score.get("factors") or []), factor], key=lambda f: -abs(f["impact"])
+    )
+    score["score"] = round(new)
+    lowered = _verdict_for(new)
+    if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(score["verdict"]):
+        score["verdict"] = lowered
+    return {**conditions, "score": score}
 
 
 def _apply_method_wind(
@@ -329,7 +576,7 @@ def _apply_method_wind(
     ):
         points, why = found
         wind = out["wind_range_kt"]
-        new = max(0, min(100, score["score"] + points))
+        new = max(SCORE_FLOOR, min(100, score["score"] + points))
         factor = {
             "impact": points,
             "description": f"Wind up to {wind[1]:g} kt: {why}",
@@ -351,6 +598,7 @@ def _apply_method_wind(
                     **day,
                     "score": out["score"].get("score"),
                     "verdict": out["score"].get("verdict"),
+                    "method_wind": found[1],
                 }
             continue
         day_found = method_wind(day, prefs)
@@ -359,7 +607,7 @@ def _apply_method_wind(
             and day.get("score") is not None
             and day.get("verdict") in _VERDICT_ORDER
         ):
-            new = max(0, min(100, day["score"] + day_found[0]))
+            new = max(SCORE_FLOOR, min(100, day["score"] + day_found[0]))
             lowered = _verdict_for(new)
             days[index] = {
                 **day,
@@ -367,20 +615,148 @@ def _apply_method_wind(
                 "verdict": lowered
                 if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(day["verdict"])
                 else day["verdict"],
+                "method_wind": day_found[1],
             }
     if days:
         out["days"] = days
     return out
 
 
+_SEASON_PREFIXES = (
+    "Good season:",
+    "Slow season:",
+    "Almost nothing in season",
+)
+
+
+def _is_season_factor(description: str) -> bool:
+    return description.startswith(_SEASON_PREFIXES) or bool(
+        re.match(r"\d+ fish in their best water", description)
+    )
+
+
+def _target_season(
+    recommendations: dict[str, Any] | None,
+    targets: set[str],
+    fishing: set[str],
+    releases: bool = False,
+) -> tuple[int, int, int] | None:
+    """(in their best water, in season) among the fish the angler fishes
+    for, out of every fish in season here (`season_fish`, not just the top
+    picks); boat fish only for an inshore boat, and never ones it can't
+    reach. A catch-and-release angler counts fish closed to keeping too;
+    for anyone else those are the third number (closed to keeping). None
+    when there's nothing to count."""
+    if not recommendations or not targets or "season_fish" not in recommendations:
+        return None
+    far = unreachable_ids(fishing) if fishing else frozenset()
+    mine = [
+        p
+        for p in recommendations.get("season_fish") or []
+        if set(p.get("targets") or []) & targets
+        and p["id"] not in far
+        and (not p.get("boat") or "inshore" in fishing)
+    ]
+    open_ = [p for p in mine if releases or not p.get("release_only")]
+    closed = len(mine) - len(open_)
+    return sum(1 for p in open_ if p["score"] >= GOOD_SCORE), len(open_), closed
+
+
+def _season_factor(working: int, picks: int, closed: int, temp: str) -> tuple[int, str]:
+    if working >= 3:
+        return (
+            6,
+            f"Good season for what you fish for: {working} in their best water{temp}",
+        )
+    if working >= 1:
+        return 2, f"{working} of what you fish for in their best water{temp}"
+    if picks >= 1:
+        return -2, f"Slow season for what you fish for: few in their best water{temp}"
+    if closed:
+        return (
+            -6,
+            "What you fish for is closed to keeping here now (catch and release only)",
+        )
+    return -6, "Little of what you fish for is in season here now"
+
+
+def _apply_target_season(
+    conditions: dict[str, Any],
+    recommendations: dict[str, Any] | None,
+    prefs: PreferencesOut,
+) -> dict[str, Any]:
+    """The score's season line counts the fish in the angler's target
+    groups, not every fish at the spot: "Good season: 6 fish" means little
+    to a flounder angler when none of the six are flounder."""
+    targets = {str(getattr(g, "value", g)) for g in prefs.target_groups or []}
+    fishing = {str(getattr(k, "value", k)) for k in prefs.fishing_types or []}
+    keep = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
+    counted = _target_season(
+        recommendations, targets, fishing, releases=keep == "release"
+    )
+    score = dict(conditions.get("score") or {})
+    factors = list(score.get("factors") or [])
+    old = next(
+        (f for f in factors if _is_season_factor(str(f.get("description") or ""))),
+        None,
+    )
+    if counted is None or old is None or score.get("score") is None:
+        return conditions
+    water = conditions.get("water_temperature") or {}
+    temp = f" at {water['value']:.0f}°F" if water.get("value") is not None else ""
+    impact, description = _season_factor(*counted, temp)
+    delta = impact - int(old["impact"])
+    out = dict(conditions)
+    score["factors"] = sorted(
+        [
+            {"impact": impact, "description": description} if f is old else f
+            for f in factors
+        ],
+        key=lambda f: -abs(f["impact"]),
+    )
+    if delta:
+        score["score"] = round(max(SCORE_FLOOR, min(100, score["score"] + delta)))
+        # Like the other personal adjustments: lowers a verdict, never
+        # lifts one a cap (storms, big surf) held down.
+        if score.get("verdict") in _VERDICT_ORDER:
+            lowered = _verdict_for(score["score"])
+            if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(score["verdict"]):
+                score["verdict"] = lowered
+        days = list(out.get("days") or [])
+        for index, day in enumerate(days):
+            if index == 0 or day.get("score") is None:
+                continue
+            new = round(max(SCORE_FLOOR, min(100, day["score"] + delta)))
+            verdict = day.get("verdict")
+            if verdict in _VERDICT_ORDER:
+                lowered = _verdict_for(new)
+                if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(verdict):
+                    verdict = lowered
+            days[index] = {**day, "score": new, "verdict": verdict}
+        if days:
+            days[0] = {
+                **days[0],
+                "score": score["score"],
+                "verdict": score.get("verdict"),
+            }
+            out["days"] = days
+    out["score"] = score
+    return out
+
+
 def comfort_breaches(
-    conditions: dict[str, Any] | None, prefs: PreferencesOut
+    conditions: dict[str, Any] | None,
+    prefs: PreferencesOut,
+    usual_hours: set[int] | None = None,
 ) -> list[str]:
     """Plain-language reasons the day exceeds the user's limits (by the high
     end of the forecast range, the conservative reading). *conditions* is
     the day's conditions or one outlook day; rain chance and the day's
     high come from the day itself (`precip_pct`, `high_f`), or for today's
-    conditions from its first outlook day."""
+    conditions from its first outlook day. With *usual_hours* (the local
+    hours they usually fish) and an hour-by-hour forecast for the day,
+    rain and cold are judged on those hours: rain due overnight doesn't
+    mark a morning trip, and a mild afternoon doesn't hide a cold dawn."""
     if not conditions:
         return []
     reasons: list[str] = []
@@ -396,32 +772,74 @@ def comfort_breaches(
         reasons.append(
             f"wind up to {wind[1]:g} kt (your limit {prefs.wind_threshold_kt:g} kt)"
         )
-    waves = conditions.get("wave_range_ft")
+    # From shore the limit is the waves at the beach; afloat, the seas.
+    shore = (main_style(prefs) or "surf") in SHORE_STYLES
+    waves = (shore and conditions.get("shore_wave_range_ft")) or conditions.get(
+        "wave_range_ft"
+    )
     if (
         prefs.surf_threshold_ft is not None
         and waves
         and waves[1] > prefs.surf_threshold_ft
     ):
-        reasons.append(
-            f"surf up to {waves[1]:g} ft (your limit {prefs.surf_threshold_ft:g} ft)"
+        noun = (
+            "waves near shore"
+            if shore and conditions.get("shore_wave_range_ft")
+            else "surf"
+            if shore
+            else "seas"
         )
-    rain = day.get("precip_pct")
+        reasons.append(
+            f"{noun} up to {waves[1]:g} ft (your limit {prefs.surf_threshold_ft:g} ft)"
+        )
+    rain_hours = _in_usual_hours(day.get("rain_pct_by_hour"), usual_hours)
+    rain = max(rain_hours) if rain_hours else day.get("precip_pct")
     if (
         prefs.rain_limit_pct is not None
         and rain is not None
         and rain > prefs.rain_limit_pct
     ):
-        reasons.append(f"{rain}% chance of rain (your limit {prefs.rain_limit_pct}%)")
-    high = day.get("high_f")
+        where = " in your usual hours" if rain_hours else ""
+        reasons.append(
+            f"{rain:.0f}% chance of rain{where} (your limit {prefs.rain_limit_pct}%)"
+        )
+    temp_hours = _in_usual_hours(day.get("temp_f_by_hour"), usual_hours)
+    warmest = max(temp_hours) if temp_hours else day.get("high_f")
     if (
         prefs.min_air_temp_f is not None
-        and high is not None
-        and high < prefs.min_air_temp_f
+        and warmest is not None
+        and warmest < prefs.min_air_temp_f
     ):
         reasons.append(
-            f"a high of {high:.0f}°F (your limit {prefs.min_air_temp_f:.0f}°F)"
+            (
+                f"{warmest:.0f}°F at most in your usual hours"
+                if temp_hours
+                else f"a high of {warmest:.0f}°F"
+            )
+            + f" (your limit {prefs.min_air_temp_f:.0f}°F)"
         )
     return reasons
+
+
+def _in_usual_hours(
+    by_hour: dict[Any, Any] | None, usual_hours: set[int] | None
+) -> list[float]:
+    """The day's hourly values in the hours they usually fish; empty when
+    either is missing, so the day's own figure is used instead."""
+    if not by_hour or not usual_hours:
+        return []
+    return [float(v) for h, v in by_hour.items() if int(h) in usual_hours]
+
+
+def usual_hours_for(prefs: PreferencesOut, outlook: dict[str, Any] | None) -> set[int]:
+    """The local hours their usual times cover (empty without any)."""
+    if not prefs.fishing_times:
+        return set()
+    by_time = time_hours(outlook or {})
+    hours: set[int] = set()
+    for time in prefs.fishing_times:
+        hours |= by_time.get(str(getattr(time, "value", time)), set())
+    return hours
 
 
 def _tier(score: float) -> str:
@@ -430,6 +848,177 @@ def _tier(score: float) -> str:
     if score >= GOOD_SCORE:
         return GuidanceTier.GOOD.value
     return GuidanceTier.FAIR.value
+
+
+_BAIT_METHODS = frozenset({"bottom", "float", "drifting"})
+# The catalogue's own wording for a fish that's caught on bait, not lures:
+# "Not a lure target", "Rarely taken on lures", "Primarily caught on bait",
+# "N/A" (crabs and bait fish) and the like, always at the start of the text.
+_BAIT_MOSTLY = re.compile(
+    r"^\s*(?:not\s+a\s+(?:primary\s+)?(?:lure\s+)?target|not\s+(?:typically|usually|"
+    r"commonly|often)\s+(?:targeted\s+with\s+lures|lure[- ]caught)|rarely|seldom|"
+    r"primarily\s+(?:caught\s+on\s+)?bait|n/a\b)",
+    re.IGNORECASE,
+)
+_BAIT_MOSTLY_PENALTY = 15
+
+
+def lure_only(prefs: PreferencesOut) -> bool:
+    """They fish lures or flies, not bait: both bait answers are "no", or
+    every way they fish is a lure way and neither bait answer is "yes"."""
+    live, cut = prefs.uses_live_bait, prefs.uses_cut_bait
+    if live == "no" and cut == "no":
+        return True
+    methods = {str(getattr(m, "value", m)) for m in prefs.fishing_methods or []}
+    return bool(methods) and not methods & _BAIT_METHODS and "yes" not in (live, cut)
+
+
+def bait_mostly(lures: str | None) -> bool:
+    """The fish's own lure notes say it's caught on bait, not lures."""
+    return bool(lures and _BAIT_MOSTLY.match(lures))
+
+
+def _rerank_for_lures(species: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """For a lure or fly angler: fish the catalogue says are caught on bait
+    drop `_BAIT_MOSTLY_PENALTY` points, say why, and are marked
+    `bait_mostly`. They stay listed: the angler may still want to know."""
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        if bait_mostly(pick.get("lures")):
+            score = max(0, pick["score"] - _BAIT_MOSTLY_PENALTY)
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [
+                    *pick.get("reasons", []),
+                    "Mostly caught on bait, not lures",
+                ],
+                "bait_mostly": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
+_EATING_BONUS = {"keep": 8, "sometimes": 4}
+_RELEASE_TIP = {
+    "kind": "tip",
+    "label": "Releasing",
+    "value": (
+        "A circle hook, wet hands and a quick photo help a released fish swim "
+        "off strong. Fish pulled up from deep water may need a descending "
+        "device: some places require one, so check the rules where you fish."
+    ),
+}
+
+
+def _rerank_for_eating(
+    species: list[dict[str, Any]], keep: str
+) -> list[dict[str, Any]]:
+    """For someone who keeps fish to eat: fish commonly kept to eat move up,
+    marked `good_eating`. Only the open-season ones say "season open here";
+    whether a given fish is big enough, and how many, is still the rules'."""
+    bonus = _EATING_BONUS.get(keep, 0)
+    if not bonus:
+        return species
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        if pick.get("table_fare") == "good":
+            score = pick["score"] + bonus
+            status = (pick.get("regulation") or {}).get("season_status")
+            reason = "Commonly kept to eat" + (
+                " (season open here this month)" if status == "open" else ""
+            )
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [*pick.get("reasons", []), reason],
+                "good_eating": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
+_TACKLE_RANK = {"light": 0, "medium": 1, "heavy": 2}
+_TACKLE_PENALTY = 12
+# About the heaviest sinker each class of rod casts comfortably, in ounces.
+# Rods are rated for a range, so this is a rough guide, not a limit.
+_TACKLE_CAST_OZ = {"light": 1.0, "medium": 4.0}
+_TACKLE_NAMES = {"light": "light", "medium": "medium", "heavy": "heavy"}
+
+
+def _rerank_for_tackle(
+    species: list[dict[str, Any]], tackle: str
+) -> list[dict[str, Any]]:
+    """Fish usually fished with heavier rod and line than the angler brings
+    move down, tagged `heavy_for_tackle`. They stay in the list: fish vary
+    in size, and a small one can come on lighter gear."""
+    mine = _TACKLE_RANK.get(tackle)
+    if mine is None:
+        return species
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        needs = pick.get("tackle")
+        if needs in _TACKLE_RANK and _TACKLE_RANK[needs] > mine:
+            score = pick["score"] - _TACKLE_PENALTY
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [
+                    *pick.get("reasons", []),
+                    (
+                        f"Usually fished with {_TACKLE_NAMES[needs]} rod and line,"
+                        f" heavier than your {_TACKLE_NAMES[tackle]} gear"
+                    ),
+                ],
+                "heavy_for_tackle": True,
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
+_NUM = r"\d+/\d+|\d+(?:\.\d+)?"
+
+
+def _number(text: str) -> float:
+    if "/" in text:
+        top, bottom = text.split("/")
+        return int(top) / int(bottom)
+    return float(text)
+
+
+def _max_ounces(text: str) -> float | None:
+    """The heaviest weight a sinker line names, in ounces ("2-4 oz pyramid"
+    is 4, "1/2 oz" is 0.5, "1 lb" is 16). None when it names no weight."""
+    found: list[float] = []
+    lowered = text.lower()
+    for unit, scale in (("oz", 1.0), ("(?:lb|pound)", 16.0)):
+        pattern = rf"({_NUM})(?:\s*(?:-|\u2013|to)\s*({_NUM}))?\s*{unit}"
+        for low, high in re.findall(pattern, lowered):
+            found.append(scale * _number(high or low))
+    return max(found) if found else None
+
+
+def _tackle_weight_note(pack: dict[str, Any], tackle: str) -> dict[str, Any]:
+    """Say on the Weight row when the day's sinker is more than their rod
+    usually casts comfortably."""
+    limit = _TACKLE_CAST_OZ.get(tackle)
+    if limit is None:
+        return pack
+    rows = []
+    for row in pack.get("rows", []):
+        if row.get("kind") == "weight":
+            ounces = _max_ounces(str(row.get("value", "")))
+            if ounces is not None and ounces > limit:
+                row = {
+                    **row,
+                    "value": f"{row['value']} (more than most {tackle} rods cast"
+                    f" well; check your rod's rating)",
+                }
+        rows.append(row)
+    return {**pack, "rows": rows}
 
 
 def _rerank_for_targets(
@@ -524,6 +1113,15 @@ def time_hours(outlook: dict[str, Any]) -> dict[str, set[int]]:
     }
 
 
+# Sight fishing: hours with the sun high enough to see into the water (a
+# rough local-time band; glare and depth vary), a sky at most about half
+# covered, and wind light enough not to ripple the surface much.
+_SIGHT_FIRST_HOUR = 9
+_SIGHT_LAST_HOUR = 15
+_SIGHT_SKY_PCT = 50.0
+_SIGHT_WIND_KT = 12.0
+
+
 def your_window(
     outlook: dict[str, Any] | None,
     tides: dict[str, Any] | None,
@@ -568,6 +1166,74 @@ def your_window(
             note = f"{wanted} tide"
         if on_tide:
             hours, tide_note = on_tide, note
+    # Out of the hours the forecast gives fog thicker than their limit,
+    # when some of their hours are clear enough. Hour by hour.
+    fog_note: str | None = None
+    vis_limit = prefs.min_visibility_nm
+    if vis_limit:
+        clear = [
+            h
+            for h in hours
+            if h.get("visibility_nm") is None or h["visibility_nm"] >= vis_limit
+        ]
+        if clear and len(clear) < len(hours):
+            hours = clear
+            fog_note = f"Out of the forecast fog (visibility under {vis_limit:g} nm)"
+    # Out of the hours with a forecast chance of thunder, for everyone,
+    # when some of their hours are clear of it. Hour by hour.
+    storm_note: str | None = None
+    calm_sky = [
+        h
+        for h in hours
+        if h.get("thunder_pct") is None or h["thunder_pct"] < THUNDER_PCT
+    ]
+    if calm_sky and len(calm_sky) < len(hours):
+        hours = calm_sky
+        storm_note = "Out of the hours with a chance of thunderstorms"
+    # Out of the hours whose gusts top their wind limit, or whose waves
+    # top their surf limit, when some of their hours are under them.
+    limit_notes: list[str] = []
+    for key, limit, note in (
+        ("gust_kt", prefs.wind_threshold_kt, "gusts under your {:g} kt limit"),
+        (
+            "wave_ft",
+            prefs.surf_threshold_ft,
+            "near-shore waves under your {:g} ft limit",
+        ),
+        ("rain_pct", prefs.rain_limit_pct, "rain chance under your {:g}% limit"),
+    ):
+        if not limit:
+            continue
+        under = [h for h in hours if h.get(key) is None or h[key] <= limit]
+        if under and len(under) < len(hours):
+            hours = under
+            limit_notes.append(note.format(limit))
+    # A sight fisher's window looks for light to see fish by: the sun well
+    # up, a mostly clear sky and light wind, when some of their hours are.
+    sight_note: str | None = None
+    if prefs.sight_fishing:
+        bright = [
+            h
+            for h in hours
+            if _SIGHT_FIRST_HOUR <= h["hour"] <= _SIGHT_LAST_HOUR
+            and h.get("sky_cover_pct") is not None
+            and h["sky_cover_pct"] <= _SIGHT_SKY_PCT
+            and (h.get("wind_kt") is None or h["wind_kt"] <= _SIGHT_WIND_KT)
+        ]
+        if bright and len(bright) < len(hours):
+            hours = bright
+            sight_note = "Sun up, mostly clear sky and light wind for spotting fish"
+    # A fly or lure caster's window stays out of the windy hours, when
+    # some of their hours are light enough.
+    wind_note: str | None = None
+    limit = casting_wind_limit(prefs)
+    if limit is not None:
+        calm = [
+            h for h in hours if h.get("wind_kt") is not None and h["wind_kt"] <= limit
+        ]
+        if calm and len(calm) < len(hours):
+            hours = calm
+            wind_note = f"wind {limit:g} kt or less for casting"
     best_rank = max(_TAG_RANK.get(h["tag"], 0) for h in hours)
     best_run: list[dict[str, Any]] = []
     run: list[dict[str, Any]] = []
@@ -584,6 +1250,26 @@ def your_window(
     reasons = list(dict.fromkeys(r for h in best_run for r in h.get("reasons", [])))
     if tide_note:
         reasons.append(f"{tide_note} (your preference)")
+    if wind_note:
+        reasons.append(wind_note)
+    reasons.extend(limit_notes)
+    if sight_note:
+        reasons.append(sight_note)
+    if storm_note:
+        reasons.append(storm_note)
+    elif any(
+        h.get("thunder_pct") is not None and h["thunder_pct"] >= THUNDER_PCT
+        for h in best_run
+    ):
+        reasons.append(STORM_WINDOW_NOTE)
+    if fog_note:
+        reasons.append(fog_note)
+    elif vis_limit and any(
+        h.get("visibility_nm") is not None and h["visibility_nm"] < vis_limit
+        for h in best_run
+    ):
+        # Every hour they fish is foggy: the window still shows, and says so.
+        reasons.append(FOG_WINDOW_NOTE)
     return {
         "start": best_run[0]["time"],
         "end": best_run[-1]["time"],
@@ -782,9 +1468,20 @@ def personalize(
 
     if conditions is not None:
         conditions = _score_for_style(conditions, prefs)
+        conditions = _apply_storm_hours(
+            conditions,
+            usual_hours_for(prefs, all_hours),
+            local_today,
+            envelope.location.timezone,
+        )
         conditions = _apply_method_wind(conditions, prefs)
+        conditions = _apply_beginner(conditions, prefs)
+        conditions = _apply_target_season(conditions, envelope.recommendations, prefs)
+        conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
+        conditions = _apply_hourly_limits(conditions, prefs, envelope.location.timezone)
 
-    breaches = comfort_breaches(conditions, prefs)
+    usual = usual_hours_for(prefs, all_hours)
+    breaches = comfort_breaches(conditions, prefs, usual)
     if breaches and conditions is not None:
         score = dict(conditions.get("score") or {})
         if score.get("verdict"):
@@ -827,7 +1524,7 @@ def personalize(
         if breaches:
             days[0]["comfort_reasons"] = breaches
         for index, day in enumerate(days[1:], start=1):
-            over = comfort_breaches(day, prefs)
+            over = comfort_breaches(day, prefs, usual)
             if over and day.get("verdict"):
                 days[index] = {
                     **day,
@@ -863,9 +1560,9 @@ def personalize(
     # actually hook. Unless the profile says they fish from a boat (the
     # picks follow the same rule), deep offshore fish like tilefish and red
     # porgy are left out.
-    if recommendations and "offshore" not in fishing_kinds:
+    if recommendations:
         recommendations = without_boat_release(recommendations, fishing_kinds)
-    if conditions is not None and "offshore" not in fishing_kinds:
+    if conditions is not None:
         conditions = without_offshore_notices(conditions)
 
     # Boat-only fish join the picks for anglers who fish from a boat
@@ -874,9 +1571,7 @@ def personalize(
     # never join a saltwater spot's picks.
     fishing = {str(getattr(kind, "value", kind)) for kind in prefs.fishing_types or []}
     extra_pools = [
-        pool
-        for pool, kinds in (("boat_species", {"inshore", "offshore"}),)
-        if fishing & kinds
+        pool for pool, kinds in (("boat_species", {"inshore"}),) if fishing & kinds
     ]
     if recommendations and extra_pools:
         # Take turns between the lists (shore 1, boat 1, shore 2, boat 2...)
@@ -924,6 +1619,25 @@ def personalize(
             recommendations["species"], targets
         )
         recommendations["pack"] = _rebuilt_pack(recommendations, conditions, envelope)
+
+    keep_choice = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
+    if recommendations and keep_choice in _EATING_BONUS:
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_eating(
+                    recommendations[key], keep_choice
+                )
+
+    tackle = str(getattr(prefs.tackle, "value", prefs.tackle or ""))
+    if recommendations and tackle in _TACKLE_RANK:
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_tackle(recommendations[key], tackle)
+
+    if recommendations and lure_only(prefs):
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_lures(recommendations[key])
 
     if recommendations and prefs.favorite_species:
         favorites = _favorite_picks(
@@ -993,6 +1707,10 @@ def personalize(
             )
             if tip:
                 pack = {**pack, "rows": [tip, *pack["rows"]]}
+        if keep_choice == "release":
+            pack = {**pack, "rows": [*pack["rows"], _RELEASE_TIP]}
+        if tackle in _TACKLE_CAST_OZ:
+            pack = _tackle_weight_note(pack, tackle)
         recommendations["pack"] = pack
 
     hourly = hours_for_style(all_hours, main_style(prefs)) if all_hours else None

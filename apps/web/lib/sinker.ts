@@ -32,13 +32,16 @@ export function sinkerAdvice(
   waters: Water[],
   waveRangeFt: [number, number] | null | undefined,
   windRangeKt: [number, number] | null | undefined,
+  /** What the wave range measures: "surf" at the beach, "waves near
+   * shore", or the marine forecast's "seas" (further out, bigger). */
+  waveLabel = 'seas',
 ): SinkerAdvice[] {
   if (!waveRangeFt && !windRangeKt) return []
   const wave = waveRangeFt?.[1] ?? 2
   const wind = windRangeKt?.[1] ?? 0
   const windy = wind >= 15
   const breezy = wind >= 10
-  const conditions = `${waveRangeFt ? `${waveRangeFt[0]}–${waveRangeFt[1]} ft seas` : 'today’s seas'}${windRangeKt ? `, wind up to ${Math.round(wind)} kt` : ''}`
+  const conditions = `${waveRangeFt ? `${waveRangeFt[0] === waveRangeFt[1] ? waveRangeFt[0] : `${waveRangeFt[0]}–${waveRangeFt[1]}`} ft ${waveLabel}` : `today’s ${waveLabel}`}${windRangeKt ? `, wind up to ${Math.round(wind)} kt` : ''}`
   const list = waters.length > 0 ? waters : (['surf'] as Water[])
 
   return list
@@ -75,4 +78,28 @@ export function sinkerAdvice(
         why: `${windRangeKt ? `Wind up to ${Math.round(wind)} kt. ` : ''}Use just enough to keep the bait down in the current${breezy ? ' and wind' : ''}: shallow fish spook at a heavy splash.`,
       }
     })
+}
+
+/** The waves a shore angler's sinker fights, best source first: the surf
+ * zone forecast's surf height at the beach, else the rest of today's
+ * near-shore waves, else the marine forecast's seas (which run well past
+ * the breakers and can be twice the surf). */
+export function nearShoreWaves(
+  surfHeight: string | null | undefined,
+  hourlyWaves: (number | null | undefined)[],
+  seas: [number, number] | null | undefined,
+): { range: [number, number] | null; label: string } {
+  // "3 to 5 feet", "2 ft or less"; Hawaii's per-shore table doesn't count.
+  if (surfHeight && !/[;]/.test(surfHeight)) {
+    const numbers = (surfHeight.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+    if (numbers.length > 0 && numbers.length <= 2) {
+      return { range: [Math.min(...numbers), Math.max(...numbers)], label: 'surf' }
+    }
+  }
+  const waves = hourlyWaves.filter((value): value is number => typeof value === 'number')
+  if (waves.length > 0) {
+    const round = (value: number) => Math.round(value * 2) / 2
+    return { range: [round(Math.min(...waves)), round(Math.max(...waves))], label: 'waves near shore' }
+  }
+  return { range: seas ?? null, label: 'seas' }
 }

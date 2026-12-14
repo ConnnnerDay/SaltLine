@@ -33,7 +33,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from sqlalchemy import JSON, Boolean, CheckConstraint, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,8 +55,8 @@ class FishingType(str, Enum):
     DOCK = "dock"
     WADE = "wade"
     KAYAK = "kayak"
+    # Inshore boats only: offshore fishing is its own world, not this app's.
     INSHORE = "inshore"
-    OFFSHORE = "offshore"
 
 
 class FishingMethod(str, Enum):
@@ -104,6 +104,26 @@ class TidePreference(str, Enum):
     LOW = "low"
     # Either way, as long as the tide is running (incoming or outgoing).
     MOVING = "moving"
+
+
+class Tackle(str, Enum):
+    """The heaviest rod and line they usually bring. Fish usually fished
+    with heavier tackle move down "What's biting", and Pack for today says
+    when the day's sinker is more than that rod casts comfortably."""
+
+    LIGHT = "light"  # about 6-12 lb line, light spinning rod
+    MEDIUM = "medium"  # about 12-20 lb line, 7-9 ft rod
+    HEAVY = "heavy"  # 20 lb and up: surf, pier or boat rods
+
+
+class KeepFish(str, Enum):
+    """Whether they keep fish to eat: fish commonly kept to eat move up
+    "What's biting" for a keeper; a catch-and-release angler gets release
+    tips instead. Never a claim about what may be kept: that's the rules'."""
+
+    KEEP = "keep"  # usually keep some to eat
+    SOMETIMES = "sometimes"
+    RELEASE = "release"  # release almost everything
 
 
 class GearUse(str, Enum):
@@ -251,6 +271,15 @@ class UserPreferences(Base):
     # flagged and rated a step lower, like wind and surf.
     rain_limit_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
     min_air_temp_f: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Fog: hours the forecast gives visibility under this (nm) are left out
+    # of their best window and named. Hour by hour, never the whole day.
+    min_visibility_nm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # KeepFish values: whether they keep fish to eat.
+    keep_fish: Mapped[str | None] = mapped_column(String, nullable=True)
+    tackle: Mapped[str | None] = mapped_column(String, nullable=True)
+    # They sight fish (flats, tailing or cruising fish): their window looks
+    # for bright hours with light wind and the sun well up.
+    sight_fishing: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -258,6 +287,25 @@ class UserPreferences(Base):
     favorite_species: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     # Color theme (ColorTheme values); None is the default dark theme.
     theme: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+def _zero_is_no_limit(value: float | None) -> float | None:
+    """A wind, surf or rain limit of 0 would flag every day as over it: a
+    slip (a drag to the bottom, a typed 0), never a real limit. Read and
+    saved as no limit."""
+    return None if value is not None and value <= 0 else value
+
+
+def _offshore_is_inshore(value: object) -> object:
+    """ "offshore" was a choice once; it now reads as an inshore boat (once)."""
+    if not isinstance(value, list):
+        return value
+    out: list[object] = []
+    for item in value:
+        kind = "inshore" if item == "offshore" else item
+        if kind not in out:
+            out.append(kind)
+    return out
 
 
 class PreferencesOut(BaseModel):
@@ -284,9 +332,18 @@ class PreferencesOut(BaseModel):
     tide_preference: TidePreference | None = None
     rain_limit_pct: int | None = None
     min_air_temp_f: float | None = None
+    min_visibility_nm: float | None = None
+    keep_fish: KeepFish | None = None
+    tackle: Tackle | None = None
+    sight_fishing: bool | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
+
+    _no_zero_limits = field_validator(
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
+    )(_zero_is_no_limit)
+    _no_offshore = field_validator("fishing_types", mode="before")(_offshore_is_inshore)
 
 
 class PreferencesUpdate(BaseModel):
@@ -316,6 +373,15 @@ class PreferencesUpdate(BaseModel):
     tide_preference: TidePreference | None = None
     rain_limit_pct: int | None = Field(default=None, ge=0, le=100)
     min_air_temp_f: float | None = Field(default=None, ge=-40, le=100)
+    min_visibility_nm: float | None = Field(default=None, ge=0, le=10)
+    keep_fish: KeepFish | None = None
+    tackle: Tackle | None = None
+    sight_fishing: bool | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
+
+    _no_zero_limits = field_validator(
+        "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
+    )(_zero_is_no_limit)
+    _no_offshore = field_validator("fishing_types", mode="before")(_offshore_is_inshore)

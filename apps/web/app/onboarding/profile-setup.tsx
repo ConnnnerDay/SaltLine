@@ -19,17 +19,21 @@ import {
   FISHING_METHODS,
   FISHING_TYPES,
   TARGET_GROUPS,
+  targetGroupsFor,
   TIDE_PREFERENCES,
   EXPERIENCE,
   type Gear,
   type GroupPhoto,
+  KEEP_FISH,
+  TACKLE,
 } from '@/lib/profile-options'
 import type { Preferences } from '@/app/api/preferences/route'
 import { SpotMap, type MapSpot } from '@/app/components/spot-map'
 import { LocationForecastSummary } from '@/app/saved/saved-locations-list'
 import type { ForecastEnvelope } from '@/app/components/forecast-card'
-import { height, speed, temp, unitLabel, type Units } from '@/lib/units'
+import { height, speed, temp, unitLabel, visibility, type Units } from '@/lib/units'
 import { limitsFor } from '@/lib/fishing-style'
+import { coastFor } from '@/lib/bait-catching'
 import { useUnitInput } from '@/lib/use-unit-input'
 import { ThemePicker } from '@/app/components/theme-picker'
 import { markThemeSynced, pickTheme, readThemeChoice, type ThemeId } from '@/lib/themes'
@@ -88,7 +92,7 @@ function GearRow({
   icon?: React.ReactNode
   label: string
   value: Gear | null
-  onChange: (value: Gear) => void
+  onChange: (value: Gear | null) => void
 }) {
   return (
     <div className="flex flex-col gap-2" role="group" aria-label={label}>
@@ -98,7 +102,8 @@ function GearRow({
       </span>
       <div className="flex gap-2">
         {(['yes', 'sometimes', 'no'] as const).map((option) => (
-          <Chip key={option} selected={value === option} onClick={() => onChange(option)}>
+          // Tapping the chosen answer again clears it (a mis-tap isn't stuck).
+          <Chip key={option} selected={value === option} onClick={() => onChange(value === option ? null : option)}>
             {option === 'yes' ? 'Yes' : option === 'sometimes' ? 'Sometimes' : 'No'}
           </Chip>
         ))}
@@ -140,6 +145,9 @@ export function ProfileSetup({
   const [lures, setLures] = useState<Gear | null>(null)
   const [liveBait, setLiveBait] = useState<Gear | null>(null)
   const [cutBait, setCutBait] = useState<Gear | null>(null)
+  const [keepFish, setKeepFish] = useState<string | null>(null)
+  const [tackle, setTackle] = useState<string | null>(null)
+  const [sight, setSight] = useState(false)
   const [comfort, setComfort] = useState<string | null>(null)
   // Limits are stored in knots / feet and typed in the chosen units.
   const [units, setUnits] = useState<Units>('imperial')
@@ -149,6 +157,7 @@ export function ProfileSetup({
   const [surfFt, setSurfFt] = useState<number | null>(null)
   const [rainPct, setRainPct] = useState<number | null>(null)
   const [minHighF, setMinHighF] = useState<number | null>(null)
+  const [fogNm, setFogNm] = useState<number | null>(null)
   const windInput = useUnitInput(windKt, 'speed', units, (value) => {
     setWindKt(value)
     setComfort(null)
@@ -187,11 +196,11 @@ export function ProfileSetup({
   // it doesn't, so it's clear every step is optional.
   const answered = [
     Boolean(home ?? savedHomeId),
-    types.length > 0 || methods.length > 0,
+    types.length > 0 || methods.length > 0 || sight,
     targets.length > 0,
     times.length > 0 || tide !== null,
-    lures !== null || liveBait !== null || cutBait !== null,
-    windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null,
+    lures !== null || liveBait !== null || cutBait !== null || keepFish !== null || tackle !== null,
+    windKt !== null || surfFt !== null || rainPct !== null || minHighF !== null || fogNm !== null,
     experience !== null,
     true,
   ][step]
@@ -209,8 +218,8 @@ export function ProfileSetup({
     windKt !== null ||
     surfFt !== null ||
     experience !== null
-  // A typical limit for the craft they fish from (kayak, small boat,
-  // offshore boat), offered on the comfort step when they haven't set one.
+  // A typical limit for the craft they fish from (kayak or small boat),
+  // offered on the comfort step when they haven't set one.
   const craft = limitsFor({ fishing_types: types } as Preferences)
 
   // A new step starts at its top: after a long step (the map), "Next"
@@ -244,16 +253,20 @@ export function ProfileSetup({
         if (draft.home) setHome(draft.home)
         if (draft.types?.length) setTypes(draft.types)
         if (draft.methods?.length) setMethods(draft.methods)
+        if (draft.sight) setSight(true)
         if (draft.targets?.length) setTargets(draft.targets)
         if (draft.times?.length) setTimes(draft.times)
         if (draft.tide) setTide(draft.tide)
         if (draft.lures) setLures(draft.lures)
         if (draft.liveBait) setLiveBait(draft.liveBait)
         if (draft.cutBait) setCutBait(draft.cutBait)
+        if (typeof draft.keepFish === 'string') setKeepFish(draft.keepFish)
+        if (typeof draft.tackle === 'string') setTackle(draft.tackle)
         if (typeof draft.windKt === 'number') setWindKt(draft.windKt)
         if (typeof draft.surfFt === 'number') setSurfFt(draft.surfFt)
         if (typeof draft.rainPct === 'number') setRainPct(draft.rainPct)
         if (typeof draft.minHighF === 'number') setMinHighF(draft.minHighF)
+        if (typeof draft.fogNm === 'number') setFogNm(draft.fogNm)
         if (draft.units === 'metric' || draft.units === 'imperial') {
           unitsTouched.current = true
           setUnits(draft.units)
@@ -270,13 +283,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, sight, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, windKt, surfFt, rainPct, minHighF, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, sight, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -294,16 +307,20 @@ export function ProfileSetup({
         setSavedHomeId(saved.default_location_id)
         setTypes((current) => (current.length ? current : (saved.fishing_types ?? [])))
         setMethods((current) => (current.length ? current : (saved.fishing_methods ?? [])))
+        setSight((current) => current || saved.sight_fishing === true)
         setTargets((current) => (current.length ? current : (saved.target_groups ?? [])))
         setTimes((current) => (current.length ? current : (saved.fishing_times ?? [])))
         setTide((current) => current ?? saved.tide_preference)
         setLures((current) => current ?? saved.uses_lures)
         setLiveBait((current) => current ?? saved.uses_live_bait)
         setCutBait((current) => current ?? saved.uses_cut_bait)
+        setKeepFish((current) => current ?? saved.keep_fish ?? null)
+        setTackle((current) => current ?? saved.tackle ?? null)
         setWindKt((current) => current ?? saved.wind_threshold_kt)
         setSurfFt((current) => current ?? saved.surf_threshold_ft)
         setRainPct((current) => current ?? saved.rain_limit_pct ?? null)
         setMinHighF((current) => current ?? saved.min_air_temp_f ?? null)
+        setFogNm((current) => current ?? saved.min_visibility_nm ?? null)
         if (!unitsTouched.current) setUnits(saved.units)
         setExperience((current) => current ?? saved.experience)
       })
@@ -347,16 +364,20 @@ export function ProfileSetup({
       ...(home ? { default_location_id: home.id } : {}),
       fishing_types: types.length ? types : null,
       fishing_methods: methods.length ? methods : null,
+      sight_fishing: sight ? true : null,
       target_groups: targets.length ? targets : null,
       fishing_times: times.length ? times : null,
       tide_preference: tide,
       uses_lures: lures,
       uses_live_bait: liveBait,
       uses_cut_bait: cutBait,
+      keep_fish: keepFish as Preferences['keep_fish'],
+      tackle: tackle as Preferences['tackle'],
       wind_threshold_kt: windKt,
       surf_threshold_ft: surfFt,
       rain_limit_pct: rainPct,
       min_air_temp_f: minHighF,
+      min_visibility_nm: fogNm,
       units,
       experience,
       ...(theme ? { theme } : {}),
@@ -570,6 +591,12 @@ export function ProfileSetup({
               Picks the rigs and knots you&apos;re shown: someone trolling from a kayak needs different gear
               than someone soaking bait off a jetty.
             </p>
+            <div role="group" aria-label="Do you sight fish?" className="mt-1 flex flex-wrap gap-2">
+              <Chip selected={sight} onClick={() => setSight((current) => !current)}>
+                I sight fish: flats, tailing or cruising fish
+              </Chip>
+            </div>
+            <p className="text-xs text-text-muted">Your best window looks for the sun well up, a mostly clear sky and light wind, when some of your hours have them.</p>
           </div>
         </div>
       )}
@@ -581,7 +608,7 @@ export function ProfileSetup({
             biting.
           </p>
           <div className="flex flex-col gap-2">
-            {TARGET_GROUPS.map((group) => (
+            {targetGroupsFor(coastFor(home?.lat, home?.lng)).map((group) => (
               <button
                 key={group.value}
                 type="button"
@@ -675,11 +702,46 @@ export function ProfileSetup({
       {step === 4 && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-text-muted">
-            &quot;Pack for today&quot; will only suggest what you actually use.
+            &quot;Pack for today&quot; will only suggest what you actually use. Tap an answer again to clear it.
           </p>
           <GearRow label="Lures" icon={<GearIcon gear="lures" className="h-7 w-9 text-primary" />} value={lures} onChange={setLures} />
           <GearRow label="Live bait" icon={<GearIcon gear="live" className="h-7 w-9 text-primary" />} value={liveBait} onChange={setLiveBait} />
           <GearRow label="Cut bait" icon={<GearIcon gear="cut" className="h-7 w-9 text-primary" />} value={cutBait} onChange={setCutBait} />
+          <div className="flex flex-col gap-2" role="group" aria-label="Do you keep fish to eat?">
+            <span className="text-sm font-medium text-text">Do you keep fish to eat?</span>
+            <div className="flex flex-wrap gap-2">
+              {KEEP_FISH.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={keepFish === option.value}
+                  onClick={() => setKeepFish((current) => (current === option.value ? null : option.value))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="text-xs text-text-muted">
+              Keepers see fish that are commonly kept to eat higher up. What you can keep, and how many, still depends on the rules where you fish.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2" role="group" aria-label="Heaviest rod and line you usually bring">
+            <span className="text-sm font-medium text-text">Heaviest rod and line you usually bring</span>
+            <div className="flex flex-wrap gap-2">
+              {TACKLE.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={tackle === option.value}
+                  onClick={() => setTackle((current) => (current === option.value ? null : option.value))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="text-xs text-text-muted">
+              {TACKLE.find((option) => option.value === tackle)?.detail ??
+                'Fish usually caught on heavier gear move down your list, and Pack for today says when the sinker is more than your rod casts well.'}
+            </p>
+          </div>
         </div>
       )}
 
@@ -729,7 +791,8 @@ export function ProfileSetup({
                 type="number"
                 min="0"
                 max={units === 'metric' ? 185 : 100}
-                {...windInput}
+                placeholder="No limit"
+              {...windInput}
                 className="rounded-md border border-border bg-surface px-3 py-2.5 text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
@@ -740,7 +803,8 @@ export function ProfileSetup({
                 min="0"
                 max={units === 'metric' ? 18 : 60}
                 step="any"
-                {...surfInput}
+                placeholder="No limit"
+              {...surfInput}
                 className="rounded-md border border-border bg-surface px-3 py-2.5 text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
@@ -777,20 +841,30 @@ export function ProfileSetup({
               </Button>
             </div>
           )}
-          <WeatherLimits rainPct={rainPct} minHighF={minHighF} units={units} onRainChange={setRainPct} onMinHighChange={setMinHighF} />
+          <WeatherLimits
+            rainPct={rainPct}
+            minHighF={minHighF}
+            units={units}
+            onRainChange={setRainPct}
+            onMinHighChange={setMinHighF}
+            fogNm={fogNm}
+            onFogChange={setFogNm}
+          />
         </div>
       )}
 
       {step === 6 && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-text-muted">Changes which tips and pictures you see. You can change it any time.</p>
+          <p className="text-sm text-text-muted">
+            Changes which tips and pictures you see. You can change it any time, and tap your answer again to clear it.
+          </p>
           <div className="flex flex-col gap-2" role="group" aria-label="Experience">
             {EXPERIENCE.map((option, index) => (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={experience === option.value}
-                onClick={() => setExperience(option.value)}
+                onClick={() => setExperience((current) => (current === option.value ? null : option.value))}
                 className={cx(
                   CHIP,
                   'flex items-center gap-3 text-left',
@@ -836,7 +910,11 @@ export function ProfileSetup({
                     })(),
               },
               { step: 1, label: 'Fish from', value: labels(FISHING_TYPES, types) },
-              { step: 1, label: 'Methods', value: labels(FISHING_METHODS, methods) },
+              {
+                step: 1,
+                label: 'Methods',
+                value: [labels(FISHING_METHODS, methods), sight && 'Sight fishing'].filter(Boolean).join(', ') || null,
+              },
               { step: 2, label: 'Fishing for', value: labels(TARGET_GROUPS, targets) },
               {
                 step: 3,
@@ -858,6 +936,8 @@ export function ProfileSetup({
                     .map(([name, value]) => (value === 'sometimes' ? `${name} (sometimes)` : name))
                     .join(', ') || null,
               },
+              { step: 4, label: 'Keep fish', value: KEEP_FISH.find((option) => option.value === keepFish)?.label ?? null },
+              { step: 4, label: 'Tackle', value: TACKLE.find((option) => option.value === tackle)?.label ?? null },
               {
                 step: 5,
                 label: 'Limits',
@@ -867,6 +947,7 @@ export function ProfileSetup({
                     surfFt !== null && `surf ${height(surfFt, units)}`,
                     rainPct !== null && `rain over ${rainPct}%`,
                     minHighF !== null && `high under ${temp(minHighF, units)}`,
+                    fogNm !== null && `fog under ${visibility(fogNm, units)}`,
                   ]
                     .filter(Boolean)
                     .join(', ') || null,
@@ -962,10 +1043,14 @@ type Draft = {
   lures: Gear | null
   liveBait: Gear | null
   cutBait: Gear | null
+  keepFish?: string | null
+  tackle?: string | null
+  sight?: boolean
   windKt: number | null
   surfFt: number | null
   rainPct?: number | null
   minHighF?: number | null
+  fogNm?: number | null
   units: Units
   experience: string | null
 }

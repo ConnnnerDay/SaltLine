@@ -269,15 +269,31 @@ class TestDawnDuskWindow:
         )
         assert any(f.description == "Dusk bite window" for f in result.factors)
 
-    def test_midday_gets_neither(self) -> None:
+    def test_midday_counts_the_dusk_still_to_come(self) -> None:
+        """Today's score covers the rest of today: the same at noon as at
+        5 PM, with this evening's dusk bite ahead and dawn's over."""
         sunrise = datetime(2024, 7, 15, 6, 0, tzinfo=UTC)
         sunset = datetime(2024, 7, 15, 20, 0, tzinfo=UTC)
+        sun = _sun_times(sunrise, sunset)
         midday = datetime(2024, 7, 15, 13, 0, tzinfo=UTC)
+        late = datetime(2024, 7, 15, 17, 0, tzinfo=UTC)
+        result = score_conditions((5.0, 8.0), (1.0, 2.0), sun_times=sun, now=midday)
+        windows = [
+            f.description for f in result.factors if "bite window" in f.description
+        ]
+        assert windows == ["Dusk bite window still to come"]
+        later = score_conditions((5.0, 8.0), (1.0, 2.0), sun_times=sun, now=late)
+        assert later.score == result.score
+
+    def test_after_dusk_gets_neither(self) -> None:
+        sunrise = datetime(2024, 7, 15, 6, 0, tzinfo=UTC)
+        sunset = datetime(2024, 7, 15, 20, 0, tzinfo=UTC)
+        night = datetime(2024, 7, 15, 23, 0, tzinfo=UTC)
         result = score_conditions(
             (5.0, 8.0),
             (1.0, 2.0),
             sun_times=_sun_times(sunrise, sunset),
-            now=midday,
+            now=night,
         )
         assert not any("bite window" in f.description for f in result.factors)
 
@@ -603,6 +619,14 @@ class TestWeatherAndAlerts:
         assert drop == base - 5
         assert warm == base + 3
         assert not any("warmed" in f.description for f in hot.factors)
+        # 88°F summer water cooling to 84: relief, not a cold shock.
+        cooling = score_conditions(
+            (5.0, 8.0),
+            (1.0, 2.0),
+            water_temperature=_water_temp(84),
+            water_temp_change_24h=-4,
+        )
+        assert not any("dropped" in f.description for f in cooling.factors)
 
     def test_no_pre_front_bonus_once_the_storm_is_here(self) -> None:
         gale = score_conditions((25.0, 30.0), (6.0, 11.0), pressure_trend="falling")
@@ -726,7 +750,7 @@ class TestStyles:
 
     def test_boats_talk_about_seas_and_ignore_beach_wind_direction(self) -> None:
         boat = score_conditions(
-            (5.0, 8.0), (1.0, 2.0), wind_direction="E", coast="east", style="offshore"
+            (5.0, 8.0), (1.0, 2.0), wind_direction="E", coast="east", style="inshore"
         )
         assert any(f.description.startswith("Light seas") for f in boat.factors)
         assert not any("Onshore" in f.description for f in boat.factors)
@@ -751,7 +775,7 @@ class TestStyles:
         )
         assert any("choppy paddling" in f.description for f in kayak.factors)
         boat = score_conditions(
-            (5.0, 10.0), (3.0, 5.0), swell=[(4.0, 13)], style="offshore"
+            (5.0, 10.0), (3.0, 5.0), swell=[(4.0, 13)], style="inshore"
         )
         assert any("big, powerful swell" in f.description for f in boat.factors)
         assert not any("shorebreak" in f.description for f in boat.factors)
@@ -783,7 +807,7 @@ class TestStyles:
     def test_wind_is_named_by_its_speed_not_the_style_band(self) -> None:
         kayak = score_conditions((20.0, 25.0), (1.0, 2.0), style="kayak")
         assert any(
-            f.description == "Very strong wind (20–25 kt)" for f in kayak.factors
+            f.description == "Very strong wind (up to 25 kt)" for f in kayak.factors
         )
         gale = score_conditions((30.0, 40.0), (1.0, 2.0))
         assert any(f.description.startswith("Gale-force wind") for f in gale.factors)
@@ -811,6 +835,20 @@ class TestTides:
         assert any("Tide turns near dawn" in f.description for f in near.factors)
         assert far.score == base
 
+    def test_tide_turn_at_a_dawn_already_past_does_not_count(self) -> None:
+        from datetime import timedelta
+
+        sun = SunTimes(sunrise=_NOW, sunset=_NOW + timedelta(hours=11))
+        evening = _NOW + timedelta(hours=14)
+        result = score_conditions(
+            (5.0, 8.0),
+            (1.0, 2.0),
+            sun_times=sun,
+            tide_turns=[_NOW + timedelta(minutes=30)],
+            now=evening,
+        )
+        assert not any("Tide turns near" in f.description for f in result.factors)
+
     def test_big_tides_help_bridges_and_worry_kayaks(self) -> None:
         def delta(style: str, strength: float) -> int:
             base = score_conditions((5.0, 8.0), (1.0, 2.0), style=style).score or 0
@@ -823,7 +861,6 @@ class TestTides:
             return tide - base
 
         assert delta("bridge", 1.4) > delta("surf", 1.4) > 0 > delta("kayak", 1.4)
-        assert delta("offshore", 1.4) == 0
         assert delta("bridge", 0.6) < 0 < delta("kayak", 0.6)
         assert delta("surf", 1.0) == 0  # an ordinary tide changes nothing
 
@@ -898,3 +935,18 @@ def test_dock_barely_feels_ocean_surf() -> None:
     assert dock.score is not None and rough_surf.score is not None
     assert dock.score > rough_surf.score
     assert not any("rip" in f.description.lower() for f in dock.factors)
+
+
+def test_no_day_scores_zero() -> None:
+    """Even a gale with storms and a warning leaves some chance of a fish."""
+    from app.domain.scoring import SCORE_FLOOR
+
+    result = score_conditions(
+        (40, 55),
+        (14, 20),
+        storms=True,
+        storm_chance="likely",
+        precip_pct=100,
+        alerts=["Gale Warning", "High Surf Warning"],
+    )
+    assert result.score == SCORE_FLOOR

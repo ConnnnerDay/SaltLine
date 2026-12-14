@@ -23,11 +23,14 @@ export default async function PreferencesPage() {
   if (!session) {
     redirect('/login')
   }
-  const locations = await internalApiFetch<{ id: string; name: string; state: string }[]>('/v1/locations').catch(
+  const locations = await internalApiFetch<{ id: string; name: string; state: string; lat: number; lng: number }[]>('/v1/locations').catch(
     () => [],
   )
   const locationNames = Object.fromEntries(
     locations.map((location) => [location.id, `${location.name}, ${location.state}`]),
+  )
+  const locationCoords = Object.fromEntries(
+    locations.map((location) => [location.id, [location.lat, location.lng] as [number, number]]),
   )
 
   return (
@@ -42,7 +45,7 @@ export default async function PreferencesPage() {
         </>
       }
     >
-      <PreferencesForm locationNames={locationNames} />
+      <PreferencesForm locationNames={locationNames} locationCoords={locationCoords} />
     </YouPage>
   )
 }

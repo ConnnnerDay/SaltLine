@@ -101,6 +101,11 @@ class SpeciesDetail(SpeciesSummary):
     explanation_cold: str
     explanation_warm: str
     conditions: list[str] = []
+    table_fare: str | None = None
+    """How often anglers keep it to eat (see `SpeciesPick.table_fare`)."""
+    eating_note: str | None = None
+    tackle: str | None = None
+    """The rod and line it's usually fished with (see `SpeciesPick.tackle`)."""
     regulations: list[Regulation] = []
     """Recreational limits by state (provisional snapshot -- check the
     official source linked on each)."""

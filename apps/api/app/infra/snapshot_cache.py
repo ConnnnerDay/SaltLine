@@ -3,7 +3,7 @@
 The legacy Flask app's `domain/forecast.py:generate_forecast()` caches
 computed forecasts to a SQLite `forecast_cache` table behind a flat
 4-hour TTL, with background daemon threads doing async refresh of stale
-entries (see `CLAUDE.md`'s data-flow section). `apps/api` has no Postgres
+entries. `apps/api` has no Postgres
 connection yet (`apps/api/README.md`) and no background-daemon runtime,
 so this sprint doesn't replicate legacy's storage layer or its scheduled
 refresh — it builds the storage-and-transport-agnostic cache *policy*

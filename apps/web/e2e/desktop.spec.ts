@@ -120,7 +120,12 @@ test('a permit number is masked until its owner asks, and can be removed', async
   await expect(number).toHaveText('•••• 1357')
   await number.click()
   await expect(page.getByRole('button', { name: 'Hide number' })).toHaveText('TX-24681357')
-  await page.getByRole('button', { name: /Remove/ }).first().click()
+  // Removing asks first; Cancel keeps it.
+  await page.getByRole('button', { name: 'Remove', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByRole('button', { name: 'Hide number' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Remove', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Yes, remove' }).click()
   await expect(page.getByRole('button', { name: /Show full number|Hide number/ })).toHaveCount(0)
 })
 

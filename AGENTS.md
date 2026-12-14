@@ -1,31 +1,24 @@
 # Agent handoff: read this first
 
-This repository is being repaired after several dependent sprint PRs were
-closed without merging and a later `/v2` implementation was merged with
-different architectural choices.
+Saltline is two apps: [`apps/web`](apps/web) (Next.js) and
+[`apps/api`](apps/api) (FastAPI). The retired self-hosted Flask app and the
+`/v2` prototype have been removed; their history is in git if it's ever
+needed.
 
 Before changing code, every agent (Codex, Claude, or otherwise) must:
 
-1. Read [`docs/CANONICAL_ROADMAP.md`](docs/CANONICAL_ROADMAP.md) completely.
-2. Read the current checkpoint in [master issue #318](https://github.com/ConnnnerDay/surf-pier-forecast/issues/318).
-3. Work only on the recovery gate or sprint named as **Next action**.
-4. Start from the latest `main`; an unmerged branch or PR is not completed work.
-5. Use one small PR for one gate or sprint, and merge it before beginning a
-   dependent PR.
-6. Before handing off, update both the roadmap checkpoint and issue #318 with
-   the last merged PR, checks, blockers, decisions, and exact next action.
+1. Read [`docs/CANONICAL_ROADMAP.md`](docs/CANONICAL_ROADMAP.md) for the
+   technical contract and the live checkpoint.
+2. Start from the latest `main`; an unmerged branch or PR is not completed
+   work.
+3. Keep a PR to one piece of work, and merge it before starting work that
+   depends on it.
+4. Before handing off, update the roadmap checkpoint with the last merged
+   PR, checks, blockers, decisions and the next action.
 
-Do not treat `docs/V2_PLAN.md`, old chat history, closed PRs, or the current
-shape of `/v2` as authority over the canonical roadmap. They are evidence and
-reference material only.
+Old chat history and closed PRs are evidence, not authority over the
+roadmap.
 
-## Current stop sign
-
-Recovery gates R0-R3 are all complete as of this PR — see
-[`docs/R1_RECONCILIATION_AUDIT.md`](docs/R1_RECONCILIATION_AUDIT.md),
-[`docs/R2_CI_BASELINE.md`](docs/R2_CI_BASELINE.md), and
-[`docs/R3_CANONICAL_PATH.md`](docs/R3_CANONICAL_PATH.md). The canonical
-application path is now [`apps/web`](apps/web) (Next.js) and
-[`apps/api`](apps/api) (FastAPI) — both skeletons only, no auth/database/
-ported logic yet. Numbered product sprints resume; read the roadmap's live
-checkpoint for the exact next sprint before starting anything.
+See [`CLAUDE.md`](CLAUDE.md) for the layout, the forecast data flow and the
+commands, and [`README.md`](README.md) for what the app does and how to run
+it.

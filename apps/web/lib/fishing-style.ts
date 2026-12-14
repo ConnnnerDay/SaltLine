@@ -61,7 +61,6 @@ export type Limit = { value: number; source: string }
 const CRAFT_LIMITS: { type: string; label: string; wind: number; waves: number }[] = [
   { type: 'kayak', label: 'Typical kayak limit', wind: 10, waves: 2 },
   { type: 'inshore', label: 'Typical small-boat limit', wind: 15, waves: 3 },
-  { type: 'offshore', label: 'Typical offshore-boat limit', wind: 20, waves: 5 },
 ]
 
 /** The wind (kt) and wave (ft) limits to measure today against: the

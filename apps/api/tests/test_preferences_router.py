@@ -90,6 +90,10 @@ def test_get_with_no_row_returns_defaults(client: TestClient) -> None:
         "tide_preference": None,
         "rain_limit_pct": None,
         "min_air_temp_f": None,
+        "min_visibility_nm": None,
+        "keep_fish": None,
+        "tackle": None,
+        "sight_fishing": None,
         "forecast_layout": None,
         "favorite_species": None,
         "theme": None,
@@ -131,6 +135,45 @@ def test_patch_can_explicitly_clear_a_field(client: TestClient) -> None:
     resp = client.patch("/v1/me/preferences", json={"fishing_style": None})
     assert resp.status_code == 200
     assert resp.json()["fishing_style"] is None
+
+
+def test_patch_can_clear_comfort_limits(client: TestClient) -> None:
+    client.patch(
+        "/v1/me/preferences",
+        json={"wind_threshold_kt": 15, "surf_threshold_ft": 3, "rain_limit_pct": 50},
+    )
+    resp = client.patch(
+        "/v1/me/preferences",
+        json={
+            "wind_threshold_kt": None,
+            "surf_threshold_ft": None,
+            "rain_limit_pct": None,
+        },
+    )
+    body = resp.json()
+    assert body["wind_threshold_kt"] is None
+    assert body["surf_threshold_ft"] is None
+    assert body["rain_limit_pct"] is None
+
+
+def test_a_zero_limit_is_saved_as_no_limit(client: TestClient) -> None:
+    """0 kt, 0 ft or 0% would flag every day: a slip, read as no limit."""
+    resp = client.patch(
+        "/v1/me/preferences",
+        json={
+            "wind_threshold_kt": 0,
+            "surf_threshold_ft": 0,
+            "rain_limit_pct": 0,
+            "min_air_temp_f": 0,
+        },
+    )
+    body = resp.json()
+    assert body["wind_threshold_kt"] is None
+    assert body["surf_threshold_ft"] is None
+    assert body["rain_limit_pct"] is None
+    # A high under 0°F is a real (if hardy) limit.
+    assert body["min_air_temp_f"] == 0
+    assert client.get("/v1/me/preferences").json()["wind_threshold_kt"] is None
 
 
 def test_patch_rejects_unresolvable_default_location(client: TestClient) -> None:

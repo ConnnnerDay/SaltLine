@@ -110,6 +110,68 @@ def _wind_range(text: str) -> tuple[float, float] | None:
     return min(lows), max(highs)
 
 
+_OTHERWISE_RE = re.compile(r"(?:^|(?<=\.))\s*Otherwise,\s*", re.IGNORECASE)
+_AREA_SPLIT_RE = re.compile(r",|\s+to\s+|\s+and\s+", re.IGNORECASE)
+_AREA_GENERIC_RE = re.compile(
+    r"\s+(?:channel|bay|sound|waters?|coast|harbou?r|passage|strait)$", re.IGNORECASE
+)
+
+
+def _area_places(area: str) -> list[str]:
+    """ "Malibu to Santa Monica and the San Pedro Channel" -> ["Malibu",
+    "Santa Monica", "San Pedro"]: the place names a local clause names."""
+    out: list[str] = []
+    for part in _AREA_SPLIT_RE.split(area):
+        name = re.sub(r"^\s*the\s+", "", part.strip(), flags=re.IGNORECASE)
+        name = _AREA_GENERIC_RE.sub("", name).strip()
+        if len(name) >= 4:
+            out.append(name)
+    return out
+
+
+class LocalWind(BaseModel):
+    """A named part of a marine zone whose wind differs from the rest."""
+
+    area: str
+    direction: str | None = None
+    wind_kt: tuple[float, float]
+
+
+def _for_spot(text: str, places: tuple[str, ...] = ()) -> tuple[str, LocalWind | None]:
+    """A marine period's text as it applies to one spot, plus a note on a
+    named area's different wind.
+
+    Some forecasts single out part of the zone first: "Malibu to Santa
+    Monica and the San Pedro Channel, NE wind 15 to 25 kt. Otherwise, N
+    wind 10 to 15 kt." Reading every number would give the whole zone the
+    named area's wind. A spot whose name matches one of the named places
+    reads that area's wind (and the seas); every other spot reads what follows
+    "Otherwise" and gets the named area's wind as a note."""
+    match = _OTHERWISE_RE.search(text)
+    if match is None or match.start() == 0:
+        return text, None
+    local, general = text[: match.start()], text[match.end() :]
+    area = local.split(",", 1)[0].strip()
+    local_wind = _wind_range(local)
+    if local_wind is None or _wind_range(general) is None or len(area) > 120:
+        return text, None
+    named = _area_places(area)
+    if any(
+        re.search(rf"\b{re.escape(name)}\b", place, re.IGNORECASE)
+        for name in named
+        for place in places
+    ):
+        # The named area's wind, then the rest (seas, wave detail) without
+        # the other wind sentence.
+        first, _, rest = general.partition(". ")
+        return f"{local.strip()} {rest if 'kt' in first else general}", None
+    direction = None
+    if dir_match := _WIND_DIR_RE.search(local):
+        raw = dir_match.group(1)
+        direction = _DIR_MAP.get(raw.lower(), raw.upper())
+    return general, LocalWind(area=area, direction=direction, wind_kt=local_wind)
+
+
 def _sea_range(text: str) -> tuple[float, float] | None:
     """Every sea height in a period's seas/waves sentence ("Seas 4 to 5 ft,
     building to 5 to 7 ft"; "1 foot or less, then around 2 ft") as one
@@ -181,6 +243,8 @@ class MarineDay(BaseModel):
     wind_direction: str | None = None
     wave_low_ft: float | None = None
     wave_high_ft: float | None = None
+    # The day's wave trains ("Wave Detail"), largest first.
+    swell: list[SwellComponent] = []
 
 
 class SwellComponent(BaseModel):
@@ -192,9 +256,25 @@ class SwellComponent(BaseModel):
     period_s: int
 
 
+class MarinePeriod(BaseModel):
+    """One NWS marine forecast period ("Tonight", "Mon") as it reads: the
+    wind and seas it starts with and where they end up ("Seas 3 to 5 ft,
+    building to 5 to 7 ft after midnight"), so a day isn't one useless
+    low-to-high envelope of everything."""
+
+    name: str
+    wind_direction: str | None = None
+    wind_start_kt: tuple[float, float] | None = None
+    wind_end_kt: tuple[float, float] | None = None
+    seas_start_ft: tuple[float, float] | None = None
+    seas_end_ft: tuple[float, float] | None = None
+    # A named part of the zone with different wind (`_for_spot`).
+    local_wind: LocalWind | None = None
+
+
 class MarineZoneConditions(BaseModel):
-    """Wind and wave ranges parsed from an NWS marine zone forecast's first
-    ~24 hours (3 periods). `None` fields mean the source text didn't
+    """Wind and wave ranges parsed from an NWS marine zone forecast for the
+    rest of today (`todays_periods`). `None` fields mean the source text didn't
     mention that quantity in the periods examined, not that it was zero.
     """
 
@@ -207,6 +287,11 @@ class MarineZoneConditions(BaseModel):
     days: list[MarineDay] = []
     # The first period's wave trains, largest first.
     swell: list[SwellComponent] = []
+    # The first few periods as they read (`parse_marine_periods`).
+    periods: list[MarinePeriod] = []
+    # Rest of today: a named part of the zone with different wind
+    # (`_for_spot`), when the spot isn't in it.
+    local_wind: LocalWind | None = None
 
 
 class WeatherNow(BaseModel):
@@ -260,6 +345,21 @@ class HourlyWind(BaseModel):
     direction: str | None = None
 
 
+class HourlyVisibility(BaseModel):
+    """One hour of the NWS grid forecast's visibility (the land grid
+    point's), in nautical miles."""
+
+    time: datetime
+    nm: float
+
+
+class HourlyValue(BaseModel):
+    """One hour of a grid forecast percentage (sky cover, thunder chance)."""
+
+    time: datetime
+    value: float
+
+
 class PointWeather(BaseModel):
     now: WeatherNow | None = None
     days: list[WeatherDay] = []
@@ -268,6 +368,119 @@ class PointWeather(BaseModel):
     # Hour-by-hour wind for the next several days (empty when NWS's hourly
     # forecast isn't available).
     hourly_wind: list[HourlyWind] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour visibility (fog), the same way; empty when the grid
+    # forecast isn't available.
+    hourly_visibility: list[HourlyVisibility] = Field(
+        default_factory=list, exclude=True
+    )
+    # Hour-by-hour sky cover and thunder chance (percent), from the same
+    # grid forecast.
+    hourly_sky_cover: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_thunder: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour gusts (kt), wave height (ft) and rain (mm in that hour),
+    # from the same grid forecast.
+    hourly_gust_kt: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_wave_ft: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_rain_mm: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour chance of rain (percent) and air temperature (F).
+    hourly_rain_pct: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_temp_f: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour wind direction (degrees the wind blows from).
+    hourly_wind_dir: list[HourlyValue] = Field(default_factory=list, exclude=True)
+
+
+_METERS_PER_NM = 1852.0
+# A grid value's span: "2026-12-13T16:00:00+00:00/PT3H", "/P1DT6H".
+_SPAN_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:\d+M)?)?$")
+
+
+def _grid_hours(
+    grid: object, name: str, *, spread: bool = False
+) -> list[tuple[datetime, float]]:
+    """Each hour of one NWS grid forecast series (`forecastGridData`),
+    whose values each cover a span of hours ("/PT3H"). Values that can't be
+    read are left out. *spread*: the value is an amount over the whole span
+    (rain), so each hour gets its share."""
+    try:
+        series = _field(grid, name, "gridpoints")
+    except ProviderError:
+        return []
+    values = series.get("values") if isinstance(series, dict) else None
+    out: list[tuple[datetime, float]] = []
+    for entry in values or []:
+        if not isinstance(entry, dict):
+            continue
+        value = entry.get("value")
+        start_text, _, span = str(entry.get("validTime") or "").partition("/")
+        match = _SPAN_RE.match(span)
+        if not isinstance(value, (int, float)) or not match:
+            continue
+        try:
+            start = datetime.fromisoformat(start_text)
+        except ValueError:
+            continue
+        hours = max(1, int(match.group(1) or 0) * 24 + int(match.group(2) or 0))
+        each = float(value) / hours if spread else float(value)
+        out.extend(
+            (start + timedelta(hours=h), each) for h in range(min(hours, 24 * 8))
+        )
+    return out
+
+
+def parse_visibility(grid: object) -> list[HourlyVisibility]:
+    """Each hour's visibility from the grid forecast, in meters there."""
+    return [
+        HourlyVisibility(time=time, nm=round(meters / _METERS_PER_NM, 1))
+        for time, meters in _grid_hours(grid, "visibility")
+    ]
+
+
+_KMH_PER_KT = 1.852
+_FT_PER_M = 3.28084
+
+
+def parse_grid_extras(
+    grid: object,
+) -> tuple[list[HourlyValue], list[HourlyValue], list[HourlyValue]]:
+    """Each hour's gusts (kt), wave height (ft) and rain (mm in that hour)
+    from the grid forecast, where it has them."""
+    gusts = [
+        HourlyValue(time=time, value=round(kmh / _KMH_PER_KT, 1))
+        for time, kmh in _grid_hours(grid, "windGust")
+        if kmh >= 0
+    ]
+    waves = [
+        HourlyValue(time=time, value=round(meters * _FT_PER_M, 1))
+        for time, meters in _grid_hours(grid, "waveHeight")
+        if meters >= 0
+    ]
+    if waves and all(wave.value == 0 for wave in waves):
+        # Days of exactly 0 ft is a grid cell over land, not flat water: no
+        # wave forecast here (the marine seas and buoys take over).
+        waves = []
+    rain = [
+        HourlyValue(time=time, value=mm)
+        for time, mm in _grid_hours(grid, "quantitativePrecipitation", spread=True)
+        if mm >= 0
+    ]
+    return gusts, waves, rain
+
+
+def parse_grid_temperature(grid: object) -> list[HourlyValue]:
+    """Each hour's air temperature from the grid forecast (Celsius there),
+    in Fahrenheit."""
+    return [
+        HourlyValue(time=time, value=round(celsius * 9 / 5 + 32, 1))
+        for time, celsius in _grid_hours(grid, "temperature")
+    ]
+
+
+def parse_grid_percent(grid: object, name: str) -> list[HourlyValue]:
+    """Each hour of a percentage series ("skyCover", "probabilityOfThunder")."""
+    return [
+        HourlyValue(time=time, value=max(0.0, min(100.0, value)))
+        for time, value in _grid_hours(grid, name)
+    ]
 
 
 def parse_hourly_wind(periods: list[dict[str, Any]]) -> list[HourlyWind]:
@@ -315,20 +528,38 @@ class WeatherAlert(BaseModel):
     expires: datetime | None = None
 
 
-def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneConditions:
+def todays_periods(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The forecast periods that make up the rest of today: the first
+    period, plus tonight when the first is still the daytime one. Never
+    tomorrow, so a gale due at sunrise doesn't sink tonight's score;
+    tomorrow has its own day card."""
+    if not periods:
+        return []
+    first = periods[0]
+    if not _is_night_period(str(first.get("name") or "")) and len(periods) > 1:
+        second = periods[1]
+        if _is_night_period(str(second.get("name") or "")):
+            return [first, second]
+    return [first]
+
+
+def parse_marine_zone_conditions(
+    periods: list[dict[str, Any]], places: tuple[str, ...] = ()
+) -> MarineZoneConditions:
     """Extract wind and wave ranges from NWS marine forecast periods.
 
-    Examines the first 3 periods (~24 hours) and regex-parses wind speed
-    (kt), wind direction, and sea height (ft) from each period's
-    `detailedForecast` text. Ported verbatim in behavior from the legacy
-    `services/nws.py:parse_conditions`.
+    Reads the rest of today's periods (`todays_periods`) and regex-parses
+    wind speed (kt), wind direction, and sea height (ft) from each
+    period's `detailedForecast` text.
     """
     wind_ranges: list[tuple[float, float]] = []
     wave_ranges: list[tuple[float, float]] = []
     wind_directions: list[str] = []
+    local_wind: LocalWind | None = None
 
-    for period in periods[:3]:
-        text = period.get("detailedForecast", "")
+    for period in todays_periods(periods):
+        text, note = _for_spot(str(period.get("detailedForecast") or ""), places)
+        local_wind = local_wind or note
 
         dir_match = _WIND_DIR_RE.search(text)
         if dir_match:
@@ -343,6 +574,7 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
 
     conditions = MarineZoneConditions(
         wind_direction=wind_directions[0] if wind_directions else None,
+        local_wind=local_wind,
     )
     if wind_ranges:
         conditions.wind_low_kt = min(w[0] for w in wind_ranges)
@@ -350,7 +582,8 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
     if wave_ranges:
         conditions.wave_low_ft = min(s[0] for s in wave_ranges)
         conditions.wave_high_ft = max(s[1] for s in wave_ranges)
-    conditions.days = parse_marine_zone_days(periods)
+    conditions.days = parse_marine_zone_days(periods, places)
+    conditions.periods = parse_marine_periods(periods, places=places)
     conditions.swell = parse_wave_detail(
         next(
             (
@@ -390,6 +623,58 @@ def parse_wave_detail(text: str) -> list[SwellComponent]:
     return sorted(trains.values(), key=lambda c: c.height_ft, reverse=True)
 
 
+def _first_and_last(
+    groups: list[tuple[float, float]],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+    if not groups:
+        return None, None
+    return groups[0], groups[-1]
+
+
+def parse_marine_periods(
+    periods: list[dict[str, Any]], count: int = 4, places: tuple[str, ...] = ()
+) -> list[MarinePeriod]:
+    """The first *count* marine periods, each with the wind and seas it
+    starts and ends with (the first and last ranges its text names)."""
+    out: list[MarinePeriod] = []
+    for period in periods[:count]:
+        text, note = _for_spot(str(period.get("detailedForecast") or ""), places)
+        winds = [
+            (0.0 if under or or_less else float(low), float(high or low))
+            for under, low, high, or_less in _WIND_SPEED_RE.findall(
+                _GUSTS_RE.sub("", text)
+            )
+        ]
+        sentence = _SEAS_SENTENCE_RE.search(_WAVE_DETAIL_STRIP_RE.sub("", text))
+        seas = [
+            (float(low), float(high or low))
+            for low, high in (
+                _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", sentence.group(0)))
+                if sentence
+                else []
+            )
+        ]
+        if not seas and (bay := _bay_state_range(text)) is not None:
+            seas = [bay]
+        direction = None
+        if match := _WIND_DIR_RE.search(text):
+            direction = _DIR_MAP.get(match.group(1).lower(), match.group(1).upper())
+        wind_start, wind_end = _first_and_last(winds)
+        seas_start, seas_end = _first_and_last(seas)
+        out.append(
+            MarinePeriod(
+                name=str(period.get("name") or ""),
+                wind_direction=direction,
+                wind_start_kt=wind_start,
+                wind_end_kt=wind_end,
+                seas_start_ft=seas_start,
+                seas_end_ft=seas_end,
+                local_wind=note,
+            )
+        )
+    return out
+
+
 def _is_night_period(name: str) -> bool:
     """ "Tonight", "Wed Night", "Overnight"; never "Wed and Wed Night", a
     whole day the NWS rolls into one period further out."""
@@ -397,7 +682,9 @@ def _is_night_period(name: str) -> bool:
     return ("night" in low) and " and " not in low
 
 
-def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
+def parse_marine_zone_days(
+    periods: list[dict[str, Any]], places: tuple[str, ...] = ()
+) -> list[MarineDay]:
     """Group marine forecast periods into calendar days. NWS names periods
     "Rest Of Today", "Tonight", "Wed", "Wed Night", ...: every period after
     the first that isn't a night period starts a new day. Each day's wind
@@ -406,7 +693,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
     grouped: list[tuple[str, list[str]]] = []
     for index, period in enumerate(periods):
         name = str(period.get("name") or "")
-        text = str(period.get("detailedForecast") or "")
+        text, _ = _for_spot(str(period.get("detailedForecast") or ""), places)
         if index == 0 or not _is_night_period(name):
             # "Wed and Wed Night" is one day: "Wed".
             grouped.append(
@@ -420,6 +707,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
         day = MarineDay(label=label)
         winds: list[tuple[float, float]] = []
         seas: list[tuple[float, float]] = []
+        trains: list[SwellComponent] = []
         for text in texts:
             if day.wind_direction is None and (match := _WIND_DIR_RE.search(text)):
                 raw = match.group(1)
@@ -428,6 +716,14 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
                 winds.append(wind)
             if (sea := _sea_range(text)) is not None:
                 seas.append(sea)
+            trains.extend(parse_wave_detail(text))
+        # Each train once (by direction and period), at its biggest.
+        biggest: dict[tuple[str, int], SwellComponent] = {}
+        for train in trains:
+            key = (train.direction, train.period_s)
+            if key not in biggest or train.height_ft > biggest[key].height_ft:
+                biggest[key] = train
+        day.swell = sorted(biggest.values(), key=lambda c: c.height_ft, reverse=True)
         if winds:
             day.wind_low_kt = min(w[0] for w in winds)
             day.wind_high_kt = max(w[1] for w in winds)
@@ -440,7 +736,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
 
 def parse_gridpoint_wind(periods: list[dict[str, Any]]) -> GridpointWindForecast:
     """Extract wind speed/direction from a standard NWS grid forecast's
-    first 3 periods. Unlike `parse_marine_zone_conditions`'s free-text
+    periods for the rest of today (`todays_periods`). Unlike `parse_marine_zone_conditions`'s free-text
     regex parsing, the gridpoint API returns `windSpeed` ("10 mph" or "5
     to 10 mph") and `windDirection` (already abbreviated, e.g. "SW") as
     separate structured fields — no direction-text regex or `_DIR_MAP`
@@ -452,7 +748,7 @@ def parse_gridpoint_wind(periods: list[dict[str, Any]]) -> GridpointWindForecast
     wind_ranges: list[tuple[float, float]] = []
     wind_dirs: list[str] = []
 
-    for period in periods[:3]:
+    for period in todays_periods(periods):
         speed_match = _GRIDPOINT_WIND_SPEED_RE.search(period.get("windSpeed", "") or "")
         if speed_match:
             low = float(speed_match.group(1)) * _MPH_TO_KNOTS
@@ -668,7 +964,9 @@ async def _cwf_periods(client: BoundedHTTPClient, zone: str) -> list[dict[str, A
 
 
 async def fetch_marine_zone_conditions(
-    client: BoundedHTTPClient, zone: str = NWS_MARINE_ZONE_DEFAULT
+    client: BoundedHTTPClient,
+    zone: str = NWS_MARINE_ZONE_DEFAULT,
+    places: tuple[str, ...] = (),
 ) -> MarineZoneConditions:
     """Fetch and parse the NWS marine zone forecast. Raises a
     `ProviderError` subclass on failure — marine conditions are
@@ -691,7 +989,7 @@ async def fetch_marine_zone_conditions(
             periods = []
         if not periods:
             raise
-    return parse_marine_zone_conditions(periods)
+    return parse_marine_zone_conditions(periods, places)
 
 
 async def fetch_gridpoint_wind(
@@ -940,17 +1238,44 @@ async def _point_weather_at(
     )
     forecast_url = _field(points, "forecast", "points")
     stations_url = _field(points, "observationStations", "points")
-    forecast, barometer, surf_zone, hourly = await asyncio.gather(
+    forecast, barometer, surf_zone, hourly, grid = await asyncio.gather(
         client.get_json(forecast_url, headers=_NWS_HEADERS),
         _fetch_barometer(client, str(stations_url)),
         _fetch_surf_zone(client, points, names or []),
         _fetch_hourly_wind(client, points),
+        _fetch_grid(client, points),
     )
     weather = parse_point_weather(_field(forecast, "periods", forecast_url))
     weather.barometer = barometer
     weather.surf_zone = surf_zone
     weather.hourly_wind = hourly
+    if grid is not None:
+        weather.hourly_visibility = parse_visibility(grid)
+        weather.hourly_sky_cover = parse_grid_percent(grid, "skyCover")
+        weather.hourly_thunder = parse_grid_percent(grid, "probabilityOfThunder")
+        (
+            weather.hourly_gust_kt,
+            weather.hourly_wave_ft,
+            weather.hourly_rain_mm,
+        ) = parse_grid_extras(grid)
+        weather.hourly_rain_pct = parse_grid_percent(grid, "probabilityOfPrecipitation")
+        weather.hourly_temp_f = parse_grid_temperature(grid)
+        weather.hourly_wind_dir = [
+            HourlyValue(time=time, value=degrees % 360)
+            for time, degrees in _grid_hours(grid, "windDirection")
+        ]
     return weather
+
+
+async def _fetch_grid(client: BoundedHTTPClient, points: object) -> object | None:
+    """The grid forecast (visibility, sky cover, thunder chance); enrichment
+    only, so None on any failure."""
+    try:
+        url = _field(points, "forecastGridData", "points")
+        return await client.get_json(str(url), headers=_NWS_HEADERS)
+    except Exception:
+        logger.warning("NWS grid forecast unavailable", exc_info=True)
+        return None
 
 
 async def _fetch_hourly_wind(

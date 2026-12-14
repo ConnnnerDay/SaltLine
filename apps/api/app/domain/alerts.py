@@ -178,8 +178,19 @@ def compose_alert(
     envelope: dict[str, Any],
     site_url: str,
     units: str = "imperial",
+    local_hour: int | None = None,
 ) -> tuple[str, str]:
-    """(subject, plain-text body) for one alert, in the user's units."""
+    """(subject, plain-text body) for one alert, in the user's units.
+
+    The forecast covers the rest of today, so an alert sent at 6 PM says
+    "this evening", not "today" (*local_hour* is the spot's hour)."""
+    when = (
+        "this evening"
+        if local_hour is not None and local_hour >= 17
+        else "this afternoon"
+        if local_hour is not None and local_hour >= 12
+        else "today"
+    )
     metric = units == "metric"
     conditions = envelope.get("conditions") or {}
     score = conditions.get("score") or {}
@@ -188,12 +199,12 @@ def compose_alert(
     # Rated for the angler's main style when they have one ("pier").
     style = f" for {score['style']} fishing" if score.get("style") else ""
     subject = f"Saltline: {location_name} is {verdict}{style}" + (
-        f" ({points}/100) today" if points is not None else " today"
+        f" ({points}/100) {when}" if points is not None else f" {when}"
     )
     lines = [
-        f"{location_name} looks {verdict.lower()} for {score['style']} fishing today."
+        f"{location_name} looks {verdict.lower()} for {score['style']} fishing {when}."
         if score.get("style")
-        else f"{location_name} looks {verdict.lower()} for fishing today."
+        else f"{location_name} looks {verdict.lower()} for fishing {when}."
     ]
     if score.get("summary"):
         summary = str(score["summary"])
@@ -366,6 +377,7 @@ async def run_alert_check(
                 envelope=envelope,
                 site_url=site_url,
                 units=units,
+                local_hour=local.hour,
             )
             try:
                 await asyncio.to_thread(send, rule.email, subject, body)

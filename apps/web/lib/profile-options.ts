@@ -12,7 +12,6 @@ export const FISHING_TYPES: { value: string; label: string }[] = [
   { value: 'wade', label: 'Wade' },
   { value: 'kayak', label: 'Kayak' },
   { value: 'inshore', label: 'Inshore boat' },
-  { value: 'offshore', label: 'Offshore boat' },
 ]
 
 /** How someone fishes once they're there (apps/api FishingMethod): picks
@@ -46,6 +45,23 @@ export const TARGET_GROUPS: { value: string; label: string; examples: string }[]
   { value: 'salmon', label: 'Salmon & steelhead', examples: 'chinook, coho, sockeye, steelhead' },
   { value: 'rockfish', label: 'Rockfish & lingcod', examples: 'Pacific rockfish, lingcod, cabezon, greenling' },
 ]
+
+// The groups most anglers on each coast fish for, first. The rest keep
+// their order after them: nothing is hidden, an Atlantic angler can still
+// pick salmon.
+const COAST_FIRST: Record<string, string[]> = {
+  pacific: ['salmon', 'rockfish', 'flatfish', 'bottom'],
+  alaska: ['salmon', 'rockfish', 'flatfish'],
+  hawaii: ['gamefish', 'pelagic', 'structure'],
+}
+
+/** "What are you fishing for?" in the order that fits the home spot's
+ * coast (`coastFor` in lib/bait-catching.ts); the usual order without one. */
+export function targetGroupsFor(coast: string | null) {
+  const first = (coast && COAST_FIRST[coast]) || []
+  const rank = (value: string) => (first.includes(value) ? first.indexOf(value) : first.length)
+  return [...TARGET_GROUPS].sort((a, b) => rank(a.value) - rank(b.value))
+}
 
 /** Three fish to picture for each group, from its examples (catalogue
  * ids in lib/species-photos.json). */
@@ -110,14 +126,15 @@ export const TIDE_PREFERENCES: { value: string; label: string }[] = [
   { value: 'moving', label: 'Any moving water' },
 ]
 
-/** What each level changes. Only "Just starting out" changes anything
- * today (rig-fit's knot order, personalize's beginner tip, bait-fit's
- * cast-net steps, the fish page's handling pictures); the other two say so. */
+/** What each level changes. "Just starting out" changes the most
+ * (rig-fit's knot order, personalize's beginner tip and rough-day
+ * markdown, bait-fit's cast-net steps, the fish page's handling pictures). */
 export const EXPERIENCE = [
   {
     value: 'beginner',
     label: 'Just starting out',
-    detail: 'Easiest knots first, a starter tip in "Pack for today", cast-net steps and extra pictures for handling fish.',
+    detail:
+      'Easiest knots first, a starter tip in "Pack for today", cast-net steps, extra pictures for handling fish, and a rougher day (20 kt wind, big surf) rated a little lower unless you set your own limits.',
   },
   {
     value: 'intermediate',
@@ -131,3 +148,20 @@ export const EXPERIENCE = [
   },
 ] as const
 
+/** Whether they keep fish to eat: fish commonly kept to eat move up
+ * "What's biting" for a keeper; catch and release gets release tips.
+ * What may be kept, and how many, is always the rules' to say. */
+export const KEEP_FISH = [
+  { value: 'keep', label: 'Usually keep some to eat' },
+  { value: 'sometimes', label: 'Sometimes' },
+  { value: 'release', label: 'Release almost everything' },
+] as const
+
+/** The heaviest rod and line they usually bring. Fish usually fished with
+ * heavier gear move down "What's biting", and Pack for today says when the
+ * day's sinker is more than that rod casts well. */
+export const TACKLE = [
+  { value: 'light', label: 'Light', detail: 'About 6–12 lb line, light spinning rod' },
+  { value: 'medium', label: 'Medium', detail: 'About 12–20 lb line, 7–9 ft rod' },
+  { value: 'heavy', label: 'Heavy', detail: '20 lb and up: surf, pier or boat rods' },
+] as const

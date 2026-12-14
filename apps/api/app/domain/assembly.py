@@ -159,7 +159,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
@@ -191,7 +191,15 @@ from app.domain.normalize import (
     normalize_marine_zone_wind_range,
     normalize_water_temperature,
 )
-from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
+from app.domain.outlook import (
+    THUNDER_PCT,
+    DayOutlook,
+    DayScore,
+    WaveStory,
+    build_day_outlook,
+    near_shore_range,
+    near_shore_story,
+)
 from app.domain.regional import (
     RiverMouth,
     count_site_for,
@@ -201,6 +209,7 @@ from app.domain.regional import (
 )
 from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import (
+    SHORE_STYLES,
     STYLE_PROFILES,
     ForecastScore,
     score_conditions,
@@ -210,6 +219,8 @@ from app.domain.scoring import (
 from app.domain.timing import (
     HourlyOutlook,
     build_hourly_outlook,
+    hourly_percent_for_day,
+    hourly_visibility_for_day,
     hourly_wind_for_day,
 )
 from app.domain.wind import WindEffect, wind_effect_for
@@ -255,6 +266,7 @@ from app.providers.noaa_coops import (
 )
 from app.providers.nws import (
     GridpointWindForecast,
+    MarinePeriod,
     MarineZoneConditions,
     PointWeather,
     SwellComponent,
@@ -356,6 +368,14 @@ class ForecastConditions(BaseModel):
     currents: TidalCurrents | None = None
     wind_range_kt: tuple[float, float] | None
     wave_range_ft: tuple[float, float] | None
+    # The rest of today of near-shore waves (`near_shore_range`), when the
+    # NWS grid forecasts them: what shore styles are scored on.
+    shore_wave_range_ft: tuple[float, float] | None = None
+    # The marine forecast's first periods as they read ("Tonight: seas 3 to
+    # 5 ft, building to 5 to 7"), for display instead of one 24-hour range.
+    marine_periods: list[MarinePeriod] = []
+    # Near-shore waves now and at their peak in the next 24 hours.
+    shore_waves: WaveStory | None = None
     wind_direction: str | None
     # The multi-day outlook (app.domain.outlook); empty when the marine
     # zone forecast is unavailable.
@@ -410,15 +430,27 @@ def _to_domain_location(location: ResolvedLocation) -> Location:
     )
 
 
+def _marine_places(location: ResolvedLocation) -> tuple[str, ...]:
+    """The place names a marine forecast's named area is matched against: a
+    curated spot's name, or a dropped pin's "Near <spot>" (within 5 miles).
+    A pin named "12 mi NW of <spot>" isn't at that spot, so it matches no
+    named area and reads the general wind."""
+    if not location.is_dynamic:
+        return (location.name,)
+    if location.name.startswith("Near "):
+        return (location.name.removeprefix("Near "),)
+    return ()
+
+
 async def _fetch_marine_zone(
-    client: BoundedHTTPClient, zone: str
+    client: BoundedHTTPClient, zone: str, places: tuple[str, ...] = ()
 ) -> _FetchResult[MarineZoneConditions]:
     if not zone:
         return _FetchResult(
             value=None, error="no NWS marine zone assigned to this location"
         )
     try:
-        value = await fetch_marine_zone_conditions(client, zone)
+        value = await fetch_marine_zone_conditions(client, zone, places)
     except ProviderError as exc:
         return _FetchResult(value=None, error=str(exc))
     except Exception as exc:  # a parser bug must not 500 the whole forecast
@@ -687,11 +719,57 @@ async def _currents_or_none(
         return None
 
 
-def _max_current_on(currents: TidalCurrents | None, day: date) -> float | None:
-    """The day's fastest predicted current at the spot's current station."""
+def _next_local_midnight(now: datetime, tz_name: str) -> datetime:
+    """The start of tomorrow at the spot, as an aware datetime."""
+    zone = safe_zone(tz_name)
+    tomorrow = now.astimezone(zone).date() + timedelta(days=1)
+    return datetime.combine(tomorrow, time.min, tzinfo=zone)
+
+
+def _rest_of_today_end(now: datetime, tz_name: str) -> datetime:
+    """Where today's score stops looking: the spot's midnight, or six
+    hours on late at night so there's always something to judge by."""
+    return max(_next_local_midnight(now, tz_name), now + timedelta(hours=6))
+
+
+def _todays_top_gust(
+    weather: PointWeather | None,
+    buoy_gust: float | None,
+    now: datetime,
+    tz_name: str,
+) -> float | None:
+    """The strongest gust for the rest of today: the hourly forecast's,
+    never under what the buoy measures now. A calm buoy at noon doesn't
+    hide a gusty afternoon, and a gust that's blown through doesn't count
+    tonight."""
+    end = _rest_of_today_end(now, tz_name)
+    ahead = [
+        entry.value
+        for entry in (weather.hourly_gust_kt if weather else [])
+        if now - timedelta(hours=1) <= entry.time < end
+    ]
+    values = [v for v in (*ahead, buoy_gust) if v is not None]
+    return max(values) if values else None
+
+
+def _max_current_on(
+    currents: TidalCurrents | None,
+    day: date,
+    tz_name: str,
+    after: datetime | None = None,
+) -> float | None:
+    """The day's fastest predicted current at the spot's current station;
+    with *after*, only what's still to come (today's score covers the rest
+    of today, so this afternoon's peak doesn't count at 9 PM)."""
     if currents is None:
         return None
-    speeds = [e.speed_kt for e in currents.events if e.time.date() == day]
+    zone = safe_zone(tz_name)
+    speeds = [
+        e.speed_kt
+        for e in currents.events
+        if e.time.astimezone(zone).date() == day
+        and (after is None or e.time >= after - timedelta(hours=1))
+    ]
     return max(speeds) if speeds else None
 
 
@@ -708,6 +786,53 @@ def _precip_today(
 
 
 _STORM_RANK = {"slight": 1, "chance": 2, "likely": 3}
+# The hourly chance of thunder that makes each grade: "likely" from 55%,
+# a "chance" from the Week tab's storm threshold (`THUNDER_PCT`), "slight"
+# from 10%.
+_THUNDER_GRADES = (("likely", 55.0), ("chance", THUNDER_PCT), ("slight", 10.0))
+
+
+def _clock(moment: datetime) -> str:
+    hour = moment.hour % 12 or 12
+    return f"{hour} {'AM' if moment.hour < 12 else 'PM'}"
+
+
+def _storms_rest_of_today(
+    weather: PointWeather | None, now: datetime, tz_name: str
+) -> tuple[str | None, str | None] | None:
+    """Thunder for the rest of today from the hourly forecast: its grade
+    and the stretches it covers ("2 PM-7 PM, 9 PM-11 PM"), so an evening storm chance is
+    named as the evening, not the whole day, and a morning storm that has
+    passed stops counting. None without an hourly forecast for these
+    hours (the day's wording decides then)."""
+    if weather is None or not weather.hourly_thunder:
+        return None
+    zone = safe_zone(tz_name)
+    start = now - timedelta(hours=1)
+    end = _rest_of_today_end(now, tz_name)
+    hours = sorted(
+        (entry.time.astimezone(zone), entry.value)
+        for entry in weather.hourly_thunder
+        if start <= entry.time < end
+    )
+    if not hours:
+        return None
+    top = max(pct for _, pct in hours)
+    grade = next((name for name, floor in _THUNDER_GRADES if top >= floor), None)
+    if grade is None:
+        return None, None
+    floor = dict(_THUNDER_GRADES)[grade]
+    spans: list[list[datetime]] = []
+    for moment, pct in hours:
+        if pct < floor:
+            continue
+        if spans and spans[-1][1] == moment:
+            spans[-1][1] = moment + timedelta(hours=1)
+        else:
+            spans.append([moment, moment + timedelta(hours=1)])
+    return grade, ", ".join(
+        f"{_clock(first)}\u2013{_clock(last)}" for first, last in spans
+    )
 
 
 def _storm_level_today(
@@ -808,7 +933,7 @@ async def assemble_forecast(
         tides_result,
         point_weather,
     ) = await asyncio.gather(
-        _fetch_marine_zone(client, location.nws_zone),
+        _fetch_marine_zone(client, location.nws_zone, _marine_places(location)),
         _fetch_water_temp(client, location.water_temp_station),
         _fetch_buoy(client, location.ndbc_stations, now),
         fetch_point_alerts(client, location.lat, location.lng),
@@ -1160,11 +1285,25 @@ async def assemble_forecast(
         guidance = None
     fish_in_season = (
         (
-            sum(1 for pick in guidance.species if pick.score >= GOOD_SCORE),
-            len(guidance.species),
+            sum(
+                1
+                for fish in guidance.season_fish
+                if not fish.boat and not fish.release_only and fish.score >= GOOD_SCORE
+            ),
+            sum(
+                1
+                for fish in guidance.season_fish
+                if not fish.boat and not fish.release_only
+            ),
         )
         if guidance is not None
         else None
+    )
+    hourly_storms = _storms_rest_of_today(point_weather, now, location.timezone)
+    storm_grade, storm_hours = (
+        hourly_storms
+        if hourly_storms is not None
+        else (_storm_level_today(point_weather, now, location.timezone), None)
     )
     # The same inputs scored for every way of fishing: the shared score is
     # the surf one; a signed-in angler sees their main style's
@@ -1182,8 +1321,9 @@ async def assemble_forecast(
             else None
         ),
         # Graded: "Chance Showers And Thunderstorms" at 37% isn't a storm day.
-        "storms": _storm_level_today(point_weather, now, location.timezone) == "likely",
-        "storm_chance": _storm_level_today(point_weather, now, location.timezone),
+        "storms": storm_grade == "likely",
+        "storm_chance": storm_grade,
+        "storm_hours": storm_hours,
         "precip_pct": _precip_today(point_weather, now, location.timezone),
         "alerts": [alert.event for alert in alerts],
         "water_temp_normal_f": normals.get(local_month(now, location.timezone)),
@@ -1194,7 +1334,12 @@ async def assemble_forecast(
             else None
         ),
         "rip_current_risk": _rip_risk_today(point_weather),
-        "wind_gust_kt": buoy_observation.wind_gust_kt if buoy_observation else None,
+        "wind_gust_kt": _todays_top_gust(
+            point_weather,
+            buoy_observation.wind_gust_kt if buoy_observation else None,
+            now,
+            location.timezone,
+        ),
         "swell": [
             (component.height_ft, component.period_s)
             for component in (
@@ -1216,7 +1361,9 @@ async def assemble_forecast(
         == local_today
     ]
     score_inputs["tide_strength"] = (tide_strength or {}).get(local_today)
-    score_inputs["max_current_kt"] = _max_current_on(currents, local_today)
+    score_inputs["max_current_kt"] = _max_current_on(
+        currents, local_today, location.timezone, after=now
+    )
     # A marine forecast that came in with wind but no seas is a harbor or
     # bay zone that doesn't forecast waves, not missing data.
     score_inputs["waves_not_forecast"] = (
@@ -1224,8 +1371,29 @@ async def assemble_forecast(
         and marine_zone_wind is not None
         and wave_range is None
     )
+    # Shore anglers fish the waves at the beach: the rest of today of the
+    # near-shore forecast (at least the next 6 hours, late at night), never
+    # under what a nearby buoy reads now. Boats and kayaks keep the marine
+    # forecast's seas, which cover the same rest of today.
+    shore_wave_range = near_shore_range(
+        [
+            (entry.time, entry.value)
+            for entry in (point_weather.hourly_wave_ft if point_weather else [])
+        ],
+        now - timedelta(hours=1),
+        _rest_of_today_end(now, location.timezone),
+        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
+    )
     score_by_style = {
-        style: score_conditions(wind_range, wave_range, style=style, **score_inputs)
+        style: score_conditions(
+            wind_range,
+            shore_wave_range
+            if style in SHORE_STYLES and shore_wave_range
+            else wave_range,
+            style=style,
+            near_shore=style in SHORE_STYLES and shore_wave_range is not None,
+            **score_inputs,
+        )
         for style in STYLE_PROFILES
     }
     score = score_by_style["surf"]
@@ -1248,6 +1416,17 @@ async def assemble_forecast(
         score_by_style=score_by_style,
         wind_range_kt=wind_range,
         wave_range_ft=wave_range,
+        shore_wave_range_ft=shore_wave_range,
+        shore_waves=near_shore_story(
+            [
+                (entry.time, entry.value)
+                for entry in (point_weather.hourly_wave_ft if point_weather else [])
+            ],
+            now,
+        ),
+        marine_periods=(
+            marine_zone_conditions.periods if marine_zone_conditions else []
+        ),
         wind_direction=wind_direction,
     )
 
@@ -1283,6 +1462,42 @@ async def assemble_forecast(
         (entry.time, entry.speed_kt)
         for entry in (point_weather.hourly_wind if point_weather else [])
     ]
+    hourly_visibility = [
+        (entry.time, entry.nm)
+        for entry in (point_weather.hourly_visibility if point_weather else [])
+    ]
+    hourly_sky_cover = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_sky_cover if point_weather else [])
+    ]
+    hourly_thunder = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_thunder if point_weather else [])
+    ]
+    hourly_gusts = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_gust_kt if point_weather else [])
+    ]
+    hourly_waves = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_wave_ft if point_weather else [])
+    ]
+    hourly_rain = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_rain_mm if point_weather else [])
+    ]
+    hourly_rain_pct = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_rain_pct if point_weather else [])
+    ]
+    hourly_temp = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_temp_f if point_weather else [])
+    ]
+    hourly_wind_dir = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_wind_dir if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1300,11 +1515,23 @@ async def assemble_forecast(
             max_current_by_day={
                 day: speed
                 for day in {
-                    e.time.date() for e in (currents.events if currents else [])
+                    e.time.astimezone(safe_zone(location.timezone)).date()
+                    for e in (currents.events if currents else [])
                 }
-                if (speed := _max_current_on(currents, day)) is not None
+                if (speed := _max_current_on(currents, day, location.timezone))
+                is not None
             },
             hourly_winds=hourly_winds,
+            hourly_visibility=hourly_visibility,
+            hourly_thunder=hourly_thunder,
+            hourly_gusts=hourly_gusts,
+            hourly_waves=hourly_waves,
+            hourly_rain=hourly_rain,
+            hourly_rain_pct=hourly_rain_pct,
+            hourly_temp=hourly_temp,
+            hourly_wind_dir=hourly_wind_dir,
+            current_events=currents.events if currents else None,
+            current_station=currents.station_name if currents else None,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1360,6 +1587,36 @@ async def assemble_forecast(
             now.astimezone(safe_zone(location.timezone)).date(),
             location.timezone,
             wind_range,
+        ),
+        hourly_visibility=hourly_visibility_for_day(
+            hourly_visibility,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_sky_cover=hourly_percent_for_day(
+            hourly_sky_cover,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_thunder=hourly_percent_for_day(
+            hourly_thunder,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_gust=hourly_percent_for_day(
+            hourly_gusts,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_wave=hourly_percent_for_day(
+            hourly_waves,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_rain_pct=hourly_percent_for_day(
+            hourly_rain_pct,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
         ),
     )
 

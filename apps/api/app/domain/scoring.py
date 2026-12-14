@@ -69,6 +69,9 @@ _WAVE_HEAVY_FT = 7.0
 _VERDICT_EXCELLENT = 80
 _VERDICT_GOOD = 64
 _VERDICT_FAIR = 48
+# The lowest a score or an hour goes: even the worst day leaves some
+# chance of a fish, so nothing reads 0.
+SCORE_FLOOR = 5
 _VERDICT_CHALLENGING = 32
 
 _DAWN_DUSK_WINDOW = timedelta(hours=2)
@@ -165,7 +168,17 @@ class StyleProfile:
     # In or at the water's edge (or launching through it): big surf is a
     # safety limit, not just points to be made up by a good bite.
     surf_cap: bool = False
+    # Afloat, short-period seas (period under twice the height in feet)
+    # are steep and stacked up: a rougher ride than the height alone says.
+    steep_seas_points: float = 0
 
+
+# Ways of fishing from the shore: scored on the waves at the beach (the
+# near-shore forecast), not the marine forecast's seas miles out.
+SHORE_STYLES = frozenset({"surf", "wade", "pier", "bridge", "jetty", "dock"})
+
+# Wave steepness (height / wavelength) from which seas count as steep.
+STEEP_SEAS = 0.022
 
 _SHORE_WIND = (8.0, 12.0, 16.0, 20.0, 25.0)
 _SHORE_WIND_POINTS = (14.0, 8.0, 2.0, -8.0, -16.0, -26.0)
@@ -256,6 +269,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         big_tide_points=-3,
         small_tide_points=1,
         strong_current_points=-5,
+        steep_seas_points=-6,
         alert_points={**_AFLOAT_ALERTS, "small craft advisory": -16},
     ),
     # A dock, seawall or bank on sheltered water (a sound, marsh, canal or
@@ -293,21 +307,8 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         onshore_points=0,
         rip_current=False,
         groundswell_points=-2,
+        steep_seas_points=-6,
         alert_points=_AFLOAT_ALERTS,
-    ),
-    "offshore": StyleProfile(
-        "offshore boat",
-        (10.0, 14.0, 18.0, 22.0, 27.0),
-        (12.0, 8.0, 2.0, -8.0, -18.0, -28.0),
-        (10.0, 8.0, 0.0, -10.0, -22.0),
-        wave_noun="seas",
-        offshore_points=0,
-        onshore_points=0,
-        rip_current=False,
-        groundswell_points=-4,
-        big_tide_points=0,
-        small_tide_points=0,
-        alert_points={**_AFLOAT_ALERTS, "small craft advisory": -14},
     ),
 }
 
@@ -335,6 +336,10 @@ class ForecastScore(BaseModel):
     verdict: ScoreVerdict
     factors: list[ScoreFactor]
     summary: str
+    # What the score would be without the thunderstorm cap, when the cap
+    # lowered it: `personalize` lifts the cap for an angler whose usual
+    # hours miss the storm hours.
+    storm_cap_from: int | None = None
 
 
 def wind_orientation_for_region(conditions_region: str) -> str:
@@ -363,6 +368,11 @@ _COMPASS_16 = (
     "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
     "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
 )  # fmt: skip
+
+
+def compass_name(degrees: float) -> str:
+    """The 16-point compass name for a bearing ("SW" for 225)."""
+    return _COMPASS_16[round((degrees % 360) / 22.5) % 16]
 
 
 def wind_orientation_for(location: object) -> str:
@@ -501,6 +511,17 @@ def _summary(top: list[ScoreFactor]) -> str:
     return text
 
 
+def _top_label(values: tuple[float, float], unit: str, step: float) -> str:
+    """ "up to 13 ft": the top of the range, which set the score's band --
+    never "3-13 ft", which lumps a calm night and a gale into one number.
+    A single reading stays itself ("16 kt")."""
+    label = _range_label(values, unit, step)
+    if "–" not in label:
+        return label
+    top = round(values[1] / step) * step
+    return f"up to {top:g} {unit}"
+
+
 def _range_label(
     values: tuple[float, float] | list[float], unit: str, step: float
 ) -> str:
@@ -531,6 +552,7 @@ def score_conditions(
     pressure_trend: str | None = None,
     storms: bool = False,
     storm_chance: str | None = None,
+    storm_hours: str | None = None,
     precip_pct: int | None = None,
     alerts: list[str] | None = None,
     water_temp_normal_f: float | None = None,
@@ -546,6 +568,7 @@ def score_conditions(
     tide_turns: list[datetime] | None = None,
     tide_strength: float | None = None,
     max_current_kt: float | None = None,
+    near_shore: bool = False,
 ) -> ForecastScore:
     """Score fishability from the marine and astronomical signals given.
 
@@ -562,7 +585,7 @@ def score_conditions(
     warning makes it Poor) and the water against this month's normal.
 
     *style* is how the angler fishes (a `STYLE_PROFILES` key: surf, wade,
-    pier, bridge, jetty, kayak, inshore, offshore); it sets the wind and
+    pier, bridge, jetty, dock, kayak, inshore); it sets the wind and
     wave bands, what wind direction means, and which hazards count. Unknown
     styles score as surf, the default.
     """
@@ -575,7 +598,7 @@ def score_conditions(
     wind_max = wind_range[1]
     factors: list[ScoreFactor] = []
 
-    wind_lbl = _range_label(wind_range, "kt", step=1.0)
+    wind_lbl = _top_label(wind_range, "kt", step=1.0)
 
     profile = STYLE_PROFILES.get(style, STYLE_PROFILES["surf"])
 
@@ -595,7 +618,9 @@ def score_conditions(
     # San Francisco Bay): score the day on the wind rather than "Unknown".
     if wave_range is not None:
         wave_max = wave_range[1]
-        wave_lbl = _range_label(wave_range, "ft", step=0.5)
+        wave_lbl = _top_label(wave_range, "ft", step=0.5) + (
+            " near shore" if near_shore else ""
+        )
         surf_names = (
             ("Flat", "Light", "Moderate", "Rough", "Heavy")
             if profile.wave_noun == "surf"
@@ -669,8 +694,12 @@ def score_conditions(
     # A tide turning within 45 minutes of sunrise or sunset: the water
     # starts moving in low light, the classic bite. (Tides turn about every
     # six hours, so a wider window would catch one most days.)
+    # Today (*now* given) counts only a dawn or dusk that's still ahead: a
+    # turn at this morning's sunrise is no help at 9 PM.
     if sun_times and not sun_times.polar and tide_turns:
         for edge, name in ((sun_times.sunrise, "dawn"), (sun_times.sunset, "dusk")):
+            if now is not None and edge + _TIDE_TURN_WINDOW < now:
+                continue
             if any(abs(turn - edge) <= _TIDE_TURN_WINDOW for turn in tide_turns):
                 score += 3
                 factors.append(
@@ -791,13 +820,23 @@ def score_conditions(
         if not water_temperature.is_fallback:
             score += 1
 
+    # Today's score covers the rest of today, so a dawn or dusk bite still
+    # to come counts the same at noon as at 5 PM; one that's over doesn't.
     if now and sun_times and not sun_times.polar:
-        if abs(now - sun_times.sunrise) <= _DAWN_DUSK_WINDOW:
+        for edge, name in ((sun_times.sunrise, "Dawn"), (sun_times.sunset, "Dusk")):
+            if now > edge + _DAWN_DUSK_WINDOW:
+                continue
             score += 4
-            factors.append(ScoreFactor(impact=4, description="Dawn bite window"))
-        if abs(sun_times.sunset - now) <= _DAWN_DUSK_WINDOW:
-            score += 4
-            factors.append(ScoreFactor(impact=4, description="Dusk bite window"))
+            factors.append(
+                ScoreFactor(
+                    impact=4,
+                    description=(
+                        f"{name} bite window"
+                        if now >= edge - _DAWN_DUSK_WINDOW
+                        else f"{name} bite window still to come"
+                    ),
+                )
+            )
 
     if solunar:
         score += _SOLUNAR_RATING_BONUS.get(solunar.rating.value, 0)
@@ -884,6 +923,28 @@ def score_conditions(
             )
         )
 
+    # Short, steep seas: 4 ft at 5 s pounds a boat where 4 ft at 10 s
+    # rolls under it. Steepness is height over deep-water wavelength
+    # (5.12 x period squared, in feet); from about 1 in 45 it's close-set
+    # chop. Afloat only (the beach's surf is scored above).
+    steep = [
+        (height, period)
+        for height, period in swell or []
+        if height >= 2 and period > 0 and height / (5.12 * period**2) >= STEEP_SEAS
+    ]
+    if steep and profile.steep_seas_points:
+        height, period = max(steep)
+        score += profile.steep_seas_points
+        factors.append(
+            ScoreFactor(
+                impact=profile.steep_seas_points,
+                description=(
+                    f"Steep seas ({height:g} ft at {period} s): "
+                    "close together, a rougher ride than the height says"
+                ),
+            )
+        )
+
     # Rip currents are a danger in the water: surf and wading only.
     risk = (rip_current_risk or "").lower() if profile.rip_current else ""
     if risk.startswith("high"):
@@ -911,7 +972,8 @@ def score_conditions(
         score += 3
         factors.append(
             ScoreFactor(
-                impact=3, description="Overcast: fish feed more boldly out of the glare"
+                impact=3,
+                description="Overcast: fish often feed more boldly out of the glare",
             )
         )
     elif sky == "snow":
@@ -920,15 +982,18 @@ def score_conditions(
             ScoreFactor(impact=-6, description="Snow or ice in the forecast")
         )
 
-    # A quick drop (upwelling, a front stirring the water) shuts fish down
-    # for a day or two; cool water warming up turns them on.
+    # A quick drop (upwelling, a front stirring the water) often slows fish
+    # for a day or two; cool water warming up often wakes them. In hot
+    # summer water a cool-down is relief, not a shock, so it doesn't count.
     if water_temp_change_24h is not None:
-        if water_temp_change_24h <= -3:
+        if water_temp_change_24h <= -3 and (
+            water_temperature is None or water_temperature.value < 78
+        ):
             score -= 5
             factors.append(
                 ScoreFactor(
                     impact=-5,
-                    description=f"Water dropped {-water_temp_change_24h:g}°F since yesterday: fish slow down",
+                    description=f"Water dropped {-water_temp_change_24h:g}°F since yesterday: fish often slow down",
                 )
             )
         elif (
@@ -940,7 +1005,7 @@ def score_conditions(
             factors.append(
                 ScoreFactor(
                     impact=3,
-                    description=f"Water warmed {water_temp_change_24h:g}°F since yesterday: fish turn on",
+                    description=f"Water warmed {water_temp_change_24h:g}°F since yesterday: fish often turn on",
                 )
             )
 
@@ -949,18 +1014,31 @@ def score_conditions(
         factors.append(
             ScoreFactor(impact=-3, description=f"Rain likely ({precip_pct}%)")
         )
+    # *storm_hours* ("7 PM-11 PM") names when, from the hourly forecast.
+    when = f" {storm_hours}" if storm_hours else ""
     if storms:
         score -= 15
         factors.append(
-            ScoreFactor(impact=-15, description="Thunderstorms in the forecast")
+            ScoreFactor(
+                impact=-15,
+                description=(
+                    f"Thunderstorms likely{when}"
+                    if when
+                    else "Thunderstorms in the forecast"
+                ),
+            )
         )
     elif storm_chance == "chance":
         score -= 6
-        factors.append(ScoreFactor(impact=-6, description="A chance of thunderstorms"))
+        factors.append(
+            ScoreFactor(impact=-6, description=f"A chance of thunderstorms{when}")
+        )
     elif storm_chance == "slight":
         score -= 2
         factors.append(
-            ScoreFactor(impact=-2, description="A slight chance of thunderstorms")
+            ScoreFactor(
+                impact=-2, description=f"A slight chance of thunderstorms{when}"
+            )
         )
 
     dangerous: str | None = None
@@ -988,20 +1066,24 @@ def score_conditions(
     if dangerous:
         factors.append(ScoreFactor(impact=-50, description=f"{dangerous} in effect"))
 
-    score = max(0.0, min(100.0, score))
+    score = max(float(SCORE_FLOOR), min(100.0, score))
     # Safety caps: a dangerous alert makes the day Poor; thunderstorms
     # keep it out of Fair or better, whatever the fish are doing.
     if dangerous:
         score = min(score, _VERDICT_CHALLENGING - 1)
-    elif storms:
+    uncapped = score
+    if storms and not dangerous:
         score = min(score, _VERDICT_FAIR - 1)
     # Big surf: 9-14 ft seas at Brookings were rating Good for surf
     # fishing because calm wind and a strong bite made up the points.
     if profile.surf_cap and wave_range is not None:
         if wave_range[1] > _SURF_POOR_FT:
             score = min(score, _VERDICT_CHALLENGING - 1)
+            uncapped = min(uncapped, _VERDICT_CHALLENGING - 1)
         elif wave_range[1] > _WAVE_HEAVY_FT:
             score = min(score, _VERDICT_FAIR - 1)
+            uncapped = min(uncapped, _VERDICT_FAIR - 1)
+    storm_cap_from = round(uncapped) if round(uncapped) > round(score) else None
     if score >= _VERDICT_EXCELLENT:
         verdict = ScoreVerdict.EXCELLENT
     elif score >= _VERDICT_GOOD:
@@ -1017,5 +1099,9 @@ def score_conditions(
     summary = _summary(factors[:4])
 
     return ForecastScore(
-        score=round(score), verdict=verdict, factors=factors, summary=summary
+        score=round(score),
+        verdict=verdict,
+        factors=factors,
+        summary=summary,
+        storm_cap_from=storm_cap_from,
     )

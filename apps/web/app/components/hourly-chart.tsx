@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { HourlyOutlook } from './forecast-card'
 import { cx } from './ui/cx'
-import { speed, visibility, type Units } from '@/lib/units'
+import { height, speed, visibility, type Units } from '@/lib/units'
 
 /**
  * The "Fishing activity" column chart: one column per hour, height =
@@ -113,7 +113,15 @@ export function HourlyChart({
               {TAG_LABEL[shownHour.tag]} · {shownHour.level}/100
             </span>
             {shownHour.wind_kt != null && !shownHour.reasons.some((reason) => reason.startsWith('Wind ')) && (
-              <span className="text-text-muted">Wind {speed(shownHour.wind_kt, units)}</span>
+              <span className="text-text-muted">
+                Wind {speed(shownHour.wind_kt, units)}
+                {shownHour.gust_kt != null && shownHour.gust_kt >= shownHour.wind_kt + 5 && (
+                  <>, gusts {speed(shownHour.gust_kt, units)}</>
+                )}
+              </span>
+            )}
+            {shownHour.wave_ft != null && (
+              <span className="text-text-muted">Waves near shore {height(shownHour.wave_ft, units)}</span>
             )}
             {shownHour.visibility_nm != null && shownHour.visibility_nm < 5 && (
               <span className={foggy(shownHour) ? 'font-semibold text-marginal-text' : 'text-text-muted'}>

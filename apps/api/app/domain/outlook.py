@@ -120,10 +120,80 @@ def storm_spans(by_hour: dict[int, float], day: date, tz_name: str) -> list[Stor
     return spans
 
 
+class HourSpan(BaseModel):
+    """A stretch of hours where an hourly value (gusts, waves) is over a
+    limit; `peak` is the highest in it. `end` is the end of the last hour."""
+
+    start: datetime
+    end: datetime
+    peak: float
+
+
+def over_spans(
+    by_hour: dict[int, float], day: date, tz_name: str, limit: float
+) -> list[HourSpan]:
+    """The day's stretches over *limit*, hour by hour. Nothing when every
+    hour is over it: then it's the whole day, said elsewhere, not a
+    stretch to plan around."""
+    if by_hour and all(value > limit for value in by_hour.values()):
+        return []
+    zone = safe_zone(tz_name)
+    spans: list[HourSpan] = []
+    for hour in sorted(by_hour):
+        value = by_hour[hour]
+        if value <= limit:
+            continue
+        start = datetime.combine(day, time(hour), tzinfo=zone)
+        last = spans[-1] if spans else None
+        if last is not None and last.end == start:
+            last.end = start + timedelta(hours=1)
+            last.peak = max(last.peak, value)
+        else:
+            spans.append(
+                HourSpan(start=start, end=start + timedelta(hours=1), peak=value)
+            )
+    return spans
+
+
+# From this many days out, a day's hours and best window are a rough guide.
+ROUGH_AFTER_DAYS = 3
+# Gusts named on a day for anyone without a wind limit of their own.
+GUST_KT = 25.0
+# A day's forecast rain (inches) that often leaves inshore water muddy and
+# fresh for a day or two after.
+HEAVY_RAIN_IN = 1.0
+_MM_PER_IN = 25.4
+
+
+def rain_by_day(
+    hourly_rain: list[tuple[datetime, float]], tz_name: str
+) -> dict[date, float]:
+    """Each local day's forecast rain total, in inches."""
+    zone = safe_zone(tz_name)
+    totals: dict[date, float] = {}
+    for moment, mm in hourly_rain:
+        day = moment.astimezone(zone).date()
+        totals[day] = totals.get(day, 0.0) + mm / _MM_PER_IN
+    return totals
+
+
+def muddy_water_note(day: date, rain: dict[date, float]) -> str | None:
+    """A note for inshore anglers when heavy rain is forecast that day or the
+    day before. A note only: how much water clouds depends on the place."""
+    for when, label in ((day, "forecast"), (day - timedelta(days=1), "the day before")):
+        inches = rain.get(when, 0.0)
+        if inches >= HEAVY_RAIN_IN:
+            return (
+                f"Heavy rain {label} (about {inches:.1f} in): creeks and marshes"
+                " may run muddy and fresh. Inlets and the beach often clear first."
+            )
+    return None
+
+
 def window_overlaps(
     window_start: datetime,
     window_end: datetime,
-    spans: list[FogSpan] | list[StormSpan],
+    spans: list[FogSpan] | list[StormSpan] | list[HourSpan],
 ) -> bool:
     return any(s.start < window_end and window_start < s.end for s in spans)
 
@@ -274,6 +344,17 @@ class DayOutlook(BaseModel):
     """Local hour -> forecast visibility, for a limit of the angler's own."""
     storms: list[StormSpan] = []
     """Stretches with a forecast chance of thunder (`THUNDER_PCT` or more)."""
+    gusts: list[HourSpan] = []
+    """Stretches with gusts over `GUST_KT` (or the angler's wind limit)."""
+    gust_kt_by_hour: dict[int, float] = {}
+    """Local hour -> forecast gusts, for a wind limit of the angler's own."""
+    wave_ft_by_hour: dict[int, float] = {}
+    """Local hour -> forecast wave height, for the angler's surf limit."""
+    muddy_water: str | None = None
+    """Heavy rain that day or the day before: a note for inshore anglers."""
+    rough: bool = False
+    """`ROUGH_AFTER_DAYS` or more days out: the forecast's hours and the
+    best window there can shift a good deal before the day comes."""
 
 
 def _label(index: int, day: date) -> str:
@@ -321,6 +402,9 @@ def build_day_outlook(
     hourly_winds: list[tuple[datetime, float]] | None = None,
     hourly_visibility: list[tuple[datetime, float]] | None = None,
     hourly_thunder: list[tuple[datetime, float]] | None = None,
+    hourly_gusts: list[tuple[datetime, float]] | None = None,
+    hourly_waves: list[tuple[datetime, float]] | None = None,
+    hourly_rain: list[tuple[datetime, float]] | None = None,
 ) -> list[DayOutlook]:
     """*hourly_winds*: (time, kt) from an hourly forecast, when there is
     one; each style's best window avoids the hours too windy for it."""
@@ -328,6 +412,7 @@ def build_day_outlook(
     today = now.astimezone(zone).date()
     weather_by_date = {entry.date: entry for entry in weather_days or []}
     out: list[DayOutlook] = []
+    rain_totals = rain_by_day(hourly_rain or [], tz_name)
     offset = _date_offset(days, today)
     for index, marine in enumerate(days):
         day = today + timedelta(days=index + offset)
@@ -410,6 +495,8 @@ def build_day_outlook(
         storms = storm_spans(
             hourly_percent_for_day(hourly_thunder or [], day, tz_name), day, tz_name
         )
+        gust_by_hour = hourly_percent_for_day(hourly_gusts or [], day, tz_name)
+        gusts = over_spans(gust_by_hour, day, tz_name, GUST_KT)
         for style, window in windows.items():
             if window is None:
                 continue
@@ -427,6 +514,13 @@ def build_day_outlook(
                 fog=fog,
                 visibility_nm_by_hour=visibility,
                 storms=storms,
+                gusts=gusts,
+                gust_kt_by_hour=gust_by_hour,
+                wave_ft_by_hour=hourly_percent_for_day(
+                    hourly_waves or [], day, tz_name
+                ),
+                muddy_water=muddy_water_note(day, rain_totals),
+                rough=(day - today).days >= ROUGH_AFTER_DAYS,
                 high_f=weather.high_f if weather else None,
                 low_f=weather.low_f if weather else None,
                 sky=weather.sky if weather else None,

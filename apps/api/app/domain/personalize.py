@@ -54,6 +54,7 @@ from app.domain.outlook import (
     STORM_WINDOW_NOTE,
     THUNDER_PCT,
     fog_spans,
+    over_spans,
     window_overlaps,
 )
 from app.domain.preferences import PreferencesOut
@@ -361,6 +362,42 @@ def _apply_fog_limit(
                 **({"best_window": window} if window else {}),
             }
         )
+    return {**conditions, "days": out_days}
+
+
+def _apply_hourly_limits(
+    conditions: dict[str, Any], prefs: PreferencesOut, tz_name: str
+) -> dict[str, Any]:
+    """Each day's gusts against the angler's wind limit and waves against
+    their surf limit, hour by hour from the grid forecast: the stretches
+    over it are named, never the whole day, and the rating is untouched."""
+    wind_limit = prefs.wind_threshold_kt
+    surf_limit = prefs.surf_threshold_ft
+    days = conditions.get("days")
+    if not days or (not wind_limit and not surf_limit):
+        return conditions
+    out_days: list[dict[str, Any]] = []
+    for day in days:
+        if not day.get("date"):
+            out_days.append(day)
+            continue
+        day_date = date.fromisoformat(str(day["date"]))
+        update: dict[str, Any] = {}
+        gusts = {
+            int(h): float(v) for h, v in (day.get("gust_kt_by_hour") or {}).items()
+        }
+        if wind_limit and gusts:
+            spans = over_spans(gusts, day_date, tz_name, wind_limit)
+            update["gusts"] = [span.model_dump(mode="json") for span in spans]
+            update["gust_limit_kt"] = wind_limit
+        waves = {
+            int(h): float(v) for h, v in (day.get("wave_ft_by_hour") or {}).items()
+        }
+        if surf_limit and waves:
+            spans = over_spans(waves, day_date, tz_name, surf_limit)
+            update["surf_over"] = [span.model_dump(mode="json") for span in spans]
+            update["surf_limit_ft"] = surf_limit
+        out_days.append({**day, **update})
     return {**conditions, "days": out_days}
 
 
@@ -836,6 +873,19 @@ def your_window(
     if calm_sky and len(calm_sky) < len(hours):
         hours = calm_sky
         storm_note = "Out of the hours with a chance of thunderstorms"
+    # Out of the hours whose gusts top their wind limit, or whose waves
+    # top their surf limit, when some of their hours are under them.
+    limit_notes: list[str] = []
+    for key, limit, note in (
+        ("gust_kt", prefs.wind_threshold_kt, "gusts under your {:g} kt limit"),
+        ("wave_ft", prefs.surf_threshold_ft, "near-shore waves under your {:g} ft limit"),
+    ):
+        if not limit:
+            continue
+        under = [h for h in hours if h.get(key) is None or h[key] <= limit]
+        if under and len(under) < len(hours):
+            hours = under
+            limit_notes.append(note.format(limit))
     # A sight fisher's window looks for light to see fish by: the sun well
     # up, a mostly clear sky and light wind, when some of their hours are.
     sight_note: str | None = None
@@ -880,6 +930,7 @@ def your_window(
         reasons.append(f"{tide_note} (your preference)")
     if wind_note:
         reasons.append(wind_note)
+    reasons.extend(limit_notes)
     if sight_note:
         reasons.append(sight_note)
     if storm_note:
@@ -1097,6 +1148,7 @@ def personalize(
         conditions = _score_for_style(conditions, prefs)
         conditions = _apply_method_wind(conditions, prefs)
         conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
+        conditions = _apply_hourly_limits(conditions, prefs, envelope.location.timezone)
 
     breaches = comfort_breaches(conditions, prefs)
     if breaches and conditions is not None:

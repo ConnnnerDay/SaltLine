@@ -1297,6 +1297,18 @@ async def assemble_forecast(
         (entry.time, entry.value)
         for entry in (point_weather.hourly_thunder if point_weather else [])
     ]
+    hourly_gusts = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_gust_kt if point_weather else [])
+    ]
+    hourly_waves = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_wave_ft if point_weather else [])
+    ]
+    hourly_rain = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_rain_mm if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1321,6 +1333,9 @@ async def assemble_forecast(
             hourly_winds=hourly_winds,
             hourly_visibility=hourly_visibility,
             hourly_thunder=hourly_thunder,
+            hourly_gusts=hourly_gusts,
+            hourly_waves=hourly_waves,
+            hourly_rain=hourly_rain,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1389,6 +1404,16 @@ async def assemble_forecast(
         ),
         hourly_thunder=hourly_percent_for_day(
             hourly_thunder,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_gust=hourly_percent_for_day(
+            hourly_gusts,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_wave=hourly_percent_for_day(
+            hourly_waves,
             now.astimezone(safe_zone(location.timezone)).date(),
             location.timezone,
         ),

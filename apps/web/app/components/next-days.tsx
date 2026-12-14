@@ -1,6 +1,6 @@
 import { SectionIcon } from '@/app/components/section-icon'
 import { requestUnits } from '@/lib/request-units'
-import { degrees, heightRange, speedRange, visibility } from '@/lib/units'
+import { degrees, height, heightRange, speed, speedRange, visibility } from '@/lib/units'
 import type { Preferences } from '@/app/api/preferences/route'
 import { limitsFor } from '@/lib/fishing-style'
 import { compassLabel, todaysBestRange, VERDICT_TEXT, type ForecastEnvelope } from './forecast-card'
@@ -54,6 +54,16 @@ export type DayOutlook = {
   fog_limit_nm?: number | null
   /** Stretches with a forecast chance of thunder: hour by hour. */
   storms?: { start: string; end: string; max_pct: number }[] | null
+  /** Stretches with gusts over 25 kt, or over the angler's `gust_limit_kt`. */
+  gusts?: { start: string; end: string; peak: number }[] | null
+  gust_limit_kt?: number | null
+  /** Stretches with waves over the angler's `surf_limit_ft`. */
+  surf_over?: { start: string; end: string; peak: number }[] | null
+  surf_limit_ft?: number | null
+  /** Heavy rain that day or the day before: a note for inshore anglers. */
+  muddy_water?: string | null
+  /** Three or more days out: the hours and best window can shift. */
+  rough?: boolean
 }
 
 const METER: Record<string, string> = {
@@ -81,6 +91,8 @@ export function NextDays({
   const timezone = forecast.location.timezone
   const tideTime = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit' })
   const fogHour = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric' })
+  const spanText = (span: { start: string; end: string }) =>
+    `${fogHour.format(new Date(span.start))}–${fogHour.format(new Date(span.end))}`
   const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
   // The top score; tied days all get the tag ("Tied best"), and if every
   // day ties there is no best day to point out.
@@ -131,6 +143,14 @@ export function NextDays({
                   {dateLabel.format(new Date(`${day.date}T12:00:00Z`))}
                 </span>
               </div>
+              {day.rough && (
+                <p
+                  className="-mt-1.5 text-xs text-text-muted"
+                  title="Three or more days out, the forecast's hours and best time often shift before the day comes."
+                >
+                  Further out: times can shift
+                </p>
+              )}
               {isBest && (
                 <span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-contrast">
                   {topCount > 1 ? 'Tied best' : 'Best day'}
@@ -213,6 +233,21 @@ export function NextDays({
                   , down to {visibility(Math.min(...day.fog.map((span) => span.min_nm)), units)}. It can come and go faster than forecast.
                 </p>
               )}
+              {day.gusts && day.gusts.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  {day.gust_limit_kt != null ? `Gusts over your ${speed(day.gust_limit_kt, units)} limit ` : 'Gusts '}
+                  {day.gusts.map((span) => spanText(span)).join(', ')} (up to{' '}
+                  {speed(Math.max(...day.gusts.map((span) => span.peak)), units)})
+                </p>
+              )}
+              {day.surf_over && day.surf_over.length > 0 && (
+                <p className="text-xs leading-snug text-marginal-text">
+                  Near-shore waves over your {height(day.surf_limit_ft ?? 0, units)} limit{' '}
+                  {day.surf_over.map((span) => spanText(span)).join(', ')} (up to{' '}
+                  {height(Math.max(...day.surf_over.map((span) => span.peak)), units)})
+                </p>
+              )}
+              {day.muddy_water && <p className="text-xs leading-snug text-text-muted">{day.muddy_water}</p>}
               {day.storms && day.storms.length > 0 && (
                 <p className="text-xs leading-snug text-nogo-text">
                   Thunderstorms possible{' '}

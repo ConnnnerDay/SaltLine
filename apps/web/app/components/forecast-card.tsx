@@ -88,6 +88,9 @@ export type HourlyActivity = {
   /** Forecast sky cover and chance of thunder this hour (percent). */
   sky_cover_pct?: number | null
   thunder_pct?: number | null
+  /** Forecast gusts (kt) and wave height (ft) this hour. */
+  gust_kt?: number | null
+  wave_ft?: number | null
 }
 
 /** apps/api's personalized "your window": the best stretch inside the

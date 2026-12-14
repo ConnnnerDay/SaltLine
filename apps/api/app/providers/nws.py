@@ -292,6 +292,11 @@ class PointWeather(BaseModel):
     # grid forecast.
     hourly_sky_cover: list[HourlyValue] = Field(default_factory=list, exclude=True)
     hourly_thunder: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    # Hour-by-hour gusts (kt), wave height (ft) and rain (mm in that hour),
+    # from the same grid forecast.
+    hourly_gust_kt: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_wave_ft: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_rain_mm: list[HourlyValue] = Field(default_factory=list, exclude=True)
 
 
 _METERS_PER_NM = 1852.0
@@ -299,10 +304,13 @@ _METERS_PER_NM = 1852.0
 _SPAN_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:\d+M)?)?$")
 
 
-def _grid_hours(grid: object, name: str) -> list[tuple[datetime, float]]:
+def _grid_hours(
+    grid: object, name: str, *, spread: bool = False
+) -> list[tuple[datetime, float]]:
     """Each hour of one NWS grid forecast series (`forecastGridData`),
     whose values each cover a span of hours ("/PT3H"). Values that can't be
-    read are left out."""
+    read are left out. *spread*: the value is an amount over the whole span
+    (rain), so each hour gets its share."""
     try:
         series = _field(grid, name, "gridpoints")
     except ProviderError:
@@ -321,10 +329,10 @@ def _grid_hours(grid: object, name: str) -> list[tuple[datetime, float]]:
             start = datetime.fromisoformat(start_text)
         except ValueError:
             continue
-        hours = int(match.group(1) or 0) * 24 + int(match.group(2) or 0)
+        hours = max(1, int(match.group(1) or 0) * 24 + int(match.group(2) or 0))
+        each = float(value) / hours if spread else float(value)
         out.extend(
-            (start + timedelta(hours=h), float(value))
-            for h in range(max(1, min(hours, 24 * 8)))
+            (start + timedelta(hours=h), each) for h in range(min(hours, 24 * 8))
         )
     return out
 
@@ -335,6 +343,33 @@ def parse_visibility(grid: object) -> list[HourlyVisibility]:
         HourlyVisibility(time=time, nm=round(meters / _METERS_PER_NM, 1))
         for time, meters in _grid_hours(grid, "visibility")
     ]
+
+
+_KMH_PER_KT = 1.852
+_FT_PER_M = 3.28084
+
+
+def parse_grid_extras(
+    grid: object,
+) -> tuple[list[HourlyValue], list[HourlyValue], list[HourlyValue]]:
+    """Each hour's gusts (kt), wave height (ft) and rain (mm in that hour)
+    from the grid forecast, where it has them."""
+    gusts = [
+        HourlyValue(time=time, value=round(kmh / _KMH_PER_KT, 1))
+        for time, kmh in _grid_hours(grid, "windGust")
+        if kmh >= 0
+    ]
+    waves = [
+        HourlyValue(time=time, value=round(meters * _FT_PER_M, 1))
+        for time, meters in _grid_hours(grid, "waveHeight")
+        if meters >= 0
+    ]
+    rain = [
+        HourlyValue(time=time, value=mm)
+        for time, mm in _grid_hours(grid, "quantitativePrecipitation", spread=True)
+        if mm >= 0
+    ]
+    return gusts, waves, rain
 
 
 def parse_grid_percent(grid: object, name: str) -> list[HourlyValue]:
@@ -1030,6 +1065,11 @@ async def _point_weather_at(
         weather.hourly_visibility = parse_visibility(grid)
         weather.hourly_sky_cover = parse_grid_percent(grid, "skyCover")
         weather.hourly_thunder = parse_grid_percent(grid, "probabilityOfThunder")
+        (
+            weather.hourly_gust_kt,
+            weather.hourly_wave_ft,
+            weather.hourly_rain_mm,
+        ) = parse_grid_extras(grid)
     return weather
 
 

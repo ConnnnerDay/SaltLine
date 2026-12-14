@@ -148,6 +148,10 @@ class HourlyActivity(BaseModel):
     fisher's window looks for bright hours."""
     thunder_pct: float | None = None
     """The grid forecast's chance of thunder in this hour (percent)."""
+    gust_kt: float | None = None
+    """The grid forecast's gusts this hour (kt)."""
+    wave_ft: float | None = None
+    """The grid forecast's wave height this hour (ft)."""
 
 
 class StyleHour(BaseModel):
@@ -484,6 +488,8 @@ def build_hourly_outlook(
     hourly_visibility: dict[int, float] | None = None,
     hourly_sky_cover: dict[int, float] | None = None,
     hourly_thunder: dict[int, float] | None = None,
+    hourly_gust: dict[int, float] | None = None,
+    hourly_wave: dict[int, float] | None = None,
 ) -> HourlyOutlook:
     """*hourly_wind*: local hour -> forecast wind (kt) for today, when
     there is an hour-by-hour forecast; each style weighs it against its
@@ -567,6 +573,8 @@ def build_hourly_outlook(
                 visibility_nm=(hourly_visibility or {}).get(h),
                 sky_cover_pct=(hourly_sky_cover or {}).get(h),
                 thunder_pct=(hourly_thunder or {}).get(h),
+                gust_kt=(hourly_gust or {}).get(h),
+                wave_ft=(hourly_wave or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)

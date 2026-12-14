@@ -169,3 +169,50 @@ def test_todays_top_gust_reads_the_rest_of_today() -> None:
     assert _todays_top_gust(weather, 12, noon, tz) == 28
     assert _todays_top_gust(weather, 31, noon, tz) == 31  # never under the buoy
     assert _todays_top_gust(None, None, noon, tz) is None
+
+
+def test_storms_are_graded_and_named_for_the_rest_of_today() -> None:
+    """An evening storm chance is the evening's; a morning one that passed
+    stops counting; tomorrow's isn't today's."""
+    from zoneinfo import ZoneInfo
+
+    from app.domain.assembly import _storms_rest_of_today
+    from app.providers.nws import HourlyValue, PointWeather
+
+    ny = ZoneInfo("America/New_York")
+    tz = "America/New_York"
+
+    def weather(*hours: tuple[int, int, float]) -> PointWeather:
+        return PointWeather(
+            hourly_thunder=[
+                HourlyValue(time=datetime(2026, 7, day, hour, tzinfo=ny), value=pct)
+                for day, hour, pct in hours
+            ]
+        )
+
+    noon = datetime(2026, 7, 1, 12, tzinfo=ny)
+    evening = weather(
+        (1, 9, 70), (1, 13, 5), (1, 19, 40), (1, 20, 54), (1, 22, 30), (2, 9, 80)
+    )
+    assert _storms_rest_of_today(evening, noon, tz) == (
+        "chance",
+        "7 PM–9 PM, 10 PM–11 PM",
+    )
+    likely = weather((1, 15, 60), (1, 16, 30))
+    assert _storms_rest_of_today(likely, noon, tz) == ("likely", "3 PM–4 PM")
+    gap = weather((1, 14, 40), (1, 15, 40), (1, 16, 10), (1, 17, 30))
+    assert _storms_rest_of_today(gap, noon, tz) == ("chance", "2 PM–4 PM, 5 PM–6 PM")
+    assert _storms_rest_of_today(weather((1, 9, 80), (1, 14, 5)), noon, tz) == (
+        None,
+        None,
+    )
+    assert _storms_rest_of_today(PointWeather(), noon, tz) is None
+
+
+def test_storm_hours_name_the_score_line() -> None:
+    result = score_conditions(
+        (5, 10), (1, 2), storms=True, storm_chance="likely", storm_hours="3 PM–4 PM"
+    )
+    assert any(
+        f.description == "Thunderstorms likely 3 PM–4 PM" for f in result.factors
+    )

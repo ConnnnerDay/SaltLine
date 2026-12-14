@@ -773,6 +773,52 @@ def _precip_today(
 
 
 _STORM_RANK = {"slight": 1, "chance": 2, "likely": 3}
+# The hourly chance of thunder that makes each grade (NWS words 10-24%
+# a "slight chance", 25-54% a "chance", 55% and up "likely").
+_THUNDER_GRADES = (("likely", 55.0), ("chance", 25.0), ("slight", 10.0))
+
+
+def _clock(moment: datetime) -> str:
+    hour = moment.hour % 12 or 12
+    return f"{hour} {'AM' if moment.hour < 12 else 'PM'}"
+
+
+def _storms_rest_of_today(
+    weather: PointWeather | None, now: datetime, tz_name: str
+) -> tuple[str | None, str | None] | None:
+    """Thunder for the rest of today from the hourly forecast: its grade
+    and the stretches it covers ("2 PM-7 PM, 9 PM-11 PM"), so an evening storm chance is
+    named as the evening, not the whole day, and a morning storm that has
+    passed stops counting. None without an hourly forecast for these
+    hours (the day's wording decides then)."""
+    if weather is None or not weather.hourly_thunder:
+        return None
+    zone = safe_zone(tz_name)
+    start = now - timedelta(hours=1)
+    end = _rest_of_today_end(now, tz_name)
+    hours = sorted(
+        (entry.time.astimezone(zone), entry.value)
+        for entry in weather.hourly_thunder
+        if start <= entry.time < end
+    )
+    if not hours:
+        return None
+    top = max(pct for _, pct in hours)
+    grade = next((name for name, floor in _THUNDER_GRADES if top >= floor), None)
+    if grade is None:
+        return None, None
+    floor = dict(_THUNDER_GRADES)[grade]
+    spans: list[list[datetime]] = []
+    for moment, pct in hours:
+        if pct < floor:
+            continue
+        if spans and spans[-1][1] == moment:
+            spans[-1][1] = moment + timedelta(hours=1)
+        else:
+            spans.append([moment, moment + timedelta(hours=1)])
+    return grade, ", ".join(
+        f"{_clock(first)}\u2013{_clock(last)}" for first, last in spans
+    )
 
 
 def _storm_level_today(
@@ -1239,6 +1285,12 @@ async def assemble_forecast(
         if guidance is not None
         else None
     )
+    hourly_storms = _storms_rest_of_today(point_weather, now, location.timezone)
+    storm_grade, storm_hours = (
+        hourly_storms
+        if hourly_storms is not None
+        else (_storm_level_today(point_weather, now, location.timezone), None)
+    )
     # The same inputs scored for every way of fishing: the shared score is
     # the surf one; a signed-in angler sees their main style's
     # (`personalize`), and the others say when another style has a better day.
@@ -1255,8 +1307,9 @@ async def assemble_forecast(
             else None
         ),
         # Graded: "Chance Showers And Thunderstorms" at 37% isn't a storm day.
-        "storms": _storm_level_today(point_weather, now, location.timezone) == "likely",
-        "storm_chance": _storm_level_today(point_weather, now, location.timezone),
+        "storms": storm_grade == "likely",
+        "storm_chance": storm_grade,
+        "storm_hours": storm_hours,
         "precip_pct": _precip_today(point_weather, now, location.timezone),
         "alerts": [alert.event for alert in alerts],
         "water_temp_normal_f": normals.get(local_month(now, location.timezone)),

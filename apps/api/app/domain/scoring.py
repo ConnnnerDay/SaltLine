@@ -545,6 +545,7 @@ def score_conditions(
     pressure_trend: str | None = None,
     storms: bool = False,
     storm_chance: str | None = None,
+    storm_hours: str | None = None,
     precip_pct: int | None = None,
     alerts: list[str] | None = None,
     water_temp_normal_f: float | None = None,
@@ -1006,18 +1007,31 @@ def score_conditions(
         factors.append(
             ScoreFactor(impact=-3, description=f"Rain likely ({precip_pct}%)")
         )
+    # *storm_hours* ("7 PM-11 PM") names when, from the hourly forecast.
+    when = f" {storm_hours}" if storm_hours else ""
     if storms:
         score -= 15
         factors.append(
-            ScoreFactor(impact=-15, description="Thunderstorms in the forecast")
+            ScoreFactor(
+                impact=-15,
+                description=(
+                    f"Thunderstorms likely{when}"
+                    if when
+                    else "Thunderstorms in the forecast"
+                ),
+            )
         )
     elif storm_chance == "chance":
         score -= 6
-        factors.append(ScoreFactor(impact=-6, description="A chance of thunderstorms"))
+        factors.append(
+            ScoreFactor(impact=-6, description=f"A chance of thunderstorms{when}")
+        )
     elif storm_chance == "slight":
         score -= 2
         factors.append(
-            ScoreFactor(impact=-2, description="A slight chance of thunderstorms")
+            ScoreFactor(
+                impact=-2, description=f"A slight chance of thunderstorms{when}"
+            )
         )
 
     dangerous: str | None = None

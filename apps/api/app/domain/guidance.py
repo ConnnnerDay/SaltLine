@@ -583,6 +583,19 @@ class PackForToday(BaseModel):
     rows: list[PackRow]
 
 
+class SeasonFish(BaseModel):
+    """One fish that's in season and legal to keep here today, for counting
+    the season (every one, not only the top picks)."""
+
+    id: str
+    score: float
+    targets: list[str] = []
+    boat: bool = False
+    # Closed to keeping today (catch and release only): still a day's
+    # fishing for someone who lets them go.
+    release_only: bool = False
+
+
 class FishingGuidance(BaseModel):
     basis: GuidanceBasis
     species: list[SpeciesPick]
@@ -606,6 +619,10 @@ class FishingGuidance(BaseModel):
     calendar: list[CalendarRow] = []
     """Every catalogue species offered in the region, month by month --
     the legacy "Species Calendar" (`build_species_calendar`)."""
+    season_fish: list[SeasonFish] = []
+    """Every shore and boat fish in season and open to keep here today
+    (the picks above are only the top few), so the score's season line
+    can count them all, or only the groups an angler fishes for."""
     disclaimer: str = DISCLAIMER
 
 
@@ -2375,6 +2392,21 @@ def build_fishing_guidance(
             state=state,
         ),
         species=top_picks,
+        season_fish=[
+            SeasonFish(
+                id=pick.id,
+                score=pick.score,
+                targets=pick.targets,
+                boat=boat,
+                release_only=release,
+            )
+            for boat, release, pool in (
+                (False, False, picks["shore"]),
+                (True, False, picks["boat"]),
+                (False, True, picks["release"]),
+            )
+            for _, pick in pool
+        ],
         boat_species=[pick for _, pick in picks["boat"][:max_picks]],
         tidal_species=[pick for _, pick in picks["tidal"][:max_picks]],
         release_species=[pick for _, pick in picks["release"][:max_picks]],

@@ -1293,3 +1293,120 @@ def test_deep_and_offshore_boat_fish_are_out_of_an_inshore_boats_reach() -> None
     # An inshore boat's reef and nearshore fish stay in reach.
     for fish in ("red-snapper", "gag-grouper", "canary-rockfish", "white-seabass"):
         assert fish not in out, fish
+
+
+def test_season_line_counts_only_the_fish_you_fish_for() -> None:
+    """Three fish in their best water, none of them bottom fish: the
+    general "Good season" doesn't hold for a bottom-fish angler."""
+    from app.domain.preferences import TargetGroup
+
+    envelope = _guided_envelope()
+    conditions = dict(envelope.conditions or {})
+    conditions["water_temperature"] = {"value": 65.0, "unit": "degF"}
+    conditions["score"] = {
+        "verdict": "Good",
+        "score": 68,
+        "summary": "",
+        "factors": [
+            {
+                "impact": 6,
+                "description": "Good season: 3 fish in their best water at 65°F",
+            }
+        ],
+    }
+    recommendations = dict(envelope.recommendations or {})
+    recommendations["species"] = [
+        _pick("bluefish", 80, ["pelagic"]),
+        _pick("spanish-mackerel", 75, ["pelagic"]),
+        _pick("false-albacore", 72, ["pelagic"]),
+    ]
+    # Every fish in season here, not just the top picks: the bottom fish
+    # rank below them but still count.
+    recommendations["season_fish"] = [
+        {"id": "bluefish", "score": 80, "targets": ["pelagic"]},
+        {"id": "spanish-mackerel", "score": 75, "targets": ["pelagic"]},
+        {"id": "false-albacore", "score": 72, "targets": ["pelagic"]},
+        {"id": "spot", "score": 40, "targets": ["bottom"]},
+        {"id": "golden-tilefish", "score": 90, "targets": ["bottom"], "boat": True},
+    ]
+    envelope = envelope.model_copy(
+        update={"conditions": conditions, "recommendations": recommendations}
+    )
+
+    out = personalize(envelope, PreferencesOut(target_groups=[TargetGroup.BOTTOM]))
+    assert out.conditions is not None
+    score = out.conditions["score"]
+    lines = [f["description"] for f in score["factors"]]
+    assert lines == [
+        "Slow season for what you fish for: few in their best water at 65°F"
+    ]
+    assert score["score"] == 68 - 6 - 2
+    assert score["verdict"] == "Fair"  # 60, under Good's 64
+
+    # An inshore boat counts boat fish in reach; tilefish is offshore.
+    from app.domain.preferences import FishingType
+
+    boat = personalize(
+        envelope,
+        PreferencesOut(
+            target_groups=[TargetGroup.BOTTOM], fishing_types=[FishingType.INSHORE]
+        ),
+    )
+    assert boat.conditions is not None
+    assert boat.conditions["score"]["factors"][0]["description"].startswith(
+        "Slow season for what you fish for"
+    )
+
+    # No target groups: the spot's general season line stays.
+    plain = personalize(envelope, PreferencesOut())
+    assert plain.conditions is not None
+    assert plain.conditions["score"]["score"] == 68
+
+
+def test_closed_season_fish_count_for_a_catch_and_release_angler() -> None:
+    """Flounder closed to keeping in December: a keeper is told so, while
+    someone who lets them go still has a flounder day."""
+    from app.domain.preferences import KeepFish, TargetGroup
+
+    envelope = _guided_envelope()
+    conditions = dict(envelope.conditions or {})
+    conditions["water_temperature"] = {"value": 60.0, "unit": "degF"}
+    conditions["score"] = {
+        "verdict": "Good",
+        "score": 70,
+        "summary": "",
+        "factors": [
+            {
+                "impact": 6,
+                "description": "Good season: 4 fish in their best water at 60°F",
+            }
+        ],
+    }
+    recommendations = dict(envelope.recommendations or {})
+    recommendations["season_fish"] = [
+        {"id": "bluefish", "score": 80, "targets": ["pelagic"]},
+        {
+            "id": "southern-flounder",
+            "score": 74,
+            "targets": ["flatfish"],
+            "release_only": True,
+        },
+    ]
+    envelope = envelope.model_copy(
+        update={"conditions": conditions, "recommendations": recommendations}
+    )
+
+    def season(keep: KeepFish | None) -> str:
+        out = personalize(
+            envelope,
+            PreferencesOut(target_groups=[TargetGroup.FLATFISH], keep_fish=keep),
+        )
+        assert out.conditions is not None
+        return out.conditions["score"]["factors"][0]["description"]
+
+    assert season(KeepFish.KEEP) == (
+        "What you fish for is closed to keeping here now (catch and release only)"
+    )
+    assert season(KeepFish.RELEASE) == (
+        "1 of what you fish for in their best water at 60°F"
+    )

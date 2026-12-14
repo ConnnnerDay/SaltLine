@@ -510,6 +510,128 @@ def _apply_method_wind(
     return out
 
 
+_SEASON_PREFIXES = (
+    "Good season:",
+    "Slow season:",
+    "Almost nothing in season",
+)
+
+
+def _is_season_factor(description: str) -> bool:
+    return description.startswith(_SEASON_PREFIXES) or bool(
+        re.match(r"\d+ fish in their best water", description)
+    )
+
+
+def _target_season(
+    recommendations: dict[str, Any] | None,
+    targets: set[str],
+    fishing: set[str],
+    releases: bool = False,
+) -> tuple[int, int, int] | None:
+    """(in their best water, in season) among the fish the angler fishes
+    for, out of every fish in season here (`season_fish`, not just the top
+    picks); boat fish only for an inshore boat, and never ones it can't
+    reach. A catch-and-release angler counts fish closed to keeping too;
+    for anyone else those are the third number (closed to keeping). None
+    when there's nothing to count."""
+    if not recommendations or not targets or "season_fish" not in recommendations:
+        return None
+    far = unreachable_ids(fishing) if fishing else frozenset()
+    mine = [
+        p
+        for p in recommendations.get("season_fish") or []
+        if set(p.get("targets") or []) & targets
+        and p["id"] not in far
+        and (not p.get("boat") or "inshore" in fishing)
+    ]
+    open_ = [p for p in mine if releases or not p.get("release_only")]
+    closed = len(mine) - len(open_)
+    return sum(1 for p in open_ if p["score"] >= GOOD_SCORE), len(open_), closed
+
+
+def _season_factor(working: int, picks: int, closed: int, temp: str) -> tuple[int, str]:
+    if working >= 3:
+        return (
+            6,
+            f"Good season for what you fish for: {working} in their best water{temp}",
+        )
+    if working >= 1:
+        return 2, f"{working} of what you fish for in their best water{temp}"
+    if picks >= 1:
+        return -2, f"Slow season for what you fish for: few in their best water{temp}"
+    if closed:
+        return (
+            -6,
+            "What you fish for is closed to keeping here now (catch and release only)",
+        )
+    return -6, "Little of what you fish for is in season here now"
+
+
+def _apply_target_season(
+    conditions: dict[str, Any],
+    recommendations: dict[str, Any] | None,
+    prefs: PreferencesOut,
+) -> dict[str, Any]:
+    """The score's season line counts the fish in the angler's target
+    groups, not every fish at the spot: "Good season: 6 fish" means little
+    to a flounder angler when none of the six are flounder."""
+    targets = {str(getattr(g, "value", g)) for g in prefs.target_groups or []}
+    fishing = {str(getattr(k, "value", k)) for k in prefs.fishing_types or []}
+    keep = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
+    counted = _target_season(
+        recommendations, targets, fishing, releases=keep == "release"
+    )
+    score = dict(conditions.get("score") or {})
+    factors = list(score.get("factors") or [])
+    old = next(
+        (f for f in factors if _is_season_factor(str(f.get("description") or ""))),
+        None,
+    )
+    if counted is None or old is None or score.get("score") is None:
+        return conditions
+    water = conditions.get("water_temperature") or {}
+    temp = f" at {water['value']:.0f}°F" if water.get("value") is not None else ""
+    impact, description = _season_factor(*counted, temp)
+    delta = impact - int(old["impact"])
+    out = dict(conditions)
+    score["factors"] = sorted(
+        [
+            {"impact": impact, "description": description} if f is old else f
+            for f in factors
+        ],
+        key=lambda f: -abs(f["impact"]),
+    )
+    if delta:
+        score["score"] = round(max(0, min(100, score["score"] + delta)))
+        # Like the other personal adjustments: lowers a verdict, never
+        # lifts one a cap (storms, big surf) held down.
+        if score.get("verdict") in _VERDICT_ORDER:
+            lowered = _verdict_for(score["score"])
+            if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(score["verdict"]):
+                score["verdict"] = lowered
+        days = list(out.get("days") or [])
+        for index, day in enumerate(days):
+            if index == 0 or day.get("score") is None:
+                continue
+            new = round(max(0, min(100, day["score"] + delta)))
+            verdict = day.get("verdict")
+            if verdict in _VERDICT_ORDER:
+                lowered = _verdict_for(new)
+                if _VERDICT_ORDER.index(lowered) < _VERDICT_ORDER.index(verdict):
+                    verdict = lowered
+            days[index] = {**day, "score": new, "verdict": verdict}
+        if days:
+            days[0] = {
+                **days[0],
+                "score": score["score"],
+                "verdict": score.get("verdict"),
+            }
+            out["days"] = days
+    out["score"] = score
+    return out
+
+
 def comfort_breaches(
     conditions: dict[str, Any] | None,
     prefs: PreferencesOut,
@@ -1235,6 +1357,7 @@ def personalize(
     if conditions is not None:
         conditions = _score_for_style(conditions, prefs)
         conditions = _apply_method_wind(conditions, prefs)
+        conditions = _apply_target_season(conditions, envelope.recommendations, prefs)
         conditions = _apply_fog_limit(conditions, prefs, envelope.location.timezone)
         conditions = _apply_hourly_limits(conditions, prefs, envelope.location.timezone)
 

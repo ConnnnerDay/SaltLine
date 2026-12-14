@@ -1199,8 +1199,16 @@ async def assemble_forecast(
         guidance = None
     fish_in_season = (
         (
-            sum(1 for pick in guidance.species if pick.score >= GOOD_SCORE),
-            len(guidance.species),
+            sum(
+                1
+                for fish in guidance.season_fish
+                if not fish.boat and not fish.release_only and fish.score >= GOOD_SCORE
+            ),
+            sum(
+                1
+                for fish in guidance.season_fish
+                if not fish.boat and not fish.release_only
+            ),
         )
         if guidance is not None
         else None

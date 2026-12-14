@@ -436,3 +436,18 @@ def test_compose_alert_labels_a_monthly_average_water_temp() -> None:
         site_url="https://example.test",
     )
     assert "monthly avg" not in live
+
+
+def test_late_alerts_say_afternoon_or_evening() -> None:
+    def subject(hour: int) -> str:
+        return compose_alert(
+            location_name="Wrightsville Beach",
+            location_id="wrightsville-beach-nc",
+            envelope=_ENVELOPE,
+            site_url="http://example.test/",
+            local_hour=hour,
+        )[0]
+
+    assert subject(7).endswith("(72/100) today")
+    assert subject(13).endswith("(72/100) this afternoon")
+    assert subject(18).endswith("(72/100) this evening")

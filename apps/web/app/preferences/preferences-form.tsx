@@ -39,6 +39,7 @@ const EMPTY: Preferences = {
   uses_cut_bait: null,
   keep_fish: null,
   tackle: null,
+  sight_fishing: null,
   experience: null,
   profile_completed: false,
   target_groups: null,
@@ -319,6 +320,13 @@ export function PreferencesForm({
             }
           />
           <p className="-mt-1 text-xs text-text-muted">Picks the rigs and knots you&apos;re shown.</p>
+          <Chips
+            label="Do you sight fish?"
+            options={[{ value: 'yes', label: 'Yes: flats, tailing or cruising fish' }]}
+            isOn={() => preferences.sight_fishing === true}
+            onToggle={() => setPreferences((p) => ({ ...p, sight_fishing: p.sight_fishing ? null : true }))}
+          />
+          <p className="-mt-1 text-xs text-text-muted">Your best window looks for the sun well up, a mostly clear sky and light wind, when some of your hours have them.</p>
           <Chips
             label="Mostly fishing for"
             options={targetGroupsFor(coastFor(homeAt?.[0], homeAt?.[1]))}

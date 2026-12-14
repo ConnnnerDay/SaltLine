@@ -23,6 +23,7 @@ from app.domain.models import Observation
 from app.domain.scoring import STYLE_PROFILES, score_conditions, storm_level
 from app.domain.timing import (
     HOUR_STYLES,
+    hourly_percent_for_day,
     hourly_visibility_for_day,
     hourly_wind_for_day,
 )
@@ -83,9 +84,46 @@ def fog_spans(
 
 FOG_WINDOW_NOTE = "Fog possible during part of this window"
 
+# A forecast chance of thunder at or over this, in an hour, is a stretch
+# worth naming: NWS words 25-54% as a "chance" of thunderstorms.
+THUNDER_PCT = 30.0
+STORM_WINDOW_NOTE = "Thunderstorms possible during part of this window"
+
+
+class StormSpan(BaseModel):
+    """A stretch of hours with a forecast chance of thunder at or over
+    `THUNDER_PCT`. `end` is the end of the last such hour."""
+
+    start: datetime
+    end: datetime
+    max_pct: float
+
+
+def storm_spans(by_hour: dict[int, float], day: date, tz_name: str) -> list[StormSpan]:
+    """The day's stretches with a chance of thunder, hour by hour: an
+    afternoon storm chance never stands for the whole day."""
+    zone = safe_zone(tz_name)
+    spans: list[StormSpan] = []
+    for hour in sorted(by_hour):
+        pct = by_hour[hour]
+        if pct < THUNDER_PCT:
+            continue
+        start = datetime.combine(day, time(hour), tzinfo=zone)
+        last = spans[-1] if spans else None
+        if last is not None and last.end == start:
+            last.end = start + timedelta(hours=1)
+            last.max_pct = max(last.max_pct, pct)
+        else:
+            spans.append(
+                StormSpan(start=start, end=start + timedelta(hours=1), max_pct=pct)
+            )
+    return spans
+
 
 def window_overlaps(
-    window_start: datetime, window_end: datetime, spans: list[FogSpan]
+    window_start: datetime,
+    window_end: datetime,
+    spans: list[FogSpan] | list[StormSpan],
 ) -> bool:
     return any(s.start < window_end and window_start < s.end for s in spans)
 
@@ -234,6 +272,8 @@ class DayOutlook(BaseModel):
     """Stretches the forecast gives visibility under `FOG_NM`."""
     visibility_nm_by_hour: dict[int, float] = {}
     """Local hour -> forecast visibility, for a limit of the angler's own."""
+    storms: list[StormSpan] = []
+    """Stretches with a forecast chance of thunder (`THUNDER_PCT` or more)."""
 
 
 def _label(index: int, day: date) -> str:
@@ -280,6 +320,7 @@ def build_day_outlook(
     max_current_by_day: dict[date, float] | None = None,
     hourly_winds: list[tuple[datetime, float]] | None = None,
     hourly_visibility: list[tuple[datetime, float]] | None = None,
+    hourly_thunder: list[tuple[datetime, float]] | None = None,
 ) -> list[DayOutlook]:
     """*hourly_winds*: (time, kt) from an hourly forecast, when there is
     one; each style's best window avoids the hours too windy for it."""
@@ -366,15 +407,26 @@ def build_day_outlook(
         }
         visibility = hourly_visibility_for_day(hourly_visibility or [], day, tz_name)
         fog = fog_spans(visibility, day, tz_name)
+        storms = storm_spans(
+            hourly_percent_for_day(hourly_thunder or [], day, tz_name), day, tz_name
+        )
         for style, window in windows.items():
-            if window is not None and window_overlaps(window.start, window.end, fog):
+            if window is None:
+                continue
+            notes = [
+                note
+                for note, spans in ((FOG_WINDOW_NOTE, fog), (STORM_WINDOW_NOTE, storms))
+                if window_overlaps(window.start, window.end, spans)
+            ]
+            if notes:
                 windows[style] = window.model_copy(
-                    update={"reasons": [*window.reasons, FOG_WINDOW_NOTE]}
+                    update={"reasons": [*window.reasons, *notes]}
                 )
         out.append(
             DayOutlook(
                 fog=fog,
                 visibility_nm_by_hour=visibility,
+                storms=storms,
                 high_f=weather.high_f if weather else None,
                 low_f=weather.low_f if weather else None,
                 sky=weather.sky if weather else None,

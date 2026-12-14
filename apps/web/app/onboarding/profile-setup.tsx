@@ -147,6 +147,7 @@ export function ProfileSetup({
   const [cutBait, setCutBait] = useState<Gear | null>(null)
   const [keepFish, setKeepFish] = useState<string | null>(null)
   const [tackle, setTackle] = useState<string | null>(null)
+  const [sight, setSight] = useState(false)
   const [comfort, setComfort] = useState<string | null>(null)
   // Limits are stored in knots / feet and typed in the chosen units.
   const [units, setUnits] = useState<Units>('imperial')
@@ -195,7 +196,7 @@ export function ProfileSetup({
   // it doesn't, so it's clear every step is optional.
   const answered = [
     Boolean(home ?? savedHomeId),
-    types.length > 0 || methods.length > 0,
+    types.length > 0 || methods.length > 0 || sight,
     targets.length > 0,
     times.length > 0 || tide !== null,
     lures !== null || liveBait !== null || cutBait !== null || keepFish !== null || tackle !== null,
@@ -252,6 +253,7 @@ export function ProfileSetup({
         if (draft.home) setHome(draft.home)
         if (draft.types?.length) setTypes(draft.types)
         if (draft.methods?.length) setMethods(draft.methods)
+        if (draft.sight) setSight(true)
         if (draft.targets?.length) setTargets(draft.targets)
         if (draft.times?.length) setTimes(draft.times)
         if (draft.tide) setTide(draft.tide)
@@ -281,13 +283,13 @@ export function ProfileSetup({
     // A dropped pin is an exact position (apps/api stores it encrypted):
     // only named public spots are kept in the draft.
     const draftHome = home && !home.id.startsWith('pt_') ? home : null
-    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
+    const draft: Draft = { step, home: draftHome, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, sight, windKt, surfFt, rainPct, minHighF, fogNm, units, experience }
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
       // As above.
     }
-  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
+  }, [draftReady, draftKey, step, home, types, methods, targets, times, tide, lures, liveBait, cutBait, keepFish, tackle, sight, windKt, surfFt, rainPct, minHighF, fogNm, units, experience])
 
   // Re-running setup (Preferences, "Walk through setup again") edits the saved
   // profile rather than starting from blank.
@@ -305,6 +307,7 @@ export function ProfileSetup({
         setSavedHomeId(saved.default_location_id)
         setTypes((current) => (current.length ? current : (saved.fishing_types ?? [])))
         setMethods((current) => (current.length ? current : (saved.fishing_methods ?? [])))
+        setSight((current) => current || saved.sight_fishing === true)
         setTargets((current) => (current.length ? current : (saved.target_groups ?? [])))
         setTimes((current) => (current.length ? current : (saved.fishing_times ?? [])))
         setTide((current) => current ?? saved.tide_preference)
@@ -361,6 +364,7 @@ export function ProfileSetup({
       ...(home ? { default_location_id: home.id } : {}),
       fishing_types: types.length ? types : null,
       fishing_methods: methods.length ? methods : null,
+      sight_fishing: sight ? true : null,
       target_groups: targets.length ? targets : null,
       fishing_times: times.length ? times : null,
       tide_preference: tide,
@@ -587,6 +591,12 @@ export function ProfileSetup({
               Picks the rigs and knots you&apos;re shown: someone trolling from a kayak needs different gear
               than someone soaking bait off a jetty.
             </p>
+            <div role="group" aria-label="Do you sight fish?" className="mt-1 flex flex-wrap gap-2">
+              <Chip selected={sight} onClick={() => setSight((current) => !current)}>
+                I sight fish: flats, tailing or cruising fish
+              </Chip>
+            </div>
+            <p className="text-xs text-text-muted">Your best window looks for the sun well up, a mostly clear sky and light wind, when some of your hours have them.</p>
           </div>
         </div>
       )}
@@ -900,7 +910,11 @@ export function ProfileSetup({
                     })(),
               },
               { step: 1, label: 'Fish from', value: labels(FISHING_TYPES, types) },
-              { step: 1, label: 'Methods', value: labels(FISHING_METHODS, methods) },
+              {
+                step: 1,
+                label: 'Methods',
+                value: [labels(FISHING_METHODS, methods), sight && 'Sight fishing'].filter(Boolean).join(', ') || null,
+              },
               { step: 2, label: 'Fishing for', value: labels(TARGET_GROUPS, targets) },
               {
                 step: 3,
@@ -1031,6 +1045,7 @@ type Draft = {
   cutBait: Gear | null
   keepFish?: string | null
   tackle?: string | null
+  sight?: boolean
   windKt: number | null
   surfFt: number | null
   rainPct?: number | null

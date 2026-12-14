@@ -85,6 +85,9 @@ export type HourlyActivity = {
   wind_kt?: number | null
   /** The hour's forecast visibility (nm), from the NWS grid forecast. */
   visibility_nm?: number | null
+  /** Forecast sky cover and chance of thunder this hour (percent). */
+  sky_cover_pct?: number | null
+  thunder_pct?: number | null
 }
 
 /** apps/api's personalized "your window": the best stretch inside the

@@ -52,6 +52,8 @@ export type DayOutlook = {
    * angler's own `fog_limit_nm`: hour by hour, never the whole day. */
   fog?: { start: string; end: string; min_nm: number }[] | null
   fog_limit_nm?: number | null
+  /** Stretches with a forecast chance of thunder: hour by hour. */
+  storms?: { start: string; end: string; max_pct: number }[] | null
 }
 
 const METER: Record<string, string> = {
@@ -209,6 +211,15 @@ export function NextDays({
                     .map((span) => `${fogHour.format(new Date(span.start))}–${fogHour.format(new Date(span.end))}`)
                     .join(', ')}
                   , down to {visibility(Math.min(...day.fog.map((span) => span.min_nm)), units)}. It can come and go faster than forecast.
+                </p>
+              )}
+              {day.storms && day.storms.length > 0 && (
+                <p className="text-xs leading-snug text-nogo-text">
+                  Thunderstorms possible{' '}
+                  {day.storms
+                    .map((span) => `${fogHour.format(new Date(span.start))}–${fogHour.format(new Date(span.end))}`)
+                    .join(', ')}{' '}
+                  (up to {Math.round(Math.max(...day.storms.map((span) => span.max_pct)))}% chance). Off the water if you hear thunder.
                 </p>
               )}
               {(() => {

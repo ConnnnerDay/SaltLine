@@ -49,7 +49,13 @@ from app.domain.guidance import (
     rate_picks_for_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
-from app.domain.outlook import FOG_WINDOW_NOTE, fog_spans, window_overlaps
+from app.domain.outlook import (
+    FOG_WINDOW_NOTE,
+    STORM_WINDOW_NOTE,
+    THUNDER_PCT,
+    fog_spans,
+    window_overlaps,
+)
 from app.domain.preferences import PreferencesOut
 from app.domain.scoring import (
     _VERDICT_CHALLENGING,
@@ -753,6 +759,15 @@ def time_hours(outlook: dict[str, Any]) -> dict[str, set[int]]:
     }
 
 
+# Sight fishing: hours with the sun high enough to see into the water (a
+# rough local-time band; glare and depth vary), a sky at most about half
+# covered, and wind light enough not to ripple the surface much.
+_SIGHT_FIRST_HOUR = 9
+_SIGHT_LAST_HOUR = 15
+_SIGHT_SKY_PCT = 50.0
+_SIGHT_WIND_KT = 12.0
+
+
 def your_window(
     outlook: dict[str, Any] | None,
     tides: dict[str, Any] | None,
@@ -810,6 +825,32 @@ def your_window(
         if clear and len(clear) < len(hours):
             hours = clear
             fog_note = f"Out of the forecast fog (visibility under {vis_limit:g} nm)"
+    # Out of the hours with a forecast chance of thunder, for everyone,
+    # when some of their hours are clear of it. Hour by hour.
+    storm_note: str | None = None
+    calm_sky = [
+        h
+        for h in hours
+        if h.get("thunder_pct") is None or h["thunder_pct"] < THUNDER_PCT
+    ]
+    if calm_sky and len(calm_sky) < len(hours):
+        hours = calm_sky
+        storm_note = "Out of the hours with a chance of thunderstorms"
+    # A sight fisher's window looks for light to see fish by: the sun well
+    # up, a mostly clear sky and light wind, when some of their hours are.
+    sight_note: str | None = None
+    if prefs.sight_fishing:
+        bright = [
+            h
+            for h in hours
+            if _SIGHT_FIRST_HOUR <= h["hour"] <= _SIGHT_LAST_HOUR
+            and h.get("sky_cover_pct") is not None
+            and h["sky_cover_pct"] <= _SIGHT_SKY_PCT
+            and (h.get("wind_kt") is None or h["wind_kt"] <= _SIGHT_WIND_KT)
+        ]
+        if bright and len(bright) < len(hours):
+            hours = bright
+            sight_note = "Sun up, mostly clear sky and light wind for spotting fish"
     # A fly or lure caster's window stays out of the windy hours, when
     # some of their hours are light enough.
     wind_note: str | None = None
@@ -839,6 +880,15 @@ def your_window(
         reasons.append(f"{tide_note} (your preference)")
     if wind_note:
         reasons.append(wind_note)
+    if sight_note:
+        reasons.append(sight_note)
+    if storm_note:
+        reasons.append(storm_note)
+    elif any(
+        h.get("thunder_pct") is not None and h["thunder_pct"] >= THUNDER_PCT
+        for h in best_run
+    ):
+        reasons.append(STORM_WINDOW_NOTE)
     if fog_note:
         reasons.append(fog_note)
     elif vis_limit and any(

@@ -268,6 +268,13 @@ class HourlyVisibility(BaseModel):
     nm: float
 
 
+class HourlyValue(BaseModel):
+    """One hour of a grid forecast percentage (sky cover, thunder chance)."""
+
+    time: datetime
+    value: float
+
+
 class PointWeather(BaseModel):
     now: WeatherNow | None = None
     days: list[WeatherDay] = []
@@ -281,6 +288,10 @@ class PointWeather(BaseModel):
     hourly_visibility: list[HourlyVisibility] = Field(
         default_factory=list, exclude=True
     )
+    # Hour-by-hour sky cover and thunder chance (percent), from the same
+    # grid forecast.
+    hourly_sky_cover: list[HourlyValue] = Field(default_factory=list, exclude=True)
+    hourly_thunder: list[HourlyValue] = Field(default_factory=list, exclude=True)
 
 
 _METERS_PER_NM = 1852.0
@@ -288,35 +299,50 @@ _METERS_PER_NM = 1852.0
 _SPAN_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:\d+M)?)?$")
 
 
-def parse_visibility(grid: object) -> list[HourlyVisibility]:
-    """Each hour's visibility from NWS's grid forecast (`forecastGridData`),
-    whose values each cover a span of hours ("/PT3H"), in meters. Values
-    that can't be read are left out."""
+def _grid_hours(grid: object, name: str) -> list[tuple[datetime, float]]:
+    """Each hour of one NWS grid forecast series (`forecastGridData`),
+    whose values each cover a span of hours ("/PT3H"). Values that can't be
+    read are left out."""
     try:
-        series = _field(grid, "visibility", "gridpoints")
+        series = _field(grid, name, "gridpoints")
     except ProviderError:
         return []
     values = series.get("values") if isinstance(series, dict) else None
-    out: list[HourlyVisibility] = []
+    out: list[tuple[datetime, float]] = []
     for entry in values or []:
         if not isinstance(entry, dict):
             continue
-        meters = entry.get("value")
+        value = entry.get("value")
         start_text, _, span = str(entry.get("validTime") or "").partition("/")
         match = _SPAN_RE.match(span)
-        if not isinstance(meters, (int, float)) or not match:
+        if not isinstance(value, (int, float)) or not match:
             continue
         try:
             start = datetime.fromisoformat(start_text)
         except ValueError:
             continue
         hours = int(match.group(1) or 0) * 24 + int(match.group(2) or 0)
-        nm = round(float(meters) / _METERS_PER_NM, 1)
         out.extend(
-            HourlyVisibility(time=start + timedelta(hours=h), nm=nm)
+            (start + timedelta(hours=h), float(value))
             for h in range(max(1, min(hours, 24 * 8)))
         )
     return out
+
+
+def parse_visibility(grid: object) -> list[HourlyVisibility]:
+    """Each hour's visibility from the grid forecast, in meters there."""
+    return [
+        HourlyVisibility(time=time, nm=round(meters / _METERS_PER_NM, 1))
+        for time, meters in _grid_hours(grid, "visibility")
+    ]
+
+
+def parse_grid_percent(grid: object, name: str) -> list[HourlyValue]:
+    """Each hour of a percentage series ("skyCover", "probabilityOfThunder")."""
+    return [
+        HourlyValue(time=time, value=max(0.0, min(100.0, value)))
+        for time, value in _grid_hours(grid, name)
+    ]
 
 
 def parse_hourly_wind(periods: list[dict[str, Any]]) -> list[HourlyWind]:
@@ -989,31 +1015,33 @@ async def _point_weather_at(
     )
     forecast_url = _field(points, "forecast", "points")
     stations_url = _field(points, "observationStations", "points")
-    forecast, barometer, surf_zone, hourly, visibility = await asyncio.gather(
+    forecast, barometer, surf_zone, hourly, grid = await asyncio.gather(
         client.get_json(forecast_url, headers=_NWS_HEADERS),
         _fetch_barometer(client, str(stations_url)),
         _fetch_surf_zone(client, points, names or []),
         _fetch_hourly_wind(client, points),
-        _fetch_visibility(client, points),
+        _fetch_grid(client, points),
     )
     weather = parse_point_weather(_field(forecast, "periods", forecast_url))
     weather.barometer = barometer
     weather.surf_zone = surf_zone
     weather.hourly_wind = hourly
-    weather.hourly_visibility = visibility
+    if grid is not None:
+        weather.hourly_visibility = parse_visibility(grid)
+        weather.hourly_sky_cover = parse_grid_percent(grid, "skyCover")
+        weather.hourly_thunder = parse_grid_percent(grid, "probabilityOfThunder")
     return weather
 
 
-async def _fetch_visibility(
-    client: BoundedHTTPClient, points: object
-) -> list[HourlyVisibility]:
-    """The grid forecast's visibility; enrichment only, so [] on any failure."""
+async def _fetch_grid(client: BoundedHTTPClient, points: object) -> object | None:
+    """The grid forecast (visibility, sky cover, thunder chance); enrichment
+    only, so None on any failure."""
     try:
         url = _field(points, "forecastGridData", "points")
-        return parse_visibility(await client.get_json(str(url), headers=_NWS_HEADERS))
+        return await client.get_json(str(url), headers=_NWS_HEADERS)
     except Exception:
-        logger.warning("NWS grid visibility unavailable", exc_info=True)
-        return []
+        logger.warning("NWS grid forecast unavailable", exc_info=True)
+        return None
 
 
 async def _fetch_hourly_wind(

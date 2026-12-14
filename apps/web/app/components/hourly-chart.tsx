@@ -67,6 +67,10 @@ export function HourlyChart({
   // the limit (theirs, or 1 nm), never the whole day.
   const foggy = (hour: (typeof outlook.hours)[number]) => hour.visibility_nm != null && hour.visibility_nm < fogLimitNm
   const hasFog = outlook.hours.some(foggy)
+  // Thunder, the same way: only the hours with a forecast chance of it
+  // (30% or more, where the weather service starts saying "chance").
+  const stormy = (hour: (typeof outlook.hours)[number]) => hour.thunder_pct != null && hour.thunder_pct >= 30
+  const hasStorms = outlook.hours.some(stormy)
   const windiest = Math.max(1, ...outlook.hours.map((hour) => hour.wind_kt ?? 0))
   const [picked, setPicked] = useState<number | null>(null)
   const count = outlook.hours.length
@@ -114,6 +118,11 @@ export function HourlyChart({
             {shownHour.visibility_nm != null && shownHour.visibility_nm < 5 && (
               <span className={foggy(shownHour) ? 'font-semibold text-marginal-text' : 'text-text-muted'}>
                 {foggy(shownHour) ? 'Fog possible: ' : ''}visibility {visibility(shownHour.visibility_nm, units)}
+              </span>
+            )}
+            {shownHour.thunder_pct != null && shownHour.thunder_pct >= 15 && (
+              <span className={stormy(shownHour) ? 'font-semibold text-nogo-text' : 'text-text-muted'}>
+                Thunder chance {Math.round(shownHour.thunder_pct)}%
               </span>
             )}
             {shownHour.reasons.length > 0 && (
@@ -245,6 +254,23 @@ export function HourlyChart({
         </div>
       )}
 
+      {/* Thunder: a band under the hours with a chance of it, so an
+          afternoon storm chance doesn't read as the whole day. */}
+      {hasStorms && (
+        <div className="flex h-2" title="Chance of thunderstorms (30% or more)">
+          {outlook.hours.map((hour, index) => (
+            <span
+              key={`storm-${hour.hour}`}
+              className={cx(
+                'h-full flex-1 transition-opacity',
+                stormy(hour) ? 'bg-nogo-text' : 'bg-transparent',
+                picked !== null && picked !== index ? 'opacity-25' : 'opacity-70',
+              )}
+            />
+          ))}
+        </div>
+      )}
+
       {/* Axis labels in HTML (crisp text at any width): every 6 hours on
           phones, every 3 on wider screens, plus "Now". */}
       <div className="relative h-4 text-xs tabular-nums text-text-muted">
@@ -295,6 +321,12 @@ export function HourlyChart({
           <span className="flex items-center gap-1.5">
             <span className="h-1.5 w-3 bg-text-muted opacity-60" />
             Fog possible (under {visibility(fogLimitNm, units)})
+          </span>
+        )}
+        {hasStorms && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-3 bg-nogo-text opacity-70" />
+            Thunderstorm chance
           </span>
         )}
         {bestFrom !== null && (

@@ -22,6 +22,7 @@ export type Preferences = {
   uses_cut_bait: 'yes' | 'sometimes' | 'no' | null
   keep_fish?: 'keep' | 'sometimes' | 'release' | null
   tackle?: 'light' | 'medium' | 'heavy' | null
+  sight_fishing?: boolean | null
   experience: 'beginner' | 'intermediate' | 'experienced' | null
   profile_completed: boolean
   target_groups: string[] | null

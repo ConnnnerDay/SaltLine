@@ -277,6 +277,9 @@ class UserPreferences(Base):
     # KeepFish values: whether they keep fish to eat.
     keep_fish: Mapped[str | None] = mapped_column(String, nullable=True)
     tackle: Mapped[str | None] = mapped_column(String, nullable=True)
+    # They sight fish (flats, tailing or cruising fish): their window looks
+    # for bright hours with light wind and the sun well up.
+    sight_fishing: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     forecast_layout: Mapped[dict[str, object] | None] = mapped_column(
         JSON, nullable=True
     )
@@ -320,6 +323,7 @@ class PreferencesOut(BaseModel):
     min_visibility_nm: float | None = None
     keep_fish: KeepFish | None = None
     tackle: Tackle | None = None
+    sight_fishing: bool | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None
@@ -359,6 +363,7 @@ class PreferencesUpdate(BaseModel):
     min_visibility_nm: float | None = Field(default=None, ge=0, le=10)
     keep_fish: KeepFish | None = None
     tackle: Tackle | None = None
+    sight_fishing: bool | None = None
     forecast_layout: ForecastLayout | None = None
     favorite_species: list[_LayoutKey] | None = Field(default=None, max_length=60)
     theme: ColorTheme | None = None

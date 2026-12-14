@@ -138,11 +138,16 @@ class HourlyActivity(BaseModel):
     tide_time: datetime | None
     feeding: FeedingBand | None
     wind_kt: float | None = None
-    visibility_nm: float | None = None
-    """The grid forecast's visibility for this hour (fog), when there is one."""
     """The hour's forecast wind (kt), when there's an hour-by-hour
     forecast: personalization keeps a fly or lure caster's window out of
     the windiest hours."""
+    visibility_nm: float | None = None
+    """The grid forecast's visibility for this hour (fog), when there is one."""
+    sky_cover_pct: float | None = None
+    """The grid forecast's sky cover for this hour (percent): a sight
+    fisher's window looks for bright hours."""
+    thunder_pct: float | None = None
+    """The grid forecast's chance of thunder in this hour (percent)."""
 
 
 class StyleHour(BaseModel):
@@ -449,6 +454,20 @@ def hourly_visibility_for_day(
     return hours
 
 
+def hourly_percent_for_day(
+    values: list[tuple[datetime, float]], day: date, tz_name: str
+) -> dict[int, float]:
+    """Local hour -> the highest forecast percentage inside that hour on
+    *day* (sky cover, thunder chance). Hour by hour, never the day's."""
+    tz = safe_zone(tz_name)
+    hours: dict[int, float] = {}
+    for moment, value in values:
+        local = moment.astimezone(tz)
+        if local.date() == day:
+            hours[local.hour] = max(value, hours.get(local.hour, value))
+    return hours
+
+
 def _dedupe(reasons: list[str]) -> list[str]:
     return list(dict.fromkeys(reasons))
 
@@ -463,6 +482,8 @@ def build_hourly_outlook(
     tz_name: str,
     hourly_wind: dict[int, float] | None = None,
     hourly_visibility: dict[int, float] | None = None,
+    hourly_sky_cover: dict[int, float] | None = None,
+    hourly_thunder: dict[int, float] | None = None,
 ) -> HourlyOutlook:
     """*hourly_wind*: local hour -> forecast wind (kt) for today, when
     there is an hour-by-hour forecast; each style weighs it against its
@@ -544,6 +565,8 @@ def build_hourly_outlook(
                 feeding=feeding_tag[h],
                 wind_kt=(hourly_wind or {}).get(h),
                 visibility_nm=(hourly_visibility or {}).get(h),
+                sky_cover_pct=(hourly_sky_cover or {}).get(h),
+                thunder_pct=(hourly_thunder or {}).get(h),
             )
         )
     return HourlyOutlook(hours=hours, styles=styles)
@@ -559,6 +582,7 @@ __all__ = [
     "SunEvent",
     "TideEvent",
     "build_hourly_outlook",
+    "hourly_percent_for_day",
     "hourly_visibility_for_day",
     "hourly_wind_for_day",
 ]

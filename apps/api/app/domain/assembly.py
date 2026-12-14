@@ -210,6 +210,7 @@ from app.domain.scoring import (
 from app.domain.timing import (
     HourlyOutlook,
     build_hourly_outlook,
+    hourly_percent_for_day,
     hourly_visibility_for_day,
     hourly_wind_for_day,
 )
@@ -1288,6 +1289,14 @@ async def assemble_forecast(
         (entry.time, entry.nm)
         for entry in (point_weather.hourly_visibility if point_weather else [])
     ]
+    hourly_sky_cover = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_sky_cover if point_weather else [])
+    ]
+    hourly_thunder = [
+        (entry.time, entry.value)
+        for entry in (point_weather.hourly_thunder if point_weather else [])
+    ]
     # Enrichment only, like guidance below: never cost the forecast itself.
     try:
         conditions.days = build_day_outlook(
@@ -1311,6 +1320,7 @@ async def assemble_forecast(
             },
             hourly_winds=hourly_winds,
             hourly_visibility=hourly_visibility,
+            hourly_thunder=hourly_thunder,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)
@@ -1369,6 +1379,16 @@ async def assemble_forecast(
         ),
         hourly_visibility=hourly_visibility_for_day(
             hourly_visibility,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_sky_cover=hourly_percent_for_day(
+            hourly_sky_cover,
+            now.astimezone(safe_zone(location.timezone)).date(),
+            location.timezone,
+        ),
+        hourly_thunder=hourly_percent_for_day(
+            hourly_thunder,
             now.astimezone(safe_zone(location.timezone)).date(),
             location.timezone,
         ),

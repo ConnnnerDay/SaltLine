@@ -1809,6 +1809,17 @@
             ],
             "title": "Rain Limit Pct"
           },
+          "sight_fishing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sight Fishing"
+          },
           "surf_threshold_ft": {
             "anyOf": [
               {
@@ -2078,6 +2089,17 @@
               }
             ],
             "title": "Rain Limit Pct"
+          },
+          "sight_fishing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sight Fishing"
           },
           "surf_threshold_ft": {
             "anyOf": [

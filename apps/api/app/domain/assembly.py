@@ -1351,6 +1351,8 @@ async def assemble_forecast(
             hourly_rain_pct=hourly_rain_pct,
             hourly_temp=hourly_temp,
             hourly_wind_dir=hourly_wind_dir,
+            current_events=currents.events if currents else None,
+            current_station=currents.station_name if currents else None,
         )
     except Exception:
         _logger.exception("day outlook failed for %s", location.id)

@@ -43,6 +43,7 @@ from app.providers.astronomy import (
     compute_solunar_times,
     compute_sun_times,
 )
+from app.providers.currents import CurrentEvent
 from app.providers.noaa_coops import TidePrediction
 from app.providers.nws import MarineDay, WeatherDay
 
@@ -191,6 +192,75 @@ def offshore_spans(
     return over_spans(
         {h: off_by_hour.get(h, -1.0) for h in wind_dir_by_hour}, day, tz_name, 0.0
     )
+
+
+class CurrentSpan(BaseModel):
+    """A stretch where the wind blows against the running tidal current:
+    the strongest wind and current in it, and which tide it is."""
+
+    start: datetime
+    end: datetime
+    kind: str
+    wind_kt: float
+    current_kt: float
+
+
+# Wind (kt) and current (kt) from which wind against the tide stacks up.
+OPPOSED_WIND_KT = 10.0
+OPPOSED_CURRENT_KT = 1.0
+# How far either side of a max flood or ebb the current counts as running.
+_RUNNING_HOURS = 2.5
+
+
+def wind_against_current_spans(
+    events: list[CurrentEvent],
+    wind_dir_by_hour: dict[int, float],
+    wind_by_hour: dict[int, float],
+    day: date,
+    tz_name: str,
+) -> list[CurrentSpan]:
+    """Hours the wind (10 kt+) blows against a running tidal current (1 kt+
+    at the nearest current station): wind from within 45 degrees of the way
+    the water runs. That's when inlets and channels stand up in steep,
+    close chop. Hours nearest a slack never count."""
+    zone = safe_zone(tz_name)
+    spans: list[CurrentSpan] = []
+    for hour in sorted(wind_by_hour):
+        wind = wind_by_hour[hour]
+        wind_from = wind_dir_by_hour.get(hour)
+        moment = datetime.combine(day, time(hour, 30), tzinfo=zone)
+        nearest = min(
+            events, key=lambda e: abs((e.time - moment).total_seconds()), default=None
+        )
+        opposed = (
+            nearest is not None
+            and wind_from is not None
+            and wind >= OPPOSED_WIND_KT
+            and nearest.kind != "slack"
+            and nearest.direction_deg is not None
+            and abs(nearest.speed_kt) >= OPPOSED_CURRENT_KT
+            and abs((nearest.time - moment).total_seconds()) <= _RUNNING_HOURS * 3600
+            and abs((wind_from - nearest.direction_deg + 180) % 360 - 180) <= 45
+        )
+        if not opposed or nearest is None:
+            continue
+        start = datetime.combine(day, time(hour), tzinfo=zone)
+        last = spans[-1] if spans else None
+        if last is not None and last.end == start and last.kind == nearest.kind:
+            last.end = start + timedelta(hours=1)
+            last.wind_kt = max(last.wind_kt, wind)
+            last.current_kt = max(last.current_kt, abs(nearest.speed_kt))
+        else:
+            spans.append(
+                CurrentSpan(
+                    start=start,
+                    end=start + timedelta(hours=1),
+                    kind=nearest.kind,
+                    wind_kt=wind,
+                    current_kt=abs(nearest.speed_kt),
+                )
+            )
+    return spans
 
 
 # Gusts named on a day for anyone without a wind limit of their own.
@@ -394,6 +464,10 @@ class DayOutlook(BaseModel):
     angler's own hours rather than the day's high."""
     offshore_wind: list[HourSpan] = []
     """Part-day stretches the wind blows off the land (`offshore_spans`)."""
+    wind_against_current: list[CurrentSpan] = []
+    """Stretches the wind opposes the running tide at `current_station`."""
+    current_station: str | None = None
+    """The NOAA current station those stretches come from."""
     muddy_water: str | None = None
     """Heavy rain that day or the day before: a note for inshore anglers."""
     rough: bool = False
@@ -452,6 +526,8 @@ def build_day_outlook(
     hourly_rain_pct: list[tuple[datetime, float]] | None = None,
     hourly_temp: list[tuple[datetime, float]] | None = None,
     hourly_wind_dir: list[tuple[datetime, float]] | None = None,
+    current_events: list[CurrentEvent] | None = None,
+    current_station: str | None = None,
 ) -> list[DayOutlook]:
     """*hourly_winds*: (time, kt) from an hourly forecast, when there is
     one; each style's best window avoids the hours too windy for it."""
@@ -493,6 +569,7 @@ def build_day_outlook(
                 wind,
                 waves,
                 wind_direction=marine.wind_direction,
+                swell=[(c.height_ft, c.period_s) for c in marine.swell],
                 # The zone forecast this day's wind but no seas: a harbor
                 # or bay zone that doesn't forecast waves.
                 waves_not_forecast=wind is not None and waves is None,
@@ -574,6 +651,14 @@ def build_day_outlook(
                     day,
                     tz_name,
                 ),
+                wind_against_current=wind_against_current_spans(
+                    current_events or [],
+                    hourly_first_for_day(hourly_wind_dir or [], day, tz_name),
+                    day_wind,
+                    day,
+                    tz_name,
+                ),
+                current_station=current_station,
                 rain_pct_by_hour=hourly_percent_for_day(
                     hourly_rain_pct or [], day, tz_name
                 ),

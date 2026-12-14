@@ -181,6 +181,8 @@ class MarineDay(BaseModel):
     wind_direction: str | None = None
     wave_low_ft: float | None = None
     wave_high_ft: float | None = None
+    # The day's wave trains ("Wave Detail"), largest first.
+    swell: list[SwellComponent] = []
 
 
 class SwellComponent(BaseModel):
@@ -544,6 +546,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
         day = MarineDay(label=label)
         winds: list[tuple[float, float]] = []
         seas: list[tuple[float, float]] = []
+        trains: list[SwellComponent] = []
         for text in texts:
             if day.wind_direction is None and (match := _WIND_DIR_RE.search(text)):
                 raw = match.group(1)
@@ -552,6 +555,14 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
                 winds.append(wind)
             if (sea := _sea_range(text)) is not None:
                 seas.append(sea)
+            trains.extend(parse_wave_detail(text))
+        # Each train once (by direction and period), at its biggest.
+        biggest: dict[tuple[str, int], SwellComponent] = {}
+        for train in trains:
+            key = (train.direction, train.period_s)
+            if key not in biggest or train.height_ft > biggest[key].height_ft:
+                biggest[key] = train
+        day.swell = sorted(biggest.values(), key=lambda c: c.height_ft, reverse=True)
         if winds:
             day.wind_low_kt = min(w[0] for w in winds)
             day.wind_high_kt = max(w[1] for w in winds)

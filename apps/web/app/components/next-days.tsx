@@ -65,6 +65,10 @@ export type DayOutlook = {
   rain_limit_pct?: number | null
   /** Stretches the wind blows off the land at 5 kt or more. */
   offshore_wind?: { start: string; end: string; peak: number }[] | null
+  /** Stretches the wind (10 kt+) blows against the running tide at
+   * `current_station`: steep chop in inlets and channels. */
+  wind_against_current?: { start: string; end: string; kind: string; wind_kt: number; current_kt: number }[] | null
+  current_station?: string | null
   /** Heavy rain that day or the day before: a note for inshore anglers. */
   muddy_water?: string | null
   /** Three or more days out: the hours and best window can shift. */
@@ -78,6 +82,12 @@ const METER: Record<string, string> = {
   Challenging: 'bg-accent',
   Poor: 'bg-danger-text',
   Unknown: 'bg-text-muted',
+}
+
+/** A NOAA current station's place, without its offset ("Fort Macon,
+ * 0.6 mile SE of" is near Fort Macon). */
+function stationPlace(name: string): string {
+  return name.replace(/,\s*[\d.]+\s*(mi|mile|miles|nmi|n\.mi)\b.*$/i, '').trim()
 }
 
 export function NextDays({
@@ -107,6 +117,7 @@ export function NextDays({
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
   const kayak = profile?.fishing_types?.includes('kayak') ?? false
+  const afloat = kayak || (profile?.fishing_types ?? []).some((type) => type === 'inshore' || type === 'offshore')
   // One height scale for every card's tide curve, so the days compare.
   const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
   const tideRange: [number, number] = tideHeights.length
@@ -267,6 +278,14 @@ export function NextDays({
                   shore, so paddling back is into the wind.
                 </p>
               )}
+              {afloat &&
+                day.wind_against_current?.map((span) => (
+                  <p key={span.start} className="text-xs leading-snug text-marginal-text">
+                    Wind against the {span.kind === 'ebb' ? 'outgoing' : 'incoming'} tide {spanText(span)}
+                    {day.current_station ? ` near ${stationPlace(day.current_station)}` : ''} ({speed(span.wind_kt, units)}{' '}
+                    wind on a {span.current_kt.toFixed(1)} kt current): inlets and channels stand up in steep, close chop.
+                  </p>
+                ))}
               {day.muddy_water && <p className="text-xs leading-snug text-text-muted">{day.muddy_water}</p>}
               {day.storms && day.storms.length > 0 && (
                 <p className="text-xs leading-snug text-nogo-text">

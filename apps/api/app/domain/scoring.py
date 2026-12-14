@@ -165,7 +165,13 @@ class StyleProfile:
     # In or at the water's edge (or launching through it): big surf is a
     # safety limit, not just points to be made up by a good bite.
     surf_cap: bool = False
+    # Afloat, short-period seas (period under twice the height in feet)
+    # are steep and stacked up: a rougher ride than the height alone says.
+    steep_seas_points: float = 0
 
+
+# Wave steepness (height / wavelength) from which seas count as steep.
+STEEP_SEAS = 0.022
 
 _SHORE_WIND = (8.0, 12.0, 16.0, 20.0, 25.0)
 _SHORE_WIND_POINTS = (14.0, 8.0, 2.0, -8.0, -16.0, -26.0)
@@ -256,6 +262,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         big_tide_points=-3,
         small_tide_points=1,
         strong_current_points=-5,
+        steep_seas_points=-6,
         alert_points={**_AFLOAT_ALERTS, "small craft advisory": -16},
     ),
     # A dock, seawall or bank on sheltered water (a sound, marsh, canal or
@@ -293,6 +300,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         onshore_points=0,
         rip_current=False,
         groundswell_points=-2,
+        steep_seas_points=-6,
         alert_points=_AFLOAT_ALERTS,
     ),
     "offshore": StyleProfile(
@@ -307,6 +315,7 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         groundswell_points=-4,
         big_tide_points=0,
         small_tide_points=0,
+        steep_seas_points=-5,
         alert_points={**_AFLOAT_ALERTS, "small craft advisory": -14},
     ),
 }
@@ -885,6 +894,28 @@ def score_conditions(
                     f"{height:g} ft groundswell at {period} s: big, powerful swell"
                     if profile.wave_noun == "seas"
                     else f"{height:g} ft groundswell at {period} s: heavy shorebreak"
+                ),
+            )
+        )
+
+    # Short, steep seas: 4 ft at 5 s pounds a boat where 4 ft at 10 s
+    # rolls under it. Steepness is height over deep-water wavelength
+    # (5.12 x period squared, in feet); from about 1 in 45 it's close-set
+    # chop. Afloat only (the beach's surf is scored above).
+    steep = [
+        (height, period)
+        for height, period in swell or []
+        if height >= 2 and period > 0 and height / (5.12 * period**2) >= STEEP_SEAS
+    ]
+    if steep and profile.steep_seas_points:
+        height, period = max(steep)
+        score += profile.steep_seas_points
+        factors.append(
+            ScoreFactor(
+                impact=profile.steep_seas_points,
+                description=(
+                    f"Steep seas ({height:g} ft at {period} s): "
+                    "close together, a rougher ride than the height says"
                 ),
             )
         )

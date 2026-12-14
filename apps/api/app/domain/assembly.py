@@ -713,11 +713,24 @@ def _next_local_midnight(now: datetime, tz_name: str) -> datetime:
     return datetime.combine(tomorrow, time.min, tzinfo=zone)
 
 
-def _max_current_on(currents: TidalCurrents | None, day: date) -> float | None:
-    """The day's fastest predicted current at the spot's current station."""
+def _max_current_on(
+    currents: TidalCurrents | None,
+    day: date,
+    tz_name: str,
+    after: datetime | None = None,
+) -> float | None:
+    """The day's fastest predicted current at the spot's current station;
+    with *after*, only what's still to come (today's score covers the rest
+    of today, so this afternoon's peak doesn't count at 9 PM)."""
     if currents is None:
         return None
-    speeds = [e.speed_kt for e in currents.events if e.time.date() == day]
+    zone = safe_zone(tz_name)
+    speeds = [
+        e.speed_kt
+        for e in currents.events
+        if e.time.astimezone(zone).date() == day
+        and (after is None or e.time >= after - timedelta(hours=1))
+    ]
     return max(speeds) if speeds else None
 
 
@@ -1242,7 +1255,9 @@ async def assemble_forecast(
         == local_today
     ]
     score_inputs["tide_strength"] = (tide_strength or {}).get(local_today)
-    score_inputs["max_current_kt"] = _max_current_on(currents, local_today)
+    score_inputs["max_current_kt"] = _max_current_on(
+        currents, local_today, location.timezone, after=now
+    )
     # A marine forecast that came in with wind but no seas is a harbor or
     # bay zone that doesn't forecast waves, not missing data.
     score_inputs["waves_not_forecast"] = (
@@ -1394,9 +1409,11 @@ async def assemble_forecast(
             max_current_by_day={
                 day: speed
                 for day in {
-                    e.time.date() for e in (currents.events if currents else [])
+                    e.time.astimezone(safe_zone(location.timezone)).date()
+                    for e in (currents.events if currents else [])
                 }
-                if (speed := _max_current_on(currents, day)) is not None
+                if (speed := _max_current_on(currents, day, location.timezone))
+                is not None
             },
             hourly_winds=hourly_winds,
             hourly_visibility=hourly_visibility,

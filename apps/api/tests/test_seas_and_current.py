@@ -113,3 +113,36 @@ def test_shore_styles_score_the_waves_at_the_beach() -> None:
     assert any(
         f.description == "Light surf (up to 3 ft near shore)" for f in surf.factors
     )
+
+
+def test_todays_strongest_current_counts_only_what_is_still_to_come() -> None:
+    """At 9 PM this afternoon's 2.5 kt ebb is over; tonight's 1.2 kt is
+    what a kayak still faces."""
+    from zoneinfo import ZoneInfo
+
+    from app.domain.assembly import _max_current_on
+    from app.providers.currents import TidalCurrents
+
+    ny = ZoneInfo("America/New_York")
+    currents = TidalCurrents(
+        station_id="x",
+        station_name="Inlet",
+        distance_miles=1.0,
+        events=[
+            CurrentEvent(
+                time=datetime(2026, 7, 1, 14, tzinfo=ny), kind="ebb", speed_kt=2.5
+            ),
+            CurrentEvent(
+                time=datetime(2026, 7, 1, 22, tzinfo=ny), kind="flood", speed_kt=1.2
+            ),
+            # 11 PM in New York is already tomorrow in UTC: still today here.
+            CurrentEvent(
+                time=datetime(2026, 7, 1, 23, tzinfo=ny), kind="slack", speed_kt=0.0
+            ),
+        ],
+    )
+    day = date(2026, 7, 1)
+    tz = "America/New_York"
+    assert _max_current_on(currents, day, tz) == 2.5
+    evening = datetime(2026, 7, 1, 21, tzinfo=ny)
+    assert _max_current_on(currents, day, tz, after=evening) == 1.2

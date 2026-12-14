@@ -686,8 +686,12 @@ def score_conditions(
     # A tide turning within 45 minutes of sunrise or sunset: the water
     # starts moving in low light, the classic bite. (Tides turn about every
     # six hours, so a wider window would catch one most days.)
+    # Today (*now* given) counts only a dawn or dusk that's still ahead: a
+    # turn at this morning's sunrise is no help at 9 PM.
     if sun_times and not sun_times.polar and tide_turns:
         for edge, name in ((sun_times.sunrise, "dawn"), (sun_times.sunset, "dusk")):
+            if now is not None and edge + _TIDE_TURN_WINDOW < now:
+                continue
             if any(abs(turn - edge) <= _TIDE_TURN_WINDOW for turn in tide_turns):
                 score += 3
                 factors.append(
@@ -808,13 +812,23 @@ def score_conditions(
         if not water_temperature.is_fallback:
             score += 1
 
+    # Today's score covers the rest of today, so a dawn or dusk bite still
+    # to come counts the same at noon as at 5 PM; one that's over doesn't.
     if now and sun_times and not sun_times.polar:
-        if abs(now - sun_times.sunrise) <= _DAWN_DUSK_WINDOW:
+        for edge, name in ((sun_times.sunrise, "Dawn"), (sun_times.sunset, "Dusk")):
+            if now > edge + _DAWN_DUSK_WINDOW:
+                continue
             score += 4
-            factors.append(ScoreFactor(impact=4, description="Dawn bite window"))
-        if abs(sun_times.sunset - now) <= _DAWN_DUSK_WINDOW:
-            score += 4
-            factors.append(ScoreFactor(impact=4, description="Dusk bite window"))
+            factors.append(
+                ScoreFactor(
+                    impact=4,
+                    description=(
+                        f"{name} bite window"
+                        if now >= edge - _DAWN_DUSK_WINDOW
+                        else f"{name} bite window still to come"
+                    ),
+                )
+            )
 
     if solunar:
         score += _SOLUNAR_RATING_BONUS.get(solunar.rating.value, 0)

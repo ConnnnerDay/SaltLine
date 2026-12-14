@@ -269,15 +269,31 @@ class TestDawnDuskWindow:
         )
         assert any(f.description == "Dusk bite window" for f in result.factors)
 
-    def test_midday_gets_neither(self) -> None:
+    def test_midday_counts_the_dusk_still_to_come(self) -> None:
+        """Today's score covers the rest of today: the same at noon as at
+        5 PM, with this evening's dusk bite ahead and dawn's over."""
         sunrise = datetime(2024, 7, 15, 6, 0, tzinfo=UTC)
         sunset = datetime(2024, 7, 15, 20, 0, tzinfo=UTC)
+        sun = _sun_times(sunrise, sunset)
         midday = datetime(2024, 7, 15, 13, 0, tzinfo=UTC)
+        late = datetime(2024, 7, 15, 17, 0, tzinfo=UTC)
+        result = score_conditions((5.0, 8.0), (1.0, 2.0), sun_times=sun, now=midday)
+        windows = [
+            f.description for f in result.factors if "bite window" in f.description
+        ]
+        assert windows == ["Dusk bite window still to come"]
+        later = score_conditions((5.0, 8.0), (1.0, 2.0), sun_times=sun, now=late)
+        assert later.score == result.score
+
+    def test_after_dusk_gets_neither(self) -> None:
+        sunrise = datetime(2024, 7, 15, 6, 0, tzinfo=UTC)
+        sunset = datetime(2024, 7, 15, 20, 0, tzinfo=UTC)
+        night = datetime(2024, 7, 15, 23, 0, tzinfo=UTC)
         result = score_conditions(
             (5.0, 8.0),
             (1.0, 2.0),
             sun_times=_sun_times(sunrise, sunset),
-            now=midday,
+            now=night,
         )
         assert not any("bite window" in f.description for f in result.factors)
 
@@ -810,6 +826,20 @@ class TestTides:
         assert (near.score or 0) == base + 3
         assert any("Tide turns near dawn" in f.description for f in near.factors)
         assert far.score == base
+
+    def test_tide_turn_at_a_dawn_already_past_does_not_count(self) -> None:
+        from datetime import timedelta
+
+        sun = SunTimes(sunrise=_NOW, sunset=_NOW + timedelta(hours=11))
+        evening = _NOW + timedelta(hours=14)
+        result = score_conditions(
+            (5.0, 8.0),
+            (1.0, 2.0),
+            sun_times=sun,
+            tide_turns=[_NOW + timedelta(minutes=30)],
+            now=evening,
+        )
+        assert not any("Tide turns near" in f.description for f in result.factors)
 
     def test_big_tides_help_bridges_and_worry_kayaks(self) -> None:
         def delta(style: str, strength: float) -> int:

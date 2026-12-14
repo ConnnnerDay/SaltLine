@@ -898,3 +898,20 @@ def test_text_without_otherwise_is_read_whole() -> None:
     )
     assert (result.wind_low_kt, result.wind_high_kt) == (10, 15)
     assert result.local_wind is None
+
+
+def test_marine_places_for_pins() -> None:
+    from app.domain.assembly import _marine_places
+    from app.providers.locations import ResolvedLocation
+
+    def loc(name: str, dynamic: bool) -> ResolvedLocation:
+        return ResolvedLocation(
+            id="x", name=name, state="CA", lat=34.0, lng=-118.5,
+            timezone="America/Los_Angeles", coops_station="", water_temp_station="",
+            ndbc_stations=[], nws_zone="PZZ655", temp_region="", conditions_region="",
+            temp_offset=0, is_dynamic=dynamic,
+        )  # fmt: skip
+
+    assert _marine_places(loc("Santa Monica", False)) == ("Santa Monica",)
+    assert _marine_places(loc("Near Santa Monica", True)) == ("Santa Monica",)
+    assert _marine_places(loc("12 mi NW of Santa Monica", True)) == ()

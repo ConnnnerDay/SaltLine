@@ -430,6 +430,18 @@ def _to_domain_location(location: ResolvedLocation) -> Location:
     )
 
 
+def _marine_places(location: ResolvedLocation) -> tuple[str, ...]:
+    """The place names a marine forecast's named area is matched against: a
+    curated spot's name, or a dropped pin's "Near <spot>" (within 5 miles).
+    A pin named "12 mi NW of <spot>" isn't at that spot, so it matches no
+    named area and reads the general wind."""
+    if not location.is_dynamic:
+        return (location.name,)
+    if location.name.startswith("Near "):
+        return (location.name.removeprefix("Near "),)
+    return ()
+
+
 async def _fetch_marine_zone(
     client: BoundedHTTPClient, zone: str, places: tuple[str, ...] = ()
 ) -> _FetchResult[MarineZoneConditions]:
@@ -921,7 +933,7 @@ async def assemble_forecast(
         tides_result,
         point_weather,
     ) = await asyncio.gather(
-        _fetch_marine_zone(client, location.nws_zone, (location.name,)),
+        _fetch_marine_zone(client, location.nws_zone, _marine_places(location)),
         _fetch_water_temp(client, location.water_temp_station),
         _fetch_buoy(client, location.ndbc_stations, now),
         fetch_point_alerts(client, location.lat, location.lng),

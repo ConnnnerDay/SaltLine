@@ -1275,3 +1275,21 @@ def test_sinker_weights_read_fractions_and_pounds() -> None:
     assert _max_ounces("1/4-1/2 oz split shot") == 0.5
     assert _max_ounces("8 oz to 1 lb bank sinker") == 16
     assert _max_ounces("None") is None
+
+
+def test_deep_and_offshore_boat_fish_are_out_of_an_inshore_boats_reach() -> None:
+    from app.domain.personalize import unreachable_ids
+
+    out = unreachable_ids({"inshore"})
+    # Deep-drop and offshore-trolling fish, not just federal-waters ones.
+    for fish in (
+        "sablefish-black-cod",
+        "longspine-thornyhead",
+        "opakapaka-pink-snapper",
+        "striped-marlin",
+        "yellowfin-tuna",
+    ):
+        assert fish in out, fish
+    # An inshore boat's reef and nearshore fish stay in reach.
+    for fish in ("red-snapper", "gag-grouper", "canary-rockfish", "white-seabass"):
+        assert fish not in out, fish

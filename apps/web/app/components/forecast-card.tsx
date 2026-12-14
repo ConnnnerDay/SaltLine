@@ -10,7 +10,7 @@ import { SinkerIcon } from './how-art'
 import { HookIt } from './hook-it'
 import { hooksFor } from '@/lib/hook-bait'
 import { runsFor } from '@/lib/runs'
-import { sinkerAdvice } from '@/lib/sinker'
+import { nearShoreWaves, sinkerAdvice } from '@/lib/sinker'
 import { bagPhrase, sizePhrase } from '@/lib/size-rule'
 import { SizeRuler } from './size-ruler'
 import { KeepCheck } from './keep-check'
@@ -1151,11 +1151,14 @@ function RigsAndTips({
   guidance,
   profile = null,
   conditions = null,
+  shoreWaves,
   spot = null,
 }: {
   guidance: FishingGuidance
   profile?: Preferences | null
   conditions?: { wind_range_kt: [number, number] | null; wave_range_ft: [number, number] | null } | null
+  /** The waves at the beach for sinker sizing (`nearShoreWaves`). */
+  shoreWaves?: { range: [number, number] | null; label: string }
   /** Where and when: picks the bait that can be caught here this month. */
   spot?: {
     lat?: number
@@ -1167,7 +1170,12 @@ function RigsAndTips({
   } | null
 }) {
   const waters = watersFor(profile)
-  const sinkers = sinkerAdvice(waters.slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt)
+  const sinkers = sinkerAdvice(
+    waters.slice(0, 3),
+    shoreWaves ? shoreWaves.range : conditions?.wave_range_ft,
+    conditions?.wind_range_kt,
+    shoreWaves?.label,
+  )
   // Where, how and with what they fish (rig-fit.ts): a pick's main rig
   // is the one that suits them, and rigs their bait choices rule out
   // (lures, live bait) are left off with a note.
@@ -1666,6 +1674,16 @@ export function ForecastCard({
 
   const verdict = score?.verdict ?? 'Unknown'
   const conditions = forecast.conditions
+  // The waves a shore angler's sinker fights: the beach's surf, not the
+  // marine forecast's seas further out.
+  const shoreWaves = nearShoreWaves(
+    (conditions as { weather?: { surf_zone?: { periods?: { surf_height: string | null }[] } | null } | null } | null)
+      ?.weather?.surf_zone?.periods?.[0]?.surf_height,
+    (forecast.hourly_outlook?.hours ?? [])
+      .filter((hour) => new Date(hour.time).getTime() >= Date.parse(forecast.generated_at) - 3_600_000)
+      .map((hour) => hour.wave_ft),
+    conditions?.wave_range_ft,
+  )
   const waterTemp = conditions?.water_temperature
   const sourcesDown = forecast.sources.filter((source) => source.state !== 'ok').length
   const weatherNow = (
@@ -2088,6 +2106,7 @@ export function ForecastCard({
                             guidance={forecast.recommendations}
                             profile={profile}
                             conditions={conditions}
+                            shoreWaves={shoreWaves}
                             spot={{
                               ...forecast.location,
                               at: forecast.generated_at,
@@ -2130,7 +2149,7 @@ export function ForecastCard({
                           .filter(
                             (row) =>
                               row.kind !== 'weight' ||
-                              sinkerAdvice(watersFor(profile).slice(0, 3), conditions?.wave_range_ft, conditions?.wind_range_kt).length === 0,
+                              sinkerAdvice(watersFor(profile).slice(0, 3), shoreWaves.range, conditions?.wind_range_kt).length === 0,
                           )
                           .map((row) => (
                           <div key={row.kind} className="contents">

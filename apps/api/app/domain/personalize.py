@@ -106,11 +106,38 @@ def _boat_only_ids() -> frozenset[str]:
 _BOAT_KINDS = {"inshore"}
 
 
+# A boat fish's rig that says it's offshore fishing: deep-drop gear, an
+# electric reel, an offshore trolling spread or offshore banks.
+_OFFSHORE_RIG_RE = re.compile(
+    r"deep[- ]?drop|electric reel|offshore (?:trolling|banks|trips|reef)|\boffshore\b",
+    re.IGNORECASE,
+)
+# "at 150-400 ft": the shallowest depth the rig names.
+_RIG_DEPTH_RE = re.compile(r"\b(\d{2,4})\s*(?:-|to|–)\s*\d{2,4}\s*ft\b", re.IGNORECASE)
+# From this depth (ft) a fish is offshore fishing, not an inshore boat's.
+OFFSHORE_DEPTH_FT = 150
+# Offshore fish whose rig text doesn't say so.
+_OFFSHORE_EXTRA = frozenset({"pacific-bluefin-tuna"})
+
+
+def _is_offshore_fish(species: dict[str, Any]) -> bool:
+    if species.get("federal_waters_only") or species["id"] in _OFFSHORE_EXTRA:
+        return True
+    if species.get("access") != "boat":
+        return False
+    rig = str(species.get("rig") or "")
+    if _OFFSHORE_RIG_RE.search(rig):
+        return True
+    depth = _RIG_DEPTH_RE.search(rig)
+    return depth is not None and int(depth.group(1)) >= OFFSHORE_DEPTH_FT
+
+
 @lru_cache(maxsize=1)
 def _federal_only_ids() -> frozenset[str]:
-    """Fish that live only in federal waters, miles offshore (tunas,
-    billfish, tilefish): out of reach of an inshore boat."""
-    return frozenset(s["id"] for s in load_catalogue() if s.get("federal_waters_only"))
+    """Offshore fish: federal-waters fish (tunas, billfish, tilefish) and
+    boat fish fished deep or far out (deep-drop rockfish and snappers,
+    offshore trolling): out of reach of an inshore boat."""
+    return frozenset(s["id"] for s in load_catalogue() if _is_offshore_fish(s))
 
 
 def unreachable_ids(fishing_kinds: set[str]) -> frozenset[str]:

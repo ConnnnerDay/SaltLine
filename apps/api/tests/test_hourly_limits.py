@@ -39,6 +39,26 @@ def test_grid_extras_convert_units_and_spread_rain() -> None:
     assert len(rain) == 6 and all(r.value == 2.0 for r in rain)
 
 
+def test_all_zero_waves_are_a_land_cell_not_flat_water() -> None:
+    def grid(*meters: float) -> dict[str, object]:
+        return {
+            "properties": {
+                "waveHeight": {
+                    "values": [
+                        {
+                            "validTime": f"2026-12-14T{12 + i:02d}:00:00+00:00/PT1H",
+                            "value": m,
+                        }
+                        for i, m in enumerate(meters)
+                    ]
+                }
+            }
+        }
+
+    assert parse_grid_extras(grid(0, 0, 0))[1] == []
+    assert [w.value for w in parse_grid_extras(grid(0, 0.3, 0))[1]] == [0, 1.0, 0]
+
+
 def test_a_gusty_afternoon_is_only_those_hours() -> None:
     spans = over_spans(
         {9: 12, 13: 22, 14: 26, 15: 18, 16: 24}, date(2026, 12, 14), TZ, 20

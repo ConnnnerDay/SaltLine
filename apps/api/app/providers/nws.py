@@ -454,6 +454,10 @@ def parse_grid_extras(
         for time, meters in _grid_hours(grid, "waveHeight")
         if meters >= 0
     ]
+    if waves and all(wave.value == 0 for wave in waves):
+        # Days of exactly 0 ft is a grid cell over land, not flat water: no
+        # wave forecast here (the marine seas and buoys take over).
+        waves = []
     rain = [
         HourlyValue(time=time, value=mm)
         for time, mm in _grid_hours(grid, "quantitativePrecipitation", spread=True)

@@ -14,6 +14,7 @@ import { KnotLevelBadge } from '@/app/components/knot-level-badge'
 import { internalApiFetch } from '@/lib/internal-api-client'
 import { KNOT_LEVEL, METHOD_LABEL, PLACE_LABEL, knotsFor, rigFit, type RigFit } from '@/lib/rig-fit'
 import { localizeText } from '@/lib/units'
+import { HeadArt } from '@/app/components/head-art'
 
 export const metadata: Metadata = { title: 'Rigs & knots' }
 
@@ -87,31 +88,34 @@ export default async function RigsPage() {
     <main>
       <Container>
         <div className="flex flex-col gap-10 py-10 pb-16 sm:py-14">
-          <header>
-            <h1 className="page-title">Rigs &amp; knots</h1>
-            <p className="mt-3 max-w-2xl text-text-muted">
-              Twelve rigs cover nearly everything from the beach, the pier, the kayak and the boat, out to the deep ledges, and a handful of knots
-              ties all of them.
-            </p>
-            {!fit.yours.length && (
-              <p className="mt-2 max-w-2xl text-sm text-text-muted">
-                <Link href="/preferences" className="font-semibold text-primary">
-                  Tell us where and how you fish
-                </Link>{' '}
-                and the rigs and knots for you will come first.
+          <header className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="page-title">Rigs &amp; knots</h1>
+              <p className="mt-3 max-w-2xl text-text-muted">
+                Twelve rigs cover nearly everything from the beach, the pier, the kayak and the boat, out to the deep ledges, and a handful of knots
+                ties all of them.
               </p>
-            )}
-            <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-2 text-sm">
-              {chips.map((title) => (
-                <a
-                  key={title}
-                  href={`#${slug(title)}`}
-                  className="rounded-full border border-border bg-surface px-3 py-1 font-semibold text-text no-underline hover:border-primary"
-                >
-                  {title}
-                </a>
-              ))}
-            </nav>
+              {!fit.yours.length && (
+                <p className="mt-2 max-w-2xl text-sm text-text-muted">
+                  <Link href="/preferences" className="font-semibold text-primary">
+                    Tell us where and how you fish
+                  </Link>{' '}
+                  and the rigs and knots for you will come first.
+                </p>
+              )}
+              <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-2 text-sm">
+                {chips.map((title) => (
+                  <a
+                    key={title}
+                    href={`#${slug(title)}`}
+                    className="rounded-full border border-border bg-surface px-3 py-1 font-semibold text-text no-underline hover:border-primary"
+                  >
+                    {title}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <HeadArt kind="rigs" />
           </header>
 
           {fit.yours.length > 0 && (

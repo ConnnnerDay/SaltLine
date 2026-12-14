@@ -36,6 +36,7 @@ import { PLACE_LABEL, PLACE_PHRASE } from '@/lib/rig-fit'
 import { RIGS, rigHref } from '@/lib/rigs'
 import { localizeText } from '@/lib/units'
 import type { LegalNow } from '@/app/fish/fish-guide'
+import { HeadArt } from '@/app/components/head-art'
 
 export const metadata: Metadata = { title: 'Catch your own bait' }
 
@@ -128,23 +129,26 @@ export default async function BaitPage() {
       <OpenHashTarget />
       <Container>
         <div className="flex flex-col gap-10 py-10 pb-16 sm:py-14">
-          <header className="max-w-2xl">
-            <h1 className="page-title">Catch your own bait</h1>
-            <p className="mt-3 text-text-muted">
-              Fresh bait you catch yourself beats anything from the shop, and it&apos;s what the fish around you are
-              already eating.
-              {home && coast && (
-                <>
-                  {' '}
-                  Seasons are for the {COAST_LABEL[coast]} coast around{' '}
-                  <strong className="text-text">{home.name}</strong> in {MONTHS[month - 1]}.
-                </>
-              )}
-            </p>
-            <p className="mt-2 text-sm text-text-muted">
-              Bait rules (licenses, cast-net size, limits, closed shellfish areas, pier rules) vary by state and place:
-              check before you go.
-            </p>
+          <header className="flex items-start justify-between gap-6">
+            <div className="max-w-2xl">
+              <h1 className="page-title">Catch your own bait</h1>
+              <p className="mt-3 text-text-muted">
+                Fresh bait you catch yourself beats anything from the shop, and it&apos;s what the fish around you are
+                already eating.
+                {home && coast && (
+                  <>
+                    {' '}
+                    Seasons are for the {COAST_LABEL[coast]} coast around{' '}
+                    <strong className="text-text">{home.name}</strong> in {MONTHS[month - 1]}.
+                  </>
+                )}
+              </p>
+              <p className="mt-2 text-sm text-text-muted">
+                Bait rules (licenses, cast-net size, limits, closed shellfish areas, pier rules) vary by state and place:
+                check before you go.
+              </p>
+            </div>
+            <HeadArt kind="bait" />
           </header>
 
           {!said && (

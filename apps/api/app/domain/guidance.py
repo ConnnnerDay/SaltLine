@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from enum import Enum
 from functools import lru_cache
@@ -1824,6 +1825,20 @@ def _season_reason(species: dict[str, Any], month: int) -> str:
     return f"Off-season in {name}"
 
 
+_SEEN_POINTS = (0.0, 15.0, 20.0, 25.0)
+
+
+def seen_points(reports: int) -> float:
+    """The lift for a fish reported near the spot lately: 15 for one
+    report, up to 25 for three or more."""
+    return _SEEN_POINTS[min(max(reports, 0), len(_SEEN_POINTS) - 1)]
+
+
+def seen_reason(reports: int, days: int) -> str:
+    plural = "s" if reports != 1 else ""
+    return f"Reported near here lately ({reports} iNaturalist report{plural} in {days} days)"
+
+
 # A spawning note that puts the fish out of reach of the shore ("spawn in
 # open water offshore"), versus one that brings them in or past it (inlets,
 # the surf, a fall "run" past the piers).
@@ -2270,8 +2285,18 @@ def build_fishing_guidance(
     max_picks: int = MAX_PICKS,
     resident: bool | None = None,
     permits: frozenset[str] | None = None,
+    seen_nearby: Mapping[str, int] | None = None,
+    seen_days: int = 45,
 ) -> FishingGuidance:
-    picks: dict[str, list[tuple[float, SpeciesPick]]] = {
+    """*seen_nearby*: {catalogue id: reports} of fish reported around the
+    spot in the last *seen_days* (iNaturalist). Being reported here lately
+    lifts a fish up the list and overrides its usual months: it's evidence
+    of what's actually around, which the calendar only guesses at."""
+    seen_nearby = seen_nearby or {}
+    # (pick score, in-season score, pick): the pick's score includes the
+    # lift for being reported nearby; the in-season score doesn't, since
+    # "N fish in their best water" is about the water, not the reports.
+    picks: dict[str, list[tuple[float, float, SpeciesPick]]] = {
         "shore": [],
         "boat": [],
         "tidal": [],
@@ -2298,13 +2323,22 @@ def build_fishing_guidance(
             hour=hour,
         )
         run = _active_run(species["id"], region, month, zone)
-        score = max(
+        seen = seen_nearby.get(species["id"], 0)
+        season_points = _season_points(species, month)
+        base = max(
             0.0,
             temp_points
-            + _season_points(species, month)
+            + season_points
             + _spawn_points(species, month, water_temp_f)
             + (_RUN_POINTS if run else 0.0)
             + modifier,
+        )
+        # Still being reported here: not off-season after all.
+        score = min(
+            100.0,
+            base
+            + seen_points(seen)
+            + (-season_points if season_points < 0 and seen else 0.0),
         )
         if score < SCORE_THRESHOLD:
             continue
@@ -2343,20 +2377,24 @@ def build_fishing_guidance(
         pool.append(
             (
                 score,
+                base,
                 SpeciesPick(
                     id=species["id"],
                     name=species["name"],
                     score=round(score),
                     tier=_tier(score),
                     reasons=[
+                        *([seen_reason(seen, seen_days)] if seen else []),
                         _temperature_reason(
                             species, water_temp_f, water_temp_is_fallback
                         ),
-                        # A run on here now outranks the fish's general
-                        # months: never "Off-season" beside the run.
+                        # A run on here now, or fish still being reported
+                        # here, outrank the fish's general months: never
+                        # "Off-season" beside them.
                         *(
                             []
-                            if run and _season_reason(species, month).startswith("Off")
+                            if (run or seen)
+                            and _season_reason(species, month).startswith("Off")
                             else [_season_reason(species, month)]
                         ),
                         *_spawn_reasons(species, month, water_temp_f),
@@ -2378,9 +2416,10 @@ def build_fishing_guidance(
 
     # Stable: ties keep catalogue order (roughly most-targeted first).
     for pool in picks.values():
-        pool.sort(key=lambda item: item[0], reverse=True)
+        # On a tie, a fish reported nearby lately first.
+        pool.sort(key=lambda item: (item[0], item[0] - item[1]), reverse=True)
 
-    top_picks = [pick for _, pick in picks["shore"][:max_picks]]
+    top_picks = [pick for _, _, pick in picks["shore"][:max_picks]]
     return FishingGuidance(
         basis=GuidanceBasis(
             water_temp_f=water_temp_f,
@@ -2395,7 +2434,7 @@ def build_fishing_guidance(
         season_fish=[
             SeasonFish(
                 id=pick.id,
-                score=pick.score,
+                score=round(base),
                 targets=pick.targets,
                 boat=boat,
                 release_only=release,
@@ -2405,11 +2444,12 @@ def build_fishing_guidance(
                 (True, False, picks["boat"]),
                 (False, True, picks["release"]),
             )
-            for _, pick in pool
+            for _, base, pick in pool
+            if base >= SCORE_THRESHOLD
         ],
-        boat_species=[pick for _, pick in picks["boat"][:max_picks]],
-        tidal_species=[pick for _, pick in picks["tidal"][:max_picks]],
-        release_species=[pick for _, pick in picks["release"][:max_picks]],
+        boat_species=[pick for _, _, pick in picks["boat"][:max_picks]],
+        tidal_species=[pick for _, _, pick in picks["tidal"][:max_picks]],
+        release_species=[pick for _, _, pick in picks["release"][:max_picks]],
         tackle_note=_tackle_note(wave_range_ft),
         pack=build_pack_for_today(
             top_picks,

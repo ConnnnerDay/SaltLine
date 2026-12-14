@@ -182,3 +182,67 @@ async def fetch_recent_sightings(
         return None
     _cache[key] = (time.monotonic(), result)
     return result
+
+
+# What's been reported around a spot lately, for "What's biting" (not the
+# "Fish seen nearby" panel above). Fish reported here recently are evidence
+# the season-and-temperature model can't give. A shorter window than the
+# panel's, since a fish seen two months ago may have moved on by now.
+SEEN_DAYS = 45
+SEEN_LIMIT = 50
+
+
+class SeenCount(BaseModel):
+    name: str
+    scientific_name: str
+    count: int
+
+
+_seen_cache: dict[str, tuple[float, list[SeenCount]]] = {}
+
+
+def parse_seen_counts(counts: dict[str, Any]) -> list[SeenCount]:
+    out: list[SeenCount] = []
+    for row in counts.get("results", []):
+        taxon = row.get("taxon") or {}
+        count = int(row.get("count") or 0)
+        if count <= 0:
+            continue
+        out.append(
+            SeenCount(
+                name=str(taxon.get("preferred_common_name") or ""),
+                scientific_name=str(taxon.get("name") or ""),
+                count=count,
+            )
+        )
+    return out
+
+
+async def fetch_seen_counts(
+    client: BoundedHTTPClient, lat: float, lng: float, now: datetime
+) -> list[SeenCount] | None:
+    """Species reported within RADIUS_KM of the spot in the last SEEN_DAYS.
+
+    The point goes out rounded to 2 decimals (about half a mile): plenty for
+    a 15-mile circle, and a dropped pin's exact spot never leaves the app.
+    """
+    key = f"{lat:.2f},{lng:.2f}"
+    cached = _seen_cache.get(key)
+    if cached and time.monotonic() - cached[0] < CACHE_TTL:
+        return cached[1]
+    since = (now - timedelta(days=SEEN_DAYS)).date().isoformat()
+    query = (
+        f"lat={lat:.2f}&lng={lng:.2f}&radius={RADIUS_KM}&taxon_id={FISH_TAXA}"
+        f"&without_taxon_id={FRESHWATER_FAMILIES}&quality_grade=research"
+        f"&d1={since}&per_page={SEEN_LIMIT}"
+    )
+    try:
+        counts = await client.get_json(
+            f"{API}/observations/species_counts?{query}", headers=_HEADERS
+        )
+    except Exception:  # enrichment only
+        logger.warning("iNaturalist species counts unavailable", exc_info=True)
+        return None
+    result = parse_seen_counts(counts if isinstance(counts, dict) else {})
+    _seen_cache[key] = (time.monotonic(), result)
+    return result

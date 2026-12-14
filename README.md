@@ -20,7 +20,7 @@ go, what's biting, and how to rig for it, all fitted to how you fish.
   usual times and tide) changes the score, the best window, the fish list,
   the rigs and the sinker sizes.
 - **What's biting.** Fish ranked for the spot, season and water
-  temperature, with bait, rig, hook and sinker for each, and recent nearby
+  temperature, and lifted when people have reported them nearby lately, with bait, rig, hook and sinker for each, and recent nearby
   sightings.
 - **Rules.** State size, bag and season rules per fish (resident or not,
   shore or boat, with your permits), "Can I keep it?" with a measuring
@@ -57,7 +57,8 @@ All free and public, no API keys:
   temperature), surf zone forecasts and alerts
 - **NOAA CO-OPS:** tide predictions, tidal currents, water temperature
 - **NDBC buoys:** waves, wind and water temperature
-- **iNaturalist:** recent fish sightings near a spot
+- **iNaturalist:** recent fish sightings near a spot, which also lift those
+  fish in "What's biting"
 - Sun, moon and solunar times are calculated in the app.
 
 ## Run it

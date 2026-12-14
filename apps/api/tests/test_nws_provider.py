@@ -855,3 +855,46 @@ def test_marine_periods_read_as_the_forecast_says_not_one_envelope() -> None:
     assert tonight.wind_start_kt == (10.0, 15.0) and tonight.wind_end_kt == (20.0, 25.0)
     assert tonight.seas_start_ft == (3.0, 5.0) and tonight.seas_end_ft == (5.0, 7.0)
     assert mon.seas_start_ft == (8.0, 11.0) and mon.seas_end_ft == (10.0, 13.0)
+
+
+_LOCAL_TEXT = (
+    "Malibu to Santa Monica and the San Pedro Channel, NE wind 15 to 25 kt "
+    "becoming N 10 to 20 kt this afternoon. Otherwise, N wind 10 to 15 kt "
+    "becoming NW 5 to 10 kt this afternoon. Seas 2 to 3 ft."
+)
+
+
+def test_named_area_wind_isnt_given_to_the_rest_of_the_zone() -> None:
+    """A spot outside the named area reads the "Otherwise" wind, with the
+    named area's stronger wind as a note."""
+    result = parse_marine_zone_conditions(
+        [_period(_LOCAL_TEXT, "Today")], ("Huntington Beach",)
+    )
+    assert (result.wind_low_kt, result.wind_high_kt) == (5, 15)
+    assert result.wind_direction == "N"
+    assert (result.wave_low_ft, result.wave_high_ft) == (2, 3)
+    assert result.local_wind is not None
+    assert result.local_wind.area == "Malibu to Santa Monica and the San Pedro Channel"
+    assert result.local_wind.direction == "NE"
+    assert result.local_wind.wind_kt == (10, 25)
+    assert result.periods[0].wind_start_kt == (10, 15)
+    assert result.periods[0].local_wind == result.local_wind
+    assert result.days[0].wind_high_kt == 15
+
+
+def test_spot_in_the_named_area_keeps_its_wind() -> None:
+    for place in ("Santa Monica", "Malibu", "Cabrillo Beach (San Pedro)"):
+        result = parse_marine_zone_conditions([_period(_LOCAL_TEXT, "Today")], (place,))
+        assert (result.wind_low_kt, result.wind_high_kt) == (10, 25), place
+        assert result.periods[0].wind_end_kt == (10, 20)
+        assert (result.wave_low_ft, result.wave_high_ft) == (2, 3)
+        assert result.local_wind is None
+
+
+def test_text_without_otherwise_is_read_whole() -> None:
+    result = parse_marine_zone_conditions(
+        [_period("SW wind 10 to 15 kt. Seas 2 to 3 ft.", "Today")],
+        ("Huntington Beach",),
+    )
+    assert (result.wind_low_kt, result.wind_high_kt) == (10, 15)
+    assert result.local_wind is None

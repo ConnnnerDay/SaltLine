@@ -430,14 +430,14 @@ def _to_domain_location(location: ResolvedLocation) -> Location:
 
 
 async def _fetch_marine_zone(
-    client: BoundedHTTPClient, zone: str
+    client: BoundedHTTPClient, zone: str, places: tuple[str, ...] = ()
 ) -> _FetchResult[MarineZoneConditions]:
     if not zone:
         return _FetchResult(
             value=None, error="no NWS marine zone assigned to this location"
         )
     try:
-        value = await fetch_marine_zone_conditions(client, zone)
+        value = await fetch_marine_zone_conditions(client, zone, places)
     except ProviderError as exc:
         return _FetchResult(value=None, error=str(exc))
     except Exception as exc:  # a parser bug must not 500 the whole forecast
@@ -873,7 +873,7 @@ async def assemble_forecast(
         tides_result,
         point_weather,
     ) = await asyncio.gather(
-        _fetch_marine_zone(client, location.nws_zone),
+        _fetch_marine_zone(client, location.nws_zone, (location.name,)),
         _fetch_water_temp(client, location.water_temp_station),
         _fetch_buoy(client, location.ndbc_stations, now),
         fetch_point_alerts(client, location.lat, location.lng),

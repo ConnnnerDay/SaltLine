@@ -110,6 +110,68 @@ def _wind_range(text: str) -> tuple[float, float] | None:
     return min(lows), max(highs)
 
 
+_OTHERWISE_RE = re.compile(r"(?:^|(?<=\.))\s*Otherwise,\s*", re.IGNORECASE)
+_AREA_SPLIT_RE = re.compile(r",|\s+to\s+|\s+and\s+", re.IGNORECASE)
+_AREA_GENERIC_RE = re.compile(
+    r"\s+(?:channel|bay|sound|waters?|coast|harbou?r|passage|strait)$", re.IGNORECASE
+)
+
+
+def _area_places(area: str) -> list[str]:
+    """ "Malibu to Santa Monica and the San Pedro Channel" -> ["Malibu",
+    "Santa Monica", "San Pedro"]: the place names a local clause names."""
+    out: list[str] = []
+    for part in _AREA_SPLIT_RE.split(area):
+        name = re.sub(r"^\s*the\s+", "", part.strip(), flags=re.IGNORECASE)
+        name = _AREA_GENERIC_RE.sub("", name).strip()
+        if len(name) >= 4:
+            out.append(name)
+    return out
+
+
+class LocalWind(BaseModel):
+    """A named part of a marine zone whose wind differs from the rest."""
+
+    area: str
+    direction: str | None = None
+    wind_kt: tuple[float, float]
+
+
+def _for_spot(text: str, places: tuple[str, ...] = ()) -> tuple[str, LocalWind | None]:
+    """A marine period's text as it applies to one spot, plus a note on a
+    named area's different wind.
+
+    Some forecasts single out part of the zone first: "Malibu to Santa
+    Monica and the San Pedro Channel, NE wind 15 to 25 kt. Otherwise, N
+    wind 10 to 15 kt." Reading every number would give the whole zone the
+    named area's wind. A spot whose name matches one of the named places
+    reads that area's wind (and the seas); every other spot reads what follows
+    "Otherwise" and gets the named area's wind as a note."""
+    match = _OTHERWISE_RE.search(text)
+    if match is None or match.start() == 0:
+        return text, None
+    local, general = text[: match.start()], text[match.end() :]
+    area = local.split(",", 1)[0].strip()
+    local_wind = _wind_range(local)
+    if local_wind is None or _wind_range(general) is None or len(area) > 120:
+        return text, None
+    named = _area_places(area)
+    if any(
+        re.search(rf"\b{re.escape(name)}\b", place, re.IGNORECASE)
+        for name in named
+        for place in places
+    ):
+        # The named area's wind, then the rest (seas, wave detail) without
+        # the other wind sentence.
+        first, _, rest = general.partition(". ")
+        return f"{local.strip()} {rest if 'kt' in first else general}", None
+    direction = None
+    if dir_match := _WIND_DIR_RE.search(local):
+        raw = dir_match.group(1)
+        direction = _DIR_MAP.get(raw.lower(), raw.upper())
+    return general, LocalWind(area=area, direction=direction, wind_kt=local_wind)
+
+
 def _sea_range(text: str) -> tuple[float, float] | None:
     """Every sea height in a period's seas/waves sentence ("Seas 4 to 5 ft,
     building to 5 to 7 ft"; "1 foot or less, then around 2 ft") as one
@@ -206,6 +268,8 @@ class MarinePeriod(BaseModel):
     wind_end_kt: tuple[float, float] | None = None
     seas_start_ft: tuple[float, float] | None = None
     seas_end_ft: tuple[float, float] | None = None
+    # A named part of the zone with different wind (`_for_spot`).
+    local_wind: LocalWind | None = None
 
 
 class MarineZoneConditions(BaseModel):
@@ -225,6 +289,9 @@ class MarineZoneConditions(BaseModel):
     swell: list[SwellComponent] = []
     # The first few periods as they read (`parse_marine_periods`).
     periods: list[MarinePeriod] = []
+    # Rest of today: a named part of the zone with different wind
+    # (`_for_spot`), when the spot isn't in it.
+    local_wind: LocalWind | None = None
 
 
 class WeatherNow(BaseModel):
@@ -472,7 +539,9 @@ def todays_periods(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [first]
 
 
-def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneConditions:
+def parse_marine_zone_conditions(
+    periods: list[dict[str, Any]], places: tuple[str, ...] = ()
+) -> MarineZoneConditions:
     """Extract wind and wave ranges from NWS marine forecast periods.
 
     Reads the rest of today's periods (`todays_periods`) and regex-parses
@@ -482,9 +551,11 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
     wind_ranges: list[tuple[float, float]] = []
     wave_ranges: list[tuple[float, float]] = []
     wind_directions: list[str] = []
+    local_wind: LocalWind | None = None
 
     for period in todays_periods(periods):
-        text = period.get("detailedForecast", "")
+        text, note = _for_spot(str(period.get("detailedForecast") or ""), places)
+        local_wind = local_wind or note
 
         dir_match = _WIND_DIR_RE.search(text)
         if dir_match:
@@ -499,6 +570,7 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
 
     conditions = MarineZoneConditions(
         wind_direction=wind_directions[0] if wind_directions else None,
+        local_wind=local_wind,
     )
     if wind_ranges:
         conditions.wind_low_kt = min(w[0] for w in wind_ranges)
@@ -506,8 +578,8 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
     if wave_ranges:
         conditions.wave_low_ft = min(s[0] for s in wave_ranges)
         conditions.wave_high_ft = max(s[1] for s in wave_ranges)
-    conditions.days = parse_marine_zone_days(periods)
-    conditions.periods = parse_marine_periods(periods)
+    conditions.days = parse_marine_zone_days(periods, places)
+    conditions.periods = parse_marine_periods(periods, places=places)
     conditions.swell = parse_wave_detail(
         next(
             (
@@ -556,13 +628,13 @@ def _first_and_last(
 
 
 def parse_marine_periods(
-    periods: list[dict[str, Any]], count: int = 4
+    periods: list[dict[str, Any]], count: int = 4, places: tuple[str, ...] = ()
 ) -> list[MarinePeriod]:
     """The first *count* marine periods, each with the wind and seas it
     starts and ends with (the first and last ranges its text names)."""
     out: list[MarinePeriod] = []
     for period in periods[:count]:
-        text = str(period.get("detailedForecast") or "")
+        text, note = _for_spot(str(period.get("detailedForecast") or ""), places)
         winds = [
             (0.0 if under or or_less else float(low), float(high or low))
             for under, low, high, or_less in _WIND_SPEED_RE.findall(
@@ -593,6 +665,7 @@ def parse_marine_periods(
                 wind_end_kt=wind_end,
                 seas_start_ft=seas_start,
                 seas_end_ft=seas_end,
+                local_wind=note,
             )
         )
     return out
@@ -605,7 +678,9 @@ def _is_night_period(name: str) -> bool:
     return ("night" in low) and " and " not in low
 
 
-def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
+def parse_marine_zone_days(
+    periods: list[dict[str, Any]], places: tuple[str, ...] = ()
+) -> list[MarineDay]:
     """Group marine forecast periods into calendar days. NWS names periods
     "Rest Of Today", "Tonight", "Wed", "Wed Night", ...: every period after
     the first that isn't a night period starts a new day. Each day's wind
@@ -614,7 +689,7 @@ def parse_marine_zone_days(periods: list[dict[str, Any]]) -> list[MarineDay]:
     grouped: list[tuple[str, list[str]]] = []
     for index, period in enumerate(periods):
         name = str(period.get("name") or "")
-        text = str(period.get("detailedForecast") or "")
+        text, _ = _for_spot(str(period.get("detailedForecast") or ""), places)
         if index == 0 or not _is_night_period(name):
             # "Wed and Wed Night" is one day: "Wed".
             grouped.append(
@@ -885,7 +960,9 @@ async def _cwf_periods(client: BoundedHTTPClient, zone: str) -> list[dict[str, A
 
 
 async def fetch_marine_zone_conditions(
-    client: BoundedHTTPClient, zone: str = NWS_MARINE_ZONE_DEFAULT
+    client: BoundedHTTPClient,
+    zone: str = NWS_MARINE_ZONE_DEFAULT,
+    places: tuple[str, ...] = (),
 ) -> MarineZoneConditions:
     """Fetch and parse the NWS marine zone forecast. Raises a
     `ProviderError` subclass on failure — marine conditions are
@@ -908,7 +985,7 @@ async def fetch_marine_zone_conditions(
             periods = []
         if not periods:
             raise
-    return parse_marine_zone_conditions(periods)
+    return parse_marine_zone_conditions(periods, places)
 
 
 async def fetch_gridpoint_wind(

@@ -54,6 +54,9 @@ export type MarinePeriod = {
   wind_end_kt: [number, number] | null
   seas_start_ft: [number, number] | null
   seas_end_ft: [number, number] | null
+  // A named part of the zone whose wind differs ("Malibu to Santa Monica
+  // and the San Pedro Channel"); the numbers above are for the rest of it.
+  local_wind?: { area: string; direction: string | null; wind_kt: [number, number] } | null
 }
 
 const SHORE_STYLES = new Set(['surf', 'wade', 'pier', 'bridge', 'jetty', 'dock'])
@@ -1768,6 +1771,7 @@ export function ForecastCard({
   const windStory = periodStory(periods, (p) => p.wind_start_kt, (p) => p.wind_end_kt, (range) => speedRange(range, units))
   const seasStory = periodStory(periods, (p) => p.seas_start_ft, (p) => p.seas_end_ft, (range) => heightRange(range, units))
   const windDir = periods[0]?.wind_direction ?? conditions?.wind_direction ?? null
+  const localWind = periods.slice(0, 2).find((p) => p.local_wind)?.local_wind ?? null
   const fishesFromShore = SHORE_STYLES.has(profile?.fishing_types?.[0] ?? 'surf')
   const beachWaves = fishesFromShore ? (conditions?.shore_waves ?? null) : null
   const peakLabel = beachWaves
@@ -1796,7 +1800,13 @@ export function ForecastCard({
         : conditions?.wind_range_kt
           ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
           : '—',
-      note: windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'unavailable',
+      note: [
+        windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'unavailable',
+        localWind &&
+          `${localWind.area}: ${localWind.direction ? `${compassLabel(localWind.direction)} ` : ''}${speedRange(localWind.wind_kt, units)}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       windFrom: conditions?.wind_range_kt ? windDir : null,
       rule: 'border-t-border',
     },

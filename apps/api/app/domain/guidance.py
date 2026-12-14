@@ -72,6 +72,8 @@ SCORE_THRESHOLD = 30.0
 """Legacy `SPECIES_SCORE_THRESHOLD`: picks scoring below this are dropped."""
 
 MAX_PICKS = 6
+# How far down the list a profile can reach (see FishingGuidance.more_species).
+SHORTLIST = 20
 
 _TEMP_POINTS = 50.0
 _PEAK_POINTS = 30.0
@@ -602,6 +604,13 @@ class FishingGuidance(BaseModel):
     species: list[SpeciesPick]
     tackle_note: str | None = None
     pack: PackForToday | None = None
+    more_species: list[SpeciesPick] = []
+    """The next shore picks after `species`, up to SHORTLIST in all: a
+    profile can lift one of these into the top few (a flounder angler's
+    flounder ranked seventh). Never shown as they are; see
+    app.domain.personalize."""
+    more_boat_species: list[SpeciesPick] = []
+    """The same for `boat_species`."""
     boat_species: list[SpeciesPick] = []
     """Top boat-only picks (offshore/charter fish), merged into `species`
     by app.domain.personalize for anglers who fish from a boat."""
@@ -2431,6 +2440,8 @@ def build_fishing_guidance(
             state=state,
         ),
         species=top_picks,
+        more_species=[pick for _, _, pick in picks["shore"][max_picks:SHORTLIST]],
+        more_boat_species=[pick for _, _, pick in picks["boat"][max_picks:SHORTLIST]],
         season_fish=[
             SeasonFish(
                 id=pick.id,

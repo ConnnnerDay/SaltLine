@@ -1500,3 +1500,43 @@ def test_beginner_markdown_in_rough_conditions() -> None:
         ]["score"]
         == 60
     )
+
+
+def _shortlisted_envelope() -> ForecastEnvelope:
+    """Six bluefish-like picks on top, a flounder seventh (in the
+    shortlist), as guidance caches them."""
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [_pick(f"top-{n}", 80 - n, ["pelagic"]) for n in range(6)]
+    recs["more_species"] = [_pick("southern-flounder-x", 72, ["flatfish"])]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_a_profile_reaches_past_the_top_six() -> None:
+    from app.domain.preferences import TargetGroup
+
+    out = personalize(
+        _shortlisted_envelope(), PreferencesOut(target_groups=[TargetGroup.FLATFISH])
+    )
+    assert out.recommendations is not None
+    ids = [p["id"] for p in out.recommendations["species"]]
+    assert len(ids) == 6
+    assert ids[0] == "southern-flounder-x"  # 72 + 10 beats 80
+    assert "more_species" not in out.recommendations
+
+
+def test_without_a_profile_only_the_top_six_show() -> None:
+    from app.domain.personalize import legal_today
+
+    out = legal_today(_shortlisted_envelope(), shore_only=True)
+    assert out.recommendations is not None
+    assert [p["id"] for p in out.recommendations["species"]] == [
+        f"top-{n}" for n in range(6)
+    ]
+    assert "more_species" not in out.recommendations
+    # A profile that changes nothing about the order shows the same six.
+    plain = personalize(_shortlisted_envelope(), PreferencesOut())
+    assert plain.recommendations is not None
+    assert [p["id"] for p in plain.recommendations["species"]] == [
+        f"top-{n}" for n in range(6)
+    ]

@@ -165,6 +165,35 @@ def without_boat_release(
     return {**recommendations, "release_species": reachable}
 
 
+_SHORTLISTS = (("species", "more_species"), ("boat_species", "more_boat_species"))
+
+
+def _with_shortlist(recommendations: dict[str, Any]) -> dict[str, Any]:
+    """Each list run on through its shortlist (and no shortlist left)."""
+    out = dict(recommendations)
+    for top, more in _SHORTLISTS:
+        extra = out.pop(more, None) or []
+        if extra:
+            seen = {pick["id"] for pick in out.get(top) or []}
+            out[top] = [
+                *(out.get(top) or []),
+                *(pick for pick in extra if pick["id"] not in seen),
+            ]
+    return out
+
+
+def cut_to_top(recommendations: dict[str, Any]) -> dict[str, Any]:
+    """Each list cut back to the top MAX_PICKS (release list included: fish
+    the shortlist moved there come after the ones already on it)."""
+    out = dict(recommendations)
+    for key in ("species", "boat_species", "release_species"):
+        if len(out.get(key) or []) > MAX_PICKS:
+            out[key] = out[key][:MAX_PICKS]
+    for _, more in _SHORTLISTS:
+        out.pop(more, None)
+    return out
+
+
 def without_offshore_notices(conditions: dict[str, Any]) -> dict[str, Any]:
     """*conditions* minus federal notices for highly migratory species
     (tunas, billfish, pelagic sharks: quota transfers, permit categories),
@@ -1401,13 +1430,18 @@ def legal_today(
     now: datetime | None = None,
     *,
     shore_only: bool = False,
+    keep_shortlist: bool = False,
 ) -> ForecastEnvelope:
     """*envelope* with every pick re-checked against the rules on the spot's
     own date today. A cached forecast can outlive the day it was built
     (built at 11 PM, served after midnight) or a rules change; nothing is
     ever shown from yesterday's seasons. *shore_only* (no profile) also
     drops boat-only fish from the release list and offshore-only federal
-    notices."""
+    notices.
+
+    The picks come back as the top MAX_PICKS, unless *keep_shortlist*: then
+    each list runs on through its shortlist (`more_species`), every fish of
+    it checked the same way, for `personalize` to re-rank and cut."""
     if envelope.hourly_outlook and "styles" in envelope.hourly_outlook:
         envelope = envelope.model_copy(
             update={"hourly_outlook": hours_for_style(envelope.hourly_outlook, None)}
@@ -1421,10 +1455,12 @@ def legal_today(
         return envelope  # nothing to check against: no spot basis
     today = _local_date(now or datetime.now(UTC), envelope.location.timezone)
     before = dict(envelope.recommendations)
+    top_ids = [p["id"] for p in before.get("species") or []]
+    before = _with_shortlist(before)
     checked = apply_residency(before, home_state=None, today=today, force=True)
-    if [p["id"] for p in checked.get("species") or []] != [
-        p["id"] for p in before.get("species") or []
-    ]:
+    if not keep_shortlist:
+        checked = cut_to_top(checked)
+    if [p["id"] for p in checked.get("species") or []] != top_ids:
         checked["pack"] = (
             _rebuilt_pack(checked, envelope.conditions, envelope)
             if checked.get("species")
@@ -1449,7 +1485,7 @@ def personalize(
     that state and nonresident limits everywhere else."""
     # Every way of fishing's hours, before `legal_today` trims them to one.
     all_hours = envelope.hourly_outlook
-    envelope = legal_today(envelope, now)
+    envelope = legal_today(envelope, now, keep_shortlist=True)
     conditions = dict(envelope.conditions) if envelope.conditions else None
     recommendations = (
         dict(envelope.recommendations) if envelope.recommendations else None
@@ -1607,7 +1643,7 @@ def personalize(
         ]
         ranked.sort(key=lambda item: item[:3])
         merged = [pick for *_, pick in ranked]
-        recommendations["species"] = merged[:MAX_PICKS]
+        recommendations["species"] = merged
         if not prefs.target_groups:
             recommendations["pack"] = _rebuilt_pack(
                 recommendations, conditions, envelope
@@ -1685,6 +1721,10 @@ def personalize(
             recommendations["pack"] = _rebuilt_pack(
                 recommendations, conditions, envelope
             )
+
+    # Re-ranked for the profile from the whole shortlist; now the top few.
+    if recommendations:
+        recommendations = cut_to_top(recommendations)
 
     # The picks follow the day's (possibly now lowered) verdict; re-ranked
     # or merged picks come straight from guidance and need it too.

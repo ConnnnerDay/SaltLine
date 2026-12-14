@@ -103,7 +103,7 @@ def _boat_only_ids() -> frozenset[str]:
     )
 
 
-_BOAT_KINDS = {"inshore", "offshore"}
+_BOAT_KINDS = {"inshore"}
 
 
 @lru_cache(maxsize=1)
@@ -115,9 +115,8 @@ def _federal_only_ids() -> frozenset[str]:
 
 def unreachable_ids(fishing_kinds: set[str]) -> frozenset[str]:
     """Fish this angler can't get to the way they fish: boat-only fish
-    without a boat, offshore-only fish without an offshore boat."""
-    if "offshore" in fishing_kinds:
-        return frozenset()
+    without a boat, and federal-waters fish (miles offshore) for everyone:
+    the app is for inshore fishing."""
     if fishing_kinds & _BOAT_KINDS:
         return _federal_only_ids()
     return _boat_only_ids()
@@ -128,7 +127,7 @@ def without_boat_release(
 ) -> dict[str, Any]:
     """*recommendations* minus fish in "Catch and release only right now"
     the angler can't reach: from shore (signed-out visitors included), no
-    boat-only fish; from an inshore boat, no offshore-only fish."""
+    boat-only fish; from an inshore boat, no federal-waters fish."""
     release = recommendations.get("release_species") or []
     out_of_reach = unreachable_ids(fishing_kinds or set())
     reachable = [pick for pick in release if pick.get("id") not in out_of_reach]
@@ -140,7 +139,8 @@ def without_boat_release(
 def without_offshore_notices(conditions: dict[str, Any]) -> dict[str, Any]:
     """*conditions* minus federal notices for highly migratory species
     (tunas, billfish, pelagic sharks: quota transfers, permit categories),
-    which only offshore boats fish for. Reef-fish and other notices stay."""
+    which are for offshore boats, not this app. Reef-fish and other notices
+    stay."""
     notices = conditions.get("fishery_notices") or []
     kept = [
         notice
@@ -1279,9 +1279,9 @@ def personalize(
     # actually hook. Unless the profile says they fish from a boat (the
     # picks follow the same rule), deep offshore fish like tilefish and red
     # porgy are left out.
-    if recommendations and "offshore" not in fishing_kinds:
+    if recommendations:
         recommendations = without_boat_release(recommendations, fishing_kinds)
-    if conditions is not None and "offshore" not in fishing_kinds:
+    if conditions is not None:
         conditions = without_offshore_notices(conditions)
 
     # Boat-only fish join the picks for anglers who fish from a boat
@@ -1290,9 +1290,7 @@ def personalize(
     # never join a saltwater spot's picks.
     fishing = {str(getattr(kind, "value", kind)) for kind in prefs.fishing_types or []}
     extra_pools = [
-        pool
-        for pool, kinds in (("boat_species", {"inshore", "offshore"}),)
-        if fishing & kinds
+        pool for pool, kinds in (("boat_species", {"inshore"}),) if fishing & kinds
     ]
     if recommendations and extra_pools:
         # Take turns between the lists (shore 1, boat 1, shore 2, boat 2...)

@@ -218,8 +218,8 @@ export function ProfileSetup({
     windKt !== null ||
     surfFt !== null ||
     experience !== null
-  // A typical limit for the craft they fish from (kayak, small boat,
-  // offshore boat), offered on the comfort step when they haven't set one.
+  // A typical limit for the craft they fish from (kayak or small boat),
+  // offered on the comfort step when they haven't set one.
   const craft = limitsFor({ fishing_types: types } as Preferences)
 
   // A new step starts at its top: after a long step (the map), "Next"

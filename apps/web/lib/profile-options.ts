@@ -12,7 +12,6 @@ export const FISHING_TYPES: { value: string; label: string }[] = [
   { value: 'wade', label: 'Wade' },
   { value: 'kayak', label: 'Kayak' },
   { value: 'inshore', label: 'Inshore boat' },
-  { value: 'offshore', label: 'Offshore boat' },
 ]
 
 /** How someone fishes once they're there (apps/api FishingMethod): picks

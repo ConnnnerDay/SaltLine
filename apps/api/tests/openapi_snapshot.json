@@ -1045,8 +1045,7 @@
           "dock",
           "wade",
           "kayak",
-          "inshore",
-          "offshore"
+          "inshore"
         ],
         "title": "FishingType",
         "type": "string"

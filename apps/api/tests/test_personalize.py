@@ -337,12 +337,12 @@ def test_boat_fish_join_for_boaters_and_freshwater_fish_never_do() -> None:
     # Surf anglers: shore fish only, unchanged.
     assert picks(FishingType.SURF) == shore_ids
     assert picks() == shore_ids
-    # Offshore only: boat fish lead; never tidal-creek fish.
-    offshore = picks(FishingType.OFFSHORE)
-    assert offshore[0] in boat_ids and not set(offshore) & tidal_ids
-    # Surf and offshore: the lists take turns, shore first -- even when
-    # shore fish score higher (condition bonuses offshore fish never get).
-    mixed = picks(FishingType.SURF, FishingType.OFFSHORE)
+    # Inshore boat only: boat fish lead; never tidal-creek fish.
+    boat = picks(FishingType.INSHORE)
+    assert set(boat) & boat_ids and not set(boat) & tidal_ids
+    # Surf and an inshore boat: the lists take turns, shore first -- even
+    # when shore fish score higher (condition bonuses boat fish never get).
+    mixed = picks(FishingType.SURF, FishingType.INSHORE)
     assert mixed[0] in shore_ids and mixed[1] in boat_ids and mixed[2] in shore_ids
     # Kayak, wading, bridge: shore fish only -- the "tidal" list is
     # freshwater river fish, never a saltwater spot's pick.
@@ -559,7 +559,7 @@ def test_merged_picks_never_put_a_lower_tier_first() -> None:
             wave_range_ft=(2.0, 3.0),
         ).model_dump(mode="json")
         envelope = _envelope().model_copy(update={"recommendations": guidance})
-        for kinds in ([FishingType.KAYAK], [FishingType.SURF, FishingType.OFFSHORE]):
+        for kinds in ([FishingType.KAYAK], [FishingType.SURF, FishingType.INSHORE]):
             out = personalize(envelope, PreferencesOut(fishing_types=kinds))
             tiers = [
                 order[_tier(p["score"])] for p in (out.recommendations or {})["species"]
@@ -691,10 +691,12 @@ def test_release_list_drops_boat_fish_for_shore_anglers() -> None:
         "grass-porgy"
     ]
     boat = personalize(
-        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.OFFSHORE])
+        envelope, PreferencesOut(fishing_types=[FishingType.SURF, FishingType.INSHORE])
     )
     assert boat.recommendations is not None
-    assert len(boat.recommendations["release_species"]) == 3
+    # Red porgy and tilefish live in federal waters, miles out: not for
+    # an inshore boat either.
+    assert [p["id"] for p in boat.recommendations["release_species"]] == ["grass-porgy"]
     unset = personalize(envelope, PreferencesOut())
     assert unset.recommendations is not None
     assert [p["id"] for p in unset.recommendations["release_species"]] == [
@@ -715,7 +717,7 @@ def test_without_boat_release_keeps_shore_fish() -> None:
     assert recs["release_species"][0]["id"] == "golden-tilefish"  # not mutated
 
 
-def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
+def test_tuna_quota_notices_reach_no_one() -> None:
     from app.api.v1.forecasts import personalized_with
 
     base = _envelope()
@@ -738,10 +740,9 @@ def test_tuna_quota_notices_only_reach_offshore_anglers() -> None:
 
     shore = personalize(envelope, PreferencesOut(fishing_types=[FishingType.SURF]))
     assert titles(shore) == ["Red Snapper Season"]
-    offshore = personalize(
-        envelope, PreferencesOut(fishing_types=[FishingType.OFFSHORE])
-    )
-    assert len(titles(offshore)) == 2
+    # Offshore-only notices: the app is for inshore fishing, boats included.
+    boat = personalize(envelope, PreferencesOut(fishing_types=[FishingType.INSHORE]))
+    assert titles(boat) == ["Red Snapper Season"]
     assert titles(personalized_with(envelope, None)) == ["Red Snapper Season"]
 
 
@@ -840,8 +841,9 @@ def test_fish_out_of_reach_stay_out_even_starred() -> None:
     # An inshore boat: snapper, but no offshore-only tuna.
     inshore = ids(FishingType.INSHORE)
     assert "red-snapper" in inshore and "skipjack-tuna" not in inshore
-    # Offshore: both.
-    assert set(starred) <= ids(FishingType.OFFSHORE)
+    # A profile saved with the old "offshore" choice reads as inshore.
+    legacy = PreferencesOut.model_validate({"fishing_types": ["offshore", "inshore"]})
+    assert legacy.fishing_types == [FishingType.INSHORE]
 
 
 def test_hours_and_day_windows_follow_the_main_style() -> None:

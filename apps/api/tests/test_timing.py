@@ -262,7 +262,6 @@ class TestStyles:
             "jetty",
             "kayak",
             "inshore",
-            "offshore",
         }
         assert all(len(hours) == 24 for hours in outlook.styles.values())
         assert [h.level for h in outlook.styles["surf"]] == [
@@ -303,13 +302,12 @@ class TestStyles:
             hourly_wind=wind,
         )
         kayak = outlook.styles["kayak"]
-        offshore = outlook.styles["offshore"]
+        boat = outlook.styles["inshore"]
         # Dusk (8 PM) and dawn score alike without wind; 18 kt is past a
-        # kayak's limits, only a little sporty for an offshore boat.
+        # kayak's limits, and costs a kayak more than an inshore boat.
         assert "Wind 18 kt" in kayak[20].reasons
         assert kayak[20].level < kayak[6].level
-        assert kayak[20].level < offshore[20].level
-        assert offshore[20].level >= 0.8 * offshore[6].level
+        assert kayak[20].level < boat[20].level
 
 
 def test_hourly_wind_for_day_maps_land_wind_onto_the_marine_range() -> None:

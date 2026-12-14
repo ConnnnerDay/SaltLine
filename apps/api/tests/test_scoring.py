@@ -726,7 +726,7 @@ class TestStyles:
 
     def test_boats_talk_about_seas_and_ignore_beach_wind_direction(self) -> None:
         boat = score_conditions(
-            (5.0, 8.0), (1.0, 2.0), wind_direction="E", coast="east", style="offshore"
+            (5.0, 8.0), (1.0, 2.0), wind_direction="E", coast="east", style="inshore"
         )
         assert any(f.description.startswith("Light seas") for f in boat.factors)
         assert not any("Onshore" in f.description for f in boat.factors)
@@ -751,7 +751,7 @@ class TestStyles:
         )
         assert any("choppy paddling" in f.description for f in kayak.factors)
         boat = score_conditions(
-            (5.0, 10.0), (3.0, 5.0), swell=[(4.0, 13)], style="offshore"
+            (5.0, 10.0), (3.0, 5.0), swell=[(4.0, 13)], style="inshore"
         )
         assert any("big, powerful swell" in f.description for f in boat.factors)
         assert not any("shorebreak" in f.description for f in boat.factors)
@@ -823,7 +823,6 @@ class TestTides:
             return tide - base
 
         assert delta("bridge", 1.4) > delta("surf", 1.4) > 0 > delta("kayak", 1.4)
-        assert delta("offshore", 1.4) == 0
         assert delta("bridge", 0.6) < 0 < delta("kayak", 0.6)
         assert delta("surf", 1.0) == 0  # an ordinary tide changes nothing
 

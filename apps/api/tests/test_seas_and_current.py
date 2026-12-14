@@ -20,11 +20,10 @@ def test_short_steep_seas_cost_boats_and_kayaks_but_not_the_beach() -> None:
         "Steep seas (4 ft at 5 s): close together, a rougher ride than the height says"
     ]
     assert _steep("kayak", [(4.0, 5)])
-    assert _steep("offshore", [(4.0, 5)])
     # The same height at a long period rolls under a boat.
     assert _steep("inshore", [(4.0, 10)]) == []
     # Big long swell isn't "close together".
-    assert _steep("offshore", [(13.0, 11)]) == []
+    assert _steep("inshore", [(13.0, 11)]) == []
     # From the beach, surf is scored its own way.
     assert _steep("surf", [(4.0, 5)]) == []
     assert _steep("pier", [(4.0, 5)]) == []

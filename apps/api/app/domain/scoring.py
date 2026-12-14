@@ -303,21 +303,6 @@ STYLE_PROFILES: dict[str, StyleProfile] = {
         steep_seas_points=-6,
         alert_points=_AFLOAT_ALERTS,
     ),
-    "offshore": StyleProfile(
-        "offshore boat",
-        (10.0, 14.0, 18.0, 22.0, 27.0),
-        (12.0, 8.0, 2.0, -8.0, -18.0, -28.0),
-        (10.0, 8.0, 0.0, -10.0, -22.0),
-        wave_noun="seas",
-        offshore_points=0,
-        onshore_points=0,
-        rip_current=False,
-        groundswell_points=-4,
-        big_tide_points=0,
-        small_tide_points=0,
-        steep_seas_points=-5,
-        alert_points={**_AFLOAT_ALERTS, "small craft advisory": -14},
-    ),
 }
 
 
@@ -576,7 +561,7 @@ def score_conditions(
     warning makes it Poor) and the water against this month's normal.
 
     *style* is how the angler fishes (a `STYLE_PROFILES` key: surf, wade,
-    pier, bridge, jetty, kayak, inshore, offshore); it sets the wind and
+    pier, bridge, jetty, dock, kayak, inshore); it sets the wind and
     wave bands, what wind direction means, and which hazards count. Unknown
     styles score as surf, the default.
     """

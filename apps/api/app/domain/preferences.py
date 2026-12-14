@@ -55,8 +55,8 @@ class FishingType(str, Enum):
     DOCK = "dock"
     WADE = "wade"
     KAYAK = "kayak"
+    # Inshore boats only: offshore fishing is its own world, not this app's.
     INSHORE = "inshore"
-    OFFSHORE = "offshore"
 
 
 class FishingMethod(str, Enum):
@@ -296,6 +296,18 @@ def _zero_is_no_limit(value: float | None) -> float | None:
     return None if value is not None and value <= 0 else value
 
 
+def _offshore_is_inshore(value: object) -> object:
+    """ "offshore" was a choice once; it now reads as an inshore boat (once)."""
+    if not isinstance(value, list):
+        return value
+    out: list[object] = []
+    for item in value:
+        kind = "inshore" if item == "offshore" else item
+        if kind not in out:
+            out.append(kind)
+    return out
+
+
 class PreferencesOut(BaseModel):
     """Response shape. Always returns a full object, even for a user with
     no row yet (sprint 36's endpoint creates one with these same
@@ -331,6 +343,7 @@ class PreferencesOut(BaseModel):
     _no_zero_limits = field_validator(
         "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
     )(_zero_is_no_limit)
+    _no_offshore = field_validator("fishing_types", mode="before")(_offshore_is_inshore)
 
 
 class PreferencesUpdate(BaseModel):
@@ -371,3 +384,4 @@ class PreferencesUpdate(BaseModel):
     _no_zero_limits = field_validator(
         "wind_threshold_kt", "surf_threshold_ft", "rain_limit_pct", "min_visibility_nm"
     )(_zero_is_no_limit)
+    _no_offshore = field_validator("fishing_types", mode="before")(_offshore_is_inshore)

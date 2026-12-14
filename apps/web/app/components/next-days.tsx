@@ -117,7 +117,7 @@ export function NextDays({
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
   const kayak = profile?.fishing_types?.includes('kayak') ?? false
-  const afloat = kayak || (profile?.fishing_types ?? []).some((type) => type === 'inshore' || type === 'offshore')
+  const afloat = kayak || (profile?.fishing_types?.includes('inshore') ?? false)
   // One height scale for every card's tide curve, so the days compare.
   const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
   const tideRange: [number, number] = tideHeights.length

@@ -713,6 +713,32 @@ def _next_local_midnight(now: datetime, tz_name: str) -> datetime:
     return datetime.combine(tomorrow, time.min, tzinfo=zone)
 
 
+def _rest_of_today_end(now: datetime, tz_name: str) -> datetime:
+    """Where today's score stops looking: the spot's midnight, or six
+    hours on late at night so there's always something to judge by."""
+    return max(_next_local_midnight(now, tz_name), now + timedelta(hours=6))
+
+
+def _todays_top_gust(
+    weather: PointWeather | None,
+    buoy_gust: float | None,
+    now: datetime,
+    tz_name: str,
+) -> float | None:
+    """The strongest gust for the rest of today: the hourly forecast's,
+    never under what the buoy measures now. A calm buoy at noon doesn't
+    hide a gusty afternoon, and a gust that's blown through doesn't count
+    tonight."""
+    end = _rest_of_today_end(now, tz_name)
+    ahead = [
+        entry.value
+        for entry in (weather.hourly_gust_kt if weather else [])
+        if now - timedelta(hours=1) <= entry.time < end
+    ]
+    values = [v for v in (*ahead, buoy_gust) if v is not None]
+    return max(values) if values else None
+
+
 def _max_current_on(
     currents: TidalCurrents | None,
     day: date,
@@ -1241,7 +1267,12 @@ async def assemble_forecast(
             else None
         ),
         "rip_current_risk": _rip_risk_today(point_weather),
-        "wind_gust_kt": buoy_observation.wind_gust_kt if buoy_observation else None,
+        "wind_gust_kt": _todays_top_gust(
+            point_weather,
+            buoy_observation.wind_gust_kt if buoy_observation else None,
+            now,
+            location.timezone,
+        ),
         "swell": [
             (component.height_ft, component.period_s)
             for component in (
@@ -1283,7 +1314,7 @@ async def assemble_forecast(
             for entry in (point_weather.hourly_wave_ft if point_weather else [])
         ],
         now - timedelta(hours=1),
-        max(_next_local_midnight(now, location.timezone), now + timedelta(hours=6)),
+        _rest_of_today_end(now, location.timezone),
         floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
     )
     score_by_style = {

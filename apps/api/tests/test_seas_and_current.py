@@ -146,3 +146,26 @@ def test_todays_strongest_current_counts_only_what_is_still_to_come() -> None:
     assert _max_current_on(currents, day, tz) == 2.5
     evening = datetime(2026, 7, 1, 21, tzinfo=ny)
     assert _max_current_on(currents, day, tz, after=evening) == 1.2
+
+
+def test_todays_top_gust_reads_the_rest_of_today() -> None:
+    """A calm buoy at noon doesn't hide a gusty afternoon; tomorrow's
+    gale isn't today's."""
+    from zoneinfo import ZoneInfo
+
+    from app.domain.assembly import _todays_top_gust
+    from app.providers.nws import HourlyValue, PointWeather
+
+    ny = ZoneInfo("America/New_York")
+    weather = PointWeather(
+        hourly_gust_kt=[
+            HourlyValue(time=datetime(2026, 7, 1, 9, tzinfo=ny), value=35),  # passed
+            HourlyValue(time=datetime(2026, 7, 1, 15, tzinfo=ny), value=28),
+            HourlyValue(time=datetime(2026, 7, 2, 8, tzinfo=ny), value=45),  # tomorrow
+        ]
+    )
+    noon = datetime(2026, 7, 1, 12, tzinfo=ny)
+    tz = "America/New_York"
+    assert _todays_top_gust(weather, 12, noon, tz) == 28
+    assert _todays_top_gust(weather, 31, noon, tz) == 31  # never under the buoy
+    assert _todays_top_gust(None, None, noon, tz) is None

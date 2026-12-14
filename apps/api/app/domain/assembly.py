@@ -1291,7 +1291,8 @@ async def assemble_forecast(
             coast=wind_orientation_for(location),
             wind_direction=wind_direction,
             wind_range_kt=wind_range,
-            hour=now.astimezone(safe_zone(location.timezone)).hour,
+            # No hour: the time of day is applied when the forecast is
+            # served (personalize.legal_today), not baked into the cache.
             seen_nearby=seen_counts(
                 (row.name, row.scientific_name, row.count) for row in seen or []
             ),

@@ -47,6 +47,7 @@ from app.domain.guidance import (
     build_pack_for_today,
     load_catalogue,
     rate_picks_for_day,
+    with_time_of_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
 from app.domain.outlook import (
@@ -1412,15 +1413,17 @@ def _rebuilt_pack(
     recommendations: dict[str, Any],
     conditions: dict[str, Any] | None,
     envelope: ForecastEnvelope,
+    now: datetime | None = None,
 ) -> dict[str, Any] | None:
-    """ "Pack for today" rebuilt for the (re-ranked / merged) picks."""
+    """ "Pack for today" rebuilt for the (re-ranked / merged) picks, for the
+    hour it's served at (*now*), not the hour the forecast was built."""
     basis = recommendations.get("basis") or {}
     rebuilt = build_pack_for_today(
         [SpeciesPick.model_validate(pick) for pick in recommendations["species"]],
         water_temp_f=float(basis.get("water_temp_f", 65.0)),
         wind_range_kt=_pair((conditions or {}).get("wind_range_kt")),
         wave_range_ft=_pair((conditions or {}).get("wave_range_ft")),
-        hour=_local_hour(envelope.generated_at, envelope.location.timezone),
+        hour=_local_hour(now or datetime.now(UTC), envelope.location.timezone),
     )
     return rebuilt.model_dump(mode="json") if rebuilt else None
 
@@ -1455,17 +1458,19 @@ def legal_today(
         return envelope  # nothing to check against: no spot basis
     today = _local_date(now or datetime.now(UTC), envelope.location.timezone)
     before = dict(envelope.recommendations)
-    top_ids = [p["id"] for p in before.get("species") or []]
-    before = _with_shortlist(before)
+    moment = now or datetime.now(UTC)
+    before = with_time_of_day(
+        _with_shortlist(before), _local_hour(moment, envelope.location.timezone)
+    )
     checked = apply_residency(before, home_state=None, today=today, force=True)
     if not keep_shortlist:
         checked = cut_to_top(checked)
-    if [p["id"] for p in checked.get("species") or []] != top_ids:
-        checked["pack"] = (
-            _rebuilt_pack(checked, envelope.conditions, envelope)
-            if checked.get("species")
-            else None
-        )
+    # For the hour it's served at, like the picks above.
+    checked["pack"] = (
+        _rebuilt_pack(checked, envelope.conditions, envelope, moment)
+        if checked.get("species")
+        else None
+    )
     if shore_only:
         checked = without_boat_release(checked)
     return envelope.model_copy(update={"recommendations": checked})
@@ -1498,7 +1503,7 @@ def personalize(
         )
         if recommendations is not before and recommendations.get("species"):
             recommendations["pack"] = _rebuilt_pack(
-                recommendations, conditions, envelope
+                recommendations, conditions, envelope, now
             )
     warnings = list(envelope.warnings)
 
@@ -1646,7 +1651,7 @@ def personalize(
         recommendations["species"] = merged
         if not prefs.target_groups:
             recommendations["pack"] = _rebuilt_pack(
-                recommendations, conditions, envelope
+                recommendations, conditions, envelope, now
             )
 
     if recommendations and prefs.target_groups and recommendations.get("species"):
@@ -1654,7 +1659,9 @@ def personalize(
         recommendations["species"] = _rerank_for_targets(
             recommendations["species"], targets
         )
-        recommendations["pack"] = _rebuilt_pack(recommendations, conditions, envelope)
+        recommendations["pack"] = _rebuilt_pack(
+            recommendations, conditions, envelope, now
+        )
 
     keep_choice = str(getattr(prefs.keep_fish, "value", prefs.keep_fish or ""))
     if recommendations and keep_choice in _EATING_BONUS:
@@ -1719,7 +1726,7 @@ def personalize(
             ]
             recommendations["species"] = (keepers + rest)[:MAX_PICKS]
             recommendations["pack"] = _rebuilt_pack(
-                recommendations, conditions, envelope
+                recommendations, conditions, envelope, now
             )
 
     # Re-ranked for the profile from the whole shortlist; now the top few.

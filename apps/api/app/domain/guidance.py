@@ -1725,24 +1725,68 @@ def _conditions_modifier(
                 reasons.append("Rougher surf than it likes")
 
     if hour is not None:
-        low_light = hour < 7 or hour > 18
-        midday = 10 <= hour <= 15
-        if "low_light" in tags:
-            if low_light:
-                points += 3
-                reasons.append("Low light is its prime feeding time")
-            elif midday:
-                points -= 1
-                reasons.append("Bites slower in midday sun")
-        elif "daytime" in tags:
-            if midday:
-                points += 3
-                reasons.append("Most active in bright midday light")
-            elif low_light:
-                points -= 1
-                reasons.append("Less active in low light")
+        hour_points, hour_reasons = _hour_modifier(tags, hour)
+        points += hour_points
+        reasons.extend(hour_reasons)
 
     return points, reasons
+
+
+def _hour_modifier(tags: list[str], hour: int) -> tuple[float, list[str]]:
+    """Points for the time of day: low-light feeders at dawn and dusk,
+    bright-light ones at midday."""
+    low_light = hour < 7 or hour > 18
+    midday = 10 <= hour <= 15
+    if "low_light" in tags:
+        if low_light:
+            return 3.0, ["Low light is its prime feeding time"]
+        if midday:
+            return -1.0, ["Bites slower in midday sun"]
+    elif "daytime" in tags:
+        if midday:
+            return 3.0, ["Most active in bright midday light"]
+        if low_light:
+            return -1.0, ["Less active in low light"]
+    return 0.0, []
+
+
+# Lists of picks the time of day re-ranks (see `with_time_of_day`).
+_TIMED_LISTS = (
+    "species",
+    "more_species",
+    "boat_species",
+    "more_boat_species",
+    "tidal_species",
+    "release_species",
+)
+
+
+def with_time_of_day(recommendations: dict[str, Any], hour: int) -> dict[str, Any]:
+    """*recommendations* (JSON-shaped) with the time of day applied at
+    *hour*, local to the spot, re-sorted. Done when the forecast is served,
+    never when it's built: a forecast is cached for hours, and one built at
+    2 PM mustn't still say "Bites slower in midday sun" at dusk."""
+    catalogue = {species["id"]: species for species in load_catalogue()}
+    out = dict(recommendations)
+    for key in _TIMED_LISTS:
+        picks = out.get(key)
+        if not picks:
+            continue
+        timed: list[dict[str, Any]] = []
+        for pick in picks:
+            tags = (catalogue.get(pick.get("id", "")) or {}).get("conditions", [])
+            points, reasons = _hour_modifier(tags, hour)
+            if reasons:
+                score = max(0, min(100, round(pick["score"] + points)))
+                pick = {
+                    **pick,
+                    "score": score,
+                    "tier": _tier(score).value,
+                    "reasons": [*pick.get("reasons", []), *reasons],
+                }
+            timed.append(pick)
+        out[key] = sorted(timed, key=lambda pick: pick["score"], reverse=True)
+    return out
 
 
 # In season at the ideal water temperature already scores 80 (50 + 30), so

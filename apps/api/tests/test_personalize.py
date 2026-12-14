@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.domain.models import (
     Confidence,
@@ -1254,14 +1256,21 @@ def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
         in species[1]["reasons"]
     )
     assert "heavy_for_tackle" not in species[0]
-    weight = out.recommendations["pack"]["rows"][0]["value"]
+    weight = next(
+        row["value"]
+        for row in out.recommendations["pack"]["rows"]
+        if row["kind"] == "weight"
+    )
     assert "more than most light rods cast well" in weight
 
     medium = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM))
     assert medium.recommendations is not None
     ids = [p["id"] for p in medium.recommendations["species"]]
     assert ids == ["red-drum", "spot", "bull-shark"]
-    assert medium.recommendations["pack"]["rows"][0]["value"] == "2-4 oz pyramid"
+    # Medium gear casts that weight: no note.
+    assert not any(
+        "cast well" in row["value"] for row in medium.recommendations["pack"]["rows"]
+    )
 
     heavy = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.HEAVY))
     assert heavy.recommendations is not None
@@ -1540,3 +1549,26 @@ def test_without_a_profile_only_the_top_six_show() -> None:
     assert [p["id"] for p in plain.recommendations["species"]] == [
         f"top-{n}" for n in range(6)
     ]
+
+
+def test_time_of_day_is_applied_when_served_not_when_built() -> None:
+    """Red drum feed best in low light: lifted at dusk, marked down at
+    midday, whenever the cached forecast was built."""
+    from app.domain.personalize import legal_today
+
+    envelope = _guided_envelope()
+    tz = ZoneInfo(envelope.location.timezone)
+
+    def picks_at(hour: int) -> dict[str, dict[str, Any]]:
+        now = datetime(2026, 11, 14, hour, 30, tzinfo=tz)
+        out = legal_today(envelope, now)
+        assert out.recommendations is not None
+        return {p["id"]: p for p in out.recommendations["species"]}
+
+    noon, dusk = picks_at(12), picks_at(19)
+    assert "Bites slower in midday sun" in noon["red-drum"]["reasons"]
+    assert noon["red-drum"]["score"] == 65
+    assert "Low light is its prime feeding time" in dusk["red-drum"]["reasons"]
+    assert dusk["red-drum"]["score"] == 69
+    # No light preference: untouched either way.
+    assert noon["bluefish"]["score"] == dusk["bluefish"]["score"] == 70

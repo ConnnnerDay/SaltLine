@@ -138,7 +138,9 @@ export function SavedLocationsList({
       <Card className="flex flex-col items-center gap-3 text-center">
         {undoBar}
         <EmptyScene />
-        <p className="text-text-muted">No saved spots yet.</p>
+        <p className="max-w-sm text-text-muted">
+          No saved spots yet. Save the beaches, piers and docks you fish and you&apos;ll see today&apos;s call for each one here.
+        </p>
         <Button variant="primary" href="/locations">
           Find your spot
         </Button>
@@ -248,7 +250,7 @@ export function LocationForecastSummary({
   nowMs: number
 }) {
   if (!forecast) {
-    return <p className="text-sm text-text-muted">Forecast unavailable right now</p>
+    return <p className="text-sm text-text-muted">Couldn&apos;t get this spot&apos;s forecast just now. Check back in a minute.</p>
   }
 
   const score = forecast.conditions?.score

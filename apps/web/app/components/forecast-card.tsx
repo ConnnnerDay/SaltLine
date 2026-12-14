@@ -1801,7 +1801,7 @@ export function ForecastCard({
           ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
           : '—',
       note: [
-        windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'unavailable',
+        windStory ? windStory.note : conditions?.wind_range_kt ? 'rest of today' : 'no wind forecast right now',
         localWind &&
           `${localWind.area}: ${localWind.direction ? `${compassLabel(localWind.direction)} ` : ''}${speedRange(localWind.wind_kt, units)}`,
       ]
@@ -1826,7 +1826,7 @@ export function ForecastCard({
           ? `seas ${seasStory.note}`
           : conditions?.wave_range_ft
             ? 'rest of today'
-            : 'unavailable',
+            : 'no wave forecast right now',
       rule: 'border-t-border',
     },
     {

@@ -58,7 +58,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
-from app.domain.scoring import STYLE_PROFILES
+from app.domain.scoring import SCORE_FLOOR, STYLE_PROFILES
 from app.infra.timezones import safe_zone
 from app.providers.astronomy import SolunarPeriod, SolunarTimes, SunTimes
 from app.providers.noaa_coops import TidePrediction
@@ -407,7 +407,8 @@ def _style_levels(
             mult = hourly_wind_multiplier(style, wind)
             if mult < 1:
                 reason_parts[h].append(f"Wind {wind:.0f} kt")
-        levels.append(min(100, round(normalized[h] * mult)))
+        # Never 0: some chance of a fish every hour (`SCORE_FLOOR`).
+        levels.append(max(SCORE_FLOOR, min(100, round(normalized[h] * mult))))
     return levels, reason_parts
 
 

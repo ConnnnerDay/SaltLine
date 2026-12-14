@@ -935,3 +935,18 @@ def test_dock_barely_feels_ocean_surf() -> None:
     assert dock.score is not None and rough_surf.score is not None
     assert dock.score > rough_surf.score
     assert not any("rip" in f.description.lower() for f in dock.factors)
+
+
+def test_no_day_scores_zero() -> None:
+    """Even a gale with storms and a warning leaves some chance of a fish."""
+    from app.domain.scoring import SCORE_FLOOR
+
+    result = score_conditions(
+        (40, 55),
+        (14, 20),
+        storms=True,
+        storm_chance="likely",
+        precip_pct=100,
+        alerts=["Gale Warning", "High Surf Warning"],
+    )
+    assert result.score == SCORE_FLOOR

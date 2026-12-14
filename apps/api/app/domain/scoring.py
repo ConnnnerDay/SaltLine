@@ -69,6 +69,9 @@ _WAVE_HEAVY_FT = 7.0
 _VERDICT_EXCELLENT = 80
 _VERDICT_GOOD = 64
 _VERDICT_FAIR = 48
+# The lowest a score or an hour goes: even the worst day leaves some
+# chance of a fish, so nothing reads 0.
+SCORE_FLOOR = 5
 _VERDICT_CHALLENGING = 32
 
 _DAWN_DUSK_WINDOW = timedelta(hours=2)
@@ -1059,7 +1062,7 @@ def score_conditions(
     if dangerous:
         factors.append(ScoreFactor(impact=-50, description=f"{dangerous} in effect"))
 
-    score = max(0.0, min(100.0, score))
+    score = max(float(SCORE_FLOOR), min(100.0, score))
     # Safety caps: a dangerous alert makes the day Poor; thunderstorms
     # keep it out of Fair or better, whatever the fish are doing.
     if dangerous:

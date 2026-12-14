@@ -63,6 +63,7 @@ from app.domain.scoring import (
     _VERDICT_EXCELLENT,
     _VERDICT_FAIR,
     _VERDICT_GOOD,
+    SCORE_FLOOR,
     SHORE_STYLES,
     STYLE_PROFILES,
 )
@@ -464,7 +465,7 @@ def _apply_method_wind(
     ):
         points, why = found
         wind = out["wind_range_kt"]
-        new = max(0, min(100, score["score"] + points))
+        new = max(SCORE_FLOOR, min(100, score["score"] + points))
         factor = {
             "impact": points,
             "description": f"Wind up to {wind[1]:g} kt: {why}",
@@ -495,7 +496,7 @@ def _apply_method_wind(
             and day.get("score") is not None
             and day.get("verdict") in _VERDICT_ORDER
         ):
-            new = max(0, min(100, day["score"] + day_found[0]))
+            new = max(SCORE_FLOOR, min(100, day["score"] + day_found[0]))
             lowered = _verdict_for(new)
             days[index] = {
                 **day,
@@ -603,7 +604,7 @@ def _apply_target_season(
         key=lambda f: -abs(f["impact"]),
     )
     if delta:
-        score["score"] = round(max(0, min(100, score["score"] + delta)))
+        score["score"] = round(max(SCORE_FLOOR, min(100, score["score"] + delta)))
         # Like the other personal adjustments: lowers a verdict, never
         # lifts one a cap (storms, big surf) held down.
         if score.get("verdict") in _VERDICT_ORDER:
@@ -614,7 +615,7 @@ def _apply_target_season(
         for index, day in enumerate(days):
             if index == 0 or day.get("score") is None:
                 continue
-            new = round(max(0, min(100, day["score"] + delta)))
+            new = round(max(SCORE_FLOOR, min(100, day["score"] + delta)))
             verdict = day.get("verdict")
             if verdict in _VERDICT_ORDER:
                 lowered = _verdict_for(new)

@@ -1473,6 +1473,7 @@ def test_storm_cap_is_recorded_only_when_it_lowers_the_score() -> None:
 
 def test_beginner_markdown_in_rough_conditions() -> None:
     from app.domain.personalize import _apply_beginner
+    from app.domain.preferences import Experience
 
     conditions = {
         "score": {"score": 60, "verdict": "Fair", "factors": [], "style": "surf"},
@@ -1480,7 +1481,7 @@ def test_beginner_markdown_in_rough_conditions() -> None:
         "shore_wave_range_ft": [3, 4],
         "wave_range_ft": [6, 9],
     }
-    out = _apply_beginner(conditions, PreferencesOut(experience="beginner"))
+    out = _apply_beginner(conditions, PreferencesOut(experience=Experience.BEGINNER))
     assert out["score"]["score"] == 55
     assert out["score"]["factors"][0]["description"] == (
         "Harder going for a newer angler (wind up to 22 kt)"
@@ -1488,13 +1489,14 @@ def test_beginner_markdown_in_rough_conditions() -> None:
     # Their own wind limit speaks for them; the others aren't marked down.
     assert (
         _apply_beginner(
-            conditions, PreferencesOut(experience="beginner", wind_threshold_kt=25)
+            conditions,
+            PreferencesOut(experience=Experience.BEGINNER, wind_threshold_kt=25),
         )["score"]["score"]
         == 60
     )
     assert (
-        _apply_beginner(conditions, PreferencesOut(experience="experienced"))["score"][
+        _apply_beginner(conditions, PreferencesOut(experience=Experience.EXPERIENCED))[
             "score"
-        ]
+        ]["score"]
         == 60
     )

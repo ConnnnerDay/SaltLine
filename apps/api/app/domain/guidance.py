@@ -2317,7 +2317,7 @@ def build_fishing_guidance(
             regulation_for(
                 species["id"],
                 state,
-                today or date.today(),
+                today or datetime.now(UTC).date(),
                 reg_areas,
                 resident=resident,
                 permits=permits,

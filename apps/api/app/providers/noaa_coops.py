@@ -319,8 +319,8 @@ async def fetch_tide_predictions(
     unusable.
     """
     tz = _safe_zone(tz_name)
-    first = datetime.strptime(begin_date, "%Y%m%d").date()
-    last = datetime.strptime(end_date, "%Y%m%d").date()
+    first = date.fromisoformat(f"{begin_date[:4]}-{begin_date[4:6]}-{begin_date[6:8]}")
+    last = date.fromisoformat(f"{end_date[:4]}-{end_date[4:6]}-{end_date[6:8]}")
     utc_begin, utc_end = utc_request_days(first, last)
     url = (
         f"{_DATAGETTER_URL}?begin_date={utc_begin}&end_date={utc_end}"

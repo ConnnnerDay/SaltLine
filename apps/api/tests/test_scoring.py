@@ -783,7 +783,7 @@ class TestStyles:
     def test_wind_is_named_by_its_speed_not_the_style_band(self) -> None:
         kayak = score_conditions((20.0, 25.0), (1.0, 2.0), style="kayak")
         assert any(
-            f.description == "Very strong wind (20–25 kt)" for f in kayak.factors
+            f.description == "Very strong wind (up to 25 kt)" for f in kayak.factors
         )
         gale = score_conditions((30.0, 40.0), (1.0, 2.0))
         assert any(f.description.startswith("Gale-force wind") for f in gale.factors)

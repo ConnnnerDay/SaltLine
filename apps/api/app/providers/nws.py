@@ -194,6 +194,20 @@ class SwellComponent(BaseModel):
     period_s: int
 
 
+class MarinePeriod(BaseModel):
+    """One NWS marine forecast period ("Tonight", "Mon") as it reads: the
+    wind and seas it starts with and where they end up ("Seas 3 to 5 ft,
+    building to 5 to 7 ft after midnight"), so a day isn't one useless
+    low-to-high envelope of everything."""
+
+    name: str
+    wind_direction: str | None = None
+    wind_start_kt: tuple[float, float] | None = None
+    wind_end_kt: tuple[float, float] | None = None
+    seas_start_ft: tuple[float, float] | None = None
+    seas_end_ft: tuple[float, float] | None = None
+
+
 class MarineZoneConditions(BaseModel):
     """Wind and wave ranges parsed from an NWS marine zone forecast's first
     ~24 hours (3 periods). `None` fields mean the source text didn't
@@ -209,6 +223,8 @@ class MarineZoneConditions(BaseModel):
     days: list[MarineDay] = []
     # The first period's wave trains, largest first.
     swell: list[SwellComponent] = []
+    # The first few periods as they read (`parse_marine_periods`).
+    periods: list[MarinePeriod] = []
 
 
 class WeatherNow(BaseModel):
@@ -477,6 +493,7 @@ def parse_marine_zone_conditions(periods: list[dict[str, Any]]) -> MarineZoneCon
         conditions.wave_low_ft = min(s[0] for s in wave_ranges)
         conditions.wave_high_ft = max(s[1] for s in wave_ranges)
     conditions.days = parse_marine_zone_days(periods)
+    conditions.periods = parse_marine_periods(periods)
     conditions.swell = parse_wave_detail(
         next(
             (
@@ -514,6 +531,57 @@ def parse_wave_detail(text: str) -> list[SwellComponent]:
         if key not in trains or component.height_ft > trains[key].height_ft:
             trains[key] = component
     return sorted(trains.values(), key=lambda c: c.height_ft, reverse=True)
+
+
+def _first_and_last(
+    groups: list[tuple[float, float]],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+    if not groups:
+        return None, None
+    return groups[0], groups[-1]
+
+
+def parse_marine_periods(
+    periods: list[dict[str, Any]], count: int = 4
+) -> list[MarinePeriod]:
+    """The first *count* marine periods, each with the wind and seas it
+    starts and ends with (the first and last ranges its text names)."""
+    out: list[MarinePeriod] = []
+    for period in periods[:count]:
+        text = str(period.get("detailedForecast") or "")
+        winds = [
+            (0.0 if under or or_less else float(low), float(high or low))
+            for under, low, high, or_less in _WIND_SPEED_RE.findall(
+                _GUSTS_RE.sub("", text)
+            )
+        ]
+        sentence = _SEAS_SENTENCE_RE.search(_WAVE_DETAIL_STRIP_RE.sub("", text))
+        seas = [
+            (float(low), float(high or low))
+            for low, high in (
+                _HEIGHT_RE.findall(_OCCASIONAL_SEAS_RE.sub("", sentence.group(0)))
+                if sentence
+                else []
+            )
+        ]
+        if not seas and (bay := _bay_state_range(text)) is not None:
+            seas = [bay]
+        direction = None
+        if match := _WIND_DIR_RE.search(text):
+            direction = _DIR_MAP.get(match.group(1).lower(), match.group(1).upper())
+        wind_start, wind_end = _first_and_last(winds)
+        seas_start, seas_end = _first_and_last(seas)
+        out.append(
+            MarinePeriod(
+                name=str(period.get("name") or ""),
+                wind_direction=direction,
+                wind_start_kt=wind_start,
+                wind_end_kt=wind_end,
+                seas_start_ft=seas_start,
+                seas_end_ft=seas_end,
+            )
+        )
+    return out
 
 
 def _is_night_period(name: str) -> bool:

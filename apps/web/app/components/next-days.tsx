@@ -29,6 +29,8 @@ export type DayOutlook = {
   wind_range_kt: [number, number] | null
   wind_direction: string | null
   wave_range_ft: [number, number] | null
+  /** The day's near-shore waves (hourly NWS grid), when forecast. */
+  shore_wave_range_ft?: [number, number] | null
   score: number | null
   verdict: keyof typeof VERDICT_TEXT
   moon_phase: string
@@ -117,6 +119,9 @@ export function NextDays({
   const hasBest = topScore !== null && topCount < days.length
   const limits = limitsFor(profile)
   const kayak = profile?.fishing_types?.includes('kayak') ?? false
+  // From shore: the waves at the beach, not the seas miles out.
+  const fromShore = ['surf', 'wade', 'pier', 'bridge', 'jetty', 'dock'].includes(profile?.fishing_types?.[0] ?? 'surf')
+  const shoreWaves = (day: DayOutlook) => (fromShore ? (day.shore_wave_range_ft ?? null) : null)
   const afloat = kayak || (profile?.fishing_types?.includes('inshore') ?? false)
   // One height scale for every card's tide curve, so the days compare.
   const tideHeights = days.flatMap((day) => day.tides.map((tide) => tide.height_ft))
@@ -134,7 +139,9 @@ export function NextDays({
   const overLimit = (day: DayOutlook) =>
     Boolean(
       (limits.wind && day.wind_range_kt && day.wind_range_kt[1] > limits.wind.value) ||
-        (limits.waves && day.wave_range_ft && day.wave_range_ft[1] > limits.waves.value),
+        (limits.waves &&
+          (shoreWaves(day) ?? day.wave_range_ft) &&
+          (shoreWaves(day) ?? day.wave_range_ft)![1] > limits.waves.value),
     )
 
   return (
@@ -225,9 +232,13 @@ export function NextDays({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-text-muted">Seas</dt>
+                  <dt className="text-text-muted">{shoreWaves(day) ? 'Waves near shore' : 'Seas'}</dt>
                   <dd className="whitespace-nowrap text-right font-semibold tabular-nums text-text">
-                    {day.wave_range_ft ? heightRange(day.wave_range_ft, units) : '—'}
+                    {shoreWaves(day)
+                      ? heightRange(shoreWaves(day)!, units)
+                      : day.wave_range_ft
+                        ? heightRange(day.wave_range_ft, units)
+                        : '—'}
                   </dd>
                 </div>
               </dl>

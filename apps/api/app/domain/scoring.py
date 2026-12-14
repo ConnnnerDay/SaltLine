@@ -170,6 +170,10 @@ class StyleProfile:
     steep_seas_points: float = 0
 
 
+# Ways of fishing from the shore: scored on the waves at the beach (the
+# near-shore forecast), not the marine forecast's seas miles out.
+SHORE_STYLES = frozenset({"surf", "wade", "pier", "bridge", "jetty", "dock"})
+
 # Wave steepness (height / wavelength) from which seas count as steep.
 STEEP_SEAS = 0.022
 
@@ -500,6 +504,17 @@ def _summary(top: list[ScoreFactor]) -> str:
     return text
 
 
+def _top_label(values: tuple[float, float], unit: str, step: float) -> str:
+    """ "up to 13 ft": the top of the range, which set the score's band --
+    never "3-13 ft", which lumps a calm night and a gale into one number.
+    A single reading stays itself ("16 kt")."""
+    label = _range_label(values, unit, step)
+    if "–" not in label:
+        return label
+    top = round(values[1] / step) * step
+    return f"up to {top:g} {unit}"
+
+
 def _range_label(
     values: tuple[float, float] | list[float], unit: str, step: float
 ) -> str:
@@ -545,6 +560,7 @@ def score_conditions(
     tide_turns: list[datetime] | None = None,
     tide_strength: float | None = None,
     max_current_kt: float | None = None,
+    near_shore: bool = False,
 ) -> ForecastScore:
     """Score fishability from the marine and astronomical signals given.
 
@@ -574,7 +590,7 @@ def score_conditions(
     wind_max = wind_range[1]
     factors: list[ScoreFactor] = []
 
-    wind_lbl = _range_label(wind_range, "kt", step=1.0)
+    wind_lbl = _top_label(wind_range, "kt", step=1.0)
 
     profile = STYLE_PROFILES.get(style, STYLE_PROFILES["surf"])
 
@@ -594,7 +610,9 @@ def score_conditions(
     # San Francisco Bay): score the day on the wind rather than "Unknown".
     if wave_range is not None:
         wave_max = wave_range[1]
-        wave_lbl = _range_label(wave_range, "ft", step=0.5)
+        wave_lbl = _top_label(wave_range, "ft", step=0.5) + (
+            " near shore" if near_shore else ""
+        )
         surf_names = (
             ("Flat", "Light", "Moderate", "Rough", "Heavy")
             if profile.wave_noun == "surf"

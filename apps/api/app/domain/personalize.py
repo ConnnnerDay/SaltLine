@@ -63,6 +63,7 @@ from app.domain.scoring import (
     _VERDICT_EXCELLENT,
     _VERDICT_FAIR,
     _VERDICT_GOOD,
+    SHORE_STYLES,
     STYLE_PROFILES,
 )
 from app.infra.timezones import safe_zone
@@ -537,14 +538,25 @@ def comfort_breaches(
         reasons.append(
             f"wind up to {wind[1]:g} kt (your limit {prefs.wind_threshold_kt:g} kt)"
         )
-    waves = conditions.get("wave_range_ft")
+    # From shore the limit is the waves at the beach; afloat, the seas.
+    shore = (main_style(prefs) or "surf") in SHORE_STYLES
+    waves = (shore and conditions.get("shore_wave_range_ft")) or conditions.get(
+        "wave_range_ft"
+    )
     if (
         prefs.surf_threshold_ft is not None
         and waves
         and waves[1] > prefs.surf_threshold_ft
     ):
+        noun = (
+            "waves near shore"
+            if shore and conditions.get("shore_wave_range_ft")
+            else "surf"
+            if shore
+            else "seas"
+        )
         reasons.append(
-            f"surf up to {waves[1]:g} ft (your limit {prefs.surf_threshold_ft:g} ft)"
+            f"{noun} up to {waves[1]:g} ft (your limit {prefs.surf_threshold_ft:g} ft)"
         )
     rain_hours = _in_usual_hours(day.get("rain_pct_by_hour"), usual_hours)
     rain = max(rain_hours) if rain_hours else day.get("precip_pct")

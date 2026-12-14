@@ -47,6 +47,45 @@ import { ForecastLayoutProvider, HeadlineStats, ShowIf, WithinBitingCount, type 
 import type { NearbyCam } from '@/lib/get-cams'
 import { SpeciesPhotoFigure } from './species-photo'
 
+export type MarinePeriod = {
+  name: string
+  wind_direction: string | null
+  wind_start_kt: [number, number] | null
+  wind_end_kt: [number, number] | null
+  seas_start_ft: [number, number] | null
+  seas_end_ft: [number, number] | null
+}
+
+const SHORE_STYLES = new Set(['surf', 'wade', 'pier', 'bridge', 'jetty', 'dock'])
+
+/** "tonight, building to 5–7 ft · Mon 8–13 ft": how a marine forecast's
+ * wind or seas change, period by period, rather than one 24-hour range
+ * from the calmest hour to the roughest. */
+function periodStory(
+  periods: MarinePeriod[],
+  start: (period: MarinePeriod) => [number, number] | null,
+  end: (period: MarinePeriod) => [number, number] | null,
+  format: (range: [number, number]) => string,
+): { now: [number, number]; note: string } | null {
+  const first = periods[0]
+  const firstStart = first ? start(first) : null
+  if (!first || !firstStart) return null
+  const parts: string[] = []
+  const firstEnd = end(first)
+  const when = first.name.toLowerCase()
+  if (firstEnd && firstEnd[1] !== firstStart[1]) {
+    parts.push(`${when}, ${firstEnd[1] > firstStart[1] ? 'building' : 'easing'} to ${format(firstEnd)}`)
+  } else {
+    parts.push(when)
+  }
+  // The next period, at its roughest, when it's a change.
+  const next = periods[1]
+  const nextRanges = next ? [start(next), end(next)].filter((range): range is [number, number] => range !== null) : []
+  const nextBig = nextRanges.length > 0 ? nextRanges.reduce((a, b) => (b[1] > a[1] ? b : a)) : null
+  if (next && nextBig && nextBig[1] !== (firstEnd ?? firstStart)[1]) parts.push(`${next.name} ${format(nextBig)}`)
+  return { now: firstStart, note: parts.join(' · ') }
+}
+
 export type ForecastVerdict = 'Excellent' | 'Good' | 'Fair' | 'Challenging' | 'Poor' | 'Unknown'
 
 export type TidePrediction = {
@@ -213,6 +252,13 @@ export type ForecastEnvelope = {
     water_temperature: Observation
     wind_range_kt: [number, number] | null
     wave_range_ft: [number, number] | null
+    /** The next 24 hours of near-shore waves (NWS grid): what shore styles
+     * fish in and are scored on. */
+    shore_wave_range_ft?: [number, number] | null
+    /** The marine forecast's first periods as they read. */
+    marine_periods?: MarinePeriod[]
+    /** Near-shore waves now and at their biggest in the next 24 hours. */
+    shore_waves?: { now_ft: number; peak_ft: number; peak_at: string } | null
     wind_direction: string | null
   } | null
   tides: ForecastTides | null
@@ -1713,6 +1759,24 @@ export function ForecastCard({
   const barometer = (
     forecast.conditions as { weather?: { barometer?: { latest_mb: number; trend: string } | null } | null } | null
   )?.weather?.barometer
+  // Wind and seas as the marine forecast tells it, period by period; the
+  // waves at the beach for anglers who fish from shore.
+  const periods = conditions?.marine_periods ?? []
+  const windStory = periodStory(periods, (p) => p.wind_start_kt, (p) => p.wind_end_kt, (range) => speedRange(range, units))
+  const seasStory = periodStory(periods, (p) => p.seas_start_ft, (p) => p.seas_end_ft, (range) => heightRange(range, units))
+  const windDir = periods[0]?.wind_direction ?? conditions?.wind_direction ?? null
+  const fishesFromShore = SHORE_STYLES.has(profile?.fishing_types?.[0] ?? 'surf')
+  const beachWaves = fishesFromShore ? (conditions?.shore_waves ?? null) : null
+  const peakLabel = beachWaves
+    ? new Intl.DateTimeFormat('en-US', { timeZone: forecast.location.timezone, weekday: 'short', hour: 'numeric' }).format(
+        new Date(beachWaves.peak_at),
+      )
+    : ''
+  const shoreNote = beachWaves
+    ? beachWaves.peak_ft - beachWaves.now_ft >= 1
+      ? `near shore now, building to ${heightRange([beachWaves.peak_ft, beachWaves.peak_ft], units)} by ${peakLabel}`
+      : 'near shore, about the same next 24 h'
+    : ''
   const statCandidates: (StatTileData | false | null | undefined)[] = [
     waterTemp && {
       key: 'water',
@@ -1724,18 +1788,32 @@ export function ForecastCard({
     {
       key: 'wind',
       label: 'Wind',
-      value: conditions?.wind_range_kt
-        ? `${conditions.wind_direction ? `${compassLabel(conditions.wind_direction)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
-        : '—',
-      note: conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
-      windFrom: conditions?.wind_range_kt ? conditions.wind_direction : null,
+      value: windStory
+        ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(windStory.now, units)}`
+        : conditions?.wind_range_kt
+          ? `${windDir ? `${compassLabel(windDir)} ` : ''}${speedRange(conditions.wind_range_kt, units)}`
+          : '—',
+      note: windStory ? windStory.note : conditions?.wind_range_kt ? 'next 24 h' : 'unavailable',
+      windFrom: conditions?.wind_range_kt ? windDir : null,
       rule: 'border-t-border',
     },
     {
       key: 'waves',
       label: 'Waves',
-      value: conditions?.wave_range_ft ? heightRange(conditions.wave_range_ft, units) : '—',
-      note: conditions?.wave_range_ft ? 'next 24 h' : 'unavailable',
+      value: beachWaves
+        ? heightRange([beachWaves.now_ft, beachWaves.now_ft], units)
+        : seasStory
+          ? heightRange(seasStory.now, units)
+          : conditions?.wave_range_ft
+            ? heightRange(conditions.wave_range_ft, units)
+            : '—',
+      note: beachWaves
+        ? `${shoreNote}${seasStory ? ` · seas ${heightRange(seasStory.now, units)} ${periods[0].name.toLowerCase()}` : ''}`
+        : seasStory
+          ? `seas ${seasStory.note}`
+          : conditions?.wave_range_ft
+            ? 'next 24 h'
+            : 'unavailable',
       rule: 'border-t-border',
     },
     {

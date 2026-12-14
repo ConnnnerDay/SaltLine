@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 from app.domain.models import Observation
 from app.domain.scoring import (
+    SHORE_STYLES,
     STYLE_PROFILES,
     compass_name,
     onshore_offshore_dirs,
@@ -191,6 +192,55 @@ def offshore_spans(
         return []
     return over_spans(
         {h: off_by_hour.get(h, -1.0) for h in wind_dir_by_hour}, day, tz_name, 0.0
+    )
+
+
+# Hours of near-shore wave forecast a day needs before it's used.
+_MIN_SHORE_HOURS = 6
+
+
+def near_shore_range(
+    hourly_waves: list[tuple[datetime, float]],
+    start: datetime,
+    end: datetime,
+    floor: float | None = None,
+) -> tuple[float, float] | None:
+    """The near-shore waves from *start* to *end* (the NWS grid's hourly
+    wave height at the coast), to the half foot; never under a live
+    *floor* (a nearby buoy's reading now). None without enough hours."""
+    values = [value for moment, value in hourly_waves if start <= moment < end]
+    if len(values) < _MIN_SHORE_HOURS:
+        return None
+    low, high = min(values), max(values)
+    if floor is not None:
+        high = max(high, floor)
+    return (round(low * 2) / 2, round(high * 2) / 2)
+
+
+class WaveStory(BaseModel):
+    """Near-shore waves now and at their biggest in the next 24 hours,
+    and when: "3 ft now, building to 8 ft by 2 PM", not "3-8 ft"."""
+
+    now_ft: float
+    peak_ft: float
+    peak_at: datetime
+
+
+def near_shore_story(
+    hourly_waves: list[tuple[datetime, float]], now: datetime
+) -> WaveStory | None:
+    """Now is the hour under way; the peak the biggest in the next 24."""
+    window = [
+        (moment, value)
+        for moment, value in hourly_waves
+        if now - timedelta(hours=1) < moment <= now + timedelta(hours=24)
+    ]
+    if len(window) < _MIN_SHORE_HOURS:
+        return None
+    now_value = window[0][1]
+    peak_at, peak = max(window, key=lambda item: item[1])
+    return WaveStory(
+        now_ft=round(now_value * 2) / 2, peak_ft=round(peak * 2) / 2, peak_at=peak_at
     )
 
 
@@ -425,6 +475,9 @@ class DayOutlook(BaseModel):
     wind_range_kt: tuple[float, float] | None
     wind_direction: str | None
     wave_range_ft: tuple[float, float] | None
+    shore_wave_range_ft: tuple[float, float] | None = None
+    """The day's near-shore waves (hourly NWS grid), when forecast: what a
+    surf, pier or jetty angler fishes in, unlike the seas miles out."""
     score: int | None
     verdict: str
     moon_phase: str
@@ -564,10 +617,15 @@ def build_day_outlook(
             else None
         )
         weather = weather_by_date.get(day)
+        day_start = datetime.combine(day, time(0), tzinfo=zone)
+        shore_waves = near_shore_range(
+            hourly_waves or [], day_start, day_start + timedelta(days=1)
+        )
         by_style = {
             style: score_conditions(
                 wind,
-                waves,
+                shore_waves if style in SHORE_STYLES and shore_waves else waves,
+                near_shore=style in SHORE_STYLES and shore_waves is not None,
                 wind_direction=marine.wind_direction,
                 swell=[(c.height_ft, c.period_s) for c in marine.swell],
                 # The zone forecast this day's wind but no seas: a harbor
@@ -674,6 +732,7 @@ def build_day_outlook(
                 wind_range_kt=wind,
                 wind_direction=marine.wind_direction,
                 wave_range_ft=waves,
+                shore_wave_range_ft=shore_waves,
                 score=score.score,
                 verdict=score.verdict.value,
                 best_window=windows["surf"],

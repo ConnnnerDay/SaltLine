@@ -37,7 +37,9 @@ def test_parse_marine_zone_conditions_abbreviated_direction() -> None:
 
     result = parse_marine_zone_conditions(periods)
 
-    assert result.model_copy(update={"days": []}) == MarineZoneConditions(
+    assert result.model_copy(
+        update={"days": [], "periods": []}
+    ) == MarineZoneConditions(
         wind_low_kt=10.0,
         wind_high_kt=15.0,
         wind_direction="SW",
@@ -82,7 +84,9 @@ def test_parse_marine_zone_conditions_missing_fields_are_none() -> None:
 
     result = parse_marine_zone_conditions(periods)
 
-    assert result.model_copy(update={"days": []}) == MarineZoneConditions()
+    assert (
+        result.model_copy(update={"days": [], "periods": []}) == MarineZoneConditions()
+    )
 
 
 def test_parse_marine_zone_conditions_empty_periods() -> None:
@@ -815,3 +819,28 @@ def test_parse_hourly_wind_reads_each_hour_in_knots() -> None:
         (6, 8.7, "SW"),
         (7, 13.0, None),
     ]
+
+
+def test_marine_periods_read_as_the_forecast_says_not_one_envelope() -> None:
+    from app.providers.nws import parse_marine_periods
+
+    periods = parse_marine_periods(
+        [
+            {
+                "name": "Tonight",
+                "detailedForecast": "SE winds 10 to 15 kt with gusts up to 20 kt, "
+                "increasing to 20 to 25 kt. Seas 3 to 5 ft, building to 5 to 7 ft "
+                "after midnight. Wave Detail: SE 4 ft at 5 seconds.",
+            },
+            {
+                "name": "Mon",
+                "detailedForecast": "S winds 30 to 35 kt. Seas 8 to 11 ft, building "
+                "to 10 to 13 ft in the afternoon.",
+            },
+        ]
+    )
+    tonight, mon = periods
+    assert tonight.name == "Tonight" and tonight.wind_direction == "SE"
+    assert tonight.wind_start_kt == (10.0, 15.0) and tonight.wind_end_kt == (20.0, 25.0)
+    assert tonight.seas_start_ft == (3.0, 5.0) and tonight.seas_end_ft == (5.0, 7.0)
+    assert mon.seas_start_ft == (8.0, 11.0) and mon.seas_end_ft == (10.0, 13.0)

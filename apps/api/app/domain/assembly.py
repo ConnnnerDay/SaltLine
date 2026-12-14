@@ -191,7 +191,14 @@ from app.domain.normalize import (
     normalize_marine_zone_wind_range,
     normalize_water_temperature,
 )
-from app.domain.outlook import DayOutlook, DayScore, build_day_outlook
+from app.domain.outlook import (
+    DayOutlook,
+    DayScore,
+    WaveStory,
+    build_day_outlook,
+    near_shore_range,
+    near_shore_story,
+)
 from app.domain.regional import (
     RiverMouth,
     count_site_for,
@@ -201,6 +208,7 @@ from app.domain.regional import (
 )
 from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import (
+    SHORE_STYLES,
     STYLE_PROFILES,
     ForecastScore,
     score_conditions,
@@ -257,6 +265,7 @@ from app.providers.noaa_coops import (
 )
 from app.providers.nws import (
     GridpointWindForecast,
+    MarinePeriod,
     MarineZoneConditions,
     PointWeather,
     SwellComponent,
@@ -358,6 +367,14 @@ class ForecastConditions(BaseModel):
     currents: TidalCurrents | None = None
     wind_range_kt: tuple[float, float] | None
     wave_range_ft: tuple[float, float] | None
+    # The next 24 hours of near-shore waves (`near_shore_range`), when the
+    # NWS grid forecasts them: what shore styles are scored on.
+    shore_wave_range_ft: tuple[float, float] | None = None
+    # The marine forecast's first periods as they read ("Tonight: seas 3 to
+    # 5 ft, building to 5 to 7"), for display instead of one 24-hour range.
+    marine_periods: list[MarinePeriod] = []
+    # Near-shore waves now and at their peak in the next 24 hours.
+    shore_waves: WaveStory | None = None
     wind_direction: str | None
     # The multi-day outlook (app.domain.outlook); empty when the marine
     # zone forecast is unavailable.
@@ -1226,8 +1243,28 @@ async def assemble_forecast(
         and marine_zone_wind is not None
         and wave_range is None
     )
+    # Shore anglers fish the waves at the beach: the next 24 hours of the
+    # near-shore forecast, never under what a nearby buoy reads now. Boats
+    # and kayaks keep the marine forecast's seas.
+    shore_wave_range = near_shore_range(
+        [
+            (entry.time, entry.value)
+            for entry in (point_weather.hourly_wave_ft if point_weather else [])
+        ],
+        now - timedelta(hours=1),
+        now + timedelta(hours=24),
+        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
+    )
     score_by_style = {
-        style: score_conditions(wind_range, wave_range, style=style, **score_inputs)
+        style: score_conditions(
+            wind_range,
+            shore_wave_range
+            if style in SHORE_STYLES and shore_wave_range
+            else wave_range,
+            style=style,
+            near_shore=style in SHORE_STYLES and shore_wave_range is not None,
+            **score_inputs,
+        )
         for style in STYLE_PROFILES
     }
     score = score_by_style["surf"]
@@ -1250,6 +1287,17 @@ async def assemble_forecast(
         score_by_style=score_by_style,
         wind_range_kt=wind_range,
         wave_range_ft=wave_range,
+        shore_wave_range_ft=shore_wave_range,
+        shore_waves=near_shore_story(
+            [
+                (entry.time, entry.value)
+                for entry in (point_weather.hourly_wave_ft if point_weather else [])
+            ],
+            now,
+        ),
+        marine_periods=(
+            marine_zone_conditions.periods if marine_zone_conditions else []
+        ),
         wind_direction=wind_direction,
     )
 

@@ -91,3 +91,25 @@ def test_wind_against_the_ebb_is_named_for_its_hours() -> None:
     assert (
         wind_against_current_spans([], direction, wind, date(2026, 6, 1), "UTC") == []
     )
+
+
+def test_shore_styles_score_the_waves_at_the_beach() -> None:
+    from datetime import timedelta
+
+    from app.domain.outlook import near_shore_range
+
+    start = datetime(2026, 6, 1, tzinfo=UTC)
+    hourly = [(start + timedelta(hours=h), 2.0 + (h % 3) * 0.4) for h in range(24)]
+    shore = near_shore_range(hourly, start, start + timedelta(hours=24))
+    assert shore == (2.0, 3.0)
+    # A live buoy reading over the forecast raises the top, never lowers it.
+    assert near_shore_range(hourly, start, start + timedelta(hours=24), floor=4.0) == (
+        2.0,
+        4.0,
+    )
+    # Too few hours: no near-shore range, the seas are used instead.
+    assert near_shore_range(hourly[:3], start, start + timedelta(hours=24)) is None
+    surf = score_conditions((5, 10), shore, near_shore=True, style="surf")
+    assert any(
+        f.description == "Light surf (up to 3 ft near shore)" for f in surf.factors
+    )

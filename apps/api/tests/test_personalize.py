@@ -16,6 +16,10 @@ from app.domain.models import (
 from app.domain.personalize import comfort_breaches, personalize
 from app.domain.preferences import FishingType, GearUse, PreferencesOut
 
+# 9 AM in New York: neither low light nor midday, so the time of day
+# (applied when a forecast is served) moves no fish.
+_NO_HOUR_EFFECT = datetime(2026, 11, 14, 14, tzinfo=UTC)
+
 
 def _envelope(
     wind: list[float] | None = None, waves: list[float] | None = None
@@ -210,7 +214,9 @@ def test_target_groups_boost_and_rerank_with_reason() -> None:
     from app.domain.preferences import TargetGroup
 
     out = personalize(
-        _guided_envelope(), PreferencesOut(target_groups=[TargetGroup.BOTTOM])
+        _guided_envelope(),
+        PreferencesOut(target_groups=[TargetGroup.BOTTOM]),
+        now=_NO_HOUR_EFFECT,
     )
     assert out.recommendations is not None
     species = out.recommendations["species"]
@@ -333,7 +339,7 @@ def test_boat_fish_join_for_boaters_and_freshwater_fish_never_do() -> None:
 
     def picks(*kinds: FishingType) -> list[str]:
         prefs = PreferencesOut(fishing_types=list(kinds) or None)
-        out = personalize(envelope, prefs).recommendations or {}
+        out = personalize(envelope, prefs, now=_NO_HOUR_EFFECT).recommendations or {}
         return [pick["id"] for pick in out["species"]]
 
     # Surf anglers: shore fish only, unchanged.
@@ -1208,7 +1214,9 @@ def _eating_envelope() -> ForecastEnvelope:
 def test_a_keeper_sees_fish_commonly_kept_to_eat_move_up() -> None:
     from app.domain.preferences import KeepFish
 
-    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP))
+    out = personalize(
+        _eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP), now=_NO_HOUR_EFFECT
+    )
     assert out.recommendations is not None
     species = out.recommendations["species"]
     assert [p["id"] for p in species] == ["spot", "red-drum", "ladyfish"]
@@ -1246,7 +1254,9 @@ def _tackle_envelope() -> ForecastEnvelope:
 def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
     from app.domain.preferences import Tackle
 
-    out = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT))
+    out = personalize(
+        _tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT), now=_NO_HOUR_EFFECT
+    )
     assert out.recommendations is not None
     species = out.recommendations["species"]
     assert [p["id"] for p in species] == ["spot", "bull-shark", "red-drum"]
@@ -1263,7 +1273,9 @@ def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
     )
     assert "more than most light rods cast well" in weight
 
-    medium = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM))
+    medium = personalize(
+        _tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM), now=_NO_HOUR_EFFECT
+    )
     assert medium.recommendations is not None
     ids = [p["id"] for p in medium.recommendations["species"]]
     assert ids == ["red-drum", "spot", "bull-shark"]

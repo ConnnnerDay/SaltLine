@@ -1269,6 +1269,19 @@ async def assemble_forecast(
         seen = await asyncio.wait_for(seen_task, timeout=3)
     except TimeoutError:
         seen = None
+    # Shore anglers fish the waves at the beach: the rest of today of the
+    # near-shore forecast (at least the next 6 hours, late at night), never
+    # under what a nearby buoy reads now. Boats and kayaks keep the marine
+    # forecast's seas, which cover the same rest of today.
+    shore_wave_range = near_shore_range(
+        [
+            (entry.time, entry.value)
+            for entry in (point_weather.hourly_wave_ft if point_weather else [])
+        ],
+        now - timedelta(hours=1),
+        _rest_of_today_end(now, location.timezone),
+        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
+    )
     guidance: FishingGuidance | None
     try:
         guidance = build_fishing_guidance(
@@ -1285,6 +1298,7 @@ async def assemble_forecast(
             water_temp_is_fallback=water_temperature.is_fallback,
             month=local_month(now, location.timezone),
             wave_range_ft=wave_range,
+            shore_wave_range_ft=shore_wave_range,
             monthly_temps=normals,
             state=location.state,
             today=now.astimezone(safe_zone(location.timezone)).date(),
@@ -1388,19 +1402,6 @@ async def assemble_forecast(
         marine_zone_conditions is not None
         and marine_zone_wind is not None
         and wave_range is None
-    )
-    # Shore anglers fish the waves at the beach: the rest of today of the
-    # near-shore forecast (at least the next 6 hours, late at night), never
-    # under what a nearby buoy reads now. Boats and kayaks keep the marine
-    # forecast's seas, which cover the same rest of today.
-    shore_wave_range = near_shore_range(
-        [
-            (entry.time, entry.value)
-            for entry in (point_weather.hourly_wave_ft if point_weather else [])
-        ],
-        now - timedelta(hours=1),
-        _rest_of_today_end(now, location.timezone),
-        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
     )
     score_by_style = {
         style: score_conditions(

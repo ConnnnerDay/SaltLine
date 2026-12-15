@@ -1,6 +1,7 @@
 """Fish reported near a spot lately lift them in "What's biting"."""
 
 from datetime import date
+from typing import Any
 
 from app.domain.guidance import SCORE_THRESHOLD, build_fishing_guidance, seen_points
 from app.domain.seen_nearby import catalogue_id, seen_counts
@@ -92,3 +93,26 @@ def test_a_reported_fish_with_unconfirmed_rules_is_listed_to_release() -> None:
     assert "oyster-toadfish" not in {p.id for p in seen.species}
     released = next(p for p in seen.release_species if p.id == "oyster-toadfish")
     assert released.seen_nearby == 2
+
+
+def test_shore_fish_read_the_surf_at_the_beach_not_the_seas() -> None:
+    # 8-12 ft seas offshore, 2-3 ft at the beach: red drum's "rough surf"
+    # is the beach's, and no heavy-surf tackle note.
+    common: dict[str, Any] = {
+        "region": "atlantic_mid",
+        "zone": "southern_nc",
+        "water_temp_f": 60.0,
+        "water_temp_is_fallback": False,
+        "month": 12,
+        "state": "NC",
+        "today": date(2026, 12, 14),
+        "wind_range_kt": (12.0, 15.0),
+        "max_picks": 100,
+    }
+    seas_only = build_fishing_guidance(**common, wave_range_ft=(8.0, 12.0))
+    both = build_fishing_guidance(
+        **common, wave_range_ft=(8.0, 12.0), shore_wave_range_ft=(2.0, 3.0)
+    )
+    drum = next(p for p in both.species if p.id == "red-drum")
+    assert "Surf is concentrating bait in the troughs" in drum.reasons
+    assert seas_only.tackle_note is not None and both.tackle_note is None

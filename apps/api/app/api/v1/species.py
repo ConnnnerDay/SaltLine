@@ -311,6 +311,7 @@ async def _spot_for(
             basis.get("month") or now.astimezone(safe_zone(location.timezone)).month
         ),
         wave_range_ft=_pair(conditions.get("wave_range_ft")),
+        shore_wave_range_ft=_pair(conditions.get("shore_wave_range_ft")),
         coast=wind_orientation_for(location),
         wind_direction=conditions.get("wind_direction"),
         wind_range_kt=_pair(conditions.get("wind_range_kt")),

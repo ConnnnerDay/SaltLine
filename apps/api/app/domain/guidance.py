@@ -2333,6 +2333,7 @@ def build_fishing_guidance(
     water_temp_is_fallback: bool,
     month: int,
     wave_range_ft: tuple[float, float] | None = None,
+    shore_wave_range_ft: tuple[float, float] | None = None,
     monthly_temps: dict[int, float] | None = None,
     state: str | None = None,
     today: date | None = None,
@@ -2377,7 +2378,11 @@ def build_fishing_guidance(
             coast=coast,
             wind_direction=wind_direction,
             wind_range_kt=wind_range_kt,
-            wave_range_ft=wave_range_ft,
+            # A shore fish's "rough surf" or "calm water" is the surf at the
+            # beach, not the seas miles out; a boat fish's is the seas.
+            wave_range_ft=wave_range_ft
+            if access == "boat"
+            else (shore_wave_range_ft or wave_range_ft),
             hour=hour,
         )
         run = _active_run(species["id"], region, month, zone)
@@ -2515,12 +2520,12 @@ def build_fishing_guidance(
         boat_species=[pick for _, _, pick in picks["boat"][:max_picks]],
         tidal_species=[pick for _, _, pick in picks["tidal"][:max_picks]],
         release_species=[pick for _, _, pick in picks["release"][:max_picks]],
-        tackle_note=_tackle_note(wave_range_ft),
+        tackle_note=_tackle_note(shore_wave_range_ft or wave_range_ft),
         pack=build_pack_for_today(
             top_picks,
             water_temp_f=water_temp_f,
             wind_range_kt=wind_range_kt,
-            wave_range_ft=wave_range_ft,
+            wave_range_ft=shore_wave_range_ft or wave_range_ft,
             hour=hour,
         ),
         legal_now=_legal_now(region, zone, state, today, reg_areas),

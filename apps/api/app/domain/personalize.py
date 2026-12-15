@@ -1375,6 +1375,7 @@ def _favorite_picks(
         water_temp_is_fallback=bool(basis.get("water_temp_is_fallback", True)),
         month=int(basis.get("month", 1)),
         wave_range_ft=_pair(cond.get("wave_range_ft")),
+        shore_wave_range_ft=_pair(cond.get("shore_wave_range_ft")),
         wind_range_kt=_pair(cond.get("wind_range_kt")),
         wind_direction=cond.get("wind_direction"),
         state=state,
@@ -1429,7 +1430,12 @@ def _rebuilt_pack(
         [SpeciesPick.model_validate(pick) for pick in recommendations["species"]],
         water_temp_f=float(basis.get("water_temp_f", 65.0)),
         wind_range_kt=_pair((conditions or {}).get("wind_range_kt")),
-        wave_range_ft=_pair((conditions or {}).get("wave_range_ft")),
+        # The pack is for shore picks: the surf at the beach where there's
+        # a near-shore forecast, not the seas miles out.
+        wave_range_ft=_pair(
+            (conditions or {}).get("shore_wave_range_ft")
+            or (conditions or {}).get("wave_range_ft")
+        ),
         hour=_local_hour(now or datetime.now(UTC), envelope.location.timezone),
     )
     return rebuilt.model_dump(mode="json") if rebuilt else None

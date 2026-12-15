@@ -216,6 +216,7 @@ from app.domain.scoring import (
     storm_level,
     wind_orientation_for,
 )
+from app.domain.seen_nearby import seen_counts
 from app.domain.timing import (
     HourlyOutlook,
     build_hourly_outlook,
@@ -241,6 +242,7 @@ from app.providers.federal_register import (
     notices_for,
 )
 from app.providers.habsos import RedTideReport, fetch_red_tide, red_tide_alert
+from app.providers.inaturalist import SEEN_DAYS, fetch_seen_counts
 from app.providers.locations import ResolvedLocation, monthly_water_temps_for_region
 from app.providers.ndbc import (
     BuoyObservation,
@@ -925,6 +927,11 @@ async def assemble_forecast(
             client, location.coops_station, local_today, location.timezone
         )
     )
+    # What people have reported around here lately, for "What's biting"
+    # (enrichment only: None on any failure).
+    seen_task = asyncio.create_task(
+        fetch_seen_counts(client, location.lat, location.lng, now)
+    )
     (
         marine_zone_result,
         water_temp_result,
@@ -1256,6 +1263,25 @@ async def assemble_forecast(
     # water feeds the day's score (a season-relative measure, not a fixed
     # "warm water is good"). Enrichment only: a guidance bug must never
     # cost the visitor the forecast itself.
+    # Never held up long for it: started with the other sources, so it has
+    # had their whole fetch to answer.
+    try:
+        seen = await asyncio.wait_for(seen_task, timeout=3)
+    except TimeoutError:
+        seen = None
+    # Shore anglers fish the waves at the beach: the rest of today of the
+    # near-shore forecast (at least the next 6 hours, late at night), never
+    # under what a nearby buoy reads now. Boats and kayaks keep the marine
+    # forecast's seas, which cover the same rest of today.
+    shore_wave_range = near_shore_range(
+        [
+            (entry.time, entry.value)
+            for entry in (point_weather.hourly_wave_ft if point_weather else [])
+        ],
+        now - timedelta(hours=1),
+        _rest_of_today_end(now, location.timezone),
+        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
+    )
     guidance: FishingGuidance | None
     try:
         guidance = build_fishing_guidance(
@@ -1272,13 +1298,19 @@ async def assemble_forecast(
             water_temp_is_fallback=water_temperature.is_fallback,
             month=local_month(now, location.timezone),
             wave_range_ft=wave_range,
+            shore_wave_range_ft=shore_wave_range,
             monthly_temps=normals,
             state=location.state,
             today=now.astimezone(safe_zone(location.timezone)).date(),
             coast=wind_orientation_for(location),
             wind_direction=wind_direction,
             wind_range_kt=wind_range,
-            hour=now.astimezone(safe_zone(location.timezone)).hour,
+            # No hour: the time of day is applied when the forecast is
+            # served (personalize.legal_today), not baked into the cache.
+            seen_nearby=seen_counts(
+                (row.name, row.scientific_name, row.count) for row in seen or []
+            ),
+            seen_days=SEEN_DAYS,
         )
     except Exception:
         _logger.exception("fishing guidance failed for %s", location.id)
@@ -1370,19 +1402,6 @@ async def assemble_forecast(
         marine_zone_conditions is not None
         and marine_zone_wind is not None
         and wave_range is None
-    )
-    # Shore anglers fish the waves at the beach: the rest of today of the
-    # near-shore forecast (at least the next 6 hours, late at night), never
-    # under what a nearby buoy reads now. Boats and kayaks keep the marine
-    # forecast's seas, which cover the same rest of today.
-    shore_wave_range = near_shore_range(
-        [
-            (entry.time, entry.value)
-            for entry in (point_weather.hourly_wave_ft if point_weather else [])
-        ],
-        now - timedelta(hours=1),
-        _rest_of_today_end(now, location.timezone),
-        floor=buoy.wave_height.value if buoy and buoy.wave_height else None,
     )
     score_by_style = {
         style: score_conditions(

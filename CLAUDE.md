@@ -31,8 +31,8 @@ same two apps on a home server; it is not a different architecture.)
    style (`scoring.py:score_conditions`, over the rest of today), the
    period-by-period marine forecast, near-shore waves, tides, currents,
    sun/moon, and the day cards (`outlook.py`).
-3. `guidance.py` ranks the fish for the spot, season and water, with
-   bait, rig and that state's rules (`guidance_species.json`,
+3. `guidance.py` ranks the fish for the spot, season and water, and
+   lifts the ones reported nearby lately (`seen_nearby.py`), with bait, rig and that state's rules (`guidance_species.json`,
    `guidance_regulations.json`).
 4. Forecasts are cached in memory per spot (`forecast_cache.py`,
    `infra/snapshot_cache.py`): fresh for 4 hours, rebuilt after the spot's

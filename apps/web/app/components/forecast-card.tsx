@@ -39,6 +39,7 @@ import { WindAndWaves } from './wind-waves'
 import { PressureAndWater } from './pressure-water'
 import { SurfZone } from './surf-zone'
 import { WeatherIcon } from './weather-icon'
+import { airTempNow, type AirTempWeather } from '@/lib/air-temp'
 import { currentTime } from '@/lib/clock'
 import { requestUnits } from '@/lib/request-units'
 import { distance, height, heightRange, localizeText, speedRange, temp } from '@/lib/units'
@@ -1788,6 +1789,12 @@ export function ForecastCard({
       } | null
     } | null
   )?.weather?.now
+  const airNow = airTempNow((forecast.conditions as { weather?: AirTempWeather | null } | null)?.weather, currentTime().getTime())
+  // The period's own temperature: today's high, or tonight's low.
+  const periodTemp =
+    weatherNow?.temperature_f != null
+      ? `${weatherNow.is_daytime === false ? 'low' : 'high'} ${temp(weatherNow.temperature_f, requestUnits())}`
+      : null
 
   // Every headline number this spot has, in default order; the user picks
   // which (up to four) show, in Customize (./forecast-layout).
@@ -1877,11 +1884,11 @@ export function ForecastCard({
             ? 'border-t-nogo-border'
             : 'border-t-marginal-border',
     },
-    weatherNow?.temperature_f != null && {
+    airNow && {
       key: 'air',
       label: 'Air temp',
-      value: temp(weatherNow.temperature_f, units),
-      note: weatherNow.short_forecast,
+      value: temp(airNow.value_f, units),
+      note: [airNow.station ? `measured at ${airNow.station}` : 'forecast for this hour', periodTemp].filter(Boolean).join(' · '),
       rule: 'border-t-border',
     },
     weatherNow?.precip_pct != null && {
@@ -1923,8 +1930,11 @@ export function ForecastCard({
     <ShowIf option="show_weather">
     <div className="mt-1 flex w-fit items-center gap-3 rounded-lg border border-border bg-surface-raised/60 py-2 pl-2 pr-4 text-text">
       <WeatherIcon sky={weatherNow.sky} night={weatherNow.is_daytime === false} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
-      {weatherNow.temperature_f !== null && (
-        <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(weatherNow.temperature_f, units)}</span>
+      {airNow && (
+        <span className="flex flex-col leading-none">
+          <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(airNow.value_f, units)}</span>
+          <span className="mt-1 text-xs text-text-muted">right now</span>
+        </span>
       )}
       {/* Forecast on its own line, details under it: a wrapped
           flex row left a "·" dangling at the start of a line. */}
@@ -1932,6 +1942,7 @@ export function ForecastCard({
         <span className="font-semibold">{weatherNow.short_forecast}</span>
         <span className="text-xs text-text-muted tabular-nums">
           {[
+            periodTemp,
             weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
             weatherNow.name.toLowerCase(),
           ]

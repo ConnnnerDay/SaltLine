@@ -271,6 +271,7 @@ from app.providers.nws import (
     MarinePeriod,
     MarineZoneConditions,
     PointWeather,
+    StationTemp,
     SwellComponent,
     WeatherAlert,
     fetch_gridpoint_wind,
@@ -282,6 +283,7 @@ from app.providers.stations import (
     NdbcLatestObservation,
     ndbc_latest,
     nearest_live_water_temp,
+    nearest_shore_air_temp,
 )
 from app.providers.usgs import RiverFlow, fetch_river_flow
 
@@ -947,6 +949,16 @@ async def assemble_forecast(
         _fetch_tides(client, location.coops_station, now, location.timezone),
         fetch_point_weather(client, location.lat, location.lng, [location.name]),
     )
+    if point_weather is not None:
+        shore_air = nearest_shore_air_temp(
+            await _ndbc_latest_or_empty(client), location.lat, location.lng, now
+        )
+        if shore_air and shore_air.air_temp_f is not None and shore_air.observed_at:
+            point_weather.observed_temp = StationTemp(
+                station_name=f"shore station {shore_air.id.upper()}",
+                value_f=shore_air.air_temp_f,
+                at=shore_air.observed_at,
+            )
     water_temp_change = await water_temp_change_task
     tide_strength = await tide_strength_task
     currents = await currents_task

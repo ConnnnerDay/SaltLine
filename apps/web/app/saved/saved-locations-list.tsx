@@ -2,6 +2,7 @@
 
 import { EmptyScene } from '@/app/components/empty-scene'
 
+import { airTempNow, type AirTempWeather } from '@/lib/air-temp'
 import { heightRange, localizeText, speedRange, temp, type Units } from '@/lib/units'
 import { useState } from 'react'
 import { Button, Card } from '@/app/components/ui'
@@ -274,6 +275,7 @@ export function LocationForecastSummary({
 
   const sky = (conditions as { weather?: { now?: { sky: string; temperature_f: number | null; is_daytime?: boolean } | null } | null } | null)
     ?.weather?.now
+  const airNow = airTempNow((conditions as { weather?: AirTempWeather | null } | null)?.weather, nowMs)
 
   return (
     <span className="mt-auto flex flex-col gap-2">
@@ -289,8 +291,8 @@ export function LocationForecastSummary({
         {sky && (
           <span className="-mb-1 flex shrink-0 items-center gap-1 text-text">
             <WeatherIcon sky={sky.sky} night={sky.is_daytime === false} className="h-14 w-14" />
-            {sky.temperature_f !== null && (
-              <span className="text-lg font-bold tabular-nums">{temp(sky.temperature_f, units)}</span>
+            {airNow && (
+              <span className="text-lg font-bold tabular-nums">{temp(airNow.value_f, units)}</span>
             )}
           </span>
         )}

@@ -235,3 +235,100 @@ def test_point_weather_over_water_uses_the_nearest_land() -> None:
     weather = asyncio.run(run())
     assert weather is not None
     assert weather.now is not None and weather.now.temperature_f == 55  # type: ignore[attr-defined]
+
+
+def test_station_temp_is_the_newest_good_reading() -> None:
+    from app.providers.nws import parse_station_temp
+
+    def obs(hour: int, celsius: float | None, quality: str = "V") -> dict:
+        return {
+            "timestamp": f"2026-12-26T{hour:02d}:53:00+00:00",
+            "temperature": {"value": celsius, "qualityControl": quality},
+        }
+
+    reading = parse_station_temp(
+        [obs(14, None), obs(13, 40.0, "X"), obs(12, 3.3), obs(11, 4.4)], "Wilmington"
+    )
+    assert reading is not None
+    assert (reading.value_f, reading.at.hour) == (37.9, 12)
+    assert parse_station_temp([obs(12, None)], "Wilmington") is None
+
+
+async def test_point_weather_carries_the_temperature_now_not_just_the_high() -> None:
+    from datetime import UTC, datetime, timedelta
+    from typing import Any
+
+    from app.providers.nws import _point_weather_at
+
+    hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    base = "https://api.weather.gov"
+
+    class Client:
+        async def get_json(self, url: str, **_: Any) -> Any:
+            if "/points/" in url:
+                return {
+                    "forecast": f"{base}/f",
+                    "forecastHourly": f"{base}/h",
+                    "forecastGridData": f"{base}/g",
+                    "observationStations": f"{base}/s",
+                }
+            if url == f"{base}/f":
+                return {
+                    "periods": [
+                        {
+                            "name": "Today",
+                            "startTime": hour.isoformat(),
+                            "isDaytime": True,
+                            "temperature": 53,
+                            "shortForecast": "Sunny",
+                        }
+                    ]
+                }
+            if url == f"{base}/g":
+                return {
+                    "temperature": {
+                        "values": [
+                            {
+                                "validTime": f"{hour.isoformat()}/PT48H",
+                                "value": 5.0,
+                            }
+                        ]
+                    }
+                }
+            if url == f"{base}/s":
+                return {"@graph": [{"stationIdentifier": "KILM", "name": "Wilmington"}]}
+            if "/observations" in url:
+                return {
+                    "@graph": [
+                        {"timestamp": hour.isoformat(), "temperature": {"value": 3.3}}
+                    ]
+                }
+            raise ValueError(url)
+
+    weather = await _point_weather_at(Client(), 34.2, -77.8, None)  # type: ignore[arg-type]
+    assert weather.now is not None and weather.now.temperature_f == 53  # the high
+    assert weather.observed_temp is not None
+    assert weather.observed_temp.value_f == 37.9
+    # The hour we're in through a day ahead, not the whole forecast.
+    assert weather.air_temps[0].time == hour
+    assert weather.air_temps[-1].time <= hour + timedelta(hours=24)
+
+
+def test_air_temp_comes_from_the_nearest_shore_station() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.providers.stations import nearest_shore_air_temp, parse_ndbc_latest
+
+    rows = parse_ndbc_latest(
+        "#STN LAT LON YYYY MM DD hh mm WSPD WVHT ATMP WTMP\n"
+        "#text deg deg yr mo day hr mn m/s m degC degC\n"
+        "41110 34.210 -77.790 2026 12 26 13 30 MM 0.6 12.0 14.1\n"  # a buoy
+        "JMPN7 34.213 -77.786 2026 12 26 13 30 0.0 MM 6.2 13.6\n"
+        "WLON7 34.228 -77.954 2026 12 26 13 30 MM MM 4.9 12.7\n"
+    )
+    now = datetime(2026, 12, 26, 13, 45, tzinfo=UTC)
+    near = nearest_shore_air_temp(rows, 34.21, -77.79, now)
+    assert near is not None and (near.id, near.air_temp_f) == ("jmpn7", 43.2)
+    # Too old, or too far, is no reading at all.
+    assert nearest_shore_air_temp(rows, 34.21, -77.79, now + timedelta(hours=3)) is None
+    assert nearest_shore_air_temp(rows, 35.5, -76.0, now) is None

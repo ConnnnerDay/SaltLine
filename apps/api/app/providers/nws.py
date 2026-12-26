@@ -39,7 +39,7 @@ import asyncio
 import logging
 import math
 import re
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -299,6 +299,8 @@ class WeatherNow(BaseModel):
 
     name: str
     temperature_f: float | None = None
+    """The period's high (daytime) or low (night), never the temperature
+    right now: that's `PointWeather.observed_temp` / `air_temps`."""
     short_forecast: str = ""
     sky: str = "unknown"
     precip_pct: int | None = None
@@ -360,8 +362,22 @@ class HourlyValue(BaseModel):
     value: float
 
 
+class StationTemp(BaseModel):
+    """The air temperature last measured at the nearest NWS observation
+    station."""
+
+    station_name: str
+    value_f: float
+    at: datetime
+
+
 class PointWeather(BaseModel):
     now: WeatherNow | None = None
+    observed_temp: StationTemp | None = None
+    # The hourly air temperature (F) for the next day or so: a cached
+    # forecast is served for hours, so "right now" is picked from these
+    # when it's shown, not when it's built.
+    air_temps: list[HourlyValue] = []
     days: list[WeatherDay] = []
     barometer: Barometer | None = None
     surf_zone: SurfZoneForecast | None = None
@@ -1130,13 +1146,38 @@ def parse_barometer(
     )
 
 
-async def _fetch_barometer(
+def parse_station_temp(
+    observations: list[dict[str, Any]], station_name: str
+) -> StationTemp | None:
+    """The newest measured air temperature among a station's observations
+    (any order, in Celsius); missing and rejected ("X") readings skipped."""
+    latest: StationTemp | None = None
+    for item in observations:
+        reading = item.get("temperature") or {}
+        value = reading.get("value")
+        if not isinstance(value, (int, float)) or reading.get("qualityControl") == "X":
+            continue
+        try:
+            moment = datetime.fromisoformat(str(item.get("timestamp")))
+        except ValueError:
+            continue
+        if latest is None or moment > latest.at:
+            latest = StationTemp(
+                station_name=station_name,
+                value_f=round(value * 9 / 5 + 32, 1),
+                at=moment,
+            )
+    return latest
+
+
+async def _fetch_station(
     client: BoundedHTTPClient, stations_url: str
-) -> Barometer | None:
+) -> tuple[Barometer | None, StationTemp | None]:
+    """The nearest observation station's pressure and air temperature."""
     try:
         stations = _items(await client.get_json(stations_url, headers=_NWS_HEADERS))
         if not stations:
-            return None
+            return None, None
         station = stations[0]
         station_id = str(station.get("stationIdentifier") or "")
         observations = _items(
@@ -1145,12 +1186,14 @@ async def _fetch_barometer(
                 headers=_NWS_HEADERS,
             )
         )
-        return parse_barometer(
-            observations, station_id, str(station.get("name") or station_id)
+        name = str(station.get("name") or station_id)
+        return (
+            parse_barometer(observations, station_id, name),
+            parse_station_temp(observations, name),
         )
     except Exception:  # enrichment only
-        logger.warning("NWS station barometer unavailable", exc_info=True)
-        return None
+        logger.warning("NWS station observations unavailable", exc_info=True)
+        return None, None
 
 
 async def _fetch_surf_zone(
@@ -1238,15 +1281,16 @@ async def _point_weather_at(
     )
     forecast_url = _field(points, "forecast", "points")
     stations_url = _field(points, "observationStations", "points")
-    forecast, barometer, surf_zone, hourly, grid = await asyncio.gather(
+    forecast, (barometer, observed), surf_zone, hourly, grid = await asyncio.gather(
         client.get_json(forecast_url, headers=_NWS_HEADERS),
-        _fetch_barometer(client, str(stations_url)),
+        _fetch_station(client, str(stations_url)),
         _fetch_surf_zone(client, points, names or []),
         _fetch_hourly_wind(client, points),
         _fetch_grid(client, points),
     )
     weather = parse_point_weather(_field(forecast, "periods", forecast_url))
     weather.barometer = barometer
+    weather.observed_temp = observed
     weather.surf_zone = surf_zone
     weather.hourly_wind = hourly
     if grid is not None:
@@ -1260,6 +1304,12 @@ async def _point_weather_at(
         ) = parse_grid_extras(grid)
         weather.hourly_rain_pct = parse_grid_percent(grid, "probabilityOfPrecipitation")
         weather.hourly_temp_f = parse_grid_temperature(grid)
+        now = datetime.now(UTC)
+        weather.air_temps = [
+            entry
+            for entry in weather.hourly_temp_f
+            if now - timedelta(hours=1) < entry.time < now + timedelta(hours=24)
+        ]
         weather.hourly_wind_dir = [
             HourlyValue(time=time, value=degrees % 360)
             for time, degrees in _grid_hours(grid, "windDirection")

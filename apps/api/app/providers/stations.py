@@ -307,6 +307,7 @@ class NdbcLatestObservation(BaseModel):
     reports_wind: bool = False
     reports_waves: bool = False
     water_temp_f: float | None = None
+    air_temp_f: float | None = None
 
 
 def _value(fields: list[str], col: dict[str, int], name: str) -> str | None:
@@ -343,6 +344,7 @@ def parse_ndbc_latest(text: str) -> list[NdbcLatestObservation]:
             observed_at = None
         try:
             wtmp = _value(fields, col, "WTMP")
+            atmp = _value(fields, col, "ATMP")
             out.append(
                 NdbcLatestObservation(
                     id=fields[col["STN"]].lower(),
@@ -353,6 +355,9 @@ def parse_ndbc_latest(text: str) -> list[NdbcLatestObservation]:
                     reports_waves=_value(fields, col, "WVHT") is not None,
                     water_temp_f=(
                         None if wtmp is None else round(float(wtmp) * 9 / 5 + 32, 1)
+                    ),
+                    air_temp_f=(
+                        None if atmp is None else round(float(atmp) * 9 / 5 + 32, 1)
                     ),
                 )
             )
@@ -454,6 +459,36 @@ def nearest_live_water_temp(
         return None
     _, station, reading = best
     return station, reading, _haversine_miles(lat, lng, station.lat, station.lng)
+
+
+# How far a shore station can be and still stand for the air at the spot.
+MAX_AIR_TEMP_MILES = 10.0
+
+
+def nearest_shore_air_temp(
+    ndbc_latest_stations: list[NdbcLatestObservation],
+    lat: float,
+    lng: float,
+    now: datetime,
+    *,
+    max_age: float = 75 * 60,
+) -> NdbcLatestObservation | None:
+    """The nearest shore station (a pier or tide gauge) measuring air
+    temperature now: closer to the beach's air than an inland airport,
+    which runs much colder on a clear winter morning. Buoys (all-digit
+    ids) are out over warmer or cooler water, so they don't count."""
+    near = [
+        (_haversine_miles(lat, lng, station.lat, station.lng), station.id, station)
+        for station in ndbc_latest_stations
+        if station.air_temp_f is not None
+        and station.observed_at is not None
+        and not station.id.isdigit()
+        and (now - station.observed_at).total_seconds() <= max_age
+    ]
+    if not near:
+        return None
+    miles, _, station = min(near, key=lambda item: item[:2])
+    return station if miles <= MAX_AIR_TEMP_MILES else None
 
 
 def reporting_buoys(

@@ -415,3 +415,9 @@ export function lineLimitAt(picks: { max_hooks?: number | null; max_hooks_bait_o
     .map((pick) => pick.max_hooks as number)
   return limits.length ? { max: Math.min(...limits), baitOnly: false } : null
 }
+
+/** A fish's sinker line as it reads on a page: the catalogue writes "None"
+ * (or "None to split shot") for a fish fished with no lead. */
+export function sinkerText(sinker: string | null | undefined): string {
+  return (sinker ?? '').trim().replace(/^None\b/, 'No weight')
+}

@@ -16,7 +16,7 @@ import { localizeText, temp, type Units } from '@/lib/units'
 import { monthIn } from '@/lib/zoned-time'
 import { FavoriteButton } from '../favorite-button'
 import { RigDiagram } from '@/app/components/rig-diagram'
-import { RIGS, rigsForFish } from '@/lib/rigs'
+import { RIGS, rigsForFish, sinkerText } from '@/lib/rigs'
 import { orderForAngler, rigFit } from '@/lib/rig-fit'
 import { KNOTS, RIG_KNOTS } from '@/lib/knots'
 import { requestUnits, setRequestUnits } from '@/lib/request-units'
@@ -470,7 +470,7 @@ export default async function FishDetailPage({ params }: Props) {
                   <Fact label="Rig" value={say(fish.rig)} />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Fact label="Hook" value={say(fish.hook_size)} />
-                    <Fact label="Sinker" value={say(fish.sinker)} />
+                    <Fact label="Sinker" value={sinkerText(say(fish.sinker))} />
                   </div>
                   <Fact label="Lures" value={say(fish.lures)} />
                 </dl>

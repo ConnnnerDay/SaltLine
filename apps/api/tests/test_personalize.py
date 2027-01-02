@@ -1314,6 +1314,18 @@ def test_deep_and_offshore_boat_fish_are_out_of_an_inshore_boats_reach() -> None
     # An inshore boat's reef and nearshore fish stay in reach.
     for fish in ("red-snapper", "gag-grouper", "canary-rockfish", "white-seabass"):
         assert fish not in out, fish
+    # Blue-water fish and boat fish fished hundreds of feet down, whose rig
+    # text never says "offshore".
+    for fish in (
+        "mahi-mahi-dolphinfish",
+        "wahoo",
+        "blackfin-tuna",
+        "dover-sole",
+        "walleye-pollock",
+        "dusky-rockfish",
+        "pacific-halibut",
+    ):
+        assert fish in out, fish
 
 
 def test_season_line_counts_only_the_fish_you_fish_for() -> None:
@@ -1584,3 +1596,75 @@ def test_time_of_day_is_applied_when_served_not_when_built() -> None:
     assert dusk["red-drum"]["score"] == 69
     # No light preference: untouched either way.
     assert noon["bluefish"]["score"] == dusk["bluefish"]["score"] == 70
+
+
+def _screen_envelope(region: str, water: float, month: int) -> ForecastEnvelope:
+    from app.domain.guidance import build_fishing_guidance
+
+    guidance = build_fishing_guidance(
+        region=region, water_temp_f=water, water_temp_is_fallback=False, month=month
+    ).model_dump(mode="json")
+    return _envelope().model_copy(update={"recommendations": guidance})
+
+
+def test_a_fly_anglers_tackle_list_is_flies_not_sinker_rigs() -> None:
+    from app.domain.preferences import FishingMethod
+
+    prefs = PreferencesOut(
+        fishing_types=[FishingType.WADE], fishing_methods=[FishingMethod.FLY]
+    )
+    with_flies = 0
+    for region, water, month in (
+        ("alaska", 50.0, 7),
+        ("atlantic_south", 72.0, 10),
+        ("gulf", 70.0, 4),
+        ("atlantic_north", 45.0, 1),
+    ):
+        out = personalize(
+            _screen_envelope(region, water, month), prefs, now=_NO_HOUR_EFFECT
+        ).recommendations
+        assert out is not None
+        pack = out.get("pack")
+        if pack is None:
+            # None of that day's fish is a fly-rod fish: no list, rather
+            # than lead and bait hooks.
+            continue
+        with_flies += 1
+        kinds = {row["kind"] for row in pack["rows"]}
+        assert not kinds & {"weight", "hook", "bait"}, (region, pack)
+        text = " ".join(row["value"] for row in pack["rows"]).lower()
+        assert "sinker" not in text and " oz" not in text, (region, text)
+        assert pack["headline"].startswith("Flies for ")
+        assert any(row["label"] == "Flies" for row in pack["rows"])
+        # A fish that takes a fly leads the list.
+        assert "Often taken on a fly" in out["species"][0]["reasons"], region
+    assert with_flies >= 2
+
+
+def test_the_tackle_list_only_names_fish_in_the_final_list() -> None:
+    from app.domain.preferences import FishingMethod, Tackle, TargetGroup
+
+    for prefs in (
+        PreferencesOut(),
+        PreferencesOut(fishing_types=[FishingType.DOCK], tackle=Tackle.LIGHT),
+        PreferencesOut(fishing_types=[FishingType.INSHORE]),
+        PreferencesOut(
+            fishing_types=[FishingType.KAYAK], fishing_methods=[FishingMethod.TROLLING]
+        ),
+        PreferencesOut(target_groups=[TargetGroup.FLATFISH]),
+    ):
+        for region, water, month in (
+            ("atlantic_mid", 52.0, 12),
+            ("pacific_south", 62.0, 1),
+            ("pacific", 50.0, 1),
+        ):
+            out = personalize(
+                _screen_envelope(region, water, month), prefs, now=_NO_HOUR_EFFECT
+            ).recommendations
+            assert out is not None and out.get("pack")
+            names = [pick["name"] for pick in out["species"]]
+            headline = out["pack"]["headline"].removeprefix("Tackle for ")
+            named = [
+                n.strip() for part in headline.split(" & ") for n in part.split(", ")
+            ]
+            assert all(name in names for name in named), (headline, names)

@@ -47,6 +47,7 @@ from app.domain.guidance import (
     build_pack_for_today,
     load_catalogue,
     rate_picks_for_day,
+    takes_fly,
     with_time_of_day,
 )
 from app.domain.models import ForecastEnvelope, Warning, WarningSeverity
@@ -110,17 +111,40 @@ _BOAT_KINDS = {"inshore"}
 
 
 # A boat fish's rig that says it's offshore fishing: deep-drop gear, an
-# electric reel, an offshore trolling spread or offshore banks.
+# electric reel, an offshore trolling spread, offshore banks or a party boat.
 _OFFSHORE_RIG_RE = re.compile(
-    r"deep[- ]?drop|electric reel|offshore (?:trolling|banks|trips|reef)|\boffshore\b",
+    r"deep[- ]?drop|electric reel|party boat|deep[- ]?water|\boffshore\b",
     re.IGNORECASE,
 )
-# "at 150-400 ft": the shallowest depth the rig names.
-_RIG_DEPTH_RE = re.compile(r"\b(\d{2,4})\s*(?:-|to|–)\s*\d{2,4}\s*ft\b", re.IGNORECASE)
-# From this depth (ft) a fish is offshore fishing, not an inshore boat's.
+# "at 150-400 ft": the depths the rig names, shallow end and deep end.
+_RIG_DEPTH_RE = re.compile(
+    r"\b(\d{2,4})\s*(?:-|to|–)\s*(\d{2,4})\s*ft\b", re.IGNORECASE
+)
+_SINKER_OZ_RE = re.compile(r"(\d+)\s*(?:-\s*(\d+))?\s*oz", re.IGNORECASE)
+# A fish is offshore fishing, not an inshore boat's, when its rig starts
+# this deep (ft), reaches this deep, or needs this much lead to get down.
 OFFSHORE_DEPTH_FT = 150
-# Offshore fish whose rig text doesn't say so.
-_OFFSHORE_EXTRA = frozenset({"pacific-bluefin-tuna"})
+OFFSHORE_DEEP_END_FT = 400
+OFFSHORE_SINKER_OZ = 20
+# Blue-water fish whose rig text doesn't say so: trolled or chased well
+# off the beach, a different trip from an inshore boat's.
+_OFFSHORE_EXTRA = frozenset(
+    {
+        "pacific-bluefin-tuna",
+        "cusk",
+        "blackfin-tuna",
+        "mahi-mahi-dolphinfish",
+        "wahoo",
+        "black-marlin",
+        "striped-marlin",
+        "pacific-sailfish",
+        "shortbill-spearfish",
+        "longbill-spearfish",
+        "oceanic-bonito",
+        "rainbow-runner",
+        "humboldt-squid",
+    }
+)
 
 
 def _is_offshore_fish(species: dict[str, Any]) -> bool:
@@ -132,7 +156,16 @@ def _is_offshore_fish(species: dict[str, Any]) -> bool:
     if _OFFSHORE_RIG_RE.search(rig):
         return True
     depth = _RIG_DEPTH_RE.search(rig)
-    return depth is not None and int(depth.group(1)) >= OFFSHORE_DEPTH_FT
+    if depth is not None and (
+        int(depth.group(1)) >= OFFSHORE_DEPTH_FT
+        or int(depth.group(2)) >= OFFSHORE_DEEP_END_FT
+    ):
+        return True
+    ounces = [
+        int(high or low)
+        for low, high in _SINKER_OZ_RE.findall(str(species.get("sinker") or ""))
+    ]
+    return bool(ounces) and max(ounces) >= OFFSHORE_SINKER_OZ
 
 
 @lru_cache(maxsize=1)
@@ -910,6 +943,33 @@ def lure_only(prefs: PreferencesOut) -> bool:
     return bool(methods) and not methods & _BAIT_METHODS and "yes" not in (live, cut)
 
 
+def fly_only(prefs: PreferencesOut) -> bool:
+    """Fly fishing is the only way they fish."""
+    methods = {str(getattr(m, "value", m)) for m in prefs.fishing_methods or []}
+    return methods == {"fly"}
+
+
+_FLY_BONUS = 10
+
+
+def _rerank_for_fly(species: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """For someone who only fly fishes: fish commonly taken on a fly move
+    up and say so. The rest stay listed, lower: most fish take a fly now
+    and then."""
+    out: list[dict[str, Any]] = []
+    for pick in species:
+        if takes_fly(str(pick.get("id")), pick.get("lures"), pick.get("rig")):
+            score = min(100, pick["score"] + _FLY_BONUS)
+            pick = {
+                **pick,
+                "score": score,
+                "tier": _tier(score),
+                "reasons": [*pick.get("reasons", []), "Often taken on a fly"],
+            }
+        out.append(pick)
+    return sorted(out, key=lambda pick: pick["score"], reverse=True)
+
+
 def bait_mostly(lures: str | None) -> bool:
     """The fish's own lure notes say it's caught on bait, not lures."""
     return bool(lures and _BAIT_MOSTLY.match(lures))
@@ -1422,9 +1482,12 @@ def _rebuilt_pack(
     conditions: dict[str, Any] | None,
     envelope: ForecastEnvelope,
     now: datetime | None = None,
+    fly_only: bool = False,
 ) -> dict[str, Any] | None:
     """ "Pack for today" rebuilt for the (re-ranked / merged) picks, for the
     hour it's served at (*now*), not the hour the forecast was built."""
+    if not recommendations.get("species"):
+        return None
     basis = recommendations.get("basis") or {}
     rebuilt = build_pack_for_today(
         [SpeciesPick.model_validate(pick) for pick in recommendations["species"]],
@@ -1437,6 +1500,7 @@ def _rebuilt_pack(
             or (conditions or {}).get("wave_range_ft")
         ),
         hour=_local_hour(now or datetime.now(UTC), envelope.location.timezone),
+        fly_only=fly_only,
     )
     return rebuilt.model_dump(mode="json") if rebuilt else None
 
@@ -1695,6 +1759,12 @@ def personalize(
             if recommendations.get(key):
                 recommendations[key] = _rerank_for_lures(recommendations[key])
 
+    fly_angler = fly_only(prefs)
+    if recommendations and fly_angler:
+        for key in ("species", "boat_species"):
+            if recommendations.get(key):
+                recommendations[key] = _rerank_for_fly(recommendations[key])
+
     if recommendations and prefs.favorite_species:
         favorites = _favorite_picks(
             recommendations,
@@ -1755,6 +1825,14 @@ def personalize(
                 recommendations[key] = rate_picks_for_day(
                     recommendations[key], day_verdict
                 )
+
+    # The tackle list is for the fish the angler ends up seeing: every
+    # re-rank, merge and cut above has happened, so it never names a fish
+    # that isn't in their list (or lead and bait hooks for a fly rod).
+    if recommendations and recommendations.get("species"):
+        recommendations["pack"] = _rebuilt_pack(
+            recommendations, conditions, envelope, now, fly_only=fly_angler
+        )
 
     if recommendations and recommendations.get("pack"):
         pack = _filter_pack(recommendations["pack"], prefs)

@@ -5841,7 +5841,7 @@
       "targets": [
         "structure"
       ],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"
@@ -16085,7 +16085,7 @@
       "explanation_warm": "Fall through spring on deeper rocky structure; a common bycatch on New England cod and haddock trips with dramatic puffing behavior when landed.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "rarely",
       "eating_note": null,
       "tackle": "medium"
@@ -17250,7 +17250,7 @@
       "targets": [
         "rockfish"
       ],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"
@@ -17290,7 +17290,7 @@
       "targets": [
         "flatfish"
       ],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "fair",
       "eating_note": null,
       "tackle": "light"
@@ -18083,7 +18083,7 @@
       "explanation_warm": "Fall through early spring in the Mid-Atlantic and New England; silver hake school near sandy bottom and can be caught rapidly \u2014 one of the Northeast's most underrated eating fish.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "light"
@@ -18611,7 +18611,7 @@
       "explanation_warm": "Summer through fall in Pacific coastal waters; recreationally caught on deep jigs by party boat anglers in Washington and Oregon.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "fair",
       "eating_note": null,
       "tackle": "light"
@@ -19078,7 +19078,7 @@
       "targets": [
         "rockfish"
       ],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"
@@ -19456,7 +19456,7 @@
       "explanation_warm": "Year-round on Hawaiian deep reef; ehu are considered one of the finest-eating Hawaiian fish \u2014 their bright orange-red flesh has rich flavor and their deep habitat means they are only caught by serious deep-drop anglers.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"
@@ -19689,7 +19689,7 @@
       "explanation_warm": "Fall through spring in Pacific Northwest and Alaska coastal waters; walleye pollock form huge mid-water schools near bottom and are caught on jigs and bait in deep water \u2014 the fish in most fish sticks and fast-food fish sandwiches.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "light"
@@ -19729,7 +19729,7 @@
       "explanation_warm": "Year-round on SE offshore reef; a smaller version of black sea bass, common on Carolinas and Georgia offshore trips.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "light"
@@ -23299,7 +23299,7 @@
       "explanation_warm": "Gindai are a delicious mid-depth Hawaiian snapper, related to the highly prized opakapaka. They school around structure at 50-200 ft. Use deep bottom rigs or slow-pitch jigs. Excellent table fare \u2014 firm, white meat. Often caught alongside kalekale and other snappers. Hawaii has no specific bag limit on gindai.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"
@@ -23340,7 +23340,7 @@
       "explanation_warm": "Kalekale are a prized bottom-fishing target for Hawaii shore and boat anglers. They are smaller than opakapaka (typically 1\u20133 lbs) but equally excellent table fare with delicate, sweet flesh. Fish them on deep-drop rigs with fresh squid over rocky reef at 100-300 ft. Slow-pitch jigs work well too.",
       "conditions": [],
       "targets": [],
-      "access": "shore",
+      "access": "boat",
       "table_fare": "good",
       "eating_note": null,
       "tackle": "medium"

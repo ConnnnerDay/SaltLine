@@ -1999,3 +1999,40 @@ def test_condition_reasons_read_the_whole_day(
         hour=None,
     )
     assert (reason in reasons) is present
+
+
+def test_pack_leaves_out_remarks_that_are_not_tackle() -> None:
+    for region, water, month in (
+        ("pacific_south", 62.0, 1),
+        ("atlantic_north", 45.0, 1),
+        ("atlantic_south", 68.0, 1),
+        ("pacific", 50.0, 6),
+    ):
+        pack = _guidance(region=region, water_temp_f=water, month=month).pack
+        assert pack is not None
+        text = " · ".join(row.value for row in pack.rows)
+        for remark in (
+            "Very aggressive",
+            "Incidental",
+            "Notorious",
+            "Rarely caught",
+            "Match the hatch",
+            "Light to medium spinning",
+        ):
+            assert remark not in text, (region, remark, text)
+        assert not any(row.value.startswith("None") for row in pack.rows), text
+
+
+def test_boat_tackle_is_not_offered_as_a_shore_pick() -> None:
+    """Fish whose only rig is a boat's (hundreds of feet down, pounds of
+    lead) aren't shore picks."""
+    from app.domain.guidance import load_catalogue
+
+    by_id = {s["id"]: s for s in load_catalogue()}
+    for fish in (
+        "walleye-pollock",
+        "sea-raven",
+        "silver-hake-whiting",
+        "dusky-rockfish",
+    ):
+        assert by_id[fish]["access"] == "boat", fish

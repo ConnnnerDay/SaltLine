@@ -1,7 +1,8 @@
 fastapi>=0.168.1,<1.0
-# FastAPI's telemetry calls get_logger() with arguments that
-# opentelemetry-api 1.46.0 no longer accepts (every request 500s).
-opentelemetry-api<1.46
+# FastAPI's telemetry calls into this, and a minor release has broken that
+# before (1.46.0 with FastAPI 0.165: every request failed). Raise the cap
+# only once the tests pass on the new version.
+opentelemetry-api<1.47
 uvicorn[standard]>=0.58.0,<1.0
 httpx>=0.29.0,<1.0
 sqlalchemy[asyncio]>=2.1.10,<3.0

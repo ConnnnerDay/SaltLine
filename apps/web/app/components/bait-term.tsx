@@ -3,10 +3,10 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { baitInfoFor, splitBaitLine, type BaitInfo } from '@/lib/bait-info'
-import { BaitPortrait } from './bait-portrait'
+import { BaitPhotoFigure, BaitPortrait } from './bait-portrait'
 
 /**
- * Tap a bait's name to learn what it is: a pop-up with a drawing of it,
+ * Tap a bait's name to learn what it is: a pop-up with a photo of it,
  * a plain description, and by kind (lib/bait-info.ts):
  * - natural baits (sand fleas, worms, crabs...): how to catch or gather
  *   your own, then where to buy;
@@ -119,7 +119,12 @@ function BaitSheet({ info, onClose }: { info: BaitInfo; onClose: () => void }) {
           </svg>
         </button>
       </div>
-      {info.art && <BaitPortrait art={info.art} className="h-auto w-full max-w-sm self-center" />}
+      {info.art &&
+        (info.art === 'cut' || info.art === 'lure' ? (
+          <BaitPortrait art={info.art} className="h-20 w-full" />
+        ) : (
+          <BaitPhotoFigure art={info.art} name={info.name} className="w-full max-w-sm self-center" />
+        ))}
       <p className="text-sm leading-relaxed text-text">{info.what}</p>
 
       {info.getYourOwn && (

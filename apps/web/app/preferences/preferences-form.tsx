@@ -284,7 +284,7 @@ export function PreferencesForm({
           <Chips
             label="Where"
             options={FISHING_TYPES}
-            icon={(value) => <FishingTypeIcon type={value} className="h-6 w-8 shrink-0" />}
+            icon={(value) => <FishingTypeIcon type={value} className="size-5 shrink-0" />}
             isOn={(value) => preferences.fishing_types?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_types: toggleIn(p.fishing_types, value) }))
@@ -313,7 +313,7 @@ export function PreferencesForm({
           <Chips
             label="How you fish there"
             options={FISHING_METHODS}
-            icon={(value) => <MethodIcon method={value} className="h-6 w-8 shrink-0" />}
+            icon={(value) => <MethodIcon method={value} className="size-5 shrink-0" />}
             isOn={(value) => preferences.fishing_methods?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_methods: toggleIn(p.fishing_methods ?? null, value) }))
@@ -330,7 +330,7 @@ export function PreferencesForm({
           <Chips
             label="Mostly fishing for"
             options={targetGroupsFor(coastFor(homeAt?.[0], homeAt?.[1]))}
-            icon={(value) => <TargetIcon group={value} className="h-6 w-8 shrink-0" />}
+            icon={(value) => <TargetIcon group={value} className="size-5 shrink-0" />}
             isOn={(value) => preferences.target_groups?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, target_groups: toggleIn(p.target_groups, value) }))
@@ -339,7 +339,7 @@ export function PreferencesForm({
           <Chips
             label="Experience"
             options={[...EXPERIENCE]}
-            icon={(value) => <LevelIcon level={EXPERIENCE.findIndex((option) => option.value === value) + 1} className="h-6 w-9 shrink-0" />}
+            icon={(value) => <LevelIcon level={EXPERIENCE.findIndex((option) => option.value === value) + 1} className="size-5 shrink-0" />}
             isOn={(value) => preferences.experience === value}
             onToggle={(value) =>
               setPreferences((p) => ({
@@ -360,7 +360,7 @@ export function PreferencesForm({
           <Chips
             label="Usual times"
             options={FISHING_TIMES}
-            icon={(value) => <TimeIcon time={value} className="h-6 w-8 shrink-0" />}
+            icon={(value) => <TimeIcon time={value} className="size-5 shrink-0" />}
             isOn={(value) => preferences.fishing_times?.includes(value) ?? false}
             onToggle={(value) =>
               setPreferences((p) => ({ ...p, fishing_times: toggleIn(p.fishing_times, value) }))
@@ -393,7 +393,7 @@ export function PreferencesForm({
               <div key={field} className="flex items-start gap-2">
                 <GearIcon
                   gear={field === 'uses_lures' ? 'lures' : field === 'uses_live_bait' ? 'live' : 'cut'}
-                  className="mt-0.5 h-7 w-9 shrink-0 text-primary"
+                  className="mt-1.5 size-5 shrink-0 text-primary"
                 />
                 <Chips
                   label={label}

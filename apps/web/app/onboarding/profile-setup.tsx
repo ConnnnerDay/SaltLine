@@ -414,8 +414,9 @@ export function ProfileSetup({
               >
                 <span
                   className={cx(
-                    'block h-1 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-focus-ring',
-                    index <= step ? 'bg-primary' : 'bg-border group-hover:bg-text-muted',
+                    'block h-1.5 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-focus-ring',
+                    // Finished steps are water: the fill keeps flowing.
+                    index <= step ? 'tide-fill' : 'bg-border group-hover:bg-text-muted',
                   )}
                 />
               </button>
@@ -538,7 +539,7 @@ export function ProfileSetup({
                 }
               >
                 <span className="flex items-center gap-2">
-                  <FishingTypeIcon type={type.value} className="h-6 w-8 shrink-0" />
+                  <FishingTypeIcon type={type.value} className="size-5 shrink-0" />
                   {type.label}
                 </span>
               </Chip>
@@ -581,7 +582,7 @@ export function ProfileSetup({
                   onClick={() => setMethods((current) => toggle(current, method.value))}
                 >
                   <span className="flex items-center gap-2">
-                    <MethodIcon method={method.value} className="h-6 w-8 shrink-0" />
+                    <MethodIcon method={method.value} className="size-5 shrink-0" />
                     {method.label}
                   </span>
                 </Chip>
@@ -637,7 +638,7 @@ export function ProfileSetup({
                     ))}
                   </span>
                 ) : (
-                  <TargetIcon group={group.value} className="h-9 w-12 shrink-0" />
+                  <TargetIcon group={group.value} className="size-5 shrink-0" />
                 )}
                 <span className="flex flex-col items-start">
                   <span>{group.label}</span>
@@ -685,7 +686,7 @@ export function ProfileSetup({
                 onClick={() => setTimes((current) => toggle(current, time.value))}
               >
                 <span className="flex items-center gap-2">
-                  <TimeIcon time={time.value} className="h-6 w-8 shrink-0" />
+                  <TimeIcon time={time.value} className="size-5 shrink-0" />
                   {time.label}
                 </span>
               </Chip>
@@ -704,9 +705,9 @@ export function ProfileSetup({
           <p className="text-sm text-text-muted">
             &quot;Pack for today&quot; will only suggest what you actually use. Tap an answer again to clear it.
           </p>
-          <GearRow label="Lures" icon={<GearIcon gear="lures" className="h-7 w-9 text-primary" />} value={lures} onChange={setLures} />
-          <GearRow label="Live bait" icon={<GearIcon gear="live" className="h-7 w-9 text-primary" />} value={liveBait} onChange={setLiveBait} />
-          <GearRow label="Cut bait" icon={<GearIcon gear="cut" className="h-7 w-9 text-primary" />} value={cutBait} onChange={setCutBait} />
+          <GearRow label="Lures" icon={<GearIcon gear="lures" className="size-5 text-primary" />} value={lures} onChange={setLures} />
+          <GearRow label="Live bait" icon={<GearIcon gear="live" className="size-5 text-primary" />} value={liveBait} onChange={setLiveBait} />
+          <GearRow label="Cut bait" icon={<GearIcon gear="cut" className="size-5 text-primary" />} value={cutBait} onChange={setCutBait} />
           <div className="flex flex-col gap-2" role="group" aria-label="Do you keep fish to eat?">
             <span className="text-sm font-medium text-text">Do you keep fish to eat?</span>
             <div className="flex flex-wrap gap-2">
@@ -873,7 +874,7 @@ export function ProfileSetup({
                     : 'border-border bg-surface text-text hover:border-primary',
                 )}
               >
-                <LevelIcon level={index + 1} className="h-8 w-12 shrink-0" />
+                <LevelIcon level={index + 1} className="size-5 shrink-0" />
                 <span className="flex flex-col items-start">
                   <span>{option.label}</span>
                   <span className={cx('text-xs font-normal', experience === option.value ? 'opacity-80' : 'text-text-muted')}>

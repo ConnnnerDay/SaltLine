@@ -228,6 +228,9 @@ export function BaitThisMonth({
             </ul>
           </details>
         )}
+        <Link href="/fish/bait#photo-credits" className="w-fit text-[0.6875rem] text-text-muted underline-offset-2 hover:underline">
+          Photo credits
+        </Link>
       </div>
     </details>
   )

@@ -1,3 +1,4 @@
+import { WaterFx } from './components/water-fx'
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import { NONCE_HEADER } from '@/lib/csp'
@@ -83,6 +84,7 @@ export default async function RootLayout({
         <AccountThemeSync />
         <SearchShortcut />
         <QuickJump />
+        <WaterFx />
         <OfflineBanner />
         <SiteHeader />
         <SectionTabs />

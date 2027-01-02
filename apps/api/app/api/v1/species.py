@@ -17,7 +17,6 @@ Read-only, profile-independent data; signed like every apps/api route.
 from __future__ import annotations
 
 import asyncio
-import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -42,6 +41,7 @@ from app.domain.guidance import (
 from app.domain.preferences import PreferencesOut
 from app.domain.regulation_areas import regulation_areas
 from app.domain.scoring import wind_orientation_for
+from app.domain.seen_nearby import also_called
 from app.infra.timezones import safe_zone
 from app.providers.locations import load_water_temp_profiles
 
@@ -111,30 +111,8 @@ class SpeciesDetail(SpeciesSummary):
     official source linked on each)."""
 
 
-# Words in a catalogue's old "Name (note)" that qualify the name rather
-# than being another name for the fish: "Spadefish (Atlantic)".
-_NOT_A_NAME = re.compile(
-    r"^(atlantic|pacific|gulf|gray|flats|spotted|coastal|shore|sport|recreational|"
-    r"sacramento|invasive|anadromous|sea-run|whitefin)$|juvenile|hawaii|florida|/",
-    re.IGNORECASE,
-)
-
-
-def _also_called(species: dict[str, object]) -> list[str]:
-    """The other names in the catalogue's old "Name (other, names)" label."""
-    legacy = species.get("legacy_name")
-    if not isinstance(legacy, str):
-        return []
-    match = re.search(r"\(([^)]*)\)", legacy)
-    # "(juvenile, banded)" describes a stage, not other names.
-    if not match or "juvenile" in match.group(1).lower():
-        return []
-    parts = (part.strip() for part in match.group(1).split(","))
-    return [part for part in parts if part and not _NOT_A_NAME.search(part)]
-
-
 def _summary(species: dict[str, object]) -> dict[str, object]:
-    return {"access": "shore", **species, "also_called": _also_called(species)}
+    return {"access": "shore", **species, "also_called": also_called(species)}
 
 
 @router.get("")
@@ -333,6 +311,7 @@ async def _spot_for(
             basis.get("month") or now.astimezone(safe_zone(location.timezone)).month
         ),
         wave_range_ft=_pair(conditions.get("wave_range_ft")),
+        shore_wave_range_ft=_pair(conditions.get("shore_wave_range_ft")),
         coast=wind_orientation_for(location),
         wind_direction=conditions.get("wind_direction"),
         wind_range_kt=_pair(conditions.get("wind_range_kt")),

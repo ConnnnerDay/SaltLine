@@ -39,6 +39,7 @@ import { WindAndWaves } from './wind-waves'
 import { PressureAndWater } from './pressure-water'
 import { SurfZone } from './surf-zone'
 import { WeatherIcon } from './weather-icon'
+import { airTempNow, type AirTempWeather } from '@/lib/air-temp'
 import { currentTime } from '@/lib/clock'
 import { requestUnits } from '@/lib/request-units'
 import { distance, height, heightRange, localizeText, speedRange, temp } from '@/lib/units'
@@ -205,6 +206,8 @@ export type SpeciesPick = {
   eating_note?: string | null
   /** Usually fished with heavier rod and line than the angler brings. */
   heavy_for_tackle?: boolean
+  /** iNaturalist reports of it near the spot lately (apps/api). */
+  seen_nearby?: number
 }
 
 /** Sprint 35's `app.domain.guidance.FishingGuidance`. */
@@ -1176,8 +1179,42 @@ function WhatsBiting({
         </p>
       )}
 
-      {/* Fish that are closed to harvest (guidance.release_species) aren't
-          listed: no point steering anglers toward fish they can't keep. */}
+      {/* Closed or release-only fish (guidance.release_species) aren't
+          picks: only the ones people are reporting here lately are named,
+          as fish to release or check the rules on, never to keep. */}
+      {(() => {
+        const reported = (guidance.release_species ?? []).filter((pick) => (pick.seen_nearby ?? 0) > 0).slice(0, 4)
+        if (reported.length === 0) return null
+        return (
+          <section aria-labelledby="release-reported" className="flex flex-col gap-2 border-t border-border pt-3">
+            <h3 id="release-reported" className="text-sm font-bold text-text">Also reported near here: release or check first</h3>
+            <p className="text-xs text-text-muted">
+              People have reported these nearby lately, but today they’re closed, catch-and-release only, or we can’t confirm the season.
+            </p>
+            <ul className="flex flex-col gap-1.5">
+              {reported.map((pick) => (
+                <li key={pick.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-text">
+                  {linkFish ? (
+                    <a href={`/fish/${encodeURIComponent(pick.id)}`} className="font-semibold text-text no-underline hover:underline">{pick.name}</a>
+                  ) : (
+                    <span className="font-semibold">{pick.name}</span>
+                  )}
+                  <span className="text-xs text-text-muted">
+                    {pick.seen_nearby} {pick.seen_nearby === 1 ? 'report' : 'reports'}
+                  </span>
+                  {pick.regulation?.season_note && pick.regulation.season_status && pick.regulation.season_status !== 'open' ? (
+                    <SeasonBadge status={pick.regulation.season_status} note={pick.regulation.season_note} boatStatus={pick.regulation.boat_season_status} />
+                  ) : (
+                    <span className="text-xs text-text-muted">
+                      We don’t have {pick.regulation?.state ? `${pick.regulation.state}’s` : 'the state’s'} rules for it: check before keeping one
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })()}
     </Card>
   )
 }
@@ -1752,6 +1789,12 @@ export function ForecastCard({
       } | null
     } | null
   )?.weather?.now
+  const airNow = airTempNow((forecast.conditions as { weather?: AirTempWeather | null } | null)?.weather, currentTime().getTime())
+  // The period's own temperature: today's high, or tonight's low.
+  const periodTemp =
+    weatherNow?.temperature_f != null
+      ? `${weatherNow.is_daytime === false ? 'low' : 'high'} ${temp(weatherNow.temperature_f, requestUnits())}`
+      : null
 
   // Every headline number this spot has, in default order; the user picks
   // which (up to four) show, in Customize (./forecast-layout).
@@ -1841,11 +1884,11 @@ export function ForecastCard({
             ? 'border-t-nogo-border'
             : 'border-t-marginal-border',
     },
-    weatherNow?.temperature_f != null && {
+    airNow && {
       key: 'air',
       label: 'Air temp',
-      value: temp(weatherNow.temperature_f, units),
-      note: weatherNow.short_forecast,
+      value: temp(airNow.value_f, units),
+      note: [airNow.station ? `measured at ${airNow.station}` : 'forecast for this hour', periodTemp].filter(Boolean).join(' · '),
       rule: 'border-t-border',
     },
     weatherNow?.precip_pct != null && {
@@ -1887,8 +1930,11 @@ export function ForecastCard({
     <ShowIf option="show_weather">
     <div className="mt-1 flex w-fit items-center gap-3 rounded-lg border border-border bg-surface-raised/60 py-2 pl-2 pr-4 text-text">
       <WeatherIcon sky={weatherNow.sky} night={weatherNow.is_daytime === false} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
-      {weatherNow.temperature_f !== null && (
-        <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(weatherNow.temperature_f, units)}</span>
+      {airNow && (
+        <span className="flex flex-col leading-none">
+          <span className="text-2xl font-bold tabular-nums sm:text-3xl">{temp(airNow.value_f, units)}</span>
+          <span className="mt-1 text-xs text-text-muted">right now</span>
+        </span>
       )}
       {/* Forecast on its own line, details under it: a wrapped
           flex row left a "·" dangling at the start of a line. */}
@@ -1896,6 +1942,7 @@ export function ForecastCard({
         <span className="font-semibold">{weatherNow.short_forecast}</span>
         <span className="text-xs text-text-muted tabular-nums">
           {[
+            periodTemp,
             weatherNow.precip_pct !== null ? `${weatherNow.precip_pct}% chance of rain` : null,
             weatherNow.name.toLowerCase(),
           ]

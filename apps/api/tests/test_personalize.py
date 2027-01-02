@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.domain.models import (
     Confidence,
@@ -13,6 +15,10 @@ from app.domain.models import (
 )
 from app.domain.personalize import comfort_breaches, personalize
 from app.domain.preferences import FishingType, GearUse, PreferencesOut
+
+# 9 AM in New York: neither low light nor midday, so the time of day
+# (applied when a forecast is served) moves no fish.
+_NO_HOUR_EFFECT = datetime(2026, 11, 14, 14, tzinfo=UTC)
 
 
 def _envelope(
@@ -208,7 +214,9 @@ def test_target_groups_boost_and_rerank_with_reason() -> None:
     from app.domain.preferences import TargetGroup
 
     out = personalize(
-        _guided_envelope(), PreferencesOut(target_groups=[TargetGroup.BOTTOM])
+        _guided_envelope(),
+        PreferencesOut(target_groups=[TargetGroup.BOTTOM]),
+        now=_NO_HOUR_EFFECT,
     )
     assert out.recommendations is not None
     species = out.recommendations["species"]
@@ -331,7 +339,7 @@ def test_boat_fish_join_for_boaters_and_freshwater_fish_never_do() -> None:
 
     def picks(*kinds: FishingType) -> list[str]:
         prefs = PreferencesOut(fishing_types=list(kinds) or None)
-        out = personalize(envelope, prefs).recommendations or {}
+        out = personalize(envelope, prefs, now=_NO_HOUR_EFFECT).recommendations or {}
         return [pick["id"] for pick in out["species"]]
 
     # Surf anglers: shore fish only, unchanged.
@@ -1206,7 +1214,9 @@ def _eating_envelope() -> ForecastEnvelope:
 def test_a_keeper_sees_fish_commonly_kept_to_eat_move_up() -> None:
     from app.domain.preferences import KeepFish
 
-    out = personalize(_eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP))
+    out = personalize(
+        _eating_envelope(), PreferencesOut(keep_fish=KeepFish.KEEP), now=_NO_HOUR_EFFECT
+    )
     assert out.recommendations is not None
     species = out.recommendations["species"]
     assert [p["id"] for p in species] == ["spot", "red-drum", "ladyfish"]
@@ -1244,7 +1254,9 @@ def _tackle_envelope() -> ForecastEnvelope:
 def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
     from app.domain.preferences import Tackle
 
-    out = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT))
+    out = personalize(
+        _tackle_envelope(), PreferencesOut(tackle=Tackle.LIGHT), now=_NO_HOUR_EFFECT
+    )
     assert out.recommendations is not None
     species = out.recommendations["species"]
     assert [p["id"] for p in species] == ["spot", "bull-shark", "red-drum"]
@@ -1254,14 +1266,23 @@ def test_fish_for_heavier_tackle_move_down_but_stay() -> None:
         in species[1]["reasons"]
     )
     assert "heavy_for_tackle" not in species[0]
-    weight = out.recommendations["pack"]["rows"][0]["value"]
+    weight = next(
+        row["value"]
+        for row in out.recommendations["pack"]["rows"]
+        if row["kind"] == "weight"
+    )
     assert "more than most light rods cast well" in weight
 
-    medium = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM))
+    medium = personalize(
+        _tackle_envelope(), PreferencesOut(tackle=Tackle.MEDIUM), now=_NO_HOUR_EFFECT
+    )
     assert medium.recommendations is not None
     ids = [p["id"] for p in medium.recommendations["species"]]
     assert ids == ["red-drum", "spot", "bull-shark"]
-    assert medium.recommendations["pack"]["rows"][0]["value"] == "2-4 oz pyramid"
+    # Medium gear casts that weight: no note.
+    assert not any(
+        "cast well" in row["value"] for row in medium.recommendations["pack"]["rows"]
+    )
 
     heavy = personalize(_tackle_envelope(), PreferencesOut(tackle=Tackle.HEAVY))
     assert heavy.recommendations is not None
@@ -1500,3 +1521,66 @@ def test_beginner_markdown_in_rough_conditions() -> None:
         ]["score"]
         == 60
     )
+
+
+def _shortlisted_envelope() -> ForecastEnvelope:
+    """Six bluefish-like picks on top, a flounder seventh (in the
+    shortlist), as guidance caches them."""
+    envelope = _guided_envelope()
+    recs = dict(envelope.recommendations or {})
+    recs["species"] = [_pick(f"top-{n}", 80 - n, ["pelagic"]) for n in range(6)]
+    recs["more_species"] = [_pick("southern-flounder-x", 72, ["flatfish"])]
+    return envelope.model_copy(update={"recommendations": recs})
+
+
+def test_a_profile_reaches_past_the_top_six() -> None:
+    from app.domain.preferences import TargetGroup
+
+    out = personalize(
+        _shortlisted_envelope(), PreferencesOut(target_groups=[TargetGroup.FLATFISH])
+    )
+    assert out.recommendations is not None
+    ids = [p["id"] for p in out.recommendations["species"]]
+    assert len(ids) == 6
+    assert ids[0] == "southern-flounder-x"  # 72 + 10 beats 80
+    assert "more_species" not in out.recommendations
+
+
+def test_without_a_profile_only_the_top_six_show() -> None:
+    from app.domain.personalize import legal_today
+
+    out = legal_today(_shortlisted_envelope(), shore_only=True)
+    assert out.recommendations is not None
+    assert [p["id"] for p in out.recommendations["species"]] == [
+        f"top-{n}" for n in range(6)
+    ]
+    assert "more_species" not in out.recommendations
+    # A profile that changes nothing about the order shows the same six.
+    plain = personalize(_shortlisted_envelope(), PreferencesOut())
+    assert plain.recommendations is not None
+    assert [p["id"] for p in plain.recommendations["species"]] == [
+        f"top-{n}" for n in range(6)
+    ]
+
+
+def test_time_of_day_is_applied_when_served_not_when_built() -> None:
+    """Red drum feed best in low light: lifted at dusk, marked down at
+    midday, whenever the cached forecast was built."""
+    from app.domain.personalize import legal_today
+
+    envelope = _guided_envelope()
+    tz = ZoneInfo(envelope.location.timezone)
+
+    def picks_at(hour: int) -> dict[str, dict[str, Any]]:
+        now = datetime(2026, 11, 14, hour, 30, tzinfo=tz)
+        out = legal_today(envelope, now)
+        assert out.recommendations is not None
+        return {p["id"]: p for p in out.recommendations["species"]}
+
+    noon, dusk = picks_at(12), picks_at(19)
+    assert "Bites slower in midday sun" in noon["red-drum"]["reasons"]
+    assert noon["red-drum"]["score"] == 65
+    assert "Low light is its prime feeding time" in dusk["red-drum"]["reasons"]
+    assert dusk["red-drum"]["score"] == 69
+    # No light preference: untouched either way.
+    assert noon["bluefish"]["score"] == dusk["bluefish"]["score"] == 70

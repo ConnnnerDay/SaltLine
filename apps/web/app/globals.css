@@ -560,7 +560,6 @@
   --art-ink: var(--color-text);
   --art-paper: var(--color-surface-raised);
   --art-water: color-mix(in srgb, var(--color-rain) 22%, var(--color-surface-raised));
-  --art-dots: color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
 /* Self-hosted fonts (copied from the legacy app's static/fonts) --

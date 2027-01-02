@@ -5,34 +5,29 @@ import { Hook, Label, Wire } from './rig-diagram'
 
 /**
  * Each knot (lib/knots.ts) drawn as it looks tied and drawn tight, in the
- * rig pictures' style (rig-diagram.tsx): line in its real colors (clear
- * mono, hi-vis braid, the leader in the primary color, steel wire), the
- * wraps counted as the steps say, and the parts labeled. The steps beside
+ * rig diagrams' flat style (rig-diagram.tsx). Each kind of line has one
+ * color (mono in the text color, braid amber, the leader in the primary
+ * color, wire gray), and every strand is drawn over a gap in the card
+ * color, so where two cross you can see which is on top. The wraps are
+ * counted as the steps say and the parts are labeled. The steps beside
  * it say how to get there; this shows what "right" looks like.
  */
 
 type Kind = 'mono' | 'braid' | 'fluoro' | 'wire'
 
-const LINE: Record<Exclude<Kind, 'wire'>, { body: string; edge: string }> = {
-  mono: { body: '#dfe6ea', edge: '#5b6670' },
-  braid: { body: '#c6d43e', edge: '#5d6614' },
-  fluoro: { body: 'var(--color-primary)', edge: '#0f4d41' },
+const LINE: Record<Kind, string> = {
+  mono: 'var(--color-text)',
+  braid: 'var(--color-amber)',
+  fluoro: 'var(--color-primary)',
+  wire: 'var(--color-text-muted)',
 }
 
 /** One strand of line along `d`. */
 function Strand({ d, kind = 'mono', width = 2.2 }: { d: string; kind?: Kind; width?: number }) {
-  if (kind === 'wire') return <Wire d={d} width={width * 0.75} />
-  const color = LINE[kind]
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} strokeWidth={width + 1.1} stroke={color.edge} opacity={0.75} />
-      <path d={d} strokeWidth={width} style={{ stroke: color.body }} />
-      {kind === 'braid' ? (
-        // Braid's woven texture
-        <path d={d} strokeWidth={width * 0.55} stroke={color.edge} strokeDasharray="1 1.6" opacity={0.55} />
-      ) : (
-        <path d={d} strokeWidth={width * 0.35} stroke="#ffffff" opacity={0.55} transform="translate(-0.3 -0.45)" />
-      )}
+      <path d={d} strokeWidth={width + 2} stroke="var(--color-surface)" strokeLinecap="butt" />
+      <path d={d} strokeWidth={width} style={{ stroke: LINE[kind] }} />
     </g>
   )
 }
@@ -84,7 +79,7 @@ function Tag({ x, y, angle, kind = 'mono', length = 9 }: { x: number; y: number;
  * to the left (Hook from rig-diagram, turned and enlarged). */
 function SideHook({ x, y, scale = 1.5 }: { x: number; y: number; scale?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale}) rotate(90) translate(${-x} ${-y})`}>
+    <g opacity={0.6} transform={`translate(${x} ${y}) scale(${scale}) rotate(90) translate(${-x} ${-y})`}>
       <Hook x={x} y={y - 3.4} />
     </g>
   )
@@ -92,7 +87,11 @@ function SideHook({ x, y, scale = 1.5 }: { x: number; y: number; scale?: number 
 
 /** A ring: a swivel or lure eye, centered on (cx, cy). */
 function Ring({ cx, cy, r = 6 }: { cx: number; cy: number; r?: number }) {
-  return <Wire d={`M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0`} width={1.8} />
+  return (
+    <g opacity={0.6}>
+      <Wire d={`M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0`} width={2.4} />
+    </g>
+  )
 }
 
 /** An overhand knot drawn tight: a small crossed bundle at (cx, cy). */
@@ -201,7 +200,7 @@ function Fg() {
     <>
       <Zoom cx={140} cy={58} s={1.4}>
       <Strand d="M 252 58 H 92" kind="fluoro" width={3.2} />
-      <circle cx={91} cy={58} r={2.6} fill="#0f4d41" opacity={0.7} />
+      <circle cx={91} cy={58} r={2.2} fill="var(--color-primary)" />
       <Strand d="M 8 52 H 96" kind="braid" width={1.4} />
       <Strand d={weaves.join(' ')} kind="braid" width={1.4} />
       {/* Half hitches to finish */}

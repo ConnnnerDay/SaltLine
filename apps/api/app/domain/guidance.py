@@ -1985,9 +1985,129 @@ def _tackle_note(wave_range: tuple[float, float] | None) -> str | None:
 # strong lure target", "Primarily caught on bait", "small jigs
 # occasionally"): not something to pack.
 _NOT_A_LURE = re.compile(
-    r"^(not|no)\b|\bnot (a|typically|usually|commonly|targeted)\b|primarily|rarely|occasional",
+    r"^(not|no)\b|\bnot (a|typically|usually|commonly|targeted)\b|primarily|rarely|occasional"
+    # Remarks about the fish, not something to pack.
+    r"|^(very )?aggressive\b|^incidental|^match the hatch|^excellent\b|^they\b",
     re.IGNORECASE,
 )
+# Remarks in a species' bait or rig line that aren't bait or a rig.
+_NOT_GEAR = re.compile(
+    r"^(notorious|rarely|incidental|seldom|not\b)|bait-stealers|incidental catch",
+    re.IGNORECASE,
+)
+# A rig line that only names the rod ("Light to medium spinning").
+_ROD_NOT_RIG = re.compile(
+    r"^(ultra-?light|light|medium|heavy)( to (light|medium|heavy))? "
+    r"(spinning|conventional|tackle)\b",
+    re.IGNORECASE,
+)
+
+# Fish commonly fished with a fly rod whose lure notes don't say so.
+FLY_FISH_IDS = frozenset(
+    {
+        "striped-bass",
+        "red-drum",
+        "speckled-trout",
+        "bluefish",
+        "snook",
+        "tarpon",
+        "spanish-mackerel",
+        "ladyfish",
+        "jack-crevalle",
+        "weakfish-gray-trout",
+        "atlantic-bonito",
+        "pacific-bonito",
+        "coho-salmon",
+        "chum-salmon-dog-salmon",
+        "sockeye-salmon-red-salmon",
+        "arctic-char-sea-run",
+        "barred-surfperch",
+        "redtail-surfperch",
+        "corbina",
+        "omilu-bluefin-trevally",
+        "hickory-shad",
+        "american-shad",
+        "black-rockfish",
+        "kelp-bass-calico-bass",
+    }
+)
+# The same wording the web's rig guide reads (`takesFly` in lib/rigs.ts).
+_FLY_TEXT = re.compile(
+    r"\bclousers?\b|crazy charlie|merkin|deceiver|\bfly rod\b|\bon fly\b|fly fishing"
+    r"|fly patterns?|leech flies|sockeye flies|(?:crab|shrimp) flies(?! rig)"
+    r"|egg patterns|streamers?\b",
+    re.IGNORECASE,
+)
+_FLY_TOKEN = re.compile(
+    r"\bfl(?:y|ies)\b|clouser|crazy charlie|gotcha|merkin|deceiver|streamer|egg patterns",
+    re.IGNORECASE,
+)
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def takes_fly(species_id: str, lures: str | None, rig: str | None = None) -> bool:
+    """Whether a fish is commonly taken on a fly: its own lure or rig notes
+    say so, or it's one of the well-known fly-rod fish."""
+    return species_id in FLY_FISH_IDS or bool(
+        _FLY_TEXT.search(f"{lures or ''} {rig or ''}")
+    )
+
+
+def _fly_pack(
+    picks: list[SpeciesPick], *, murky: bool, cold: bool
+) -> PackForToday | None:
+    """ "Pack for today" for someone who only fly fishes: flies and a fly
+    leader for the fish in today's list that take a fly. No sinker rigs,
+    bait hooks or lead: none of it goes on a fly rod."""
+    fly_fish = [p for p in picks if takes_fly(p.id, p.lures, p.rig)][:3]
+    if not fly_fish:
+        return None
+    flies = [
+        _sentence(re.sub(r"^and\s+", "", token, flags=re.IGNORECASE))
+        for token in _tokens([p.lures for p in fly_fish])
+        if _FLY_TOKEN.search(token)
+    ][:4]
+    rows = [
+        PackRow(
+            kind="lure",
+            label="Flies",
+            value=_list(flies)
+            if flies
+            else "Baitfish and shrimp patterns (Clouser minnows, Deceivers), "
+            "sized to the bait you see in the water",
+        )
+    ]
+    if murky:
+        rows.append(
+            PackRow(
+                kind="color",
+                label="Color/action",
+                value="Bright or dark flies with some flash — murky water today",
+            )
+        )
+    elif cold:
+        rows.append(
+            PackRow(
+                kind="color",
+                label="Color/action",
+                value="Slow strips with long pauses — cold water slows them down",
+            )
+        )
+    rows.append(
+        PackRow(
+            kind="rig",
+            label="Rig",
+            value="Fly leader: tapered leader, tippet and the fly on a loop knot",
+        )
+    )
+    return PackForToday(
+        headline="Flies for " + _join_names([p.name for p in fly_fish]), rows=rows
+    )
+
+
 # Lures and gear that turn up in some species' bait lines.
 _NOT_A_BAIT = re.compile(
     r"\b(plugs?|lures?|jigs?|spoons?|swimbaits?|soft plastics?|flies|fly)\b",
@@ -2044,12 +2164,21 @@ def build_pack_for_today(
     wind_range_kt: tuple[float, float] | None,
     wave_range_ft: tuple[float, float] | None,
     hour: int | None,
+    fly_only: bool = False,
 ) -> PackForToday | None:
     """Port of legacy `domain/forecast.py:build_trip_setup` (without the
     per-user gear profile): tackle for up to three working species, with
-    its murky-water / cold-water / low-light adjustments."""
+    its murky-water / cold-water / low-light adjustments. *fly_only*: the
+    angler only fly fishes, so it's flies for the fish that take one (or
+    no list at all when none of today's fish do)."""
     if not picks:
         return None
+    if fly_only:
+        max_wave = wave_range_ft[1] if wave_range_ft else 0.0
+        max_wind = wind_range_kt[1] if wind_range_kt else 0.0
+        return _fly_pack(
+            picks, murky=max_wave >= 3 or max_wind >= 18, cold=water_temp_f < 58
+        )
     working = [pick for pick in picks if pick.tier is not GuidanceTier.FAIR][
         :3
     ] or picks[:2]
@@ -2084,18 +2213,23 @@ def build_pack_for_today(
     baits = [
         bait
         for bait in _tokens([pick.bait for pick in working])
-        if not _NOT_A_BAIT.search(bait)
+        if not _NOT_A_BAIT.search(bait) and not _NOT_GEAR.search(bait)
     ][:4]
     if baits:
         rows.append(PackRow(kind="bait", label="Bait", value=_list(baits)))
-    rigs = _distinct_rigs([pick.rig for pick in working])[:2]
+    rigs = [
+        rig
+        for rig in _distinct_rigs([pick.rig for pick in working])
+        if not _NOT_GEAR.search(rig) and not _ROD_NOT_RIG.search(rig)
+    ][:2]
     if rigs:
         rows.append(PackRow(kind="rig", label="Rig", value=_list(rigs)))
     primary = working[0]
     if primary.hook_size:
         rows.append(PackRow(kind="hook", label="Hook", value=primary.hook_size))
-    if primary.sinker:
-        sinker = primary.sinker
+    # "None" alone is no row; "None to split shot" reads "No weight to...".
+    if primary.sinker and primary.sinker.strip().lower() != "none":
+        sinker = re.sub(r"^None\b", "No weight", primary.sinker.strip())
         if murky and "pyramid" not in sinker.lower():
             sinker += " — go heavier in rough surf"
         rows.append(PackRow(kind="weight", label="Weight", value=sinker))

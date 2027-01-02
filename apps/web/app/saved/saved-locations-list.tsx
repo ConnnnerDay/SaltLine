@@ -161,10 +161,15 @@ export function SavedLocationsList({
       {undoBar}
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {locations.map((location) => (
-        <li key={location.id} className="relative">
+        // A spot being removed slips under before it leaves the list.
+        <li key={location.id} className={cx('relative', removingId === location.id && 'sink-away')}>
           <a
             href={`/forecast/${encodeURIComponent(location.location_id)}`}
-            className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5 pr-12 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60"
+            className={cx(
+              'flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5 pr-12 text-text no-underline shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60',
+              // Room for "Make home" under the tide times.
+              location.location_id !== homeId && 'pb-11',
+            )}
             // The day's mood as a soft glow from the corner, like the
             // forecast's own hero.
             style={{

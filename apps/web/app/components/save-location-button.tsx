@@ -21,6 +21,8 @@ export function SaveLocationButton({
   compact?: boolean
 }) {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>(initiallySaved ? 'saved' : 'idle')
+  // Saved by this click (not already on the list): the mark drops in.
+  const [justSaved, setJustSaved] = useState(false)
 
   async function handleClick() {
     setStatus('saving')
@@ -33,6 +35,7 @@ export function SaveLocationButton({
     // thing from here: this location is on the visitor's saved list.
     if (response.ok || response.status === 409) {
       setStatus('saved')
+      setJustSaved(true)
       return
     }
     setStatus('error')
@@ -48,7 +51,7 @@ export function SaveLocationButton({
         aria-label={saved ? 'Saved to your spots' : 'Save this spot'}
         className="flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-semibold text-text-muted hover:border-primary hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-default disabled:hover:border-border"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true" className={justSaved ? 'drop-in text-primary' : undefined}>
           <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z" />
         </svg>
         {status === 'error' ? 'Try again' : saved ? 'Saved' : status === 'saving' ? 'Saving…' : 'Save'}
@@ -69,6 +72,7 @@ export function SaveLocationButton({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
+          className={justSaved ? 'drop-in text-primary' : undefined}
         >
           <path d="M5 13 L10 18 L20 6" />
         </svg>

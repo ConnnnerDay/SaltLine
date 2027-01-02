@@ -6,8 +6,7 @@ import type { Preferences } from '@/app/api/preferences/route'
 import type { SavedLocation } from '@/app/api/saved-locations/route'
 import { Container } from '@/app/components/ui'
 import { OpenHashTarget } from '@/app/components/open-hash-target'
-import { BaitPortrait } from '@/app/components/bait-portrait'
-import { BaitToolDrawing, TOOL_FOR } from '@/app/components/bait-tool'
+import { BAIT_PHOTOS, BaitPhotoFigure, BaitPortrait } from '@/app/components/bait-portrait'
 import { RigDiagram } from '@/app/components/rig-diagram'
 import { auth } from '@/lib/auth'
 import {
@@ -257,6 +256,23 @@ export default async function BaitPage() {
               ))}
             </ul>
           </section>
+          <details id="photo-credits" className="scroll-mt-32 text-xs text-text-muted">
+            <summary className="cursor-pointer font-semibold">Photo credits</summary>
+            <ul className="mt-2 columns-1 gap-6 sm:columns-2 lg:columns-3">
+              {Object.entries(BAIT_PHOTOS).map(([key, photo]) => (
+                <li key={key} className="break-inside-avoid py-0.5">
+                  <span className="italic">{photo.species}</span>:{' '}
+                  <a href={photo.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                    {photo.credit}
+                  </a>
+                  ,{' '}
+                  <a href={photo.license_url} target="_blank" rel="noopener noreferrer" className="underline">
+                    {photo.license}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </Container>
     </main>
@@ -290,16 +306,13 @@ function BaitCard({
   const bait: BaitMethod = BAIT_METHODS[id]
   const tips = baitTipsFor(id, fit.places)
   const now = coast && foundIn(bait, coast, zone) ? inSeason(bait, month, coast, zone) : null
-  const tool = TOOL_FOR[id]
   const body = (
     <>
-      {(tool || bait.rig) && (
+      {/* Folded, the small photo in the heading is already showing. */}
+      {folded && <BaitPhotoFigure art={bait.art} method={id} name={bait.name} />}
+      {bait.rig && (
         <div className="rounded-md border border-border bg-bg/60 p-1.5">
-          {tool ? (
-            <BaitToolDrawing tool={tool} className="h-auto w-full" />
-          ) : (
-            bait.rig && <RigDiagram id={bait.rig} className="mx-auto h-auto w-full max-w-sm" />
-          )}
+          <RigDiagram id={bait.rig} className="mx-auto h-auto w-full max-w-sm" />
         </div>
       )}
       <p className="text-sm leading-relaxed text-text-muted">{t(bait.summary)}</p>
@@ -352,7 +365,7 @@ function BaitCard({
   )
   const head = (
     <div className="flex gap-3">
-      <BaitPortrait art={bait.art} className="h-14 w-20 shrink-0" />
+      {folded && <BaitPortrait art={bait.art} method={id} className="h-14 w-20 shrink-0" />}
       <div className="flex min-w-0 flex-col gap-1">
         <h3 className="flex flex-wrap items-center gap-2 font-bold text-text">
           {bait.name}
@@ -416,6 +429,7 @@ function BaitCard({
         </details>
       ) : (
         <>
+          <BaitPhotoFigure art={bait.art} method={id} name={bait.name} />
           {head}
           {body}
         </>

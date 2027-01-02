@@ -1,4 +1,4 @@
-import { Baitfish, BlueCrab, FISH, FISH_BACK, HOOK, INK, Label, PAPER, Panel, PUPIL, RED, SAND, THREAD, WATER, ink } from './bait-art'
+import { Baitfish, BlueCrab, FISH, FISH_BACK, HOOK, INK, Label, PAPER, Panel, PUPIL, RED, THREAD, WATER, ink } from './bait-art'
 
 /**
  * More panels in the bait-art style, for the other how-tos:
@@ -26,16 +26,16 @@ function Bar({ x1, x2, y, color = RED }: { x1: number; x2: number; y: number; co
 function Billfish() {
   return (
     <g>
-      <path d="M48 50 L6 50 L48 54 Z" fill={FISH_BACK} {...ink} strokeWidth={2} />
-      <path d="M64 44 L76 26 C82 32 96 38 128 44 Z" fill={FISH_BACK} {...ink} strokeWidth={2.4} />
-      <path d="M162 52 L184 26 C178 38 172 46 170 53 C172 60 178 68 184 80 L162 56 Z" fill={FISH_BACK} {...ink} strokeWidth={2.4} />
-      <path d="M46 50 C70 36 124 38 162 50 L162 56 C124 66 76 68 48 60 L44 59 L50 56 Z" fill={FISH} {...ink} strokeWidth={2.6} />
+      <path d="M48 50 L6 50 L48 54 Z" fill={FISH_BACK} {...ink} />
+      <path d="M64 44 L76 26 C82 32 96 38 128 44 Z" fill={FISH_BACK} {...ink} />
+      <path d="M162 52 L184 26 C178 38 172 46 170 53 C172 60 178 68 184 80 L162 56 Z" fill={FISH_BACK} {...ink} />
+      <path d="M46 50 C70 36 124 38 162 50 L162 56 C124 66 76 68 48 60 L44 59 L50 56 Z" fill={FISH} {...ink} />
       <path d="M50 48 C74 40 122 42 160 51 L161 53 C126 48 84 46 52 52 Z" fill={FISH_BACK} />
       {[84, 98, 112, 126].map((bx) => (
         <path key={bx} d={`M${bx} 46 l-2 12`} stroke={FISH_BACK} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
       ))}
-      <path d="M46 50 C70 36 124 38 162 50 L162 56 C124 66 76 68 48 60 L44 59 L50 56 Z" fill="none" {...ink} strokeWidth={2.6} />
-      <path d="M66 57 L90 72 L82 58 Z" fill={FISH_BACK} {...ink} strokeWidth={2} />
+      <path d="M46 50 C70 36 124 38 162 50 L162 56 C124 66 76 68 48 60 L44 59 L50 56 Z" fill="none" {...ink} />
+      <path d="M66 57 L90 72 L82 58 Z" fill={FISH_BACK} {...ink} />
       <path d="M62 46 C66 50 66 56 62 60" fill="none" stroke={INK} strokeWidth="1.6" />
       <circle cx="54" cy="51" r="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
       <circle cx="54.6" cy="51" r="1.4" fill={PUPIL} />
@@ -125,7 +125,7 @@ export function handleArtFor(text: string, { beginner = false }: { beginner?: bo
 }
 
 function Sand() {
-  return <path d="M2 104 Q30 98 60 104 T120 104 T198 104 L198 138 L2 138 Z" fill={SAND} stroke={INK} strokeWidth="2.5" />
+  return <path d="M2 104 Q30 98 60 104 T120 104 T198 104 L198 138 L2 138 Z" fill="var(--color-sand)" stroke={INK} strokeWidth="2.5" />
 }
 
 function Water({ top = 40 }: { top?: number }) {
@@ -135,9 +135,9 @@ function Water({ top = 40 }: { top?: number }) {
 function Stingray({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M40 10 C60 0 80 0 96 16 C80 28 60 32 40 22 C20 32 0 28 -16 16 C0 0 20 0 40 10 Z" fill="#b08968" {...ink} />
-      <path d="M96 16 Q120 18 140 8" fill="none" {...ink} strokeWidth={2.5} />
-      <path d="M126 12 l6 -8 l2 9 z" fill="#fff" stroke={RED} strokeWidth="2" />
+      <path d="M40 10 C60 0 80 0 96 16 C80 28 60 32 40 22 C20 32 0 28 -16 16 C0 0 20 0 40 10 Z" fill={FISH} {...ink} />
+      <path d="M96 16 Q120 18 140 8" fill="none" {...ink} />
+      <path d="M126 12 l6 -8 l2 9 z" fill={RED} stroke={RED} strokeWidth="1.5" />
       <circle cx="30" cy="12" r="2" fill={PUPIL} />
       <circle cx="50" cy="12" r="2" fill={PUPIL} />
     </g>
@@ -147,8 +147,8 @@ function Stingray({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 function Foot({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <path d="M0 0 L12 0 L12 -30 L0 -30 Z" fill="#f1c9a5" {...ink} strokeWidth={2.5} />
-      <path d="M-2 0 L30 0 C38 0 38 12 30 12 L-2 12 Z" fill="#f1c9a5" {...ink} />
+      <path d="M0 0 L12 0 L12 -30 L0 -30 Z" fill={PAPER} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M-2 0 L30 0 C38 0 38 12 30 12 L-2 12 Z" fill={PAPER} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
     </g>
   )
 }
@@ -158,14 +158,14 @@ function Foot({ x, y }: { x: number; y: number }) {
 function Pliers({ x, y, angle, s = 1 }: { x: number; y: number; angle: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${s})`}>
-      <path d="M-34 -10 C-52 -14 -66 -16 -72 -15 M-34 10 C-52 14 -66 16 -72 15" fill="none" stroke={INK} strokeWidth="7.4" strokeLinecap="round" />
+      <path d="M-34 -10 C-52 -14 -66 -16 -72 -15 M-34 10 C-52 14 -66 16 -72 15" fill="none" stroke={INK} strokeWidth="4.6" strokeLinecap="round" />
       <path d="M-34 -10 C-52 -14 -66 -16 -72 -15 M-34 10 C-52 14 -66 16 -72 15" fill="none" stroke={HOOK} strokeWidth="4.6" strokeLinecap="round" />
-      <path d="M-50 -13 C-60 -15 -70 -16 -72 -15 M-50 13 C-60 15 -70 16 -72 15" fill="none" stroke={INK} strokeWidth="10" strokeLinecap="round" />
       <path d="M-50 -13 C-60 -15 -70 -16 -72 -15 M-50 13 C-60 15 -70 16 -72 15" fill="none" stroke={RED} strokeWidth="7" strokeLinecap="round" />
-      <path d="M0 0 L-30 -5 C-34 -6 -38 -3 -38 0 C-38 3 -34 6 -30 5 Z" fill={HOOK} {...ink} strokeWidth={2} />
+      <path d="M-50 -13 C-60 -15 -70 -16 -72 -15 M-50 13 C-60 15 -70 16 -72 15" fill="none" stroke={RED} strokeWidth="7" strokeLinecap="round" />
+      <path d="M0 0 L-30 -5 C-34 -6 -38 -3 -38 0 C-38 3 -34 6 -30 5 Z" fill={PAPER} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
       <path d="M-2 0 L-30 0" stroke={INK} strokeWidth="1.2" />
       <path d="M-30 -5 L-34 -10 M-30 5 L-34 10" stroke={INK} strokeWidth="2" />
-      <circle cx="-33" cy="0" r="3.4" fill={HOOK} stroke={INK} strokeWidth="1.8" />
+      <circle cx="-33" cy="0" r="3.4" fill={PAPER} stroke={INK} strokeWidth="1.6" />
     </g>
   )
 }
@@ -192,7 +192,7 @@ const HANDLE: Record<HandleId, { label: string; art: React.ReactNode }> = {
         <Water top={30} />
         <Baitfish x={58} y={60} w={90} s={1} />
         <path d="M54 4 L54 44" stroke={INK} strokeWidth="2" />
-        <path d="M47 44 L61 44 L59 60 L49 60 Z" fill="#6b7280" {...ink} strokeWidth={2.5} />
+        <path d="M47 44 L61 44 L59 60 L49 60 Z" fill="var(--color-text-muted)" />
         <path d="M54 60 L54 72 C54 80 62 82 63 76" fill="none" stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
         <path d="M54 60 L54 72 C54 80 62 82 63 76" fill="none" stroke={HOOK} strokeWidth="2.4" strokeLinecap="round" />
         <Label x={136} y={50} text="CLIPPED TO THE LIP" tx={66} ty={74} />
@@ -206,8 +206,8 @@ const HANDLE: Record<HandleId, { label: string; art: React.ReactNode }> = {
     art: (
       <>
         <Baitfish x={28} y={56} w={130} />
-        <path d="M66 38 L174 46 L180 98 L62 94 Z" fill="#8ecae6" {...ink} />
-        <path d="M84 52 l76 7 M82 68 l80 7 M80 84 l80 5" stroke="#5aa9cf" strokeWidth="3" />
+        <path d="M66 38 L174 46 L180 98 L62 94 Z" fill={WATER} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
+        <path d="M84 52 l76 7 M82 68 l80 7 M80 84 l80 5" stroke="var(--color-rain)" strokeWidth="2" opacity={0.6} />
         <path d="M31 72 C24 72 22 80 28 82" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
         <path d="M31 72 C24 72 22 80 28 82" fill="none" stroke={HOOK} strokeWidth="1.8" strokeLinecap="round" />
         <Pliers x={28} y={80} angle={-80} s={0.6} />
@@ -259,7 +259,7 @@ export function HandleArt({ id }: { id: HandleId }) {
 
 /** A little drawing of the sinker a recommendation names. */
 export function SinkerIcon({ kind, className }: { kind: string; className?: string }) {
-  const lead = '#8d99a6'
+  const lead = 'var(--color-text-muted)'
   const shape = /sputnik|grip/i.test(kind)
     ? 'sputnik'
     : /pyramid/i.test(kind)
@@ -274,30 +274,30 @@ export function SinkerIcon({ kind, className }: { kind: string; className?: stri
   if (!shape) return null
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
-      <rect x="1.5" y="1.5" width="45" height="45" rx="9" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <rect x="1" y="1" width="46" height="46" rx="9" fill={PAPER} stroke="var(--color-border)" strokeWidth="1" />
       {shape === 'pyramid' || shape === 'sputnik' ? (
         <g>
-          <circle cx="24" cy="10" r="3.5" fill="none" stroke={INK} strokeWidth="2" />
-          <path d="M24 13 L36 36 L12 36 Z" fill={lead} {...ink} strokeWidth={2} />
+          <circle cx="24" cy="10" r="3.5" fill="none" stroke={lead} strokeWidth="2" />
+          <path d="M24 13 L36 36 L12 36 Z" fill={lead} />
           {shape === 'sputnik' &&
             [10, 18, 30, 38].map((x) => <path key={x} d={`M${x < 24 ? 16 : 32} 36 Q${x} 40 ${x < 24 ? x - 4 : x + 4} 44`} fill="none" stroke={INK} strokeWidth="1.8" />)}
         </g>
       ) : shape === 'bank' ? (
         <g>
-          <circle cx="24" cy="9" r="3.5" fill="none" stroke={INK} strokeWidth="2" />
-          <path d="M24 12 C16 18 14 30 18 36 C22 42 26 42 30 36 C34 30 32 18 24 12 Z" fill={lead} {...ink} strokeWidth={2} />
+          <circle cx="24" cy="9" r="3.5" fill="none" stroke={lead} strokeWidth="2" />
+          <path d="M24 12 C16 18 14 30 18 36 C22 42 26 42 30 36 C34 30 32 18 24 12 Z" fill={lead} />
         </g>
       ) : shape === 'egg' ? (
         <g>
           <path d="M24 4 L24 44" stroke={THREAD} strokeWidth="1.5" />
-          <ellipse cx="24" cy="24" rx="9" ry="13" fill={lead} {...ink} strokeWidth={2} />
+          <ellipse cx="24" cy="24" rx="9" ry="13" fill={lead} />
           <path d="M24 11 L24 37" stroke={INK} strokeWidth="1.5" strokeDasharray="2 2" />
         </g>
       ) : (
         <g>
           <path d="M4 24 L44 24" stroke={THREAD} strokeWidth="1.5" />
-          <circle cx="18" cy="24" r="6" fill={lead} {...ink} strokeWidth={2} />
-          <circle cx="32" cy="24" r="4.5" fill={lead} {...ink} strokeWidth={2} />
+          <circle cx="18" cy="24" r="6" fill={lead} />
+          <circle cx="32" cy="24" r="4.5" fill={lead} />
         </g>
       )}
     </svg>

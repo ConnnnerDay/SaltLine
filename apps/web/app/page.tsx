@@ -1,3 +1,4 @@
+import { Sea } from './components/water'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
@@ -38,6 +39,12 @@ const FEATURES = [
 const POPULAR_SPOTS = [
   { id: 'wrightsville-beach-nc', label: 'Wrightsville Beach, NC' },
   { id: 'cocoa-beach-fl', label: 'Cocoa Beach / Port Canaveral, FL' },
+]
+
+const HERO_SEA = [
+  { period: 420, amp: 9, y: 14, speed: 26, fill: 'fill-water/35', reverse: true },
+  { period: 300, amp: 11, y: 28, speed: 18, fill: 'fill-primary/10', line: 'stroke-primary/40' },
+  { period: 240, amp: 9, y: 44, speed: 13, fill: 'fill-bg', line: 'stroke-primary/20' },
 ]
 
 export default async function Home() {
@@ -84,16 +91,9 @@ export default async function Home() {
           <LiveSpotPreview locationId={POPULAR_SPOTS[0].id} label={POPULAR_SPOTS[0].label} />
         </Suspense>
         </div>
-        {/* A line of surf along the bottom of the hero. */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1200 80"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 h-16 w-full text-[#4fd1b9]/30 sm:h-20"
-        >
-          <path d="M0 50 C 100 20, 200 20, 300 45 S 500 70, 600 45 S 800 15, 900 40 S 1100 70, 1200 42" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M0 64 C 120 44, 240 44, 360 60 S 600 80, 720 60 S 960 40, 1080 58 L1200 56 L1200 80 L0 80 Z" fill="var(--color-bg)" />
-        </svg>
+        {/* Surf rolling along the bottom of the hero, its nearest swell the
+            page's own background, so the hero ends in water. */}
+        <Sea height={72} layers={HERO_SEA} className="absolute inset-x-0 bottom-0" />
       </section>
 
       <Container>

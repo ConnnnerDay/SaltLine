@@ -21,7 +21,7 @@ import { HourlyChart } from './hourly-chart'
 import { ChartScrub, type ScrubPoint } from './chart-scrub'
 import { RigDiagram } from './rig-diagram'
 import { RigJump } from './rig-jump'
-import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, rigsForFish, type RigId } from '@/lib/rigs'
+import { RIGS, cutDownNote, lineLimitAt, rigAllowed, rigAnchor, rigHref, rigsFor, rigsForFish, sinkerText, type RigId } from '@/lib/rigs'
 import { RIG_WATER_TIPS, WATER_LABEL, WATER_PHRASE, watersFor } from '@/lib/fishing-style'
 import { PLACE_PHRASE, orderForAngler, rigFit, tipsFor, type RigFit } from '@/lib/rig-fit'
 import { baitAnchor, baitOutOfSeason, baitToCatch, coastFor, seasonFor, seasonZone } from '@/lib/bait-catching'
@@ -1056,7 +1056,7 @@ function WhatsBiting({
       )}
       {guidance.species.length === 0 ? (
         <p className="text-sm text-text-muted">
-          None of the common surf and pier targets for this area are in range at{' '}
+          None of the fish we track for this area are in range at{' '}
           {temp(guidance.basis.water_temp_f, requestUnits())} right now.
         </p>
       ) : (
@@ -1408,7 +1408,7 @@ function RigsAndTips({
                       <span className="flex flex-col gap-0.5 text-xs text-text group-open/rig:hidden">
                         {group.main.map((pick) => (
                           <span key={pick.id}>
-                            <span className="font-semibold">{pick.name}:</span> {pick.hook_size} · {pick.sinker}
+                            <span className="font-semibold">{pick.name}:</span> {pick.hook_size} · {sinkerText(pick.sinker)}
                           </span>
                         ))}
                       </span>
@@ -1476,7 +1476,7 @@ function RigsAndTips({
                           <span className="text-text-muted">Hook </span>
                           {pick.hook_size}
                           <span className="text-text-muted"> · Sinker </span>
-                          {pick.sinker}
+                          {sinkerText(pick.sinker)}
                         </span>
                         <span className="text-xs text-text-muted">
                           Setup: {pick.rig}

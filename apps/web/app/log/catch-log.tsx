@@ -1,6 +1,7 @@
 'use client'
 
 import { BaitText } from '@/app/components/bait-term'
+import { CatchSplash } from '@/app/components/catch-splash'
 import { EmptyScene } from '@/app/components/empty-scene'
 
 import { SectionIcon } from '@/app/components/section-icon'
@@ -96,6 +97,8 @@ export function CatchLog({
   const [error, setError] = useState<string | null>(initialError)
   const [saving, setSaving] = useState(false)
   const [formKey, setFormKey] = useState(0)
+  // Catches logged since the page opened: each one sets off the splash.
+  const [landed, setLanded] = useState(0)
   const datalistId = useId()
   const spots = [...mySpots, ...otherSpots]
   const zoneOf = (id: string) => spots.find((spot) => spot.id === id)?.timezone ?? null
@@ -131,6 +134,7 @@ export function CatchLog({
         [body as CatchEntry, ...current].sort((a, b) => b.caught_at.localeCompare(a.caught_at)),
       )
       setFormKey((key) => key + 1)
+      setLanded((count) => count + 1)
       setCaughtAt(wallClock(new Date(), zoneOf(defaultLocationId)))
       setTimeEdited(false)
       // On a phone, show the new catch at the top of the log.
@@ -315,6 +319,7 @@ export function CatchLog({
         <h2 id="log-heading" className="section-label max-lg:sr-only">
           Your log ({catches.length})
         </h2>
+        {landed > 0 && <CatchSplash key={landed} />}
         {filter && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary-tint px-3 py-2 text-sm">
             <span>

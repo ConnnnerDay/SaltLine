@@ -1,0 +1,252 @@
+{
+  "baitfish": {
+    "src": "/bait/baitfish.jpg",
+    "width": 640,
+    "height": 425,
+    "species": "Mugil cephalus",
+    "credit": "Ian Banks via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/11976021"
+  },
+  "blue-crab": {
+    "src": "/bait/blue-crab.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Callinectes sapidus",
+    "credit": "Le Gallais via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/712582855"
+  },
+  "clam": {
+    "src": "/bait/clam.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Mytilus edulis",
+    "credit": "National Museums Northern Ireland and its licensors via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/1374801"
+  },
+  "eel": {
+    "src": "/bait/eel.jpg",
+    "width": 640,
+    "height": 360,
+    "species": "Anguilla rostrata",
+    "credit": "EricksonSmith via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/9901094"
+  },
+  "fiddler": {
+    "src": "/bait/fiddler.jpg",
+    "width": 640,
+    "height": 360,
+    "species": "Leptuca pugilator",
+    "credit": "obrock via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/62136607"
+  },
+  "ghost-crab": {
+    "src": "/bait/ghost-crab.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Ocypode quadrata",
+    "credit": "Edgley Cesar via iNaturalist",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/6485"
+  },
+  "ghost-shrimp": {
+    "src": "/bait/ghost-shrimp.jpg",
+    "width": 640,
+    "height": 427,
+    "species": "Neotrypaea californiensis",
+    "credit": "ChrisMcV via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/92878063"
+  },
+  "grass_shrimp": {
+    "src": "/bait/grass_shrimp.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Palaemon pugio",
+    "credit": "Sequoia Janirella Wrens via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/46455598"
+  },
+  "grunion": {
+    "src": "/bait/grunion.jpg",
+    "width": 640,
+    "height": 360,
+    "species": "Leuresthes tenuis",
+    "credit": "Casey H. Richart via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/7040287"
+  },
+  "limu": {
+    "src": "/bait/limu.jpg",
+    "width": 640,
+    "height": 512,
+    "species": "Ulva lactuca",
+    "credit": "artzerphotog via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/412792345"
+  },
+  "mud_minnows": {
+    "src": "/bait/mud_minnows.jpg",
+    "width": 640,
+    "height": 416,
+    "species": "Fundulus heteroclitus",
+    "credit": "Alex R via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/21705657"
+  },
+  "oama": {
+    "src": "/bait/oama.jpg",
+    "width": 640,
+    "height": 447,
+    "species": "Mulloidichthys flavolineatus",
+    "credit": "Hubert Szczygieł via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/175636689"
+  },
+  "octopus": {
+    "src": "/bait/octopus.jpg",
+    "width": 640,
+    "height": 516,
+    "species": "Octopus cyanea",
+    "credit": "Doug Finney via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/462969278"
+  },
+  "ohiki": {
+    "src": "/bait/ohiki.jpg",
+    "width": 640,
+    "height": 427,
+    "species": "Ocypode pallidula",
+    "credit": "Vijay Anand Ismavel via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/229598590"
+  },
+  "opae": {
+    "src": "/bait/opae.jpg",
+    "width": 640,
+    "height": 494,
+    "species": "Palaemon debilis",
+    "credit": "H.T.Cheng via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/82557036"
+  },
+  "pinfish_trap": {
+    "src": "/bait/pinfish_trap.jpg",
+    "width": 640,
+    "height": 412,
+    "species": "Lagodon rhomboides",
+    "credit": "Alex R via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/23327498"
+  },
+  "rock-crab": {
+    "src": "/bait/rock-crab.jpg",
+    "width": 640,
+    "height": 427,
+    "species": "Carcinus maenas",
+    "credit": "Ondřej Radosta via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/6015089"
+  },
+  "sabiki": {
+    "src": "/bait/sabiki.jpg",
+    "width": 640,
+    "height": 586,
+    "species": "Decapterus punctatus",
+    "credit": "Sue via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/498937133"
+  },
+  "sand-flea": {
+    "src": "/bait/sand-flea.jpg",
+    "width": 640,
+    "height": 427,
+    "species": "Emerita talpoida",
+    "credit": "allysonv via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/4473949"
+  },
+  "sand_eels": {
+    "src": "/bait/sand_eels.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Ammodytes americanus",
+    "credit": "Clayton D'Orsay via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/2176280"
+  },
+  "shiner_perch": {
+    "src": "/bait/shiner_perch.jpg",
+    "width": 640,
+    "height": 480,
+    "species": "Cymatogaster aggregata",
+    "credit": "Jeremy_Jodoin via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/408765880"
+  },
+  "shrimp": {
+    "src": "/bait/shrimp.jpg",
+    "width": 640,
+    "height": 377,
+    "species": "Penaeus setiferus",
+    "credit": "Smithsonian Environmental Research Center via iNaturalist",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/43966917"
+  },
+  "silversides": {
+    "src": "/bait/silversides.jpg",
+    "width": 640,
+    "height": 640,
+    "species": "Menidia menidia",
+    "credit": "Fish_man via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/762245839"
+  },
+  "squid": {
+    "src": "/bait/squid.jpg",
+    "width": 640,
+    "height": 512,
+    "species": "Doryteuthis pealeii",
+    "credit": "Alex Shure via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/177425182"
+  },
+  "worm": {
+    "src": "/bait/worm.jpg",
+    "width": 640,
+    "height": 655,
+    "species": "Alitta virens",
+    "credit": "lambertc via iNaturalist",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "source_url": "https://www.inaturalist.org/photos/163360045"
+  }
+}
